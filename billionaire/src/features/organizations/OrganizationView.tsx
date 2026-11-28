@@ -194,6 +194,10 @@ export function optionDetail(st: GameState, s: Situation, opt: SituationOption):
     const p = rescueChance(st, s);
     return p === null ? 'Needs 2 members who are not on another operation. You don\'t have them free right now.' : `About ${Math.round(p * 100)}% chance with your best free people. Success: relations −15, heat +6. Failure: they're gone, and someone may be arrested.`;
   }
+  if (s.kind === 'hostage_held' && opt.id === 'interrogate' && (s.nextRoundDay ?? 0) > st.day) {
+    const n = s.nextRoundDay! - st.day;
+    return `They need time before the next round: ready ${n === 1 ? 'tomorrow' : `in ${n} days`}.`;
+  }
   return opt.detail;
 }
 
@@ -216,7 +220,10 @@ function Situations({ o }: { o: Organization }) {
             </div>
             <div className="col" style={{ gap: 6, minWidth: 220 }}>
               {s.options.map((opt) => (
-                <button key={opt.id} className="btn sm outline" style={{ justifyContent: 'flex-start', height: 'auto', padding: '6px 10px', textAlign: 'left', whiteSpace: 'normal' }} onClick={() => store.act((x) => resolveSituation(x, s.id, opt.id))} data-testid={`sit-${opt.id}`}>
+                <button key={opt.id} className="btn sm outline" style={{ justifyContent: 'flex-start', height: 'auto', padding: '6px 10px', textAlign: 'left', whiteSpace: 'normal' }} onClick={() => {
+                    const r = store.act((x) => resolveSituation(x, s.id, opt.id));
+                    if (r.ok && r.id === 'continue') store.openModal({ kind: 'scene', situationId: s.id });
+                  }} data-testid={`sit-${opt.id}`}>
                   <span>
                     <strong>{opt.label}</strong>
                     <br />

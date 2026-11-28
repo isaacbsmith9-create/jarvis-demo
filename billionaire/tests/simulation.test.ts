@@ -409,9 +409,59 @@ describe('Alpha 0.4 kidnapping scenes', () => {
     const { s, o } = runAbduct('kid4', 1);
     const sit = o.situations.find((x) => x.kind === 'hostage_held')!;
     const rel = o.relations.tidebreakers;
-    advanceDays(s, 21);
+    advanceDays(s, 30);
     expect(o.situations.some((x) => x.id === sit.id)).toBe(false);
     expect(s.organizations.tidebreakers.members.some((m) => m.id === sit.captive!.id)).toBe(true);
     expect(o.relations.tidebreakers).toBeGreaterThan(rel);
+  });
+});
+
+describe('Alpha 0.4 questioning captives', () => {
+  it('questioning runs up to 3 rounds with rewards, keeps the captive longer and never loses money', () => {
+    ledgerConfig.window = 1e9;
+    try {
+      let rewards = 0;
+      let escapes = 0;
+      for (let k = 0; k < 12; k++) {
+        const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed: `q${k}` });
+        const o = playerOrganization(s)!;
+        const crew = o.members.filter((m) => m.rank !== 'boss').slice(0, 3).map((m) => m.id);
+        launchOperation(s, { kind: 'abduct', crew, targetOrgId: 'tidebreakers' });
+        o.operations[0].chance = 1;
+        advanceDays(s, 6);
+        const sit = o.situations.find((x) => x.kind === 'hostage_held')!;
+        expect(sit.options[0].id).toBe('interrogate');
+        const firstExpiry = sit.expiresDay;
+        const loyalty0 = sit.captive!.loyalty;
+        for (let r = 0; r < 3; r++) {
+          const res = resolveSituation(s, sit.id, 'interrogate');
+          expect(res.ok).toBe(true);
+          if (res.id === 'ended') {
+            escapes++;
+            expect(o.situations.some((x) => x.id === sit.id)).toBe(false);
+            break;
+          }
+          rewards++;
+          expect(sit.scene!.length).toBeGreaterThan(3);
+          expect(sit.art).toBe('room');
+          // Cooldown between rounds.
+          expect(resolveSituation(s, sit.id, 'interrogate').ok).toBe(false);
+          advanceDays(s, 2);
+        }
+        if (o.situations.includes(sit)) {
+          expect(sit.rounds).toBe(3);
+          expect(sit.options.some((x) => x.id === 'interrogate')).toBe(false);
+          expect(sit.captive!.loyalty).toBeLessThan(loyalty0);
+          expect(sit.expiresDay).toBeGreaterThanOrEqual(firstExpiry);
+        }
+        expect(Object.values(s.balances).reduce((a, b) => a + b, 0)).toBe(
+          s.ledger.entries.reduce((n, x) => n + (x.from === 'world' ? x.amount : 0) - (x.to === 'world' ? x.amount : 0), 0),
+        );
+      }
+      expect(rewards).toBeGreaterThan(10);
+      expect(escapes).toBeGreaterThan(0);
+    } finally {
+      ledgerConfig.window = LEDGER_WINDOW;
+    }
   });
 });

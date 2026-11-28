@@ -80,11 +80,12 @@ Design rules the code follows:
 - **Saves are versioned.** `persistence/schema.ts` validates structure and references, and refuses saves made by a newer version. `MIGRATIONS` is where future schema upgrades go. Corrupted saves show up as unloadable in the save list instead of crashing the game.
 - **Rendering is cheap.** All city art is drawn once into cached textures and then rendered as batched sprites. Buildings are generated a few per frame, so the UI never freezes. The city's render loop sleeps while you're on another screen, and the frame rate is capped at 40 fps.
 
-## Alpha 0.4 additions: kidnapping scenes
+## Alpha 0.4 additions: kidnapping scenes and questioning
 
 - New operation **Grab a rival lieutenant**: take a senior member of a rival organization. On success a cinematic scene plays and you choose: demand a ransom (paid through the ledger), trade them for turf, try to turn them into your own lieutenant, or let them go (the default if you wait 14 days).
 - Rivals in open conflict can take one of **your** members. Choose to pay, give up turf, send a rescue crew (live odds from your best free members), or refuse.
 - A failed grab can backfire: the rival may take one of your crew instead.
+- Hold a captive longer and **question them** in up to 3 rounds (2 days apart): each round plays a new scene and may give up turf, a cash stash, or a police source (case −12–20%). Each round raises heat, sours relations, lowers their loyalty (easier to turn) and risks their people finding the place. Questioning is shown as tense dialogue, never violence.
 - Scenes pause the game, reveal line by line (tap to skip) and can be replayed from Network → Decisions. Text only: no sound, no paid art.
 
 ## Alpha 0.3 additions: the underground (abstract and fictional)

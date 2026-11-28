@@ -479,10 +479,22 @@ function resolveOperation(state: GameState, o: Organization, op: Operation): voi
   report(state, o, op, outcome, summary);
 }
 
+/** Keep captive choices current (odds change; older saves predate questioning). */
+export function refreshCaptives(state: GameState): void {
+  const o = playerOrganization(state);
+  if (!o) return;
+  for (const s of o.situations) {
+    if (s.kind !== 'hostage_held' || !s.captive) continue;
+    s.rounds = s.rounds ?? 0;
+    s.options = hostageOptions(state, s);
+  }
+}
+
 /** Daily: finish operations that are due. */
 export function resolveOperationsDaily(state: GameState): void {
   const o = playerOrganization(state);
   if (!o) return;
+  refreshCaptives(state);
   const due = o.operations.filter((op) => op.endDay <= state.day);
   if (!due.length) return;
   o.operations = o.operations.filter((op) => op.endDay > state.day);
@@ -712,35 +724,130 @@ function strongestDistrict(state: GameState, orgId: string): DistrictId | null {
   return ds[0] ?? null;
 }
 
+export const MAX_ROUNDS = 3;
+/** Days a captive can be held before the default (release) applies; each round of questioning adds a week. */
+const HOLD_DAYS = 21;
+
+function flipChance(c: OrgMember): number {
+  return clamp(0.85 - c.loyalty / 100 + 0.15, 0.1, 0.85);
+}
+
+/** The choices for a captive you hold, rebuilt after every round so the numbers stay current. */
+function hostageOptions(state: GameState, s: Situation): Situation['options'] {
+  const t = s.orgId ? state.organizations[s.orgId] : null;
+  const c = s.captive!;
+  const name = t?.name ?? 'Their people';
+  const d = s.district;
+  const turf = d && t ? Math.min(12, Math.round(shareOf(state, t.id, d))) : 0;
+  const rounds = s.rounds ?? 0;
+  const opts: Situation['options'] = [];
+  if (rounds < MAX_ROUNDS)
+    opts.push({
+      id: 'interrogate',
+      label: `Question them (round ${rounds + 1} of ${MAX_ROUNDS})`,
+      detail: `Keep them longer and make them talk. ${['They may give up a weak spot in their turf', 'They may give up where money is kept', 'They may give up who feeds the police'][rounds]}. Heat +4, relations −10, their loyalty drops (easier to turn). Some risk their people find the place.`,
+    });
+  opts.push(
+    { id: 'ransom', label: `Demand ${money(s.amount ?? 0)}`, detail: `${name} pays to get them back. Relations −10.` },
+    ...(d && turf > 0 ? [{ id: 'turf', label: `Trade for turf in ${DISTRICTS[d].name}`, detail: `${name} hands over ${turf}% of ${DISTRICTS[d].name}. Relations −15.` }] : []),
+    { id: 'flip', label: 'Try to turn them', detail: `${Math.round(flipChance(c) * 100)}% chance they join you as a lieutenant. If not, they escape back to ${name}.` },
+    { id: 'release', label: 'Let them go', detail: 'A show of restraint. Relations +25, heat −5.' },
+  );
+  return opts;
+}
+
 function createHostageScene(state: GameState, o: Organization, t: Organization, captive: OrgMember, crewLead: string): void {
-  const ransom = captiveValue(captive);
-  const d = strongestDistrict(state, t.id);
-  const turf = d ? Math.min(12, Math.round(shareOf(state, t.id, d))) : 0;
-  const flip = Math.round(clamp(0.85 - captive.loyalty / 100 + 0.15, 0.1, 0.8) * 100);
   const where = 'a shuttered warehouse in Wynwood';
   newSituation(state, o, {
     kind: 'hostage_held',
     title: `You are holding ${captive.name}`,
-    body: `${captive.name}, a ${captive.rank} of ${t.name} (skill ${captive.skill}, loyalty ${captive.loyalty}), is being held at ${where}. ${t.leader} wants them back.`,
-    options: [
-      { id: 'ransom', label: `Demand ${money(ransom)}`, detail: `${t.name} pays to get them back. Relations −10.` },
-      ...(d && turf > 0 ? [{ id: 'turf', label: `Trade for turf in ${DISTRICTS[d].name}`, detail: `${t.name} hands over ${turf}% of ${DISTRICTS[d].name}. Relations −15.` }] : []),
-      { id: 'flip', label: 'Try to turn them', detail: `${flip}% chance they join you as a lieutenant. If not, they escape back to ${t.name}.` },
-      { id: 'release', label: 'Let them go', detail: 'A show of restraint. Relations +25, heat −5.' },
-    ],
+    body: `${captive.name}, a ${captive.rank} of ${t.name} (skill ${captive.skill}), is tied up in the back room of ${where}. ${t.leader} wants them back.`,
+    options: [],
     defaultOption: 'release',
     orgId: t.id,
-    amount: ransom,
-    captive,
-    district: d ?? undefined,
+    amount: captiveValue(captive),
+    captive: { ...captive },
+    district: strongestDistrict(state, t.id) ?? undefined,
+    rounds: 0,
+    art: 'warehouse',
     scene: [
       'Just after midnight.',
       `A dark sedan rolls into ${where}. The door shuts behind it.`,
       `${crewLead} steps out and opens the back. ${captive.name}, ${captive.rank} of ${t.name}, climbs out, hooded, hands tied.`,
+      'They walk them to the back room and tie them to a chair under a single bulb.',
       `By sunrise ${t.leader} knows. A go-between brings one message: they want their person back, unharmed.`,
       'What happens next is your call.',
     ],
   });
+  const s = o.situations[o.situations.length - 1];
+  s.expiresDay = state.day + HOLD_DAYS;
+  s.options = hostageOptions(state, s);
+}
+
+/** One round of questioning. Keeps the situation open, plays a new scene, gives a reward. */
+function interrogate(state: GameState, o: Organization, s: Situation): ActionResult {
+  const t = s.orgId ? state.organizations[s.orgId] : null;
+  const c = s.captive;
+  if (!t || !c) return fail('That person is no longer here.');
+  const rounds = s.rounds ?? 0;
+  if (rounds >= MAX_ROUNDS) return fail('They have nothing left to give.');
+  if ((s.nextRoundDay ?? 0) > state.day) return fail(`Give it until ${s.nextRoundDay! - state.day === 1 ? 'tomorrow' : `${s.nextRoundDay! - state.day} days from now`}.`);
+  const acct = orgAccount(o.id);
+  o.heat = clamp(o.heat + 4, 0, 100);
+  changeRelation(state, o, t.id, -10);
+  c.loyalty = clamp(c.loyalty - randInt(state, 12, 20), 0, 100);
+  s.rounds = rounds + 1;
+  s.nextRoundDay = state.day + 2;
+  s.expiresDay = Math.max(s.expiresDay, state.day + 7);
+  s.art = 'room';
+  const resist = chance(state, clamp(c.loyalty / 160, 0.05, 0.5));
+  const open = [
+    'The back room. One bulb, one chair.',
+    `The hood comes off. ${c.name} squints into the light and says nothing.`,
+  ];
+  let reward = '';
+  if (resist) {
+    open.push(`${c.name} holds out. Hours go by. Not a word worth anything.`, 'Your crew looks at you. There will be another night.');
+    reward = `${c.name} held out this round.`;
+  } else if (rounds === 0) {
+    const d = s.district ?? strongestDistrict(state, t.id);
+    const got = d ? moveShare(state, d, o.id, t.id, randInt(state, 4, 8)) : 0;
+    if (d) {
+      refreshTerritoryList(state, o);
+      refreshTerritoryList(state, t);
+    }
+    open.push('By the second hour, the story changes.', d ? `${c.name} names the blocks in ${DISTRICTS[d].name} that ${t.name} can't cover.` : `${c.name} names the gaps in ${t.name}'s turf.`, 'Your people move in before morning.');
+    reward = d ? `You took ${Math.round(got)}% of ${DISTRICTS[d].name} from ${t.name}.` : 'Nothing usable this time.';
+  } else if (rounds === 1) {
+    const cash = dollars(randInt(state, 12, 35) * 1000);
+    transfer(state, WORLD, acct, cash, 'org_income', `Cash recovered on a tip from ${c.name}`);
+    open.push('This time it goes faster. They know how this ends.', `An address. A locker. A number that opens it.`, `Your crew comes back with ${money(cash)}.`);
+    reward = `${money(cash)} went into the treasury.`;
+  } else {
+    const cut = randInt(state, 12, 20);
+    o.investigation = clamp(o.investigation - cut, 0, 100);
+    t.influence = clamp(t.influence - 3, 0, 100);
+    open.push('Last round. They look tired, and scared of their own side now.', `${c.name} gives up a name: the person feeding information to the investigators.`, 'You make sure that source dries up.');
+    reward = `The case against you drops ${cut}%. ${t.name} loses influence.`;
+  }
+  // Their people may find the place.
+  if (chance(state, 0.05 + rounds * 0.06)) {
+    open.push(`Then headlights outside. ${t.name} found the warehouse.`, `In the confusion, ${c.name} is gone.`);
+    o.situations = o.situations.filter((x) => x.id !== s.id);
+    returnCaptive(state, s);
+    o.heat = clamp(o.heat + 5, 0, 100);
+    addNews(state, 'underworld', 'negative', `${c.name} escapes`, `${t.name} found where you were holding them. ${reward}`);
+    s.scene = open;
+    return ok(`${reward} But ${t.name} found the place and ${c.name} escaped.`, 'ended');
+  }
+  open.push(rounds + 1 < MAX_ROUNDS ? 'They go back under the hood. Your call what comes next.' : 'They have nothing left to give. Time to decide what to do with them.');
+  s.scene = open;
+  s.seen = false;
+  s.title = `Questioning ${c.name}: round ${rounds + 1}`;
+  s.body = `${c.name} (${c.rank} of ${t.name}) is still tied up in the back room. Loyalty to ${t.name}: ${c.loyalty}. Rounds done: ${s.rounds}/${MAX_ROUNDS}.`;
+  s.options = hostageOptions(state, s);
+  addNews(state, 'underworld', 'positive', `${c.name} talks`, reward);
+  return ok(reward, 'continue');
 }
 
 function createMemberTakenScene(state: GameState, o: Organization, t: Organization, m: OrgMember, ambush = false): void {
@@ -870,6 +977,7 @@ export function resolveSituation(state: GameState, situationId: string, optionId
       const t = s.orgId ? state.organizations[s.orgId] : null;
       const c = s.captive;
       if (!t || !c) break;
+      if (optionId === 'interrogate') return interrogate(state, o, s);
       if (optionId === 'ransom') {
         transfer(state, WORLD, acct, s.amount ?? 0, 'org_income', `Ransom from ${t.name}`);
         returnCaptive(state, s);
@@ -884,8 +992,7 @@ export function resolveSituation(state: GameState, situationId: string, optionId
         refreshTerritoryList(state, t);
         msg = `${t.name} gave up ${Math.round(got)}% of ${DISTRICTS[s.district].name} to get ${c.name} back.`;
       } else if (optionId === 'flip') {
-        const p = clamp(0.85 - c.loyalty / 100 + 0.15, 0.1, 0.8);
-        if (chance(state, p)) {
+        if (chance(state, flipChance(c))) {
           o.members.push({ ...c, id: `pm-flip-${state.counters.op}-${randInt(state, 100, 999)}`, rank: 'lieutenant', loyalty: randInt(state, 45, 65), weeklyCut: dollars(1500) });
           t.influence = clamp(t.influence - 3, 0, 100);
           changeRelation(state, o, t.id, -15);

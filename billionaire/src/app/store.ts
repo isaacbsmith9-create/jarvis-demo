@@ -3,6 +3,7 @@
  * notifies React (useSyncExternalStore) and Phaser (event listeners).
  * The simulation itself lives in src/simulation and knows nothing about this.
  */
+import { refreshCaptives } from '../simulation/organizations/organizations';
 import { useSyncExternalStore } from 'react';
 import { getLayout } from './layout';
 import { saveGame, type SaveLocation } from '../persistence/saves';
@@ -97,6 +98,7 @@ class GameStore {
   /** `slot` is the slot the game came from; null for imported files and the old shared autosave. */
   loadState(state: GameState, slot: string | null) {
     this.state = state;
+    refreshCaptives(state);
     this.activeSlot = slot && slot.startsWith('slot') ? slot : null;
     this.enterGame();
     this.lastSavedDay = state.day;

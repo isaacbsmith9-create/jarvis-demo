@@ -1,34 +1,45 @@
 import { useEffect, useState } from 'react';
 import { store, useStore } from '../../app/store';
 import { markSceneSeen, playerOrganization, resolveSituation } from '../../simulation/organizations/organizations';
+import type { Situation } from '../../types/core';
 import { optionDetail } from './OrganizationView';
 import roomArt from '../../assets/scene-room.jpg';
 import roomArtSm from '../../assets/scene-room-sm.jpg';
 import warehouseArt from '../../assets/scene-warehouse.jpg';
 import warehouseArtSm from '../../assets/scene-warehouse-sm.jpg';
 
-/** Scene art: you holding someone → the warehouse; them holding yours → the back room. */
 const ART = {
-  hostage_held: { src: warehouseArt, sm: warehouseArtSm, pos: '40% 50%' },
-  member_taken: { src: roomArt, sm: roomArtSm, pos: '62% 50%' },
+  warehouse: { src: warehouseArt, sm: warehouseArtSm, pos: '40% 50%' },
+  room: { src: roomArt, sm: roomArtSm, pos: '62% 50%' },
 } as const;
 
+function artFor(sit: Pick<Situation, 'kind' | 'art'>): keyof typeof ART | null {
+  if (sit.art) return sit.art;
+  if (sit.kind === 'member_taken') return 'room';
+  if (sit.kind === 'hostage_held') return 'warehouse';
+  return null;
+}
+
 /**
- * A short cinematic text scene for story situations (kidnappings).
+ * A short cinematic text scene for story situations (kidnappings, questioning).
  * Lines appear one at a time; tap to skip ahead. Then you decide, or decide later.
+ * Questioning a captive plays the next scene right away in the same player.
  */
 export function SceneModal() {
   const s = useStore();
   const st = s.state!;
   const id = s.modal?.situationId;
-  const sit = playerOrganization(st)?.situations.find((x) => x.id === id);
-  const lines = sit?.scene ?? [];
+  const live = playerOrganization(st)?.situations.find((x) => x.id === id);
+  // When a scene ends the situation (an escape), keep showing its last lines.
+  const [ending, setEnding] = useState<{ title: string; lines: string[] } | null>(null);
+  const [round, setRound] = useState(0);
+  const lines = ending?.lines ?? live?.scene ?? [];
   const [shown, setShown] = useState(1);
   const done = shown >= lines.length;
 
   useEffect(() => {
-    if (sit && !sit.seen) markSceneSeen(st, sit.id);
-  }, [sit, st]);
+    if (live && !live.seen) markSceneSeen(st, live.id);
+  }, [live, st, round]);
   useEffect(() => {
     if (done) return;
     const t = setTimeout(() => setShown((n) => n + 1), 1900);
@@ -46,23 +57,37 @@ export function SceneModal() {
     return () => window.removeEventListener('keydown', onKey);
   }, [done, lines.length]);
 
-  if (!sit) return null;
+  if (!live && !ending) return null;
+  const sit = live;
   const decide = (optId: string) => {
+    if (!sit) return;
+    const title = sit.title;
     const r = store.act((x) => resolveSituation(x, sit.id, optId));
-    if (r.ok) store.openModal(null);
+    if (!r.ok) return;
+    if (r.id === 'continue') {
+      // Next round: replay with the new lines.
+      setRound((n) => n + 1);
+      setShown(1);
+    } else if (r.id === 'ended') {
+      setEnding({ title, lines: sit.scene ?? [] });
+      setShown(1);
+    } else store.openModal(null);
   };
-  const art = ART[sit.kind as keyof typeof ART];
+  // Capture scenes switch to the back room once the captive is tied up (line 4).
+  let artKey = sit ? artFor(sit) : 'room';
+  if (sit && sit.kind === 'hostage_held' && artKey === 'warehouse' && shown >= 4) artKey = 'room';
+  const art = artKey ? ART[artKey] : null;
   return (
-    <div className={`scene-bg ${art ? 'has-art' : ''}`} role="dialog" aria-label={sit.title} data-testid="scene">
+    <div className={`scene-bg ${art ? 'has-art' : ''}`} role="dialog" aria-label={ending?.title ?? sit?.title} data-testid="scene">
       {art && (
-        <div className="scene-art" aria-hidden="true">
+        <div className="scene-art" aria-hidden="true" key={artKey}>
           <img src={art.src} srcSet={`${art.sm} 800w, ${art.src} 1376w`} sizes="100vw" alt="" style={{ objectPosition: art.pos }} decoding="async" />
         </div>
       )}
       <div className="scene-bar" />
-      <div className="scene-stage" onClick={() => !done && setShown(lines.length)}>
+      <div className="scene-stage" key={round} onClick={() => !done && setShown(lines.length)}>
         <div className="scene-eyebrow">Scene</div>
-        <h2 className="scene-title">{sit.title}</h2>
+        <h2 className="scene-title">{ending?.title ?? sit?.title}</h2>
         <div className="scene-lines">
           {lines.slice(0, shown).map((l, i) => (
             <p key={i} className="scene-line">
@@ -71,7 +96,14 @@ export function SceneModal() {
           ))}
         </div>
         {!done && <div className="scene-hint">Tap to skip</div>}
-        {done && (
+        {done && ending && (
+          <div className="scene-options">
+            <button className="btn primary sm" onClick={() => store.openModal(null)} data-testid="scene-close">
+              Close
+            </button>
+          </div>
+        )}
+        {done && !ending && sit && (
           <div className="scene-options">
             {sit.options.map((o) => (
               <button key={o.id} className="scene-opt" onClick={() => decide(o.id)} data-testid={`scene-${o.id}`}>

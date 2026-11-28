@@ -401,6 +401,11 @@ export interface Situation {
   /** Cinematic lines shown once when the situation first appears. */
   scene?: string[];
   seen?: boolean;
+  /** Interrogation rounds done with a captive you hold (0..3), and when the next one is possible. */
+  rounds?: number;
+  nextRoundDay?: Day;
+  /** Which picture the scene uses. */
+  art?: 'warehouse' | 'room';
 }
 
 export interface OperationReport {
