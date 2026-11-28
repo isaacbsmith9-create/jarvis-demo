@@ -456,3 +456,9 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .cc-dt { grid-column: 3; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
 .cc-dt input[type=date] { flex: 1 1 130px; min-width: 0; } .cc-dt input[type=time] { flex: 1 1 92px; min-width: 0; max-width: 120px; } .cc-dt span { color: var(--muted); }
 .cc-i > input[type=date] { grid-column: 3; }
+/* Command Center round 2: work plan */
+.cp-tag{display:table;margin-top:4px;font-size:11px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--warn,#f5a524) 18%,transparent);color:var(--warn,#f5a524)}
+.cp-tag.on{background:color-mix(in srgb,var(--good,#22c55e) 18%,transparent);color:var(--good,#22c55e)}
+.cp-t{flex:1;min-width:0;font-size:14px}
+.cp-card .cc-dt small{align-self:center}
+.cp-card .cc-dt input[type=time]{min-width:122px}

@@ -89,7 +89,7 @@ function ccRadar() {
   return out.map((x) => ({ ...x, bucket: b(x.due), days: daysBetween(t, x.due) })).sort((a, z) => a.due.localeCompare(z.due) || (z.late === 'none') - (a.late === 'none'));
 }
 const CC_B = { overdue: ['🔴', 'Overdue'], today: ['🟠', 'Due today'], soon: ['🟡', 'Next 48 hours'], week: ['🔵', 'This week'], later: ['⚪', 'Later'] };
-const ccRow = (x) => `<li class="cc-r ${x.bucket}"><div class="cc-rm"><b>${esc(x.title)}</b><small>${x.cls ? esc(x.cls) + ' · ' : ''}${x.bucket === 'overdue' ? `${-x.days} day${x.days === -1 ? '' : 's'} late` : x.bucket === 'today' ? 'due today' : `due ${ccDayLbl(x.due)}`}${x.est ? ` · ~${x.est} min` : ''}${x.late === 'none' ? ' · <span class="cc-nl">no late work</span>' : x.late === 'full' && x.bucket === 'overdue' ? ' · late OK for full credit' : ''}</small></div>
+let ccRow = (x) => `<li class="cc-r ${x.bucket}"><div class="cc-rm"><b>${esc(x.title)}</b><small>${x.cls ? esc(x.cls) + ' · ' : ''}${x.bucket === 'overdue' ? `${-x.days} day${x.days === -1 ? '' : 's'} late` : x.bucket === 'today' ? 'due today' : `due ${ccDayLbl(x.due)}`}${x.est ? ` · ~${x.est} min` : ''}${x.late === 'none' ? ' · <span class="cc-nl">no late work</span>' : x.late === 'full' && x.bucket === 'overdue' ? ' · late OK for full credit' : ''}</small></div>
   <button type="button" class="btn sm" data-ccdone="${esc(x.key)}">Done</button><button type="button" class="btn sm ghost" data-ccdis="${esc(x.key)}" aria-label="Dismiss ${esc(x.title)}">✕</button></li>`;
 function ccRadarHtml(all = true) {
   const L = ccRadar(), groups = Object.keys(CC_B).map((k) => [k, L.filter((x) => x.bucket === k)]).filter(([k, v]) => v.length && (all || ['overdue', 'today', 'soon'].includes(k)));

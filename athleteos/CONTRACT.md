@@ -294,3 +294,11 @@ items already on the calendar/task list (unchecked) and overlaps with existing e
 items + dated `gp-core` tasks bucketed overdue / today / next 48h / this week / later. Done marks a Gameplan task done;
 Student Lens items are hidden only (doc `hub-radar {done, dismissed}`). "📡 Due soon" card on Hub Today (layout key
 `radar`); overdue line in the morning brief; shortcuts "Brain dump" and "Deadlines".
+
+### Command Center round 2 (src/cmdplan.js)
+"🗓 Plan my work" proposes Gameplan blocks for unscheduled radar items (overdue → this week): open gaps around
+`tdItems` with a 10-min buffer, weekdays from 3:30 PM, weekends/holidays from 9 AM, until 30 min before `gp-core.routine.bed`,
+≤60-min chunks (split across days), ≤2 h/day, never past the due date. Saved as `gp-d-<date>` blocks
+`{type:'focus', src:'Work plan', for:'<radar key>'}`; an item is "scheduled" when a not-done block matches its key or title.
+Radar rows show "🗓 <time>" or "Not planned". Doc `hub-nudge {date, at, text, items}` (overdue / due today / due tomorrow
+with planned times) is written alongside `hub-brief` and read by the afternoon "Hub due-tomorrow nudge" scheduled task.
