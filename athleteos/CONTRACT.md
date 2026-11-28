@@ -302,3 +302,10 @@ Student Lens items are hidden only (doc `hub-radar {done, dismissed}`). "📡 Du
 `{type:'focus', src:'Work plan', for:'<radar key>'}`; an item is "scheduled" when a not-done block matches its key or title.
 Radar rows show "🗓 <time>" or "Not planned". Doc `hub-nudge {date, at, text, items}` (overdue / due today / due tomorrow
 with planned times) is written alongside `hub-brief` and read by the afternoon "Hub due-tomorrow nudge" scheduled task.
+
+### Command Center round 3 (src/cmdfocus.js)
+Focus Mode: full-screen clock-based timer (survives reload), pause/resume/+5, "Finished it?" at the end; Done marks the radar
+item done. Doc `hub-focus {running, log:[{date,key,title,cls,mins,at}]}` (last 400); class = Student Lens class or guessed from
+the title. Command tab: "⏱ I have… 15/30/45/60 min" → 3 most urgent radar items that fit (chunks of bigger jobs; falls back
+to undone habits, then shooting), each ▶ Start; ▶ on every radar row; "📚 Study time" minutes per class over 7 days.
+Shortcut `focus` ("I have time").

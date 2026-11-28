@@ -462,3 +462,21 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .cp-t{flex:1;min-width:0;font-size:14px}
 .cp-card .cc-dt small{align-self:center}
 .cp-card .cc-dt input[type=time]{min-width:122px}
+/* Command Center round 3: focus mode, study time, I have X minutes */
+.cf-ov{position:fixed;inset:0;z-index:200;background:var(--bg,#0b1020);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.cf-in{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cf-lbl{margin:0;font-size:12px;letter-spacing:.12em;color:var(--muted,#8b93a7)}
+.cf-in h2{margin:0;font-size:24px;line-height:1.25;text-wrap:balance}
+.cf-ring{--p:0;width:min(240px,64vw);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,var(--bg,#0b1020) 86%,transparent 87%),conic-gradient(var(--accent,#4f8cff) calc(var(--p)*1%),color-mix(in srgb,var(--muted,#8b93a7) 22%,transparent) 0)}
+.cf-ring b{font-size:52px;font-variant-numeric:tabular-nums;line-height:1}
+.cf-ring small{color:var(--muted,#8b93a7);margin-top:6px}
+.cf-tip{margin:0;color:var(--muted,#8b93a7)}
+.cf-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cf-stop{margin-top:4px}
+.cf-sug{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cf-sug li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--muted,#8b93a7) 10%,transparent)}
+.cf-sug .cc-rm{flex:1;min-width:0}
+.cf-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cf-bars li{display:grid;grid-template-columns:minmax(0,7.5em) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.cf-bars li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-bars i{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--accent,#4f8cff) var(--w),color-mix(in srgb,var(--muted,#8b93a7) 18%,transparent) var(--w))}
