@@ -595,3 +595,24 @@ button:focus-visible, .input:focus-visible, .select:focus-visible { outline: 2px
 @keyframes scene-line { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .scene-bg, .scene-line, .scene-options { animation: none; } }
 [data-layout='phone'] .scene-bar { height: 6vh; }
+
+/* Scene art: full-bleed behind the text on wide screens, a banner on top on phones. */
+.scene-bg.has-art { position: fixed; }
+.scene-art { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+.scene-art img { width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: scene-art-in 1.6s ease .1s forwards, scene-zoom 24s ease-out forwards; }
+.scene-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,5,6,.94) 0%, rgba(5,5,6,.84) 42%, rgba(5,5,6,.35) 75%, rgba(5,5,6,.15) 100%), linear-gradient(0deg, rgba(5,5,6,.7) 0%, transparent 35%); }
+.scene-bg.has-art .scene-bar, .scene-bg.has-art .scene-stage { position: relative; z-index: 1; }
+.scene-bg.has-art .scene-stage { margin: 0; margin-left: max(20px, 6vw); max-width: 620px; }
+.scene-bg.has-art .scene-line { text-shadow: 0 1px 12px rgba(0,0,0,.8); }
+.scene-bg.has-art .scene-opt { background: rgba(12,12,14,.72); backdrop-filter: blur(4px); }
+@keyframes scene-art-in { to { opacity: 1; } }
+@keyframes scene-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+@media (max-width: 760px) {
+  .scene-art { inset: 0 0 auto 0; height: 42vh; }
+  .scene-art::after { background: linear-gradient(0deg, #050506 0%, rgba(5,5,6,.55) 45%, rgba(5,5,6,.1) 100%); }
+  .scene-bg.has-art .scene-stage { margin: 0 auto; justify-content: flex-start; padding-top: 30vh; }
+}
+[data-layout='phone'] .scene-art { inset: 0 0 auto 0; height: 42vh; }
+[data-layout='phone'] .scene-art::after { background: linear-gradient(0deg, #050506 0%, rgba(5,5,6,.55) 45%, rgba(5,5,6,.1) 100%); }
+[data-layout='phone'] .scene-bg.has-art .scene-stage { margin: 0 auto; justify-content: flex-start; padding-top: 30vh; }
+@media (prefers-reduced-motion: reduce) { .scene-art img { animation: none; opacity: 1; } }

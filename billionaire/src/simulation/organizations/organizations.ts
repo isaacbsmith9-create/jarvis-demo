@@ -717,7 +717,7 @@ function createHostageScene(state: GameState, o: Organization, t: Organization, 
   const d = strongestDistrict(state, t.id);
   const turf = d ? Math.min(12, Math.round(shareOf(state, t.id, d))) : 0;
   const flip = Math.round(clamp(0.85 - captive.loyalty / 100 + 0.15, 0.1, 0.8) * 100);
-  const where = pick(state, ['a shuttered warehouse in Wynwood', 'a boathouse off the Waterfront', 'the back office of a closed restaurant in Little Havana', 'an empty unit in a Downtown parking garage']);
+  const where = 'a shuttered warehouse in Wynwood';
   newSituation(state, o, {
     kind: 'hostage_held',
     title: `You are holding ${captive.name}`,
@@ -736,7 +736,7 @@ function createHostageScene(state: GameState, o: Organization, t: Organization, 
     scene: [
       'Just after midnight.',
       `A dark sedan rolls into ${where}. The door shuts behind it.`,
-      `${crewLead} steps out and opens the back. ${captive.name}, ${captive.rank} of ${t.name}, climbs out with a hood over their head.`,
+      `${crewLead} steps out and opens the back. ${captive.name}, ${captive.rank} of ${t.name}, climbs out, hooded, hands tied.`,
       `By sunrise ${t.leader} knows. A go-between brings one message: they want their person back, unharmed.`,
       'What happens next is your call.',
     ],

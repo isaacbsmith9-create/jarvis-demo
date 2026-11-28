@@ -2,6 +2,16 @@ import { useEffect, useState } from 'react';
 import { store, useStore } from '../../app/store';
 import { markSceneSeen, playerOrganization, resolveSituation } from '../../simulation/organizations/organizations';
 import { optionDetail } from './OrganizationView';
+import roomArt from '../../assets/scene-room.jpg';
+import roomArtSm from '../../assets/scene-room-sm.jpg';
+import warehouseArt from '../../assets/scene-warehouse.jpg';
+import warehouseArtSm from '../../assets/scene-warehouse-sm.jpg';
+
+/** Scene art: you holding someone → the warehouse; them holding yours → the back room. */
+const ART = {
+  hostage_held: { src: warehouseArt, sm: warehouseArtSm, pos: '40% 50%' },
+  member_taken: { src: roomArt, sm: roomArtSm, pos: '62% 50%' },
+} as const;
 
 /**
  * A short cinematic text scene for story situations (kidnappings).
@@ -41,8 +51,14 @@ export function SceneModal() {
     const r = store.act((x) => resolveSituation(x, sit.id, optId));
     if (r.ok) store.openModal(null);
   };
+  const art = ART[sit.kind as keyof typeof ART];
   return (
-    <div className="scene-bg" role="dialog" aria-label={sit.title} data-testid="scene">
+    <div className={`scene-bg ${art ? 'has-art' : ''}`} role="dialog" aria-label={sit.title} data-testid="scene">
+      {art && (
+        <div className="scene-art" aria-hidden="true">
+          <img src={art.src} srcSet={`${art.sm} 800w, ${art.src} 1376w`} sizes="100vw" alt="" style={{ objectPosition: art.pos }} decoding="async" />
+        </div>
+      )}
       <div className="scene-bar" />
       <div className="scene-stage" onClick={() => !done && setShown(lines.length)}>
         <div className="scene-eyebrow">Scene</div>
