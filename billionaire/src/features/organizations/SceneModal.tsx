@@ -7,14 +7,21 @@ import roomArt from '../../assets/scene-room.jpg';
 import roomArtSm from '../../assets/scene-room-sm.jpg';
 import warehouseArt from '../../assets/scene-warehouse.jpg';
 import warehouseArtSm from '../../assets/scene-warehouse-sm.jpg';
+import faceArt from '../../assets/scene-face.jpg';
+import faceArtSm from '../../assets/scene-face-sm.jpg';
+import womanArt from '../../assets/scene-woman.jpg';
+import womanArtSm from '../../assets/scene-woman-sm.jpg';
+import { isFemaleName } from '../../data/employees/names';
 
 const ART = {
   warehouse: { src: warehouseArt, sm: warehouseArtSm, pos: '40% 50%' },
   room: { src: roomArt, sm: roomArtSm, pos: '62% 50%' },
+  face: { src: faceArt, sm: faceArtSm, pos: '60% 50%' },
+  woman: { src: womanArt, sm: womanArtSm, pos: '70% 50%' },
 } as const;
 
 function artFor(sit: Pick<Situation, 'kind' | 'art'>): keyof typeof ART | null {
-  if (sit.art) return sit.art;
+  if (sit.art) return sit.art === 'warehouse' ? 'warehouse' : 'room';
   if (sit.kind === 'member_taken') return 'room';
   if (sit.kind === 'hostage_held') return 'warehouse';
   return null;
@@ -73,9 +80,16 @@ export function SceneModal() {
       setShown(1);
     } else store.openModal(null);
   };
-  // Capture scenes switch to the back room once the captive is tied up (line 4).
-  let artKey = sit ? artFor(sit) : 'room';
-  if (sit && sit.kind === 'hostage_held' && artKey === 'warehouse' && shown >= 4) artKey = 'room';
+  // Captives you hold: the capture starts in the warehouse, then the chair once they're tied up (line 4).
+  // Women captives get their own picture; men lose the hood once questioning starts.
+  let artKey: keyof typeof ART | null = sit ? artFor(sit) : 'room';
+  if (sit && sit.kind === 'hostage_held') {
+    const female = !!sit.captive && isFemaleName(sit.captive.name);
+    const questioned = (sit.rounds ?? 0) > 0 || !!ending;
+    if (questioned) artKey = female ? 'woman' : 'face';
+    else if (shown >= 4) artKey = female ? 'woman' : 'room';
+    else artKey = 'warehouse';
+  } else if (sit && sit.kind === 'member_taken' && sit.captive && isFemaleName(sit.captive.name)) artKey = 'woman';
   const art = artKey ? ART[artKey] : null;
   return (
     <div className={`scene-bg ${art ? 'has-art' : ''}`} role="dialog" aria-label={ending?.title ?? sit?.title} data-testid="scene">

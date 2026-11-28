@@ -9,6 +9,12 @@ export const FIRST_NAMES = [
   'Felipe', 'Naomi', 'Xavier', 'Leah', 'Ricardo', 'Imani', 'Owen', 'Carolina', 'Malik', 'Grace',
 ];
 
+/** The first-name list alternates male / female (even / odd positions). */
+export const FEMALE_FIRST_NAMES = new Set(FIRST_NAMES.filter((_, i) => i % 2 === 1));
+export function isFemaleName(fullName: string): boolean {
+  return FEMALE_FIRST_NAMES.has(fullName.split(' ')[0]);
+}
+
 export const LAST_NAMES = [
   'Alvarez', 'Thompson', 'Reyes', 'Castillo', 'Washington', 'Morales', 'Bennett', 'Herrera', 'Brooks', 'Delgado',
   'Patel', 'Navarro', 'Coleman', 'Fuentes', 'Hayes', 'Vargas', 'Sullivan', 'Medina', 'Price', 'Ortega',
