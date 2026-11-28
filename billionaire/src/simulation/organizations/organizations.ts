@@ -1009,7 +1009,7 @@ function npcWeekly(state: GameState, npc: Organization, player: Organization | n
       const m = pick(state, targets);
       player.members = player.members.filter((x) => x.id !== m.id);
       createMemberTakenScene(state, player, npc, m);
-      addNews(state, 'underworld', 'negative', `${npc.name} takes ${m.name}`, `One of your people is being held. A decision is waiting in Network.`);
+      addNews(state, 'underworld', 'negative', `${npc.name} takes ${m.name}`, `One of your people is being held. A decision is waiting in the Underworld tab.`);
     }
   }
   refreshTerritoryList(state, npc);

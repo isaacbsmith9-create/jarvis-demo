@@ -121,9 +121,15 @@ function NavRail() {
   const s = useStore();
   const st = s.state!;
   const alertCount = alerts(st).filter((a) => a.level === 'neg').length;
+  const org = Object.values(st.organizations).find((o) => o.controlledBy === 'player');
+  // If you run an organization, the underworld tab moves up front and says what it is.
+  const nav = org
+    ? [NAV[0], { ...NAV.find((n) => n.id === 'organization')!, label: 'Underworld' }, ...NAV.slice(1).filter((n) => n.id !== 'organization')]
+    : NAV;
+  const decisions = org?.situations.length ?? 0;
   return (
     <nav className="rail">
-      {NAV.map((n) => {
+      {nav.map((n) => {
         const I = Icon[n.icon];
         return (
           <button
@@ -138,6 +144,7 @@ function NavRail() {
             <I />
             {n.label}
             {n.id === 'dashboard' && alertCount > 0 && <span className="badge">{alertCount}</span>}
+            {n.id === 'organization' && decisions > 0 && <span className="badge">{decisions}</span>}
           </button>
         );
       })}

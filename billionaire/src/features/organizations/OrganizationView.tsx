@@ -47,9 +47,10 @@ export function OrganizationView() {
       <div className="page-h">
         <div>
           <div className="eyebrow">Relationships & the underground · fictional</div>
-          <h1>Network</h1>
+          <h1>{org ? 'Underworld' : 'Network'}</h1>
         </div>
       </div>
+      {org && <QuickGuide />}
       {org ? <PlayerOrg o={org} /> : <FoundOrg />}
       <TerritoryPanel />
       <div className="grid g2">
@@ -57,6 +58,63 @@ export function OrganizationView() {
         <Contacts />
       </div>
     </div>
+  );
+}
+
+/** Short how-to for running an organization. Remembers if you hid it (per browser). */
+function QuickGuide() {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem('bn-guide-org') !== 'hidden';
+    } catch {
+      return true;
+    }
+  });
+  const toggle = () => {
+    try {
+      localStorage.setItem('bn-guide-org', open ? 'hidden' : 'shown');
+    } catch {
+      /* storage unavailable */
+    }
+    setOpen(!open);
+  };
+  if (!open)
+    return (
+      <button className="btn sm ghost" style={{ alignSelf: 'flex-start', marginBottom: 8 }} onClick={toggle} data-testid="guide-show">
+        How the underworld works
+      </button>
+    );
+  return (
+    <section className="panel" data-testid="org-guide">
+      <div className="row between" style={{ alignItems: 'flex-start', gap: 12 }}>
+        <div className="col" style={{ gap: 8 }}>
+          <strong>How the underworld works</strong>
+          <ol className="muted small" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 5 }}>
+            <li>
+              <strong>Start time.</strong> Press play (top bar) or Space. Operations take days to finish.
+            </li>
+            <li>
+              <strong>Plan an operation</strong> (below): pick a job, tap crew members to assign them, choose a district or target, then <em>Launch</em>. The odds and cost are shown before you commit.
+            </li>
+            <li>
+              <strong>Make money:</strong> <em>Collect from turf</em> every couple of weeks, and <em>Expand influence</em> to grab more of a district. Turf also pays a little every week on its own.
+            </li>
+            <li>
+              <strong>Go after rivals:</strong> <em>Move against a rival</em> takes their turf; <em>Grab a rival lieutenant</em> starts a kidnapping scene. Both start a war.
+            </li>
+            <li>
+              <strong>Watch heat and the case.</strong> If the case hits 100% you get raided. <em>Retain lawyers</em> or switch to a low profile to cool off.
+            </li>
+            <li>
+              <strong>Get the money out:</strong> the treasury is the organization's. Use <em>Move funds through a front</em> (needs a legit business) or the transfer buttons to pay yourself.
+            </li>
+          </ol>
+        </div>
+        <button className="btn sm ghost" onClick={toggle} data-testid="guide-hide">
+          Hide
+        </button>
+      </div>
+    </section>
   );
 }
 

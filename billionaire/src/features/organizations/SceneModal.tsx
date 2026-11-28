@@ -64,7 +64,7 @@ export function SceneModal() {
               </button>
             ))}
             <button className="btn ghost sm" onClick={() => store.openModal(null)} data-testid="scene-later">
-              Decide later (in Network)
+              Decide later (in Underworld)
             </button>
           </div>
         )}
