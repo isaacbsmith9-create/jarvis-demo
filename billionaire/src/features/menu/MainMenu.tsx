@@ -59,7 +59,7 @@ export function MainMenu() {
       <div className="menu-right">
         <img src={keyart} srcSet={`${keyartSm} 1000w, ${keyart} 2000w`} sizes="(max-width: 760px) 100vw, 60vw" alt="" decoding="async" />
       </div>
-      <div className="menu-foot">Alpha 0.3 — Miami. All businesses, people, organizations and properties are fictional.</div>
+      <div className="menu-foot">Alpha 0.4 — Miami. All businesses, people, organizations and properties are fictional.</div>
       {showLoad && (
         <Modal title="Load Game" onClose={() => setShowLoad(false)} size="wide">
           <SaveSlots mode="load" />

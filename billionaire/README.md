@@ -1,4 +1,4 @@
-# BILLIONAIRE — Alpha 0.3 (Miami)
+# BILLIONAIRE — Alpha 0.4 (Miami)
 
 A business-empire and underworld simulation. Start with $500 or a fortune, build companies across four industries, buy and develop property in an isometric Miami, compete with simulated rivals, and save your empire locally.
 
@@ -79,6 +79,13 @@ Design rules the code follows:
 - **Money is never created or deleted silently.** Every movement is a double-entry ledger transaction between accounts (`player`, `co:*`, `rival:*`, `org:*` and `world`). Tests check that every account balance reconciles with the ledger after 300 simulated days in every scenario. The ledger keeps a rolling window of 6,000 entries, and older entries are summarized by category rather than dropped.
 - **Saves are versioned.** `persistence/schema.ts` validates structure and references, and refuses saves made by a newer version. `MIGRATIONS` is where future schema upgrades go. Corrupted saves show up as unloadable in the save list instead of crashing the game.
 - **Rendering is cheap.** All city art is drawn once into cached textures and then rendered as batched sprites. Buildings are generated a few per frame, so the UI never freezes. The city's render loop sleeps while you're on another screen, and the frame rate is capped at 40 fps.
+
+## Alpha 0.4 additions: kidnapping scenes
+
+- New operation **Grab a rival lieutenant**: take a senior member of a rival organization. On success a cinematic scene plays and you choose: demand a ransom (paid through the ledger), trade them for turf, try to turn them into your own lieutenant, or let them go (the default if you wait 14 days).
+- Rivals in open conflict can take one of **your** members. Choose to pay, give up turf, send a rescue crew (live odds from your best free members), or refuse.
+- A failed grab can backfire: the rival may take one of your crew instead.
+- Scenes pause the game, reveal line by line (tap to skip) and can be replayed from Network → Decisions. Text only: no sound, no paid art.
 
 ## Alpha 0.3 additions: the underground (abstract and fictional)
 

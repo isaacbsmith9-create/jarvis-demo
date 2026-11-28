@@ -32,7 +32,8 @@ export interface Toast {
 }
 
 export interface Modal {
-  kind: 'found-company' | 'interior' | 'confirm' | 'branch' | 'executives';
+  kind: 'found-company' | 'interior' | 'confirm' | 'branch' | 'executives' | 'scene';
+  situationId?: string;
   branchId?: string;
   propertyId?: string;
   companyId?: string;
@@ -220,6 +221,13 @@ class GameStore {
     try {
       const report = advanceDay(this.state);
       if (report.newMonth) void this.autosave();
+      // A new story scene pauses the game and plays immediately.
+      if (!this.modal) {
+        const scene = Object.values(this.state.organizations)
+          .find((o) => o.controlledBy === 'player')
+          ?.situations.find((x) => x.scene && !x.seen);
+        if (scene) this.openModal({ kind: 'scene', situationId: scene.id });
+      }
     } catch (e) {
       this.setSpeed(0);
       console.error(e);

@@ -18,6 +18,7 @@ import {
   proposeTruce,
   quoteOperation,
   relationOf,
+  rescueChance,
   resolveSituation,
   sendGift,
   setPosture,
@@ -30,7 +31,7 @@ import {
   weeklyOrgUpkeep,
   type OpPlan,
 } from '../../simulation/organizations/organizations';
-import type { DistrictId, GameState, OpKind, Organization } from '../../types/core';
+import type { DistrictId, GameState, OpKind, Organization, Situation, SituationOption } from '../../types/core';
 import { formatShortDate } from '../../utils/date';
 import { dollars, money, pct } from '../../utils/format';
 
@@ -129,7 +130,17 @@ function PlayerOrg({ o }: { o: Organization }) {
   );
 }
 
+/** Option text, with live rescue odds filled in. */
+export function optionDetail(st: GameState, s: Situation, opt: SituationOption): string {
+  if (s.kind === 'member_taken' && opt.id === 'rescue') {
+    const p = rescueChance(st, s);
+    return p === null ? 'Needs 2 members who are not on another operation. You don\'t have them free right now.' : `About ${Math.round(p * 100)}% chance with your best free people. Success: relations −15, heat +6. Failure: they're gone, and someone may be arrested.`;
+  }
+  return opt.detail;
+}
+
 function Situations({ o }: { o: Organization }) {
+  const st = useGame();
   return (
     <Panel title={`Decisions (${o.situations.length})`} tight>
       <div data-testid="situations">
@@ -138,6 +149,11 @@ function Situations({ o }: { o: Organization }) {
             <div className="col grow" style={{ gap: 4, minWidth: 240 }}>
               <strong>{s.title}</strong>
               <span className="muted small">{s.body}</span>
+              {s.scene && (
+                <button className="btn sm ghost" style={{ alignSelf: 'flex-start', marginLeft: -8 }} onClick={() => store.openModal({ kind: 'scene', situationId: s.id })} data-testid="scene-replay">
+                  ▶ Replay scene
+                </button>
+              )}
               <span className="dim tiny">Decide by {formatShortDate(s.expiresDay)} or the default applies ({s.options.find((x) => x.id === s.defaultOption)?.label}).</span>
             </div>
             <div className="col" style={{ gap: 6, minWidth: 220 }}>
@@ -146,7 +162,7 @@ function Situations({ o }: { o: Organization }) {
                   <span>
                     <strong>{opt.label}</strong>
                     <br />
-                    <span className="dim tiny">{opt.detail}</span>
+                    <span className="dim tiny">{optionDetail(st, s, opt)}</span>
                   </span>
                 </button>
               ))}
@@ -168,7 +184,7 @@ function OperationsPanel({ o }: { o: Organization }) {
   const def = OPS[kind];
   const busy = busyMembers(o);
   const free = o.members.filter((m) => m.rank !== 'boss');
-  const plan: OpPlan = { kind, crew, district: def.target && def.target !== 'rival-company' ? district : null, targetOrgId: kind === 'turf' ? targetOrg : null, targetRivalId: kind === 'sabotage' ? targetRival : null };
+  const plan: OpPlan = { kind, crew, district: def.target && def.target !== 'rival-company' ? district : null, targetOrgId: kind === 'turf' || kind === 'abduct' ? targetOrg : null, targetRivalId: kind === 'sabotage' ? targetRival : null };
   const q = quoteOperation(st, o, plan);
   const npcs = Object.values(st.organizations).filter((x) => x.controlledBy === 'npc');
   const districts = def.target === 'own-district' ? DISTRICT_ORDER.filter((d) => shareOf(st, o.id, d) > 0) : def.target === 'org-district' && targetOrg ? DISTRICT_ORDER.filter((d) => shareOf(st, targetOrg, d) > 0) : DISTRICT_ORDER;
@@ -188,14 +204,14 @@ function OperationsPanel({ o }: { o: Organization }) {
             </button>
           ))}
         </div>
-        {kind === 'turf' && (
+        {(kind === 'turf' || kind === 'abduct') && (
           <div className="field">
             <label>Rival organization</label>
             <select className="select" value={targetOrg ?? ''} onChange={(e) => setTargetOrg(e.target.value || null)} data-testid="op-target-org">
               <option value="">Choose…</option>
               {npcs.map((n) => (
                 <option key={n.id} value={n.id}>
-                  {n.name} (influence {Math.round(n.influence)}){o.pacts[n.id] ? ` · ${o.pacts[n.id]}` : ''}
+                  {n.name} (influence {Math.round(n.influence)}){kind === 'abduct' ? ` · ${n.members.filter((m) => m.rank !== 'associate').length} senior` : ''}{o.pacts[n.id] ? ` · ${o.pacts[n.id]}` : ''}
                 </option>
               ))}
             </select>

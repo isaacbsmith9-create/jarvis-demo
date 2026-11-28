@@ -6,7 +6,7 @@ import { buyStake, sellStake } from '../src/simulation/competitors/investments';
 import { hasManager } from '../src/simulation/employees/employees';
 import { fireExecutive, hireExecutive } from '../src/simulation/executives/executives';
 import { LEDGER_WINDOW, ledgerConfig } from '../src/simulation/finance/ledger';
-import { foundOrganization, launchOperation, playerOrganization, proposeAlliance, proposeTruce, quoteOperation, resolveSituation, sendGift, shareOf } from '../src/simulation/organizations/organizations';
+import { foundOrganization, launchOperation, simulateOrganizationsWeekly, playerOrganization, proposeAlliance, proposeTruce, quoteOperation, resolveSituation, sendGift, shareOf } from '../src/simulation/organizations/organizations';
 import { advanceDays } from '../src/simulation/engine';
 import { balanceSheet, netWorth } from '../src/simulation/finance/valuation';
 import { buyProperty, rentOut, sellProperty } from '../src/simulation/properties/propertyActions';
@@ -335,5 +335,83 @@ describe('Alpha 0.3 underground', () => {
     expect(seen).toBeGreaterThan(0);
     for (const sit of [...o.situations]) expect(resolveSituation(s, sit.id, sit.options[1].id).ok).toBe(true);
     expect(o.situations).toHaveLength(0);
+  });
+});
+
+describe('Alpha 0.4 kidnapping scenes', () => {
+  /** Force the next operation to land on a given outcome by fixing its odds. */
+  function runAbduct(seed: string, chanceOverride: number) {
+    const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed });
+    const o = playerOrganization(s)!;
+    const crew = o.members.filter((m) => m.rank !== 'boss').slice(0, 3).map((m) => m.id);
+    const q = quoteOperation(s, o, { kind: 'abduct', crew, targetOrgId: 'tidebreakers' });
+    expect(q.errors).toEqual([]);
+    expect(launchOperation(s, { kind: 'abduct', crew, targetOrgId: 'tidebreakers' }).ok).toBe(true);
+    o.operations[0].chance = chanceOverride;
+    advanceDays(s, 6);
+    return { s, o };
+  }
+
+  it('a successful grab creates a hostage scene; ransom pays through the ledger and returns them', () => {
+    ledgerConfig.window = 1e9;
+    try {
+      const { s, o } = runAbduct('kid1', 1);
+      const sit = o.situations.find((x) => x.kind === 'hostage_held')!;
+      expect(sit).toBeTruthy();
+      expect(sit.scene!.length).toBeGreaterThan(2);
+      expect(sit.captive).toBeTruthy();
+      const t = s.organizations.tidebreakers;
+      expect(t.members.some((m) => m.id === sit.captive!.id)).toBe(false);
+      expect(o.relations.tidebreakers).toBeLessThanOrEqual(-30);
+      const before = s.balances[`org:${o.id}`] ?? 0;
+      expect(resolveSituation(s, sit.id, 'ransom').ok).toBe(true);
+      expect((s.balances[`org:${o.id}`] ?? 0) - before).toBe(sit.amount);
+      expect(t.members.some((m) => m.id === sit.captive!.id)).toBe(true);
+      expect(Object.values(s.balances).reduce((a, b) => a + b, 0)).toBe(
+        s.ledger.entries.reduce((n, x) => n + (x.from === 'world' ? x.amount : 0) - (x.to === 'world' ? x.amount : 0), 0),
+      );
+    } finally {
+      ledgerConfig.window = LEDGER_WINDOW;
+    }
+  });
+
+  it('trading a hostage for turf moves district share; you cannot hold two from the same org', () => {
+    const { s, o } = runAbduct('kid2', 1);
+    const sit = o.situations.find((x) => x.kind === 'hostage_held')!;
+    const crew = o.members.filter((m) => m.rank !== 'boss').slice(3, 5).map((m) => m.id);
+    expect(quoteOperation(s, o, { kind: 'abduct', crew, targetOrgId: 'tidebreakers' }).errors.join(' ')).toMatch(/already holding/);
+    const d = sit.district!;
+    const mine = shareOf(s, o.id, d);
+    expect(resolveSituation(s, sit.id, 'turf').ok).toBe(true);
+    expect(shareOf(s, o.id, d)).toBeGreaterThan(mine);
+  });
+
+  it('a rival at war can take one of your members, and paying brings them home', () => {
+    const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed: 'kid3' });
+    const o = playerOrganization(s)!;
+    o.relations.tidebreakers = -90;
+    s.organizations.tidebreakers.relations[o.id] = -90;
+    let sit;
+    for (let i = 0; i < 80 && !sit; i++) {
+      simulateOrganizationsWeekly(s);
+      o.relations.tidebreakers = -90;
+      sit = o.situations.find((x) => x.kind === 'member_taken');
+    }
+    expect(sit).toBeTruthy();
+    const count = o.members.length;
+    expect(o.members.some((m) => m.id === sit!.captive!.id)).toBe(false);
+    s.balances[`org:${o.id}`] = (s.balances[`org:${o.id}`] ?? 0) + sit!.amount!;
+    expect(resolveSituation(s, sit!.id, 'pay').ok).toBe(true);
+    expect(o.members.length).toBe(count + 1);
+  });
+
+  it('an unanswered hostage is released by default when time runs out', () => {
+    const { s, o } = runAbduct('kid4', 1);
+    const sit = o.situations.find((x) => x.kind === 'hostage_held')!;
+    const rel = o.relations.tidebreakers;
+    advanceDays(s, 21);
+    expect(o.situations.some((x) => x.id === sit.id)).toBe(false);
+    expect(s.organizations.tidebreakers.members.some((m) => m.id === sit.captive!.id)).toBe(true);
+    expect(o.relations.tidebreakers).toBeGreaterThan(rel);
   });
 });

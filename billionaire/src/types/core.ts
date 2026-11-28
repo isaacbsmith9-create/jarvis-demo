@@ -362,7 +362,7 @@ export interface Organization {
   lastCollect: Partial<Record<DistrictId, Day>>;
 }
 
-export type OpKind = 'expand' | 'collect' | 'recruit' | 'legal' | 'turf' | 'sabotage' | 'clean';
+export type OpKind = 'expand' | 'collect' | 'recruit' | 'legal' | 'turf' | 'sabotage' | 'clean' | 'abduct';
 
 export interface Operation {
   id: string;
@@ -385,7 +385,7 @@ export interface SituationOption {
 
 export interface Situation {
   id: string;
-  kind: 'demand_cut' | 'investigation_target' | 'rival_offer' | 'opportunity' | 'defector';
+  kind: 'demand_cut' | 'investigation_target' | 'rival_offer' | 'opportunity' | 'defector' | 'hostage_held' | 'member_taken';
   title: string;
   body: string;
   options: SituationOption[];
@@ -395,6 +395,12 @@ export interface Situation {
   memberId?: string;
   orgId?: string;
   amount?: Money;
+  /** The person being held (a rival's member you took, or your member they took). */
+  captive?: OrgMember;
+  district?: DistrictId;
+  /** Cinematic lines shown once when the situation first appears. */
+  scene?: string[];
+  seen?: boolean;
 }
 
 export interface OperationReport {

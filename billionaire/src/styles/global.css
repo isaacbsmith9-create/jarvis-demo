@@ -574,3 +574,24 @@ button:focus-visible, .input:focus-visible, .select:focus-visible { outline: 2px
 .rel-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 [data-layout='phone'] .op-kinds { grid-template-columns: 1fr 1fr; }
 [data-layout='phone'] .toasts .toast:not(:nth-last-child(-n+2)) { display: none; }
+
+/* ---------------- Story scenes ---------------- */
+.scene-bg { position: fixed; inset: 0; z-index: 60; background: radial-gradient(ellipse at 50% 40%, #16161b 0%, #050506 75%); display: flex; flex-direction: column; animation: scene-in .5s ease; }
+.scene-bar { height: 9vh; min-height: 36px; background: #000; flex: none; }
+.scene-stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; max-width: 720px; width: 100%; margin: 0 auto; padding: 24px 20px; cursor: default; }
+.scene-eyebrow { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold, #d8b260); opacity: .85; }
+.scene-title { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(26px, 4.4vw, 40px); margin: 8px 0 22px; color: #f3efe6; }
+.scene-lines { display: flex; flex-direction: column; gap: 14px; }
+.scene-line { margin: 0; font-size: clamp(15px, 2.1vw, 18px); line-height: 1.6; color: #d9d4c8; animation: scene-line .9s ease both; }
+.scene-line:last-child { color: #fff; }
+.scene-hint { margin-top: 26px; font-size: 12px; color: #77736b; letter-spacing: .08em; }
+.scene-options { margin-top: 28px; display: flex; flex-direction: column; gap: 8px; animation: scene-line .7s ease both; }
+.scene-opt { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 11px 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(216,178,96,.28); border-radius: 6px; color: #f3efe6; cursor: pointer; font: inherit; transition: background .15s, border-color .15s; }
+.scene-opt:hover { background: rgba(216,178,96,.1); border-color: rgba(216,178,96,.7); }
+.scene-opt strong { font-weight: 600; font-size: 14px; }
+.scene-opt span { font-size: 12px; color: #a49f94; }
+.scene-options .btn { align-self: flex-start; margin-top: 4px; }
+@keyframes scene-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scene-line { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .scene-bg, .scene-line, .scene-options { animation: none; } }
+[data-layout='phone'] .scene-bar { height: 6vh; }

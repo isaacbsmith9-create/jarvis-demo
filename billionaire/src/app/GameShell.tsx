@@ -4,6 +4,7 @@ import { CompaniesView } from '../features/companies/CompaniesView';
 import { FoundCompanyModal } from '../features/companies/FoundCompany';
 import { InteriorModal } from '../features/companies/InteriorModal';
 import { BranchModal } from '../features/companies/Locations';
+import { SceneModal } from '../features/organizations/SceneModal';
 import { CityView } from '../features/city/CityView';
 import { DashboardView } from '../features/dashboard/DashboardView';
 import { StaffView } from '../features/employees/StaffView';
@@ -251,6 +252,7 @@ export function GameShell() {
       {s.modal?.kind === 'interior' && <InteriorModal />}
       {s.modal?.kind === 'confirm' && <ConfirmModal />}
       {s.modal?.kind === 'branch' && <BranchModal />}
+      {s.modal?.kind === 'scene' && <SceneModal key={s.modal.situationId} />}
     </div>
   );
 }
