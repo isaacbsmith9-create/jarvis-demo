@@ -322,3 +322,11 @@ Hub → Season tab (`#season`). Schedule = calendar events of type game, "sittin
 jv|var|scrim, `us`/`them`, `potAst`, `review {worked, fix, effort, at}`. Scouting notes: doc `hub-scout {teams:{key:{name,
 players, sets, notes, at}}}` (key = first word of opponent). Hub Today card `sn-today` (layout key `game`): game today/tomorrow
 with scouting + last review's fix; after a game, log prompt (prefilled) → 3-question review. Brief line "🏀 vs X time · focus".
+
+### Hub Calendar (src/hubcal.js)
+Hub → Calendar (`#calendar`): month / week (Mon–Sun, all 7 days on a phone) / day. Shows aos-plan events (with repeats),
+Gameplan blocks (one-day + gp-core.repeats, sleep hidden) and deadlines (ccRadar, all-day 📌). Tap empty time → add
+(event types → aos-plan with optional weekly repeat days; "Homework / focus block" → gp-d-<date>.blocks src 'Calendar');
+tap an item → edit / delete / (repeating) skip this day or delete all. Press-and-hold (touch) or drag (mouse) moves a
+one-off event or block, 15-min snap, across days. `openSheet` now drops listeners a form added to the shared dialog
+before mounting the next form (fixes double-firing after reopening a sheet).

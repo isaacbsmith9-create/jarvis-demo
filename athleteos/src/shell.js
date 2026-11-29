@@ -54,7 +54,11 @@ function openSheet(title, html, mount) {
   const d = $('#sheet');
   d.innerHTML = `<div class="sheet-in"><div class="sheet-head"><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>${html}</div>`;
   if (!d.open) d.showModal();
-  mount?.(d);
+  // Listeners a form adds to the shared dialog belong to that form: drop the previous form's before mounting the next.
+  for (const [t, f, o] of d.__ls || []) d.removeEventListener(t, f, o);
+  d.__ls = [];
+  if (!d.__wrapped) { const add = d.addEventListener; d.addEventListener = function (t, f, o) { if (d.__rec) d.__ls.push([t, f, o]); return add.call(this, t, f, o); }; d.__wrapped = true; }
+  d.__rec = true; try { mount?.(d); } finally { d.__rec = false; }
   return d;
 }
 // The artifact viewer blocks confirm(), so confirmations happen in a sheet.
