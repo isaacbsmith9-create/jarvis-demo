@@ -86,6 +86,7 @@ Design rules the code follows:
 - Rivals in open conflict can take one of **your** members. Choose to pay, give up turf, send a rescue crew (live odds from your best free members), or refuse.
 - A failed grab can backfire: the rival may take one of your crew instead.
 - Hold a captive longer and **question them** in up to 3 rounds (2 days apart): each round plays a new scene and may give up turf, a cash stash, or a police source (case −12–20%). Each round raises heat, sours relations, lowers their loyalty (easier to turn) and risks their people finding the place. Questioning is shown as tense dialogue, never violence.
+- More capture scenes: **Grab a business rival** (force a free stake of up to 20%, make them back off your markets, or ransom), **Grab the rival boss** (influence 60+; take over their turf and people, make them your ally, exile them, or ransom), a **prisoner swap** when both sides hold someone (bring hidden backup to beat a double-cross), and rivals at war can **take your executive** (pay from personal cash, rescue, go to the police, or refuse).
 - Scenes pause the game, reveal line by line (tap to skip) and can be replayed from Network → Decisions. Text only: no sound, no paid art.
 
 ## Alpha 0.3 additions: the underground (abstract and fictional)

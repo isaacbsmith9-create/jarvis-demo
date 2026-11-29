@@ -190,7 +190,7 @@ function PlayerOrg({ o }: { o: Organization }) {
 
 /** Option text, with live rescue odds filled in. */
 export function optionDetail(st: GameState, s: Situation, opt: SituationOption): string {
-  if (s.kind === 'member_taken' && opt.id === 'rescue') {
+  if ((s.kind === 'member_taken' || s.kind === 'exec_taken') && opt.id === 'rescue') {
     const p = rescueChance(st, s);
     return p === null ? 'Needs 2 members who are not on another operation. You don\'t have them free right now.' : `About ${Math.round(p * 100)}% chance with your best free people. Success: relations −15, heat +6. Failure: they're gone, and someone may be arrested.`;
   }
@@ -249,7 +249,7 @@ function OperationsPanel({ o }: { o: Organization }) {
   const def = OPS[kind];
   const busy = busyMembers(o);
   const free = o.members.filter((m) => m.rank !== 'boss');
-  const plan: OpPlan = { kind, crew, district: def.target && def.target !== 'rival-company' ? district : null, targetOrgId: kind === 'turf' || kind === 'abduct' ? targetOrg : null, targetRivalId: kind === 'sabotage' ? targetRival : null };
+  const plan: OpPlan = { kind, crew, district: def.target && def.target !== 'rival-company' ? district : null, targetOrgId: kind === 'turf' || kind === 'abduct' || kind === 'abduct_boss' ? targetOrg : null, targetRivalId: kind === 'sabotage' || kind === 'abduct_ceo' ? targetRival : null };
   const q = quoteOperation(st, o, plan);
   const npcs = Object.values(st.organizations).filter((x) => x.controlledBy === 'npc');
   const districts = def.target === 'own-district' ? DISTRICT_ORDER.filter((d) => shareOf(st, o.id, d) > 0) : def.target === 'org-district' && targetOrg ? DISTRICT_ORDER.filter((d) => shareOf(st, targetOrg, d) > 0) : DISTRICT_ORDER;
@@ -269,7 +269,7 @@ function OperationsPanel({ o }: { o: Organization }) {
             </button>
           ))}
         </div>
-        {(kind === 'turf' || kind === 'abduct') && (
+        {(kind === 'turf' || kind === 'abduct' || kind === 'abduct_boss') && (
           <div className="field">
             <label>Rival organization</label>
             <select className="select" value={targetOrg ?? ''} onChange={(e) => setTargetOrg(e.target.value || null)} data-testid="op-target-org">
@@ -282,7 +282,7 @@ function OperationsPanel({ o }: { o: Organization }) {
             </select>
           </div>
         )}
-        {kind === 'sabotage' && (
+        {(kind === 'sabotage' || kind === 'abduct_ceo') && (
           <div className="field">
             <label>Competitor</label>
             <select className="select" value={targetRival ?? ''} onChange={(e) => setTargetRival(e.target.value || null)} data-testid="op-target-rival">
@@ -292,6 +292,7 @@ function OperationsPanel({ o }: { o: Organization }) {
                 .map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
+                    {kind === 'abduct_ceo' ? ` · CEO ${r.ceo}` : ''}
                   </option>
                 ))}
             </select>

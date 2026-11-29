@@ -362,7 +362,7 @@ export interface Organization {
   lastCollect: Partial<Record<DistrictId, Day>>;
 }
 
-export type OpKind = 'expand' | 'collect' | 'recruit' | 'legal' | 'turf' | 'sabotage' | 'clean' | 'abduct';
+export type OpKind = 'expand' | 'collect' | 'recruit' | 'legal' | 'turf' | 'sabotage' | 'clean' | 'abduct' | 'abduct_ceo' | 'abduct_boss';
 
 export interface Operation {
   id: string;
@@ -377,6 +377,8 @@ export interface Operation {
   endDay: Day;
 }
 
+export type SceneArt = 'warehouse' | 'room' | 'ceo' | 'boss' | 'swap' | 'garage';
+
 export interface SituationOption {
   id: string;
   label: string;
@@ -385,7 +387,7 @@ export interface SituationOption {
 
 export interface Situation {
   id: string;
-  kind: 'demand_cut' | 'investigation_target' | 'rival_offer' | 'opportunity' | 'defector' | 'hostage_held' | 'member_taken';
+  kind: 'demand_cut' | 'investigation_target' | 'rival_offer' | 'opportunity' | 'defector' | 'hostage_held' | 'member_taken' | 'ceo_held' | 'boss_held' | 'swap_offer' | 'exec_taken';
   title: string;
   body: string;
   options: SituationOption[];
@@ -405,7 +407,14 @@ export interface Situation {
   rounds?: number;
   nextRoundDay?: Day;
   /** Which picture the scene uses. */
-  art?: 'warehouse' | 'room';
+  art?: SceneArt;
+  /** Business rival involved (CEO capture). */
+  rivalId?: string;
+  /** Your executive being held (exec_taken). */
+  captiveExec?: Executive;
+  /** For a swap: the two situations being traded. */
+  heldSituationId?: string;
+  takenSituationId?: string;
 }
 
 export interface OperationReport {

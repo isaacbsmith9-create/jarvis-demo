@@ -10,8 +10,9 @@
  */
 import { DISTRICTS, DISTRICT_ORDER } from '../../data/cities/miami';
 import { FIRST_NAMES, LAST_NAMES } from '../../data/employees/names';
-import type { DistrictId, GameState, OpKind, Operation, Organization, OrgMember, Situation } from '../../types/core';
-import { clamp, dollars, money } from '../../utils/format';
+import type { DistrictId, Executive, GameState, OpKind, Operation, Organization, OrgMember, Rival, Situation } from '../../types/core';
+import { rivalValuation } from '../competitors/investments';
+import { clamp, dollars, money, pct } from '../../utils/format';
 import { chance, gaussian, nextRandom, pick, randInt, randRange } from '../../utils/rng';
 import { playerCompanies } from '../companies/companies';
 import { companyDistricts } from '../companies/units';
@@ -60,10 +61,12 @@ export const OPS: Record<OpKind, OpDef> = {
   turf: { kind: 'turf', name: 'Move against a rival', description: "Push a rival organization out of part of a district you both hold. Starts open conflict with them.", target: 'org-district', crewMin: 2, crewMax: 4, days: 6, difficulty: 0.15 },
   sabotage: { kind: 'sabotage', name: 'Disrupt a competitor', description: 'Cause problems for a legitimate rival company. If it traces back to you, your public reputation suffers.', target: 'rival-company', crewMin: 1, crewMax: 2, days: 4, difficulty: 0.15 },
   abduct: { kind: 'abduct', name: 'Grab a rival lieutenant', description: "Take one of a rival organization's senior people and hold them as leverage: ransom, turf, or a new recruit. Starts open conflict.", target: 'org', crewMin: 2, crewMax: 4, days: 5, difficulty: 0.2 },
+  abduct_ceo: { kind: 'abduct_ceo', name: 'Grab a business rival', description: "Take the CEO of a legitimate competitor. Force a stake, make them back off your markets, or ransom them. High heat: rich people going missing makes the news.", target: 'rival-company', crewMin: 2, crewMax: 3, days: 5, difficulty: 0.2 },
+  abduct_boss: { kind: 'abduct_boss', name: 'Grab the rival boss', description: 'The hardest job in Miami. Needs influence 60+ and your best people. Success can end a rival organization.', target: 'org', crewMin: 3, crewMax: 5, days: 8, difficulty: 0.35 },
   clean: { kind: 'clean', name: 'Move funds through a front', description: 'Bring treasury money to your personal cash through your legitimate businesses, with far less heat than a direct transfer.', target: null, crewMin: 1, crewMax: 1, days: 7, difficulty: 0 },
 };
 
-export const OP_ORDER: OpKind[] = ['expand', 'collect', 'recruit', 'turf', 'abduct', 'sabotage', 'clean', 'legal'];
+export const OP_ORDER: OpKind[] = ['expand', 'collect', 'recruit', 'turf', 'abduct', 'abduct_ceo', 'abduct_boss', 'sabotage', 'clean', 'legal'];
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -213,6 +216,10 @@ export function opCost(state: GameState, o: Organization, plan: OpPlan): number 
       return dollars(2000);
     case 'abduct':
       return dollars(11000);
+    case 'abduct_ceo':
+      return dollars(14000);
+    case 'abduct_boss':
+      return dollars(40000);
   }
 }
 
@@ -274,6 +281,26 @@ export function quoteOperation(state: GameState, o: Organization, plan: OpPlan):
       if (o.situations.some((x) => x.kind === 'hostage_held' && x.orgId === t.id)) errors.push(`You are already holding someone from ${t.name}.`);
       difficulty += t.influence / 250;
       preview = `On success you hold one of ${t.name}'s senior people and choose what to do with them. ${t.name} will treat it as war.`;
+    }
+  }
+  if (plan.kind === 'abduct_ceo') {
+    const r = plan.targetRivalId ? state.rivals[plan.targetRivalId] : null;
+    if (!r || r.status !== 'active') errors.push('Choose an active competitor.');
+    else {
+      if (o.situations.some((x) => x.kind === 'ceo_held')) errors.push('You are already holding a CEO. One at a time.');
+      difficulty += r.reputation / 400;
+      preview = `On success you hold ${r.ceo}, CEO of ${r.name}. Heat +10 and it makes the news.`;
+    }
+  }
+  if (plan.kind === 'abduct_boss') {
+    const t = plan.targetOrgId ? state.organizations[plan.targetOrgId] : null;
+    if (o.influence < 60) errors.push(`You need influence 60+ (you have ${Math.round(o.influence)}).`);
+    if (!t) errors.push('Choose a rival organization.');
+    else {
+      if (o.pacts[t.id] === 'alliance') errors.push(`${t.name} is your ally.`);
+      if (o.situations.some((x) => x.kind === 'boss_held')) errors.push('You are already holding a boss.');
+      difficulty += t.influence / 200;
+      preview = `On success you hold ${bossName(t)}. You can take over their turf, make them work for you, or exile them.`;
     }
   }
   if (plan.kind === 'sabotage') {
@@ -466,6 +493,53 @@ function resolveOperation(state: GameState, o: Organization, op: Operation): voi
       }
       break;
     }
+    case 'abduct_ceo': {
+      const r = op.targetRivalId ? state.rivals[op.targetRivalId] : null;
+      if (!r) break;
+      if (outcome === 'success') {
+        heat(10);
+        createCeoScene(state, o, r, crew[0]?.name ?? 'Your crew');
+        addNews(state, 'competitor', 'negative', `${r.ceo} missing`, `The CEO of ${r.name} has not been seen since last night. Police are asking questions.`, { rivalId: r.id });
+        summary = `Your crew took ${r.ceo}, CEO of ${r.name}.`;
+      } else {
+        heat(outcome === 'partial' ? 6 : 12);
+        if (outcome === 'failure') {
+          state.player.reputation = clamp(state.player.reputation - 4, 0, 100);
+          const gone = chance(state, 0.35) ? loseMember(state, o, op.crew, 'was arrested near the scene') : null;
+          summary = `Private security was ready. Rumors connect you to it. Reputation −4.${gone ? ` ${gone}` : ''}`;
+        } else summary = `${r.ceo} changed plans at the last minute. Nobody was taken.`;
+      }
+      break;
+    }
+    case 'abduct_boss': {
+      const t = op.targetOrgId ? state.organizations[op.targetOrgId] : null;
+      if (!t) break;
+      changeRelation(state, o, t.id, -50);
+      delete o.pacts[t.id];
+      if (outcome === 'success') {
+        heat(15);
+        createBossScene(state, o, t, crew[0]?.name ?? 'Your crew');
+        summary = `You have ${bossName(t)}. ${t.name} is in chaos.`;
+      } else if (outcome === 'partial') {
+        heat(10);
+        t.influence = clamp(t.influence - 5, 0, 100);
+        summary = `${bossName(t)} got away, but ${t.name} looks weaker for it.`;
+      } else {
+        heat(14);
+        loyalty(-8);
+        const victim = crew.filter((m) => m.rank !== 'boss');
+        if (victim.length && chance(state, 0.5)) {
+          const m = pick(state, victim);
+          o.members = o.members.filter((x) => x.id !== m.id);
+          createMemberTakenScene(state, o, t, m, true);
+          summary = `${t.name} saw it coming and grabbed ${m.name}.`;
+        } else {
+          const gone = loseMember(state, o, op.crew, 'was arrested in the aftermath');
+          summary = `It fell apart badly.${gone ? ` ${gone}` : ''}`;
+        }
+      }
+      break;
+    }
     case 'clean': {
       const cap = Math.min(frontCapacity(state), Math.max(0, balance(state, acct)));
       const amount = Math.round(outcome === 'success' ? cap : outcome === 'partial' ? cap * 0.6 : cap * 0.3);
@@ -488,6 +562,7 @@ export function refreshCaptives(state: GameState): void {
     s.rounds = s.rounds ?? 0;
     s.options = hostageOptions(state, s);
   }
+  maybeOfferSwap(state, o);
 }
 
 /** Daily: finish operations that are due. */
@@ -885,6 +960,177 @@ function createMemberTakenScene(state: GameState, o: Organization, t: Organizati
   });
 }
 
+/* ---------------- More capture scenes (CEO, boss, swap, executive) ---------------- */
+
+function bossName(t: Organization): string {
+  return t.leader && t.leader !== 'Unknown' ? t.leader : `the head of ${t.name}`;
+}
+
+function pseudoCaptive(id: string, name: string, rank: OrgMember['rank'] = 'boss'): OrgMember {
+  return { id, name, rank, loyalty: 70, skill: 60, weeklyCut: 0 };
+}
+
+const MAX_STAKE_HELD = 0.49;
+
+function createCeoScene(state: GameState, o: Organization, r: Rival, crewLead: string): void {
+  const ransom = dollars(Math.max(60000, Math.min(600000, Math.round(rivalValuation(state, r) * 0.04 / 100 / 1000) * 1000)));
+  const stake = Math.max(0, Math.min(0.2, MAX_STAKE_HELD - r.playerStake));
+  newSituation(state, o, {
+    kind: 'ceo_held',
+    title: `You are holding ${r.ceo}`,
+    body: `${r.ceo}, CEO of ${r.name}, is tied to the chair in their own office after hours. The longer this lasts, the more police attention it draws.`,
+    options: [
+      ...(stake > 0.01 ? [{ id: 'stake', label: `Make them sign over ${pct(stake)} of ${r.name}`, detail: `You own the stake for nothing and collect its dividends. Heat +6.` }] : []),
+      { id: 'backoff', label: 'Make them back off your markets', detail: `${r.name} cuts prices no more, shrinks 12% and loses momentum.` },
+      { id: 'ransom', label: `Ransom: ${money(ransom)}`, detail: 'The family pays. Money goes to your treasury. Heat +4.' },
+      { id: 'release', label: 'Let them go', detail: 'Heat −4. They never saw your face. Probably.' },
+    ],
+    defaultOption: 'release',
+    rivalId: r.id,
+    amount: ransom,
+    captive: pseudoCaptive(`ceo-${r.id}`, r.ceo),
+    art: 'ceo',
+    scene: [
+      '11:40 PM. Brickell. The last cleaner leaves the 40th floor.',
+      `${crewLead} waits until the elevator doors close.`,
+      `${r.ceo} looks up from the desk. Then the lights go off.`,
+      'When they come back on, the CEO is tied to the expensive leather chair, staring at the city.',
+      `"Do you know who I am?" Your crew does. That's the point.`,
+      'Everything they own is on the table now.',
+    ],
+  });
+  const s = o.situations[o.situations.length - 1];
+  s.expiresDay = state.day + 10;
+}
+
+function createBossScene(state: GameState, o: Organization, t: Organization, crewLead: string): void {
+  const ransom = dollars(Math.round(t.influence * 4) * 1000);
+  newSituation(state, o, {
+    kind: 'boss_held',
+    title: `You are holding ${bossName(t)}`,
+    body: `The leader of ${t.name} sits at the head of a long table in a closed restaurant, hands tied, surrounded by your people. ${t.name} is leaderless and scared.`,
+    options: [
+      { id: 'takeover', label: `Take over ${t.name.endsWith('s') ? `${t.name}'` : `${t.name}'s`} turf`, detail: 'You take 60% of every district they hold, half their people join you, they lose most of their influence. Heat +15, case +15.' },
+      { id: 'puppet', label: 'Make them work for you', detail: `${t.name} becomes your ally and pays ${money(ransom / 2)} now as tribute. Relations jump to +40.` },
+      { id: 'exile', label: 'Exile them from Miami', detail: `${t.name} gets a new leader, loses influence and a third of its turf goes back up for grabs.` },
+      { id: 'ransom', label: `Ransom: ${money(ransom)}`, detail: `${t.name} pays to get their boss back. They will never forget it.` },
+    ],
+    defaultOption: 'exile',
+    orgId: t.id,
+    amount: ransom,
+    captive: pseudoCaptive(`boss-${t.id}`, bossName(t)),
+    art: 'boss',
+    scene: [
+      'Little Havana, 3 AM. The restaurant closed hours ago.',
+      `${crewLead} pulls out the chair at the head of the long table.`,
+      `${bossName(t)} sits down slowly. Wrists tied. Not a hair out of place.`,
+      'Your people fill the room. Nobody speaks.',
+      `"You know what happens if you do this," the boss says. "Whatever you choose, choose it carefully."`,
+      `For one night, you decide the future of ${t.name}.`,
+    ],
+  });
+  const s = o.situations[o.situations.length - 1];
+  s.expiresDay = state.day + 10;
+}
+
+function createExecTakenScene(state: GameState, o: Organization, t: Organization, e: Executive): void {
+  const ransom = dollars(Math.round(e.salary / 100 / 2 / 1000) * 1000);
+  newSituation(state, o, {
+    kind: 'exec_taken',
+    title: `${t.name} took your ${e.role.toUpperCase()}`,
+    body: `${e.name}, your ${e.role.toUpperCase()}, was taken from a parking garage after work. Their work for your companies has stopped. ${t.name} wants ${money(ransom)} from you personally.`,
+    options: [
+      { id: 'pay', label: `Pay ${money(ransom)} from your own cash`, detail: `${e.name} comes back, shaken but loyal (+15).` },
+      { id: 'rescue', label: 'Send your crew', detail: 'Uses your organization. Odds depend on your best free members.' },
+      { id: 'police', label: 'Go to the police', detail: `70% chance they find ${e.name}. Heat −10, but the case against you +12 and ${t.name} is furious.` },
+      { id: 'refuse', label: 'Refuse', detail: `${e.name} quits and leaves Miami. Reputation −3.` },
+    ],
+    defaultOption: 'refuse',
+    orgId: t.id,
+    amount: ransom,
+    captiveExec: { ...e },
+    art: 'garage',
+    scene: [
+      '7:52 PM. Level 3 of the garage under your office tower.',
+      `${e.name} drops the briefcase reaching for the car keys.`,
+      'A van door slides open behind them. Ten seconds. No witnesses.',
+      `At 9 PM your phone rings. ${t.name}: "Your ${e.role.toUpperCase()} works for us tonight."`,
+      `"${money(ransom)}. Your money, not the organization's."`,
+    ],
+  });
+}
+
+/** If you hold one of theirs and they hold one of yours, they offer a trade. */
+function maybeOfferSwap(state: GameState, o: Organization): void {
+  for (const held of o.situations.filter((x) => x.kind === 'hostage_held' && x.orgId)) {
+    const taken = o.situations.find((x) => x.kind === 'member_taken' && x.orgId === held.orgId);
+    if (!taken || o.situations.some((x) => x.kind === 'swap_offer' && x.orgId === held.orgId)) continue;
+    const t = state.organizations[held.orgId!];
+    if (!t) continue;
+    newSituation(state, o, {
+      kind: 'swap_offer',
+      title: `${t.name} offers a trade`,
+      body: `${held.captive?.name} for ${taken.captive?.name}. Midnight, an empty road out past the Everglades levee. Bring only who you need.`,
+      options: [
+        { id: 'swap', label: 'Make the trade', detail: `Both go home. If ${t.name} tries a double-cross, you could lose ${taken.captive?.name} for good.` },
+        { id: 'swap_ready', label: `Trade, with backup hidden nearby (${money(dollars(8000))})`, detail: 'If they double-cross, you win and keep both. If they play fair and spot your backup, relations −10.' },
+        { id: 'refuse', label: 'Refuse', detail: 'Nothing changes. Relations −5.' },
+      ],
+      defaultOption: 'refuse',
+      orgId: t.id,
+      amount: dollars(8000),
+      heldSituationId: held.id,
+      takenSituationId: taken.id,
+      art: 'swap',
+      scene: [
+        'Midnight. An empty road where Miami runs out and the Everglades begin.',
+        'Two black SUVs, headlights on, forty feet apart. Fog rolling off the swamp.',
+        `On your side, ${held.captive?.name}, hooded. On theirs, ${taken.captive?.name}.`,
+        'Both crews walk their captive toward the middle. Slowly.',
+        'Everybody is watching everybody else\'s hands.',
+      ],
+    });
+  }
+}
+
+function resolveSwap(state: GameState, o: Organization, s: Situation, optionId: string): string {
+  const held = o.situations.find((x) => x.id === s.heldSituationId);
+  const taken = o.situations.find((x) => x.id === s.takenSituationId);
+  const t = s.orgId ? state.organizations[s.orgId] : null;
+  if (!held || !taken || !t) return 'The trade is off: one of them is no longer being held.';
+  if (optionId === 'refuse') {
+    changeRelation(state, o, t.id, -5);
+    return 'You turned the trade down.';
+  }
+  const aggression = NPC_ORGS.find((d) => d.id === t.id)?.aggression ?? 0.3;
+  const doubleCross = chance(state, 0.15 + aggression * 0.35);
+  const backup = optionId === 'swap_ready';
+  if (backup) transfer(state, orgAccount(o.id), WORLD, s.amount ?? 0, 'org_upkeep', 'Backup crew for the swap');
+  const done = (x: Situation) => (o.situations = o.situations.filter((y) => y.id !== x.id));
+  const home = () => taken.captive && o.members.push({ ...taken.captive, loyalty: clamp(taken.captive.loyalty + 15, 0, 100) });
+  if (!doubleCross) {
+    home();
+    returnCaptive(state, held);
+    done(held);
+    done(taken);
+    changeRelation(state, o, t.id, backup ? -10 : 10);
+    return backup ? `Clean trade, but ${t.name} spotted your backup. ${taken.captive?.name} is home.` : `Clean trade. ${taken.captive?.name} is home.`;
+  }
+  if (backup) {
+    home();
+    done(taken);
+    changeRelation(state, o, t.id, -15);
+    o.influence = clamp(o.influence + 4, 0, 100);
+    addNews(state, 'underworld', 'positive', 'Double-cross fails', `${t.name} tried to cheat the trade. Your backup was ready.`);
+    return `${t.name} tried a double-cross. Your backup was ready: ${taken.captive?.name} is home and you still hold ${held.captive?.name}.`;
+  }
+  returnCaptive(state, held);
+  done(held);
+  changeRelation(state, o, t.id, -20);
+  addNews(state, 'underworld', 'negative', 'Double-crossed', `${t.name} took their person back and kept yours.`);
+  return `Double-cross. ${t.name} grabbed ${held.captive?.name} back and kept ${taken.captive?.name}.`;
+}
+
 /** Rescue odds for a member_taken situation right now (0..1), or null if not enough free members. */
 export function rescueChance(state: GameState, s: Situation): number | null {
   const o = playerOrganization(state);
@@ -1056,6 +1302,120 @@ export function resolveSituation(state: GameState, situationId: string, optionId
       }
       break;
     }
+    case 'ceo_held': {
+      const r = s.rivalId ? state.rivals[s.rivalId] : null;
+      if (!r) break;
+      if (optionId === 'stake') {
+        const stake = Math.max(0, Math.min(0.2, MAX_STAKE_HELD - r.playerStake));
+        r.playerStake = Math.round((r.playerStake + stake) * 1000) / 1000;
+        o.heat = clamp(o.heat + 6, 0, 100);
+        msg = `${r.ceo} signed. You now own ${pct(r.playerStake)} of ${r.name}.`;
+        addNews(state, 'finance', 'neutral', `${r.name} shares change hands`, `An unusual private transfer gives ${state.player.name} ${pct(r.playerStake)} of the company.`, { rivalId: r.id });
+      } else if (optionId === 'backoff') {
+        r.baseRevenue = Math.round(r.baseRevenue * 0.88);
+        r.momentum = clamp(r.momentum - 0.25, -0.35, 0.35);
+        r.priceCut = 0;
+        msg = `${r.ceo} agreed. ${r.name} is pulling back.`;
+      } else if (optionId === 'ransom') {
+        transfer(state, WORLD, acct, s.amount ?? 0, 'org_income', `Ransom for ${r.ceo}`);
+        o.heat = clamp(o.heat + 4, 0, 100);
+        msg = `The family paid ${money(s.amount ?? 0)}. ${r.ceo} is home.`;
+      } else {
+        o.heat = clamp(o.heat - 4, 0, 100);
+        msg = `You let ${r.ceo} go.`;
+      }
+      if (optionId !== 'release' && chance(state, 0.25)) {
+        state.player.reputation = clamp(state.player.reputation - 4, 0, 100);
+        msg += ' Whispers connect your name to it. Reputation −4.';
+      }
+      addNews(state, 'competitor', 'neutral', `${r.ceo} turns up safe`, 'The executive is back and refuses to talk about where they were.', { rivalId: r.id });
+      break;
+    }
+    case 'boss_held': {
+      const t = s.orgId ? state.organizations[s.orgId] : null;
+      if (!t) break;
+      const old = bossName(t);
+      if (optionId === 'takeover') {
+        let gained = 0;
+        for (const d of DISTRICT_ORDER) {
+          const share = shareOf(state, t.id, d);
+          if (share > 0) gained += moveShare(state, d, o.id, t.id, share * 0.6);
+        }
+        const joiners = t.members.filter((_, i) => i % 2 === 0);
+        t.members = t.members.filter((m) => !joiners.includes(m));
+        for (const m of joiners) o.members.push({ ...m, id: `pm-${m.id}-${state.counters.op}`, rank: m.rank === 'underboss' ? 'lieutenant' : 'associate', loyalty: randInt(state, 35, 55), weeklyCut: dollars(m.rank === 'associate' ? 500 : 1200) });
+        t.influence = clamp(t.influence - 35, 0, 100);
+        t.leader = `${pick(state, FIRST_NAMES)} ${pick(state, LAST_NAMES)}`;
+        o.heat = clamp(o.heat + 15, 0, 100);
+        o.investigation = clamp(o.investigation + 15, 0, 100);
+        o.influence = clamp(o.influence + 8, 0, 100);
+        refreshTerritoryList(state, o);
+        refreshTerritoryList(state, t);
+        msg = `${t.name} collapses. You took ${Math.round(gained)} turf points and ${joiners.length} of their people.`;
+        addNews(state, 'underworld', 'positive', `${t.name} broken`, `With ${old} gone, ${o.name} takes most of what they had.`);
+      } else if (optionId === 'puppet') {
+        const tribute = Math.round((s.amount ?? 0) / 2);
+        transfer(state, WORLD, acct, tribute, 'org_income', `Tribute from ${t.name}`);
+        changeRelation(state, o, t.id, 40 - relationOf(o, t.id));
+        o.pacts[t.id] = 'alliance';
+        msg = `${old} agreed. ${t.name} is now your ally and paid ${money(tribute)}.`;
+      } else if (optionId === 'ransom') {
+        transfer(state, WORLD, acct, s.amount ?? 0, 'org_income', `Ransom for ${old}`);
+        o.influence = clamp(o.influence + 5, 0, 100);
+        msg = `${t.name} paid ${money(s.amount ?? 0)} to get ${old} back.`;
+      } else {
+        for (const d of DISTRICT_ORDER) {
+          const share = shareOf(state, t.id, d);
+          if (share > 0) setShare(state, t.id, d, share * 0.67);
+        }
+        t.influence = clamp(t.influence - 20, 0, 100);
+        t.leader = `${pick(state, FIRST_NAMES)} ${pick(state, LAST_NAMES)}`;
+        changeRelation(state, o, t.id, 30);
+        refreshTerritoryList(state, t);
+        msg = `${old} left Miami for good. ${t.leader} now runs a weaker ${t.name}.`;
+        addNews(state, 'underworld', 'neutral', `${old} leaves Miami`, `${t.name} has new leadership and a third of its turf is up for grabs.`);
+      }
+      break;
+    }
+    case 'swap_offer':
+      msg = resolveSwap(state, o, s, optionId);
+      break;
+    case 'exec_taken': {
+      const e = s.captiveExec;
+      const t = s.orgId ? state.organizations[s.orgId] : null;
+      if (!e) break;
+      const home = (gain: number) => state.executives.push({ ...e, loyalty: clamp(e.loyalty + gain, 0, 100) });
+      if (optionId === 'pay') {
+        if (balance(state, PLAYER) < (s.amount ?? 0)) return fail(`You need ${money(s.amount ?? 0)} in personal cash.`);
+        transfer(state, PLAYER, WORLD, s.amount ?? 0, 'event', `Ransom paid for ${e.name}`);
+        home(15);
+        msg = `${e.name} is back at work.`;
+      } else if (optionId === 'rescue') {
+        const p = rescueChance(state, s);
+        if (p === null) return fail('You need at least 2 organization members who are not on another operation.');
+        if (t) changeRelation(state, o, t.id, -15);
+        if (chance(state, p)) {
+          home(20);
+          o.heat = clamp(o.heat + 6, 0, 100);
+          msg = `Your crew got ${e.name} out. They never ask how you managed it.`;
+        } else {
+          o.heat = clamp(o.heat + 10, 0, 100);
+          msg = `The rescue failed. ${e.name} was released days later and resigned.`;
+        }
+      } else if (optionId === 'police') {
+        o.heat = clamp(o.heat - 10, 0, 100);
+        o.investigation = clamp(o.investigation + 12, 0, 100);
+        if (t) changeRelation(state, o, t.id, -25);
+        if (chance(state, 0.7)) {
+          home(5);
+          msg = `Police found ${e.name}. Detectives now have questions about you too.`;
+        } else msg = `Police never found the place. ${e.name} was let go a week later and resigned.`;
+      } else {
+        state.player.reputation = clamp(state.player.reputation - 3, 0, 100);
+        msg = `${e.name} was released, quit, and left Miami.`;
+      }
+      break;
+    }
     case 'defector':
       break;
   }
@@ -1118,6 +1478,13 @@ function npcWeekly(state: GameState, npc: Organization, player: Organization | n
       createMemberTakenScene(state, player, npc, m);
       addNews(state, 'underworld', 'negative', `${npc.name} takes ${m.name}`, `One of your people is being held. A decision is waiting in the Underworld tab.`);
     }
+  }
+  // ...or one of your company executives.
+  if (war && state.executives.length && chance(state, 0.07) && !player.situations.some((x) => x.kind === 'exec_taken')) {
+    const e = pick(state, state.executives);
+    state.executives = state.executives.filter((x) => x.id !== e.id);
+    createExecTakenScene(state, player, npc, e);
+    addNews(state, 'underworld', 'negative', `Your ${e.role.toUpperCase()} is missing`, `${e.name} never made it home. A decision is waiting in the Underworld tab.`);
   }
   refreshTerritoryList(state, npc);
 }

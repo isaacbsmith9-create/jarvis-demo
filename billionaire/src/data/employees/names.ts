@@ -10,7 +10,7 @@ export const FIRST_NAMES = [
 ];
 
 /** The first-name list alternates male / female (even / odd positions). */
-export const FEMALE_FIRST_NAMES = new Set(FIRST_NAMES.filter((_, i) => i % 2 === 1));
+export const FEMALE_FIRST_NAMES = new Set([...FIRST_NAMES.filter((_, i) => i % 2 === 1), 'Reina', 'Elena', 'Marguerite', 'Priyanka', 'Rosa', 'Celeste', 'Aunt', 'Linda', 'Monique', 'Marisol', 'Nina']);
 export function isFemaleName(fullName: string): boolean {
   return FEMALE_FIRST_NAMES.has(fullName.split(' ')[0]);
 }

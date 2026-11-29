@@ -12,16 +12,28 @@ import faceArtSm from '../../assets/scene-face-sm.jpg';
 import womanArt from '../../assets/scene-woman.jpg';
 import womanArtSm from '../../assets/scene-woman-sm.jpg';
 import { isFemaleName } from '../../data/employees/names';
+import ceoArt from '../../assets/scene-ceo.jpg';
+import ceoArtSm from '../../assets/scene-ceo-sm.jpg';
+import bossArt from '../../assets/scene-boss.jpg';
+import bossArtSm from '../../assets/scene-boss-sm.jpg';
+import swapArt from '../../assets/scene-swap.jpg';
+import swapArtSm from '../../assets/scene-swap-sm.jpg';
+import garageArt from '../../assets/scene-garage.jpg';
+import garageArtSm from '../../assets/scene-garage-sm.jpg';
 
 const ART = {
   warehouse: { src: warehouseArt, sm: warehouseArtSm, pos: '40% 50%' },
   room: { src: roomArt, sm: roomArtSm, pos: '62% 50%' },
   face: { src: faceArt, sm: faceArtSm, pos: '60% 50%' },
   woman: { src: womanArt, sm: womanArtSm, pos: '70% 50%' },
+  ceo: { src: ceoArt, sm: ceoArtSm, pos: '62% 40%' },
+  boss: { src: bossArt, sm: bossArtSm, pos: '80% 40%' },
+  swap: { src: swapArt, sm: swapArtSm, pos: '55% 60%' },
+  garage: { src: garageArt, sm: garageArtSm, pos: '85% 60%' },
 } as const;
 
 function artFor(sit: Pick<Situation, 'kind' | 'art'>): keyof typeof ART | null {
-  if (sit.art) return sit.art === 'warehouse' ? 'warehouse' : 'room';
+  if (sit.art) return sit.art in ART ? (sit.art as keyof typeof ART) : 'room';
   if (sit.kind === 'member_taken') return 'room';
   if (sit.kind === 'hostage_held') return 'warehouse';
   return null;
@@ -89,7 +101,7 @@ export function SceneModal() {
     if (questioned) artKey = female ? 'woman' : 'face';
     else if (shown >= 4) artKey = female ? 'woman' : 'room';
     else artKey = 'warehouse';
-  } else if (sit && sit.kind === 'member_taken' && sit.captive && isFemaleName(sit.captive.name)) artKey = 'woman';
+  } else if (sit && (sit.kind === 'member_taken' || sit.kind === 'ceo_held' || sit.kind === 'boss_held') && sit.captive && isFemaleName(sit.captive.name)) artKey = 'woman';
   const art = artKey ? ART[artKey] : null;
   return (
     <div className={`scene-bg ${art ? 'has-art' : ''}`} role="dialog" aria-label={ending?.title ?? sit?.title} data-testid="scene">

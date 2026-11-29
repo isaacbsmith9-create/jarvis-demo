@@ -465,3 +465,112 @@ describe('Alpha 0.4 questioning captives', () => {
     }
   });
 });
+
+describe('Alpha 0.4 more capture scenes', () => {
+  function bossGame(seed: string) {
+    const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed });
+    const o = playerOrganization(s)!;
+    return { s, o, crew: o.members.filter((m) => m.rank !== 'boss').map((m) => m.id) };
+  }
+  const conserved = (s: GameState) =>
+    expect(Object.values(s.balances).reduce((a, b) => a + b, 0)).toBe(
+      s.ledger.entries.reduce((n, x) => n + (x.from === 'world' ? x.amount : 0) - (x.to === 'world' ? x.amount : 0), 0),
+    );
+
+  it('grabbing a business rival can force a free stake', () => {
+    ledgerConfig.window = 1e9;
+    try {
+      const { s, o, crew } = bossGame('ceo');
+      const r = Object.values(s.rivals).find((x) => x.status === 'active')!;
+      expect(launchOperation(s, { kind: 'abduct_ceo', crew: crew.slice(0, 2), targetRivalId: r.id }).ok).toBe(true);
+      o.operations[0].chance = 1;
+      advanceDays(s, 6);
+      const sit = o.situations.find((x) => x.kind === 'ceo_held')!;
+      expect(sit.art).toBe('ceo');
+      const cash = s.balances.player;
+      expect(resolveSituation(s, sit.id, 'stake').ok).toBe(true);
+      expect(r.playerStake).toBeGreaterThan(0.15);
+      expect(s.balances.player).toBe(cash);
+      conserved(s);
+    } finally {
+      ledgerConfig.window = LEDGER_WINDOW;
+    }
+  });
+
+  it('grabbing the boss needs influence 60+, and a takeover moves turf and people', () => {
+    const { s, o, crew } = bossGame('boss2');
+    o.influence = 40;
+    expect(quoteOperation(s, o, { kind: 'abduct_boss', crew: crew.slice(0, 3), targetOrgId: 'tidebreakers' }).errors.join(' ')).toMatch(/influence 60/);
+    o.influence = 80;
+    expect(launchOperation(s, { kind: 'abduct_boss', crew: crew.slice(0, 3), targetOrgId: 'tidebreakers' }).ok).toBe(true);
+    o.operations[0].chance = 1;
+    advanceDays(s, 9);
+    const sit = o.situations.find((x) => x.kind === 'boss_held')!;
+    expect(sit).toBeTruthy();
+    const members = o.members.length;
+    const beach = shareOf(s, o.id, 'southbeach');
+    expect(resolveSituation(s, sit.id, 'takeover').ok).toBe(true);
+    expect(shareOf(s, o.id, 'southbeach')).toBeGreaterThan(beach);
+    expect(o.members.length).toBeGreaterThan(members);
+  });
+
+  it('when both sides hold someone, a swap is offered and backup beats a double-cross', () => {
+    let crosses = 0;
+    for (let k = 0; k < 10; k++) {
+      const { s, o, crew } = bossGame(`swap${k}`);
+      launchOperation(s, { kind: 'abduct', crew: crew.slice(0, 2), targetOrgId: 'tidebreakers' });
+      o.operations[0].chance = 1;
+      advanceDays(s, 6);
+      // Force them to hold one of ours too.
+      o.relations.tidebreakers = -90;
+      for (let i = 0; i < 120 && !o.situations.some((x) => x.kind === 'member_taken'); i++) {
+        simulateOrganizationsWeekly(s);
+        o.relations.tidebreakers = -90;
+        const held = o.situations.find((x) => x.kind === 'hostage_held');
+        if (held) held.expiresDay = s.day + 30;
+      }
+      advanceDays(s, 1);
+      const swap = o.situations.find((x) => x.kind === 'swap_offer');
+      expect(swap).toBeTruthy();
+      const taken = o.situations.find((x) => x.kind === 'member_taken')!;
+      s.balances[`org:${o.id}`] = (s.balances[`org:${o.id}`] ?? 0) + 1000000;
+      const before = o.members.length;
+      const r = resolveSituation(s, swap!.id, 'swap_ready');
+      expect(r.ok).toBe(true);
+      // With backup you always get your person back.
+      expect(o.members.length).toBe(before + 1);
+      expect(o.situations.some((x) => x.id === taken.id)).toBe(false);
+      if (/double-cross/.test(r.message)) {
+        crosses++;
+        expect(o.situations.some((x) => x.kind === 'hostage_held')).toBe(true);
+      }
+    }
+    expect(crosses).toBeGreaterThan(0);
+  });
+
+  it('a rival can take your executive; paying comes from personal cash', () => {
+    ledgerConfig.window = 1e9;
+    try {
+      const { s, o } = bossGame('exec');
+      const cand = s.execCandidates[0];
+      expect(hireExecutive(s, cand.id).ok).toBe(true);
+      o.relations.tidebreakers = -90;
+      let sit;
+      for (let i = 0; i < 200 && !sit; i++) {
+        simulateOrganizationsWeekly(s);
+        o.relations.tidebreakers = -90;
+        if (!s.executives.length && !o.situations.some((x) => x.kind === 'exec_taken')) break;
+        sit = o.situations.find((x) => x.kind === 'exec_taken');
+      }
+      expect(sit).toBeTruthy();
+      expect(s.executives.length).toBe(0);
+      const cash = s.balances.player;
+      expect(resolveSituation(s, sit!.id, 'pay').ok).toBe(true);
+      expect(s.balances.player).toBe(cash - sit!.amount!);
+      expect(s.executives.length).toBe(1);
+      conserved(s);
+    } finally {
+      ledgerConfig.window = LEDGER_WINDOW;
+    }
+  });
+});
