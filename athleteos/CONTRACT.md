@@ -351,3 +351,11 @@ gp-core.routine wake→bed. ✅ "Did you do these?": today's passed Gameplan blo
 rdone[id] for repeats, ✗ gp-d.skipped[id]. 🎙 End of day (7 PM–4 AM or shortcut `eod`): talk/type → Claude JSON (fallback:
 quick-add parser) → food (macros) into day meals, water, training via addWorkout (shooting with btc makes), done items
 (today's blocks / open tasks / manual habits), tomorrow's Top 3 (gp-core tasks top = tomorrow). One checklist, Save all.
+
+### Workflows round 1 (src/workflows.js)
+Sunday reset (Sundays from noon until goals are set or "Later"; shortcut `reset`): last week's numbers → Brain dump →
+Plan my work → 3 goals in `hub-weekgoals {weeks:{<monday>:[{t,done}]}, later:[monday]}`; "🎯 This week" card all week.
+`hub-weekreview {week, at, text}` (week = Monday of the week ending Sunday) feeds the Sunday 7 PM "Hub week in review" push.
+After-practice: today's auto-logged practice → focus chips + effort 1–10 → workout.focus/rpe/int (all of today's auto
+practices marked reviewed). School-night check (Sun–Thu from 8 PM, not before holidays): due tomorrow/late with ▶ / Done,
+bag / clothes / chargers (doc `hub-night {days:{date:{key:true}}}`), lights out.

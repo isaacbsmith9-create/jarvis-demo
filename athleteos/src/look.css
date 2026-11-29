@@ -580,3 +580,11 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .ck-list .cc-rm{flex:1;min-width:0}.ck-y{color:#22c55e;font-weight:700}
 .eod-card textarea{width:100%;box-sizing:border-box}
 .eod-t{flex:1;min-width:0;font-size:14px}.eod-t small{display:block}
+/* Workflows */
+.sw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.sw-grid div{padding:8px;border-radius:10px;background:var(--surface-2,transparent);text-align:center}
+.sw-grid small{display:block;font-size:11px;color:var(--muted)}.sw-grid b{font-size:16px}
+.sw-g{display:block;width:100%;box-sizing:border-box;margin-bottom:6px}
+.wg-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wg-list li{display:flex;gap:10px;align-items:center;font-size:14px}.wg-list li.done span{text-decoration:line-through;opacity:.55}
+.ap-rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
