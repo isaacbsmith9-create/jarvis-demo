@@ -23,7 +23,8 @@ function snSched(from = shiftIso(todayIso(), -30), to = shiftIso(todayIso(), 45)
 const snGames = () => [...(doc('aos-games')?.games || [])].sort((a, b) => a.date.localeCompare(b.date));
 const snFind = (date, opp) => snGames().find((g) => g.date === date || (opp && g.date >= shiftIso(date, -1) && g.date <= shiftIso(date, 1) && snKey(g.opp) === snKey(opp)));
 function snTeam(key) { const T = snScout().teams || {}; if (T[key]) return T[key]; return Object.entries(T).find(([k]) => k.startsWith(key) || key.startsWith(k))?.[1] || null; }
-function snStats(list = snGames()) {
+const snReal = () => snGames().filter((g) => g.level !== 'scrim' && !/scrimmage/i.test(g.opp || ''));
+function snStats(list = snReal()) {
   const G = list.filter((g) => g.pts != null), n = G.length, tot = (k) => list.reduce((s, g) => s + (Number(g[k]) || 0), 0), has = (k) => list.some((g) => g[k] != null);
   const avg = (k) => (has(k) ? r1(tot(k) / list.filter((g) => g[k] != null).length) : null), pct = (m, a) => (tot(a) ? Math.round((tot(m) / tot(a)) * 100) : null);
   const w = list.filter((g) => g.result === 'W').length, l = list.filter((g) => g.result === 'L').length;
@@ -34,8 +35,8 @@ const snWhen = (s) => `${ccDayLbl(s.date)}${s.time ? ' · ' + fmtClock(s.time) :
 function snNext() { const t = todayIso(), n = nowM(); return snSched(t, shiftIso(t, 45)).filter((s) => s.date > t || !s.time || ccMin(s.time) + 150 > n); }
 // ---------- views ----------
 function snStatsHtml() {
-  const L = snGames(), S = snStats(L), last5 = L.filter((g) => g.pts != null).slice(-5), mx = Math.max(10, ...last5.map((g) => g.pts));
-  if (!L.length) return `<section class="card"><h3>📊 Season stats</h3><p class="small muted">No games logged yet. Tap “Log a game” after your next one.</p></section>`;
+  const L = snReal(), S = snStats(L), last5 = L.filter((g) => g.pts != null).slice(-5), mx = Math.max(10, ...last5.map((g) => g.pts));
+  if (!L.length) return `<section class="card"><h3>📊 Season stats</h3><p class="small muted">No games logged yet (scrimmages don’t count). Tap “Log a game” after your next one.</p></section>`;
   const lv = SN_LV.map(([k, l]) => [l, snStats(L.filter((g) => (g.level || (/scrim/i.test(g.opp || '') ? 'scrim' : '')) === k))]).filter(([, s]) => s.n);
   return `<section class="card sn-stats"><div class="row" style="justify-content:space-between"><h3>📊 Season stats</h3><span class="tag">${S.n} game${S.n > 1 ? 's' : ''}${S.w + S.l ? ` · ${S.w}-${S.l}` : ''}</span></div>
     <div class="sn-kpis">${[['PPG', S.ppg], ['FG%', S.fg != null ? S.fg + '%' : null, S.fgT], ['3P%', S.tp != null ? S.tp + '%' : null, S.tpT], ['FT%', S.ft != null ? S.ft + '%' : null, S.ftT], ['AST', S.ast, S.pot != null ? `+${S.pot} should-be` : ''], ['REB', S.reb], ['STL', S.stl], ['TOV', S.tov]].map(([l, v, s]) => `<div><small>${l}</small><b>${v ?? '—'}</b>${s && v != null ? `<span>${esc(s)}</span>` : ''}</div>`).join('')}</div>
