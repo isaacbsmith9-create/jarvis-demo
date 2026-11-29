@@ -309,3 +309,9 @@ item done. Doc `hub-focus {running, log:[{date,key,title,cls,mins,at}]}` (last 4
 the title. Command tab: "⏱ I have… 15/30/45/60 min" → 3 most urgent radar items that fit (chunks of bigger jobs; falls back
 to undone habits, then shooting), each ▶ Start; ▶ on every radar row; "📚 Study time" minutes per class over 7 days.
 Shortcut `focus` ("I have time").
+
+### Hub app bar + direct links (src/apptabs.js)
+App bar (every app with a live number) on top of every Hub screen. `index.html#gameplan|school|recovery|macros|training|athlete`
+redirects to that app before anything runs; `#command|today|week|habits|apps` open that Hub tab. Hub → Apps tab: copyable
+link per app + home-screen steps + last used. "💤 Falling through the cracks" card on Today (layout key `quiet`): apps with no
+activity for 3+ days (event stream, or `localStorage['suite-opened']` written by Suite.mount); ✕ snoozes 3 days (`hub-apps-quiet`).

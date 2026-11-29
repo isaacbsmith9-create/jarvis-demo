@@ -20,6 +20,7 @@
   function mount(el, current, beforeLeave) {
     if (!el) return;
     const me = APPS.find((a) => a.id === current) || APPS[0];
+    try { const k = 'suite-opened', o = JSON.parse(localStorage.getItem(k) || '{}'); o[me.id] = Date.now(); localStorage.setItem(k, JSON.stringify(o)); } catch {}
     el.classList.add('suite');
     el.style.setProperty('--suite-c', me.color);
     el.innerHTML = `<button type="button" class="suite-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${me.plain}: switch app"><span class="suite-mark" aria-hidden="true"></span><span class="suite-name">${me.name}</span>${chev}</button>
