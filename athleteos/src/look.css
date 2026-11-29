@@ -493,3 +493,21 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .ap-q .cc-rm,.ap-all .cc-rm{flex:1;min-width:0}
 .ap-url{display:block;overflow-wrap:anywhere;opacity:.7;user-select:all;-webkit-user-select:all}
 .ap-steps{margin:6px 0 0;padding-left:20px;line-height:1.6}
+/* Season tracker */
+.sn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sn-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2,transparent);border-left:3px solid #ef4444}
+.sn-list li.sn-scout{border-left-color:#a78bfa}.sn-list li.sn-sit{border-left-color:#94a3b8}.sn-list li.sn-scrim{border-left-color:#f97316}
+.sn-list .cc-rm{flex:1;min-width:0}
+.sn-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sn-rv{display:block;margin-top:3px}
+.sn-res{font-size:11px;padding:1px 6px;border-radius:6px;margin-left:4px;background:color-mix(in srgb,#22c55e 20%,transparent);color:#22c55e}
+.sn-res.L{background:color-mix(in srgb,#ef4444 20%,transparent);color:#ef4444}
+.sn-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.sn-kpis div{padding:8px;border-radius:10px;background:var(--surface-2,transparent);text-align:center;min-width:0}
+.sn-kpis small{display:block;font-size:11px;color:var(--muted)}.sn-kpis b{display:block;font-size:18px}.sn-kpis span{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-bars{display:flex;gap:8px;align-items:flex-end;height:110px;margin-top:6px}
+.sn-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.sn-bars i{width:70%;border-radius:6px 6px 2px 2px;background:#ef4444;display:block}
+.sn-bars b{font-size:12px;margin-top:3px}.sn-bars small{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.sn-big{margin:4px 0;font-size:18px;font-weight:700}.sn-big small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.sn-sc{list-style:none;margin:6px 0 0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}

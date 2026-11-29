@@ -315,3 +315,10 @@ App bar (every app with a live number) on top of every Hub screen. `index.html#g
 redirects to that app before anything runs; `#command|today|week|habits|apps` open that Hub tab. Hub → Apps tab: copyable
 link per app + home-screen steps + last used. "💤 Falling through the cracks" card on Today (layout key `quiet`): apps with no
 activity for 3+ days (event stream, or `localStorage['suite-opened']` written by Suite.mount); ✕ snoozes 3 days (`hub-apps-quiet`).
+
+### Season Tracker (src/season.js)
+Hub → Season tab (`#season`). Schedule = calendar events of type game, "sitting/varsity only" titles and "Scout …" events
+(opponent parsed after vs / at / @ / scout). Box scores in `aos-games` (shared with Athlete OS Hoops) plus `level`
+jv|var|scrim, `us`/`them`, `potAst`, `review {worked, fix, effort, at}`. Scouting notes: doc `hub-scout {teams:{key:{name,
+players, sets, notes, at}}}` (key = first word of opponent). Hub Today card `sn-today` (layout key `game`): game today/tomorrow
+with scouting + last review's fix; after a game, log prompt (prefilled) → 3-question review. Brief line "🏀 vs X time · focus".
