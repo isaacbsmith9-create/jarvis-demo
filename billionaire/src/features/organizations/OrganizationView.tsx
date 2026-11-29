@@ -8,6 +8,10 @@ import {
   busyMembers,
   DISTRICT_WEALTH,
   FOUNDING_COST,
+  heldCount,
+  HIDEOUTS,
+  hideoutStats,
+  upgradeHideout,
   foundOrganization,
   launchOperation,
   OP_ORDER,
@@ -180,6 +184,7 @@ function PlayerOrg({ o }: { o: Organization }) {
         <OperationsPanel o={o} />
         <div className="col" style={{ gap: 18 }}>
           <ActiveOps o={o} />
+          <Hideout o={o} />
           <Posture o={o} />
         </div>
       </div>
@@ -388,6 +393,45 @@ function ActiveOps({ o }: { o: Organization }) {
           ))}
         </>
       )}
+    </Panel>
+  );
+}
+
+function Hideout({ o }: { o: Organization }) {
+  const st = useGame();
+  const level = o.hideout ?? 0;
+  const h = hideoutStats(o);
+  const next = HIDEOUTS[level + 1];
+  const treasury = balance(st, orgAccount(o.id));
+  return (
+    <Panel title="Hideout">
+      <div className="col" style={{ gap: 10 }} data-testid="hideout">
+        <div>
+          <strong>{h.name}</strong>
+          <div className="dim small">{h.note}</div>
+        </div>
+        <div className="row" style={{ gap: 14, flexWrap: 'wrap' }}>
+          <span className="small">
+            Holding <strong>{heldCount(o)}</strong> / {h.capacity}
+          </span>
+          <span className="small">Escape risk ×{h.escape}</span>
+          <span className="small">Police risk ×{h.police}</span>
+          {h.upkeep > 0 && <span className="small">{money(h.upkeep)}/week</span>}
+        </div>
+        {next ? (
+          <button className="btn sm outline" style={{ alignSelf: 'flex-start', height: 'auto', padding: '6px 10px', textAlign: 'left', whiteSpace: 'normal' }} disabled={treasury < next.cost} onClick={() => store.act((x) => upgradeHideout(x))} data-testid="hideout-upgrade">
+            <span>
+              <strong>Upgrade: {next.name}</strong> · {money(next.cost)}
+              <br />
+              <span className="dim tiny">
+                {next.note} Escape ×{next.escape}, police ×{next.police}, {money(next.upkeep)}/week.
+              </span>
+            </span>
+          </button>
+        ) : (
+          <span className="dim small">Best hideout in Miami.</span>
+        )}
+      </div>
     </Panel>
   );
 }

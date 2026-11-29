@@ -337,7 +337,11 @@ export interface OrgMember {
   loyalty: number;
   skill: number;
   weeklyCut: Money;
+  /** Captives only: how they behave when held. */
+  personality?: CaptivePersonality;
 }
+
+export type CaptivePersonality = 'tough' | 'scared' | 'smart';
 
 export interface Organization {
   id: string;
@@ -360,6 +364,20 @@ export interface Organization {
   investigation: number;
   /** Day each district was last collected from. */
   lastCollect: Partial<Record<DistrictId, Day>>;
+  /** Player org: hideout level 0..3 (where captives are held). */
+  hideout?: number;
+  /** Last scene variant used per scene type, so the same one never plays twice in a row. */
+  sceneMemory?: Record<string, number>;
+  /** Last day a rival took one of your people (cooldown). */
+  lastTakenDay?: Day;
+  /** Rival orgs you have inside information on (easier to grab their boss). */
+  intel?: Record<string, boolean>;
+  /** Bosses you exiled, and when they come back for revenge. */
+  exiled?: { name: string; orgId: string; returnDay: Day }[];
+  /** Turned captives who are secretly still loyal to their old crew. */
+  moles?: { memberId: string; orgId: string; revealDay: Day }[];
+  /** After a takeover, the remaining rivals gang up on you until this day. */
+  coalitionUntil?: Day;
 }
 
 export type OpKind = 'expand' | 'collect' | 'recruit' | 'legal' | 'turf' | 'sabotage' | 'clean' | 'abduct' | 'abduct_ceo' | 'abduct_boss';
@@ -377,7 +395,7 @@ export interface Operation {
   endDay: Day;
 }
 
-export type SceneArt = 'warehouse' | 'room' | 'ceo' | 'boss' | 'swap' | 'garage';
+export type SceneArt = 'warehouse' | 'room' | 'ceo' | 'boss' | 'swap' | 'garage' | 'face' | 'woman';
 
 export interface SituationOption {
   id: string;
@@ -387,7 +405,8 @@ export interface SituationOption {
 
 export interface Situation {
   id: string;
-  kind: 'demand_cut' | 'investigation_target' | 'rival_offer' | 'opportunity' | 'defector' | 'hostage_held' | 'member_taken' | 'ceo_held' | 'boss_held' | 'swap_offer' | 'exec_taken';
+  kind: 'demand_cut' | 'investigation_target' | 'rival_offer' | 'opportunity' | 'defector' | 'hostage_held' | 'member_taken' | 'ceo_held' | 'boss_held' | 'swap_offer' | 'exec_taken'
+    | 'escape_attempt' | 'police_close' | 'family_visit' | 'captive_deal' | 'revenge' | 'mole' | 'rogue' | 'coalition';
   title: string;
   body: string;
   options: SituationOption[];
@@ -415,6 +434,13 @@ export interface Situation {
   /** For a swap: the two situations being traded. */
   heldSituationId?: string;
   takenSituationId?: string;
+  /** Day a captive was taken (hostage_held). */
+  startDay?: Day;
+  /** Events about a captive point at the hostage_held situation. */
+  linkedSituationId?: string;
+  /** One-time events already used for this captive. */
+  usedEvents?: string[];
+  memberId2?: string;
 }
 
 export interface OperationReport {

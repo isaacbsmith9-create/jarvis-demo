@@ -87,6 +87,10 @@ Design rules the code follows:
 - A failed grab can backfire: the rival may take one of your crew instead.
 - Hold a captive longer and **question them** in up to 3 rounds (2 days apart): each round plays a new scene and may give up turf, a cash stash, or a police source (case −12–20%). Each round raises heat, sours relations, lowers their loyalty (easier to turn) and risks their people finding the place. Questioning is shown as tense dialogue, never violence.
 - More capture scenes: **Grab a business rival** (force a free stake of up to 20%, make them back off your markets, or ransom), **Grab the rival boss** (influence 60+; take over their turf and people, make them your ally, exile them, or ransom), a **prisoner swap** when both sides hold someone (bring hidden backup to beat a double-cross), and rivals at war can **take your executive** (pay from personal cash, rescue, go to the police, or refuse).
+- **Scene variety:** 5 versions of "they took your person", 5 capture scenes and 5 questioning openers; the same version never plays twice in a row. Rivals wait at least 45 days between grabbing your people.
+- **Hideouts** (warehouse → boathouse → bakery basement → Everglades compound): more captives at once, lower escape and police risk, weekly upkeep.
+- **Captive personalities** (tough / scared / smart) and **events while you hold someone**: escape attempts, police closing in, the family coming to you, the captive offering to give up their boss.
+- **Story events:** exiled bosses come back for revenge, turned captives can be double agents, a disloyal member can grab someone on their own, and a full takeover makes the other crews unite against you for ten weeks.
 - Scenes pause the game, reveal line by line (tap to skip) and can be replayed from Network → Decisions. Text only: no sound, no paid art.
 
 ## Alpha 0.3 additions: the underground (abstract and fictional)

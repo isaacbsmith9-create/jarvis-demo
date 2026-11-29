@@ -6,7 +6,7 @@ import { buyStake, sellStake } from '../src/simulation/competitors/investments';
 import { hasManager } from '../src/simulation/employees/employees';
 import { fireExecutive, hireExecutive } from '../src/simulation/executives/executives';
 import { LEDGER_WINDOW, ledgerConfig } from '../src/simulation/finance/ledger';
-import { foundOrganization, launchOperation, simulateOrganizationsWeekly, playerOrganization, proposeAlliance, proposeTruce, quoteOperation, resolveSituation, sendGift, shareOf } from '../src/simulation/organizations/organizations';
+import { foundOrganization, launchOperation, simulateOrganizationsWeekly, upgradeHideout, playerOrganization, proposeAlliance, proposeTruce, quoteOperation, resolveSituation, sendGift, shareOf } from '../src/simulation/organizations/organizations';
 import { advanceDays } from '../src/simulation/engine';
 import { balanceSheet, netWorth } from '../src/simulation/finance/valuation';
 import { buyProperty, rentOut, sellProperty } from '../src/simulation/properties/propertyActions';
@@ -531,6 +531,11 @@ describe('Alpha 0.4 more capture scenes', () => {
       }
       advanceDays(s, 1);
       const swap = o.situations.find((x) => x.kind === 'swap_offer');
+      // The captive can escape before the offer arrives; then there is nothing to trade.
+      if (!o.situations.some((x) => x.kind === 'hostage_held') || !o.situations.some((x) => x.kind === 'member_taken')) {
+        if (swap) expect(resolveSituation(s, swap.id, 'swap').message).toMatch(/off/);
+        continue;
+      }
       expect(swap).toBeTruthy();
       const taken = o.situations.find((x) => x.kind === 'member_taken')!;
       s.balances[`org:${o.id}`] = (s.balances[`org:${o.id}`] ?? 0) + 1000000;
@@ -572,5 +577,102 @@ describe('Alpha 0.4 more capture scenes', () => {
     } finally {
       ledgerConfig.window = LEDGER_WINDOW;
     }
+  });
+});
+
+describe('Alpha 0.4 scene variety and captivity events', () => {
+  it('never plays the same kidnapping scene twice in a row, and rivals wait 45 days between grabs', () => {
+    const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed: 'variety' });
+    const o = playerOrganization(s)!;
+    o.relations.tidebreakers = -90;
+    const scenes: string[] = [];
+    const days: number[] = [];
+    for (let i = 0; i < 400 && scenes.length < 6; i++) {
+      simulateOrganizationsWeekly(s);
+      s.day += 7;
+      o.relations.tidebreakers = -90;
+      const t = o.situations.find((x) => x.kind === 'member_taken');
+      if (t) {
+        scenes.push(t.scene![0]);
+        days.push(s.day);
+        resolveSituation(s, t.id, 'refuse');
+        if (o.members.filter((m) => m.rank !== 'boss').length < 4) o.members.push({ id: `x${i}`, name: 'Filler Person', rank: 'associate', loyalty: 90, skill: 40, weeklyCut: 0 });
+      }
+    }
+    expect(scenes.length).toBeGreaterThanOrEqual(4);
+    for (let i = 1; i < scenes.length; i++) {
+      expect(scenes[i]).not.toBe(scenes[i - 1]);
+      expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(45);
+    }
+  });
+
+  it('hideouts cap how many people you can hold and can be upgraded with treasury money', () => {
+    const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed: 'hide' });
+    const o = playerOrganization(s)!;
+    const crew = o.members.filter((m) => m.rank !== 'boss').map((m) => m.id);
+    launchOperation(s, { kind: 'abduct', crew: crew.slice(0, 2), targetOrgId: 'tidebreakers' });
+    o.operations[0].chance = 1;
+    advanceDays(s, 6);
+    expect(quoteOperation(s, o, { kind: 'abduct', crew: crew.slice(2, 4), targetOrgId: 'northside' }).errors.join(' ')).toMatch(/hideout is full/);
+    expect(upgradeHideout(s).ok).toBe(true);
+    expect(quoteOperation(s, o, { kind: 'abduct', crew: crew.slice(2, 4), targetOrgId: 'northside' }).errors.join(' ')).not.toMatch(/hideout is full/);
+  });
+
+  it('holding a captive for weeks produces events, and every event resolves cleanly', () => {
+    ledgerConfig.window = 1e9;
+    try {
+      const kinds = new Set<string>();
+      for (let k = 0; k < 25; k++) {
+        const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed: `ev${k}` });
+        const o = playerOrganization(s)!;
+        const crew = o.members.filter((m) => m.rank !== 'boss').map((m) => m.id);
+        launchOperation(s, { kind: 'abduct', crew: crew.slice(0, 2), targetOrgId: 'northside' });
+        o.operations[0].chance = 1;
+        o.heat = 80;
+        for (let d = 0; d < 60; d++) {
+          advanceDays(s, 1);
+          const h = o.situations.find((x) => x.kind === 'hostage_held');
+          if (h) h.expiresDay = s.day + 30;
+          for (const ev of o.situations.filter((x) => ['escape_attempt', 'police_close', 'family_visit', 'captive_deal'].includes(x.kind))) {
+            kinds.add(ev.kind);
+            expect(resolveSituation(s, ev.id, ev.options[0].id).ok).toBe(true);
+          }
+        }
+        expect(Object.values(s.balances).reduce((a, b) => a + b, 0)).toBe(
+          s.ledger.entries.reduce((n, x) => n + (x.from === 'world' ? x.amount : 0) - (x.to === 'world' ? x.amount : 0), 0),
+        );
+      }
+      expect(kinds.size).toBeGreaterThanOrEqual(3);
+    } finally {
+      ledgerConfig.window = LEDGER_WINDOW;
+    }
+  });
+
+  it('a takeover makes the other crews unite, and an exiled boss comes back for revenge', () => {
+    const s = createNewGame({ playerName: 'U', scenarioId: 'boss', seed: 'war' });
+    const o = playerOrganization(s)!;
+    o.influence = 90;
+    const crew = o.members.filter((m) => m.rank !== 'boss').map((m) => m.id);
+    launchOperation(s, { kind: 'abduct_boss', crew: crew.slice(0, 3), targetOrgId: 'tidebreakers' });
+    o.operations[0].chance = 1;
+    advanceDays(s, 9);
+    resolveSituation(s, o.situations.find((x) => x.kind === 'boss_held')!.id, 'takeover');
+    expect(o.situations.some((x) => x.kind === 'coalition')).toBe(true);
+    expect(o.relations.northside).toBeLessThanOrEqual(-50);
+
+    const s2 = createNewGame({ playerName: 'U', scenarioId: 'boss', seed: 'exile' });
+    const o2 = playerOrganization(s2)!;
+    o2.influence = 90;
+    const crew2 = o2.members.filter((m) => m.rank !== 'boss').map((m) => m.id);
+    launchOperation(s2, { kind: 'abduct_boss', crew: crew2.slice(0, 3), targetOrgId: 'northside' });
+    o2.operations[0].chance = 1;
+    advanceDays(s2, 9);
+    resolveSituation(s2, o2.situations.find((x) => x.kind === 'boss_held')!.id, 'exile');
+    expect(o2.exiled?.length).toBe(1);
+    o2.exiled![0].returnDay = s2.day;
+    simulateOrganizationsWeekly(s2);
+    const rev = o2.situations.find((x) => x.kind === 'revenge');
+    expect(rev).toBeTruthy();
+    expect(resolveSituation(s2, rev!.id, 'hide').ok).toBe(true);
   });
 });

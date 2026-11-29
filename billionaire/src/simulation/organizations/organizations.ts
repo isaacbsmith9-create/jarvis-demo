@@ -9,8 +9,8 @@
  * with odds, costs and consequences.
  */
 import { DISTRICTS, DISTRICT_ORDER } from '../../data/cities/miami';
-import { FIRST_NAMES, LAST_NAMES } from '../../data/employees/names';
-import type { DistrictId, Executive, GameState, OpKind, Operation, Organization, OrgMember, Rival, Situation } from '../../types/core';
+import { FIRST_NAMES, isFemaleName, LAST_NAMES } from '../../data/employees/names';
+import type { CaptivePersonality, DistrictId, Executive, GameState, SceneArt, OpKind, Operation, Organization, OrgMember, Rival, Situation } from '../../types/core';
 import { rivalValuation } from '../competitors/investments';
 import { clamp, dollars, money, pct } from '../../utils/format';
 import { chance, gaussian, nextRandom, pick, randInt, randRange } from '../../utils/rng';
@@ -150,7 +150,7 @@ export function weeklyOrgIncome(state: GameState, o: Organization): number {
 }
 
 export function weeklyOrgUpkeep(o: Organization): number {
-  return o.members.reduce((s, m) => s + m.weeklyCut, 0);
+  return o.members.reduce((s, m) => s + m.weeklyCut, 0) + (o.controlledBy === 'player' ? hideoutStats(o).upkeep : 0);
 }
 
 export function relationOf(o: Organization, otherId: string): number {
@@ -279,6 +279,7 @@ export function quoteOperation(state: GameState, o: Organization, plan: OpPlan):
       if (o.pacts[t.id] === 'alliance') errors.push(`${t.name} is your ally.`);
       if (!t.members.some((m) => m.rank !== 'associate')) errors.push(`${t.name} has nobody senior left to take.`);
       if (o.situations.some((x) => x.kind === 'hostage_held' && x.orgId === t.id)) errors.push(`You are already holding someone from ${t.name}.`);
+      if (heldCount(o) >= hideoutStats(o).capacity) errors.push(`Your hideout is full (${hideoutStats(o).capacity}). Upgrade it or deal with who you have.`);
       difficulty += t.influence / 250;
       preview = `On success you hold one of ${t.name}'s senior people and choose what to do with them. ${t.name} will treat it as war.`;
     }
@@ -288,6 +289,7 @@ export function quoteOperation(state: GameState, o: Organization, plan: OpPlan):
     if (!r || r.status !== 'active') errors.push('Choose an active competitor.');
     else {
       if (o.situations.some((x) => x.kind === 'ceo_held')) errors.push('You are already holding a CEO. One at a time.');
+      if (heldCount(o) >= hideoutStats(o).capacity) errors.push(`Your hideout is full (${hideoutStats(o).capacity}).`);
       difficulty += r.reputation / 400;
       preview = `On success you hold ${r.ceo}, CEO of ${r.name}. Heat +10 and it makes the news.`;
     }
@@ -299,8 +301,10 @@ export function quoteOperation(state: GameState, o: Organization, plan: OpPlan):
     else {
       if (o.pacts[t.id] === 'alliance') errors.push(`${t.name} is your ally.`);
       if (o.situations.some((x) => x.kind === 'boss_held')) errors.push('You are already holding a boss.');
-      difficulty += t.influence / 200;
-      preview = `On success you hold ${bossName(t)}. You can take over their turf, make them work for you, or exile them.`;
+      if (heldCount(o) >= hideoutStats(o).capacity) errors.push(`Your hideout is full (${hideoutStats(o).capacity}).`);
+      difficulty += t.influence / 200 - (o.intel?.[t.id] ? 0.2 : 0);
+      if (o.intel?.[t.id]) preview = 'You have inside information: much better odds. ';
+      preview += `On success you hold ${bossName(t)}. You can take over their turf, make them work for you, or exile them.`;
     }
   }
   if (plan.kind === 'sabotage') {
@@ -554,7 +558,7 @@ function resolveOperation(state: GameState, o: Organization, op: Operation): voi
 }
 
 /** Keep captive choices current (odds change; older saves predate questioning). */
-export function refreshCaptives(state: GameState): void {
+export function refreshCaptives(state: GameState, daily = false): void {
   const o = playerOrganization(state);
   if (!o) return;
   for (const s of o.situations) {
@@ -562,14 +566,19 @@ export function refreshCaptives(state: GameState): void {
     s.rounds = s.rounds ?? 0;
     s.options = hostageOptions(state, s);
   }
+  // Drop offers and events whose captive is no longer held.
+  const ids = new Set(o.situations.map((x) => x.id));
+  o.situations = o.situations.filter((x) => (x.kind !== 'swap_offer' || (ids.has(x.heldSituationId ?? '') && ids.has(x.takenSituationId ?? ''))) && (!x.linkedSituationId || ids.has(x.linkedSituationId)));
+  if (!daily) return;
   maybeOfferSwap(state, o);
+  captiveEvents(state, o);
 }
 
 /** Daily: finish operations that are due. */
 export function resolveOperationsDaily(state: GameState): void {
   const o = playerOrganization(state);
   if (!o) return;
-  refreshCaptives(state);
+  refreshCaptives(state, true);
   const due = o.operations.filter((op) => op.endDay <= state.day);
   if (!due.length) return;
   o.operations = o.operations.filter((op) => op.endDay > state.day);
@@ -753,7 +762,7 @@ function maybeCreateSituation(state: GameState, o: Organization): void {
       newSituation(state, o, {
         kind: 'rival_offer',
         title: `${t.name} proposes a truce`,
-        body: `${t.leader} sends word: pay ${money(amount)} as a gesture and both sides keep to their own turf.`,
+        body: `${bossName(t)} sends word: pay ${money(amount)} as a gesture and both sides keep to their own turf.`,
         options: [
           { id: 'accept', label: `Pay ${money(amount)}`, detail: 'Truce agreed. Relations +30.' },
           { id: 'decline', label: 'Decline', detail: 'Relations −10.' },
@@ -799,6 +808,21 @@ function strongestDistrict(state: GameState, orgId: string): DistrictId | null {
   return ds[0] ?? null;
 }
 
+/** Pick a scene variant at random, never the same one twice in a row for this kind of scene. */
+function pickVariant(state: GameState, o: Organization, key: string, count: number): number {
+  const mem = (o.sceneMemory ??= {});
+  let v = randInt(state, 0, count - 1);
+  if (count > 1 && v === mem[key]) v = (v + 1 + randInt(state, 0, count - 2)) % count;
+  mem[key] = v;
+  return v;
+}
+
+const PERSONALITY: Record<CaptivePersonality, { label: string; note: string }> = {
+  tough: { label: 'Tough', note: 'holds out longer, worth more' },
+  scared: { label: 'Scared', note: 'cracks fast, but might talk to the police later' },
+  smart: { label: 'Smart', note: 'looks for a way to make a deal' },
+};
+
 export const MAX_ROUNDS = 3;
 /** Days a captive can be held before the default (release) applies; each round of questioning adds a week. */
 const HOLD_DAYS = 21;
@@ -832,27 +856,65 @@ function hostageOptions(state: GameState, s: Situation): Situation['options'] {
 }
 
 function createHostageScene(state: GameState, o: Organization, t: Organization, captive: OrgMember, crewLead: string): void {
-  const where = 'a shuttered warehouse in Wynwood';
+  const c: OrgMember = { ...captive, personality: captive.personality ?? pick(state, ['tough', 'scared', 'smart'] as CaptivePersonality[]) };
+  const n = c.name;
+  const variants: string[][] = [
+    [
+      'Just after midnight.',
+      'A dark sedan rolls into a shuttered warehouse in Wynwood. The door shuts behind it.',
+      `${crewLead} steps out and opens the back. ${n}, ${c.rank} of ${t.name}, climbs out, hooded, hands tied.`,
+      'They walk them to the back room and tie them to a chair under a single bulb.',
+      `By sunrise ${bossName(t)} knows. A go-between brings one message: they want their person back, unharmed.`,
+      'What happens next is your call.',
+    ],
+    [
+      '1:30 AM. South Beach. The bass from the club shakes the alley.',
+      `${n} steps out the back door for a phone call. ${crewLead} is already waiting.`,
+      'Thirty seconds later the alley is empty. A phone lies face-up on the wet pavement, still ringing.',
+      'Across town, they tie the captive to the chair in the back room and pull the hood tight.',
+      `By morning, every member of ${t.name} is checking the street behind them.`,
+      'The phone keeps ringing. Nobody answers.',
+    ],
+    [
+      'The marina at Bayside, 4 AM. Fog on the water.',
+      `${n} came to check on a shipment. The boat was yours, not theirs.`,
+      `${crewLead} keeps the engine low all the way up the river. Nobody on shore looks twice.`,
+      'At the warehouse they sit the captive down, tie the wrists to the chair, and leave the bulb on.',
+      `${t.name} finds the empty slip at dawn. They know exactly who has the boat.`,
+      'The tide goes out. The decision stays with you.',
+    ],
+    [
+      'A "business dinner" in Little Havana. Your people booked every table.',
+      `${n} sits down, orders a cafecito, and realizes nobody in the room is a customer.`,
+      `${crewLead} sits down across the table and smiles. "Finish your coffee. Then we take a drive."`,
+      'An hour later the cup is cold and the captive is tied to the chair in the back room.',
+      `${bossName(t)} gets a photo of the empty table with the check still on it.`,
+      'They want their person back. You want something too.',
+    ],
+    [
+      '6 AM. A gym parking lot in Brickell. The sun is barely up.',
+      `${n} keeps a routine: same car, same time, same spot. ${crewLead} noticed.`,
+      'The trunk is still open when the van pulls away. A gym bag sits on the asphalt.',
+      'By 7, the captive is tied to the chair under the bulb, still in workout clothes.',
+      `${t.name} finds the car with the keys in it. The message is clear.`,
+      'What happens next is your call.',
+    ],
+  ];
+  const v = pickVariant(state, o, 'capture', variants.length);
   newSituation(state, o, {
     kind: 'hostage_held',
-    title: `You are holding ${captive.name}`,
-    body: `${captive.name}, a ${captive.rank} of ${t.name} (skill ${captive.skill}), is tied up in the back room of ${where}. ${t.leader} wants them back.`,
+    title: `You are holding ${n}`,
+    body: `${n}, a ${c.rank} of ${t.name} (skill ${c.skill}), is tied up in your hideout. ${PERSONALITY[c.personality!].label}: ${PERSONALITY[c.personality!].note}. ${bossName(t)} wants them back.`,
     options: [],
     defaultOption: 'release',
     orgId: t.id,
-    amount: captiveValue(captive),
-    captive: { ...captive },
+    amount: Math.round(captiveValue(c) * (c.personality === 'tough' ? 1.3 : 1)),
+    captive: c,
     district: strongestDistrict(state, t.id) ?? undefined,
     rounds: 0,
+    startDay: state.day,
     art: 'warehouse',
-    scene: [
-      'Just after midnight.',
-      `A dark sedan rolls into ${where}. The door shuts behind it.`,
-      `${crewLead} steps out and opens the back. ${captive.name}, ${captive.rank} of ${t.name}, climbs out, hooded, hands tied.`,
-      'They walk them to the back room and tie them to a chair under a single bulb.',
-      `By sunrise ${t.leader} knows. A go-between brings one message: they want their person back, unharmed.`,
-      'What happens next is your call.',
-    ],
+    scene: variants[v],
   });
   const s = o.situations[o.situations.length - 1];
   s.expiresDay = state.day + HOLD_DAYS;
@@ -875,11 +937,15 @@ function interrogate(state: GameState, o: Organization, s: Situation): ActionRes
   s.nextRoundDay = state.day + 2;
   s.expiresDay = Math.max(s.expiresDay, state.day + 7);
   s.art = 'room';
-  const resist = chance(state, clamp(c.loyalty / 160, 0.05, 0.5));
-  const open = [
-    'The back room. One bulb, one chair.',
-    `The hood comes off. ${c.name} squints into the light and says nothing.`,
+  const resist = chance(state, clamp(c.loyalty / 160 + (c.personality === 'tough' ? 0.25 : c.personality === 'scared' ? -0.2 : 0), 0.03, 0.75));
+  const openers = [
+    ['The back room. One bulb, one chair.', `The hood comes off. ${c.name} squints into the light and says nothing.`],
+    ['3 AM. Rain on the tin roof.', `${c.name} hasn't slept. The coffee on the table has gone cold. Nobody offered them any.`],
+    ['Your crew drags a second chair across the concrete and sits down, close.', `${c.name} stares at the wall like it owes them money.`],
+    ['The bulb flickers. Someone outside laughs at a joke you can\'t hear.', `${c.name} keeps glancing at the door, counting the minutes.`],
+    [`You let ${c.name} wait a whole day alone first.`, 'When the door finally opens, they are almost relieved to see anyone.'],
   ];
+  const open = [...openers[pickVariant(state, o, 'question', openers.length)]];
   let reward = '';
   if (resist) {
     open.push(`${c.name} holds out. Hours go by. Not a word worth anything.`, 'Your crew looks at you. There will be another night.');
@@ -905,8 +971,12 @@ function interrogate(state: GameState, o: Organization, s: Situation): ActionRes
     open.push('Last round. They look tired, and scared of their own side now.', `${c.name} gives up a name: the person feeding information to the investigators.`, 'You make sure that source dries up.');
     reward = `The case against you drops ${cut}%. ${t.name} loses influence.`;
   }
+  if (c.personality === 'scared' && chance(state, 0.2)) {
+    o.investigation = clamp(o.investigation + 8, 0, 100);
+    reward += ' They were scared enough to mention a detective\'s name. That cuts both ways: the case +8.';
+  }
   // Their people may find the place.
-  if (chance(state, 0.05 + rounds * 0.06)) {
+  if (chance(state, (0.05 + rounds * 0.06) * hideoutStats(o).escape)) {
     open.push(`Then headlights outside. ${t.name} found the warehouse.`, `In the confusion, ${c.name} is gone.`);
     o.situations = o.situations.filter((x) => x.id !== s.id);
     returnCaptive(state, s);
@@ -925,8 +995,46 @@ function interrogate(state: GameState, o: Organization, s: Situation): ActionRes
   return ok(reward, 'continue');
 }
 
+function takenVariants(state: GameState, o: Organization, t: Organization, m: OrgMember, ransom: number, d: DistrictId | null): string[] {
+  const give = d ? DISTRICTS[d].name : "what you're willing to give up";
+  const variants: string[][] = [
+    [
+      "2:14 AM. Your phone lights up with a number you don't recognize.",
+      `A photo: ${m.name}, sitting in a room you've never seen. Unhurt. For now.`,
+      `Then a voice from ${t.name}: "You've been stepping on our turf. Now we have something of yours."`,
+      `"${money(ransom)}. Or we talk about ${give}."`,
+    ],
+    [
+      `${m.name}'s car is found idling outside a Wynwood gym. Driver door open. Engine still warm.`,
+      'No phone. No wallet. Just the keys in the ignition and a gym bag on the seat.',
+      `At noon, a kid on a bike drops an envelope at your door. Inside: ${m.name}'s watch and a phone number.`,
+      `${t.name} answers on the first ring. "${money(ransom)}. Or ${give}. Your choice."`,
+    ],
+    [
+      'A package arrives at your front business. No return address.',
+      `Inside: ${m.name}'s phone, screen cracked, and a handwritten note.`,
+      `"We have your friend. They're fine. They'll stay fine as long as you're reasonable." Signed: ${t.name}.`,
+      `On the back, two numbers: ${money(ransom)}, and the name ${give}.`,
+    ],
+    [
+      'A video call from an unknown number. You answer.',
+      `The camera shows a bare room. Someone pulls a hood off. ${m.name} squints into the light, tied to a chair.`,
+      `"Say hello to your boss," a voice says. ${m.name} looks straight into the camera and says nothing. Good.`,
+      `The call ends. A text follows: "${money(ransom)}. Or ${give}. Tick tock." - ${t.name}`,
+    ],
+    [
+      'South Beach, closing time. A bouncer you pay calls you at 3 AM.',
+      `"Your guy ${m.name} walked out with two people I didn't know. They put him in a car. He didn't want to go."`,
+      `By sunrise, ${t.name} has sent word through a bartender you both use.`,
+      `"${money(ransom)}, or ${give}. Don't make us ask twice."`,
+    ],
+  ];
+  return variants[pickVariant(state, o, 'taken', variants.length)];
+}
+
 function createMemberTakenScene(state: GameState, o: Organization, t: Organization, m: OrgMember, ambush = false): void {
   const ransom = captiveValue(m);
+  const takenArt: SceneArt = ambush ? 'room' : pick(state, ['room', 'face', 'garage', 'room'] as SceneArt[]);
   const d = strongestDistrict(state, o.id);
   const turf = d ? Math.min(10, Math.round(shareOf(state, o.id, d))) : 0;
   newSituation(state, o, {
@@ -951,12 +1059,8 @@ function createMemberTakenScene(state: GameState, o: Organization, t: Organizati
           `An hour later a message from ${t.name}: "You came for one of ours. Now we have one of yours."`,
           `"${money(ransom)}, or we talk about what you're willing to give up."`,
         ]
-      : [
-          '2:14 AM. Your phone lights up with a number you don\'t recognize.',
-          `A photo: ${m.name}, sitting in a room you've never seen. Unhurt. For now.`,
-          `Then a voice from ${t.name}: "You've been stepping on our turf. Now we have something of yours."`,
-          `"${money(ransom)}. Or we talk about ${d ? DISTRICTS[d].name : 'what you\'re willing to give up'}."`,
-        ],
+      : takenVariants(state, o, t, m, ransom, d),
+    art: takenArt,
   });
 }
 
@@ -1131,6 +1235,447 @@ function resolveSwap(state: GameState, o: Organization, s: Situation, optionId: 
   return `Double-cross. ${t.name} grabbed ${held.captive?.name} back and kept ${taken.captive?.name}.`;
 }
 
+/* ---------------- Hideouts ---------------- */
+
+export const HIDEOUTS = [
+  { name: 'Rented warehouse, Wynwood', cost: 0, upkeep: 0, escape: 1, police: 1, capacity: 1, note: 'Basic. One captive at a time.' },
+  { name: 'Boathouse on the Waterfront', cost: dollars(30000), upkeep: dollars(600), escape: 0.7, police: 0.8, capacity: 2, note: 'Quiet, with a way out by water. Two captives.' },
+  { name: 'Basement under a Little Havana bakery', cost: dollars(90000), upkeep: dollars(1500), escape: 0.45, police: 0.55, capacity: 3, note: 'Thick walls, loyal owner. Three captives.' },
+  { name: 'Private compound, edge of the Everglades', cost: dollars(250000), upkeep: dollars(3500), escape: 0.25, police: 0.35, capacity: 4, note: 'Fenced, guarded, miles from anyone. Four captives.' },
+];
+
+export function hideoutStats(o: Organization) {
+  return HIDEOUTS[clamp(o.hideout ?? 0, 0, HIDEOUTS.length - 1)];
+}
+
+export function heldCount(o: Organization): number {
+  return o.situations.filter((x) => x.kind === 'hostage_held' || x.kind === 'ceo_held' || x.kind === 'boss_held').length;
+}
+
+export function upgradeHideout(state: GameState): ActionResult {
+  const o = playerOrganization(state);
+  if (!o) return fail('You have no organization.');
+  const next = (o.hideout ?? 0) + 1;
+  if (next >= HIDEOUTS.length) return fail('You already have the best hideout.');
+  const h = HIDEOUTS[next];
+  if (balance(state, orgAccount(o.id)) < h.cost) return fail(`The treasury needs ${money(h.cost)}.`);
+  transfer(state, orgAccount(o.id), WORLD, h.cost, 'org_upkeep', `Hideout: ${h.name}`);
+  o.hideout = next;
+  return ok(`New hideout: ${h.name}.`);
+}
+
+/* ---------------- Events while you hold someone ---------------- */
+
+function linkedEventPending(o: Organization, s: Situation): boolean {
+  return o.situations.some((x) => x.linkedSituationId === s.id);
+}
+
+function captiveArt(c: OrgMember | undefined): SceneArt {
+  return c && isFemaleName(c.name) ? 'woman' : 'face';
+}
+
+/** Daily: things that happen while a captive is in your hideout. */
+function captiveEvents(state: GameState, o: Organization): void {
+  const h = hideoutStats(o);
+  for (const s of o.situations.filter((x) => x.kind === 'hostage_held' && x.captive)) {
+    if (linkedEventPending(o, s)) continue;
+    const c = s.captive!;
+    const used = (s.usedEvents ??= []);
+    const t = s.orgId ? state.organizations[s.orgId] : null;
+    if (!t) continue;
+    const held = state.day - (s.startDay ?? state.day);
+    const link = { linkedSituationId: s.id, orgId: t.id, captive: { ...c } };
+    if (chance(state, 0.022 * h.escape)) {
+      newSituation(state, o, {
+        ...link,
+        kind: 'escape_attempt',
+        title: `Noise from the back room`,
+        body: `Something is going on with ${c.name}. Your guard heard the chair scrape across the floor.`,
+        options: [
+          { id: 'check', label: 'Go check on it', detail: '75% you catch it in time (their loyalty drops). 25% they slip past you.' },
+          { id: 'guard', label: `Post an extra guard (${money(dollars(3000))})`, detail: 'The attempt fails for sure.' },
+          { id: 'ignore', label: 'Ignore it', detail: '50% they get away.' },
+        ],
+        defaultOption: 'ignore',
+        amount: dollars(3000),
+        art: captiveArt(c),
+        scene: [
+          'The middle of the night. The hideout is quiet.',
+          `Then a scrape. Wood on concrete. ${c.name}'s chair, moving.`,
+          'Your guard looks at the door, then at you, on the phone.',
+          `"I think ${c.name} is working the ropes loose. What do you want me to do?"`,
+        ],
+      });
+      o.situations[o.situations.length - 1].expiresDay = state.day + 1;
+      continue;
+    }
+    if (held > 10 && chance(state, 0.02 * h.police * (0.5 + o.heat / 100))) {
+      newSituation(state, o, {
+        ...link,
+        kind: 'police_close',
+        title: 'Police are asking questions nearby',
+        body: `Unmarked cars have been circling near where you are holding ${c.name}. Someone talked, or someone noticed.`,
+        options: [
+          { id: 'move', label: `Move ${c.name} tonight (${money(dollars(10000))})`, detail: 'New location, clean start. Heat −3.' },
+          { id: 'keep', label: 'Sit tight', detail: `${Math.round(55 * h.police)}% chance of a raid: ${c.name} is freed, heat +10, case +20.` },
+          { id: 'release', label: `Let ${c.name} go before they arrive`, detail: 'Nobody gets caught. You get nothing.' },
+        ],
+        defaultOption: 'keep',
+        amount: dollars(10000),
+        art: 'warehouse',
+        scene: [
+          'A gray sedan has passed the hideout three times today.',
+          'Same driver. Same sunglasses. Never stops.',
+          'Your lookout calls: "There are two of them now. And one is taking pictures."',
+          `Inside, ${c.name} hears the change in everyone's voice and almost smiles.`,
+        ],
+      });
+      continue;
+    }
+    if (!used.includes('family') && held > 3 && chance(state, 0.012)) {
+      used.push('family');
+      const amount = Math.round(captiveValue(c) * 0.6);
+      newSituation(state, o, {
+        ...link,
+        kind: 'family_visit',
+        title: `${c.name}'s family comes to you`,
+        body: `${c.name}'s older sibling found a way to reach you directly, without going through ${t.name}.`,
+        options: [
+          { id: 'money', label: `Take ${money(amount)} and let ${c.name} go`, detail: 'Their family pays. Money goes to the treasury.' },
+          { id: 'favor', label: 'Take a favor instead', detail: `They know a judge. The case against you drops 12%. ${c.name} goes home.` },
+          { id: 'refuse', label: 'Send them away', detail: `${c.name} hears about it. Their loyalty to ${t.name} drops 10.` },
+        ],
+        defaultOption: 'refuse',
+        amount,
+        art: 'boss',
+        scene: [
+          'A woman in church clothes is waiting at your restaurant when it opens.',
+          `"I'm here about ${c.name}. I don't care about ${t.name}. I care about my family."`,
+          'She puts an envelope on the table. Then a business card with a judge\'s name on it.',
+          '"Money or a favor. Either one. Just let them come home."',
+        ],
+      });
+      continue;
+    }
+    if (!used.includes('deal') && ((s.rounds ?? 0) >= 2 || c.personality === 'smart') && chance(state, c.personality === 'smart' ? 0.04 : 0.02)) {
+      used.push('deal');
+      newSituation(state, o, {
+        ...link,
+        kind: 'captive_deal',
+        title: `${c.name} wants to make a deal`,
+        body: `${c.name} says they can give you ${bossName(t)}: routines, drivers, where they sleep. In return, they walk free.`,
+        options: [
+          { id: 'accept', label: 'Take the deal', detail: `${c.name} goes free. Grabbing ${bossName(t)} gets much easier, and you take 5% of their turf now.` },
+          { id: 'refuse', label: 'No deals', detail: 'Nothing changes.' },
+        ],
+        defaultOption: 'refuse',
+        art: captiveArt(c),
+        scene: [
+          `${c.name} asks for the guard to leave the room. Then asks for you.`,
+          '"I know how this ends for me if I go back. So let\'s not do that."',
+          `"I can give you ${bossName(t)}. Where they eat. Who drives them. When they are alone."`,
+          '"All I want is a car to the airport. One way."',
+        ],
+      });
+    }
+  }
+}
+
+function resolveCaptiveEvent(state: GameState, o: Organization, s: Situation, optionId: string): string {
+  const held = o.situations.find((x) => x.id === s.linkedSituationId);
+  if (!held || !held.captive) return 'The captive is no longer being held.';
+  const c = held.captive;
+  const t = held.orgId ? state.organizations[held.orgId] : null;
+  const acct = orgAccount(o.id);
+  const free = (why: string) => {
+    returnCaptive(state, held);
+    o.situations = o.situations.filter((x) => x.id !== held.id);
+    return why;
+  };
+  switch (s.kind) {
+    case 'escape_attempt':
+      if (optionId === 'guard') {
+        if (balance(state, acct) < (s.amount ?? 0)) return 'The treasury could not cover a guard.';
+        transfer(state, acct, WORLD, s.amount ?? 0, 'org_upkeep', 'Extra guard at the hideout');
+        return `The extra guard caught ${c.name} halfway out of the ropes.`;
+      }
+      if (optionId === 'check' && !chance(state, 0.25)) {
+        c.loyalty = clamp(c.loyalty - 8, 0, 100);
+        return `You caught it in time. ${c.name} is tied up tighter now, and a little less sure of rescue.`;
+      }
+      if (optionId === 'ignore' && chance(state, 0.5)) return `It was nothing. ${c.name} is still there.`;
+      o.heat = clamp(o.heat + 3, 0, 100);
+      addNews(state, 'underworld', 'negative', `${c.name} escapes`, `${c.name} got out of your hideout and made it back to ${t?.name ?? 'their crew'}.`);
+      return free(`${c.name} got away.`);
+    case 'police_close':
+      if (optionId === 'move') {
+        if (balance(state, acct) < (s.amount ?? 0)) return 'The treasury could not cover the move.';
+        transfer(state, acct, WORLD, s.amount ?? 0, 'org_upkeep', 'Moving a captive');
+        held.startDay = state.day;
+        o.heat = clamp(o.heat - 3, 0, 100);
+        return `${c.name} was moved before dawn. The police found an empty building.`;
+      }
+      if (optionId === 'release') return free(`You let ${c.name} go. The police found nothing.`);
+      if (chance(state, 0.55 * hideoutStats(o).police)) {
+        o.heat = clamp(o.heat + 10, 0, 100);
+        o.investigation = clamp(o.investigation + 20, 0, 100);
+        const gone = loseMember(state, o, o.members.filter((m) => m.rank !== 'boss').map((m) => m.id), 'was arrested at the hideout');
+        addNews(state, 'underworld', 'negative', 'Police raid your hideout', `${c.name} was freed. ${gone ?? ''}`);
+        return free(`The police raided the hideout and freed ${c.name}. Case +20.${gone ? ` ${gone}` : ''}`);
+      }
+      return 'The cars stopped coming. You got lucky.';
+    case 'family_visit':
+      if (optionId === 'money') {
+        transfer(state, WORLD, acct, s.amount ?? 0, 'org_income', `${c.name}'s family paid`);
+        return free(`The family paid ${money(s.amount ?? 0)}. ${c.name} went home.`);
+      }
+      if (optionId === 'favor') {
+        o.investigation = clamp(o.investigation - 12, 0, 100);
+        return free(`A judge owes you now. The case against you drops. ${c.name} went home.`);
+      }
+      c.loyalty = clamp(c.loyalty - 10, 0, 100);
+      return `You sent them away. ${c.name} heard, and stopped believing their crew is coming.`;
+    case 'captive_deal':
+      if (optionId === 'accept' && t) {
+        (o.intel ??= {})[t.id] = true;
+        const d = strongestDistrict(state, t.id);
+        if (d) moveShare(state, d, o.id, t.id, 5);
+        refreshTerritoryList(state, o);
+        refreshTerritoryList(state, t);
+        return free(`${c.name} talked, then got on a plane. You know everything about ${bossName(t)} now.`);
+      }
+      return 'No deal.';
+    default:
+      return '';
+  }
+}
+
+/* ---------------- Revenge, moles, rogue crew, coalition ---------------- */
+
+function weeklyStoryEvents(state: GameState, o: Organization): void {
+  // An exiled boss comes back.
+  for (const ex of [...(o.exiled ?? [])]) {
+    if (state.day < ex.returnDay) continue;
+    o.exiled = (o.exiled ?? []).filter((x) => x !== ex);
+    const t = state.organizations[ex.orgId];
+    newSituation(state, o, {
+      kind: 'revenge',
+      title: `${ex.name} is back`,
+      body: `The boss you exiled came back to Miami with new people and one goal: you.`,
+      options: [
+        { id: 'fight', label: 'Meet them head-on', detail: 'Odds depend on your crew and influence. Win: influence +6. Lose: turf and maybe a member.' },
+        { id: 'payoff', label: `Pay them to leave for good (${money(dollars(50000))})`, detail: 'Expensive, but final.' },
+        { id: 'hide', label: 'Lay low', detail: 'Switch to a low profile. They take 6% of your strongest district.' },
+      ],
+      defaultOption: 'hide',
+      orgId: t?.id,
+      amount: dollars(50000),
+      captive: pseudoCaptive(`exiled-${ex.orgId}`, ex.name),
+      art: isFemaleName(ex.name) ? 'woman' : 'boss',
+      scene: [
+        'Months ago, you put them on a plane.',
+        `Tonight, one of your lieutenants sends a blurry photo from a Brickell rooftop bar: ${ex.name}, laughing, new suit, new crew.`,
+        'Next morning, a dead rose on your car. No note. It doesn\'t need one.',
+        `${ex.name} isn't here for business. This is personal.`,
+      ],
+    });
+  }
+  // A turned captive was a double agent.
+  for (const mole of [...(o.moles ?? [])]) {
+    if (state.day < mole.revealDay) continue;
+    o.moles = (o.moles ?? []).filter((x) => x !== mole);
+    const m = o.members.find((x) => x.id === mole.memberId);
+    const t = state.organizations[mole.orgId];
+    if (!m || !t) continue;
+    const d = DISTRICT_ORDER.filter((x) => shareOf(state, o.id, x) > 0).sort((a, b) => shareOf(state, o.id, b) - shareOf(state, o.id, a))[0];
+    if (d) moveShare(state, d, t.id, o.id, 4);
+    refreshTerritoryList(state, o);
+    newSituation(state, o, {
+      kind: 'mole',
+      title: `${m.name} was never really yours`,
+      body: `${m.name}, who switched sides from ${t.name}, has been feeding them your plans. ${d ? `It already cost you turf in ${DISTRICTS[d].name}.` : ''}`,
+      options: [
+        { id: 'confront', label: 'Confront them and throw them out', detail: `${m.name} leaves. Everyone else sees you handle it: loyalty +5.` },
+        { id: 'feed', label: 'Feed them false information', detail: `60%: ${t.name} walks into your trap and you take 8% of their turf. 40%: they figure it out, case +10.` },
+        { id: 'forgive', label: 'Give them a second chance', detail: `50% ${m.name} becomes truly loyal (loyalty 90). 50% it happens again.` },
+      ],
+      defaultOption: 'confront',
+      orgId: t.id,
+      memberId: m.id,
+      art: isFemaleName(m.name) ? 'woman' : 'face',
+      scene: [
+        'An envelope with no name on it, slipped under your office door.',
+        `Inside: photos of ${m.name} in a parked car, talking to someone from ${t.name}. Dated last week. And the week before.`,
+        `Everything ${t.name} knew before you moved... now it makes sense.`,
+        `${m.name} is downstairs right now, laughing with the rest of your crew.`,
+      ],
+    });
+  }
+  // A member grabs someone without asking.
+  const busy = busyMembers(o);
+  const hothead = o.members.find((m) => m.rank !== 'boss' && m.loyalty < 45 && !busy.has(m.id));
+  const npcs = Object.values(state.organizations).filter((x) => x.controlledBy === 'npc' && !o.pacts[x.id] && x.members.some((m) => m.rank === 'associate'));
+  if (hothead && npcs.length && !o.situations.some((x) => x.kind === 'rogue') && chance(state, 0.04)) {
+    const t = pick(state, npcs);
+    const victim = pick(state, t.members.filter((m) => m.rank === 'associate'));
+    t.members = t.members.filter((m) => m.id !== victim.id);
+    newSituation(state, o, {
+      kind: 'rogue',
+      title: `${hothead.name} grabbed someone without asking`,
+      body: `${hothead.name} took ${victim.name}, an associate of ${t.name}, on their own. ${t.name} thinks you ordered it.`,
+      options: [
+        { id: 'back', label: 'Back them up', detail: `You hold ${victim.name} now. ${hothead.name}'s loyalty +15. Relations with ${t.name} −20.` },
+        { id: 'release', label: `Make them let ${victim.name} go`, detail: `${hothead.name}'s loyalty −15. Relations −5.` },
+        { id: 'expel', label: `Throw ${hothead.name} out`, detail: `${victim.name} goes home. Relations +5. Everyone else learns who's in charge: loyalty +3.` },
+      ],
+      defaultOption: 'release',
+      orgId: t.id,
+      memberId: hothead.id,
+      captive: { ...victim },
+      art: 'warehouse',
+      scene: [
+        'You find out the way bosses never want to find out: from a rival.',
+        `${bossName(t)}'s message is short: "Your people took ${victim.name}. Explain."`,
+        `You call ${hothead.name}. A long pause. Then: "They disrespected us. I handled it."`,
+        `${victim.name} is in the back of ${hothead.name}'s car right now, waiting to hear what you decide.`,
+      ],
+    });
+  }
+}
+
+function resolveStoryEvent(state: GameState, o: Organization, s: Situation, optionId: string): ActionResult {
+  const acct = orgAccount(o.id);
+  const t = s.orgId ? state.organizations[s.orgId] : null;
+  const m = s.memberId ? o.members.find((x) => x.id === s.memberId) : undefined;
+  switch (s.kind) {
+    case 'revenge': {
+      const name = s.captive?.name ?? 'They';
+      if (optionId === 'payoff') {
+        if (balance(state, acct) < (s.amount ?? 0)) return fail(`The treasury needs ${money(s.amount ?? 0)}.`);
+        transfer(state, acct, WORLD, s.amount ?? 0, 'org_upkeep', `Paid ${name} to leave`);
+        return ok(`${name} took the money and left. For good, this time.`);
+      }
+      if (optionId === 'fight') {
+        const busy = busyMembers(o);
+        const team = o.members.filter((x) => x.rank !== 'boss' && !busy.has(x.id)).sort((a, b) => b.skill - a.skill).slice(0, 3);
+        const skill = team.length ? team.reduce((a, x) => a + x.skill, 0) / team.length : 30;
+        if (chance(state, clamp(0.25 + skill / 200 + o.influence / 300, 0.15, 0.85))) {
+          o.influence = clamp(o.influence + 6, 0, 100);
+          o.heat = clamp(o.heat + 6, 0, 100);
+          return ok(`You met ${name} head-on and won. They're gone, and everyone in Miami heard about it. Influence +6.`);
+        }
+        const d = strongestDistrict(state, o.id);
+        if (d && t) moveShare(state, d, t.id, o.id, 8);
+        refreshTerritoryList(state, o);
+        const gone = loseMember(state, o, team.map((x) => x.id), 'was arrested after the fight');
+        o.heat = clamp(o.heat + 10, 0, 100);
+        return ok(`${name} won this round.${d ? ` You lost 8% of ${DISTRICTS[d].name}.` : ''}${gone ? ` ${gone}` : ''}`);
+      }
+      o.posture = 'low';
+      const d = strongestDistrict(state, o.id);
+      if (d && t) moveShare(state, d, t.id, o.id, 6);
+      refreshTerritoryList(state, o);
+      return ok(`You laid low. ${name} took ${d ? `6% of ${DISTRICTS[d].name}` : 'some turf'} and lost interest.`);
+    }
+    case 'mole': {
+      if (!m) return ok('They already left.');
+      if (optionId === 'feed' && t) {
+        if (chance(state, 0.6)) {
+          const d = strongestDistrict(state, t.id);
+          const got = d ? moveShare(state, d, o.id, t.id, 8) : 0;
+          refreshTerritoryList(state, o);
+          refreshTerritoryList(state, t);
+          o.members = o.members.filter((x) => x.id !== m.id);
+          return ok(`${t.name} walked right into it. You took ${Math.round(got)}%${d ? ` of ${DISTRICTS[d].name}` : ''}. ${m.name} vanished the same night.`);
+        }
+        o.investigation = clamp(o.investigation + 10, 0, 100);
+        o.members = o.members.filter((x) => x.id !== m.id);
+        return ok(`${m.name} figured it out and ran, and took what they knew to the police. Case +10.`);
+      }
+      if (optionId === 'forgive') {
+        if (chance(state, 0.5)) {
+          m.loyalty = 90;
+          return ok(`${m.name} broke down and swore loyalty. This time it seems real.`);
+        }
+        (o.moles ??= []).push({ memberId: m.id, orgId: s.orgId ?? '', revealDay: state.day + randInt(state, 20, 45) });
+        return ok(`${m.name} thanked you. Whether they meant it, time will tell.`);
+      }
+      o.members = o.members.filter((x) => x.id !== m.id);
+      for (const x of o.members) if (x.rank !== 'boss') x.loyalty = clamp(x.loyalty + 5, 0, 100);
+      return ok(`You threw ${m.name} out in front of everyone. Nobody will try that again soon.`);
+    }
+    case 'rogue': {
+      const victim = s.captive;
+      if (!t || !victim) return ok('It sorted itself out.');
+      if (optionId === 'back' && m) {
+        m.loyalty = clamp(m.loyalty + 15, 0, 100);
+        changeRelation(state, o, t.id, -20);
+        createHostageScene(state, o, t, victim, m.name);
+        const h = o.situations[o.situations.length - 1];
+        h.seen = true;
+        return ok(`You backed ${m.name}. ${victim.name} is in your hideout now.`);
+      }
+      t.members.push({ ...victim });
+      if (optionId === 'expel' && m) {
+        o.members = o.members.filter((x) => x.id !== m.id);
+        for (const x of o.members) if (x.rank !== 'boss') x.loyalty = clamp(x.loyalty + 3, 0, 100);
+        changeRelation(state, o, t.id, 5);
+        return ok(`${m.name} is out. ${victim.name} went home. ${t.name} accepts it was not your order.`);
+      }
+      if (m) m.loyalty = clamp(m.loyalty - 15, 0, 100);
+      changeRelation(state, o, t.id, -5);
+      return ok(`${victim.name} was let go. ${m?.name ?? 'Your member'} is not happy about it.`);
+    }
+    case 'coalition': {
+      const others = Object.values(state.organizations).filter((x) => x.controlledBy === 'npc' && relationOf(o, x.id) <= -50);
+      if (optionId === 'prepare') {
+        if (balance(state, acct) < dollars(20000)) return fail(`The treasury needs ${money(dollars(20000))}.`);
+        transfer(state, acct, WORLD, dollars(20000), 'org_upkeep', 'Preparing for war');
+        for (let i = 0; i < 2; i++) o.members.push({ id: `pm-war-${state.counters.op}-${i}-${randInt(state, 100, 999)}`, name: `${pick(state, FIRST_NAMES)} ${pick(state, LAST_NAMES)}`, rank: 'associate', loyalty: randInt(state, 60, 80), skill: randInt(state, 45, 65), weeklyCut: dollars(600) });
+        return ok('Two new associates join. You are ready for what is coming.');
+      }
+      if (optionId === 'negotiate') {
+        if (balance(state, acct) < dollars(60000)) return fail(`The treasury needs ${money(dollars(60000))}.`);
+        transfer(state, acct, WORLD, dollars(60000), 'org_upkeep', 'Peace offering to the coalition');
+        for (const x of others) changeRelation(state, o, x.id, -20 - relationOf(o, x.id));
+        o.coalitionUntil = state.day;
+        return ok('The coalition takes your money and stands down. For now.');
+      }
+      return ok('Let them come.');
+    }
+    default:
+      return fail('Unknown event.');
+  }
+}
+
+function startCoalition(state: GameState, o: Organization, beaten: Organization): void {
+  const others = Object.values(state.organizations).filter((x) => x.controlledBy === 'npc' && x.id !== beaten.id);
+  if (!others.length) return;
+  for (const x of others) {
+    delete o.pacts[x.id];
+    changeRelation(state, o, x.id, -65 - relationOf(o, x.id));
+  }
+  o.coalitionUntil = state.day + 70;
+  newSituation(state, o, {
+    kind: 'coalition',
+    title: 'The other crews unite against you',
+    body: `After what happened to ${beaten.name}, ${others.map((x) => x.name).join(' and ')} have joined forces. For the next ten weeks they will push hard on your turf and your people.`,
+    options: [
+      { id: 'prepare', label: `Prepare for war (${money(dollars(20000))})`, detail: 'Two new associates join right away.' },
+      { id: 'negotiate', label: `Send a peace offering (${money(dollars(60000))})`, detail: 'They stand down. Relations go back to −20.' },
+      { id: 'ignore', label: 'Let them come', detail: 'Nothing now. Expect pressure.' },
+    ],
+    defaultOption: 'ignore',
+    art: 'swap',
+    scene: [
+      `Word travels fast. By the weekend everyone knows what you did to ${beaten.name}.`,
+      'A meeting nobody invited you to: a private room on a yacht off Fisher Island.',
+      `${others.map((x) => x.leader !== 'Unknown' ? x.leader : `the head of ${x.name}`).join(' and ')} shake hands for the first time in years.`,
+      'One thing on the agenda. You.',
+    ],
+  });
+}
+
 /** Rescue odds for a member_taken situation right now (0..1), or null if not enough free members. */
 export function rescueChance(state: GameState, s: Situation): number | null {
   const o = playerOrganization(state);
@@ -1161,6 +1706,16 @@ export function resolveSituation(state: GameState, situationId: string, optionId
   const m = s.memberId ? o.members.find((x) => x.id === s.memberId) : undefined;
   const acct = orgAccount(o.id);
   let msg = '';
+  if (s.kind === 'escape_attempt' || s.kind === 'police_close' || s.kind === 'family_visit' || s.kind === 'captive_deal') {
+    msg = resolveCaptiveEvent(state, o, s, optionId);
+    o.situations = o.situations.filter((x) => x.id !== s.id);
+    return ok(msg);
+  }
+  if (s.kind === 'revenge' || s.kind === 'mole' || s.kind === 'rogue' || s.kind === 'coalition') {
+    const r = resolveStoryEvent(state, o, s, optionId);
+    if (r.ok) o.situations = o.situations.filter((x) => x.id !== s.id);
+    return r;
+  }
   switch (s.kind) {
     case 'demand_cut':
       if (!m) break;
@@ -1243,6 +1798,7 @@ export function resolveSituation(state: GameState, situationId: string, optionId
           t.influence = clamp(t.influence - 3, 0, 100);
           changeRelation(state, o, t.id, -15);
           msg = `${c.name} switched sides and joined you as a lieutenant ($1,500 a week).`;
+          if (chance(state, c.personality === 'smart' ? 0.4 : 0.2)) (o.moles ??= []).push({ memberId: o.members[o.members.length - 1].id, orgId: t.id, revealDay: state.day + randInt(state, 14, 40) });
           addNews(state, 'underworld', 'positive', `${c.name} defects from ${t.name}`, `A senior figure has changed sides. ${t.name} is shaken.`);
         } else {
           returnCaptive(state, s);
@@ -1353,6 +1909,7 @@ export function resolveSituation(state: GameState, situationId: string, optionId
         refreshTerritoryList(state, t);
         msg = `${t.name} collapses. You took ${Math.round(gained)} turf points and ${joiners.length} of their people.`;
         addNews(state, 'underworld', 'positive', `${t.name} broken`, `With ${old} gone, ${o.name} takes most of what they had.`);
+        startCoalition(state, o, t);
       } else if (optionId === 'puppet') {
         const tribute = Math.round((s.amount ?? 0) / 2);
         transfer(state, WORLD, acct, tribute, 'org_income', `Tribute from ${t.name}`);
@@ -1372,7 +1929,8 @@ export function resolveSituation(state: GameState, situationId: string, optionId
         t.leader = `${pick(state, FIRST_NAMES)} ${pick(state, LAST_NAMES)}`;
         changeRelation(state, o, t.id, 30);
         refreshTerritoryList(state, t);
-        msg = `${old} left Miami for good. ${t.leader} now runs a weaker ${t.name}.`;
+        msg = `${old} left Miami. ${bossName(t)} now runs a weaker ${t.name}.`;
+        (o.exiled ??= []).push({ name: old, orgId: t.id, returnDay: state.day + randInt(state, 60, 120) });
         addNews(state, 'underworld', 'neutral', `${old} leaves Miami`, `${t.name} has new leadership and a third of its turf is up for grabs.`);
       }
       break;
@@ -1449,7 +2007,7 @@ function npcWeekly(state: GameState, npc: Organization, player: Organization | n
     refreshTerritoryList(state, npc);
     return;
   }
-  const war = atWar(player, npc.id);
+  const war = atWar(player, npc.id) || (player.coalitionUntil ?? 0) > state.day;
   const contested = DISTRICT_ORDER.filter((d) => shareOf(state, player.id, d) > 0 && (shareOf(state, npc.id, d) > 0 || war));
   if (contested.length && chance(state, war ? 0.6 : aggression * 0.35)) {
     const d = pick(state, contested);
@@ -1469,13 +2027,15 @@ function npcWeekly(state: GameState, npc: Organization, player: Organization | n
     }
   }
   // In open conflict they may grab one of your people.
-  if (war && chance(state, 0.15) && !player.situations.some((x) => x.kind === 'member_taken' && x.orgId === npc.id)) {
+  const cooled = state.day - (player.lastTakenDay ?? -999) >= 45;
+  if (war && cooled && chance(state, 0.12) && !player.situations.some((x) => x.kind === 'member_taken')) {
     const busy = busyMembers(player);
     const targets = player.members.filter((m) => m.rank !== 'boss' && !busy.has(m.id));
     if (targets.length >= 2) {
       const m = pick(state, targets);
       player.members = player.members.filter((x) => x.id !== m.id);
       createMemberTakenScene(state, player, npc, m);
+      player.lastTakenDay = state.day;
       addNews(state, 'underworld', 'negative', `${npc.name} takes ${m.name}`, `One of your people is being held. A decision is waiting in the Underworld tab.`);
     }
   }
@@ -1540,6 +2100,7 @@ export function simulateOrganizationsWeekly(state: GameState): void {
       addNews(state, 'underworld', 'negative', `${m.name} leaves ${o.name}`, 'Unpaid and disillusioned, a member has walked away.');
     }
   }
+  weeklyStoryEvents(state, o);
   // Expired decisions resolve with their default.
   for (const s of [...o.situations]) if (s.expiresDay <= state.day) resolveSituation(state, s.id, s.defaultOption);
   maybeCreateSituation(state, o);
