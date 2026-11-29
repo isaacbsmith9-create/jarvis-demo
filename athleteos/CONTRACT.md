@@ -344,3 +344,10 @@ Busy = game / varsity sit on the calendar, or ≥ 4.5 h of non-school, non-sleep
 (check-in, up to 3 overdue/due-today + "more", Top 3, game prep: meal 3 h and snack 75 min before tip (JV ≈ 90 min before
 varsity), bag, scouting, log + review, lights out), hides nice-to-have cards until "Show everything", and "Push N
 non-urgent things to tomorrow" (not-done focus blocks not due by tomorrow + non-urgent Top 3). Brief line; shortcut `busy`.
+
+### Water strip · block check-offs · voice end of day (src/eod.js, after round4, before busyday)
+💧 strip on Hub Today: day-<date>.water vs target (targets().water → core.targets.waterOz → 97), +8/+16/+32/−8, pace from
+gp-core.routine wake→bed. ✅ "Did you do these?": today's passed Gameplan blocks (not school/meal/sleep) → ✓ block.done /
+rdone[id] for repeats, ✗ gp-d.skipped[id]. 🎙 End of day (7 PM–4 AM or shortcut `eod`): talk/type → Claude JSON (fallback:
+quick-add parser) → food (macros) into day meals, water, training via addWorkout (shooting with btc makes), done items
+(today's blocks / open tasks / manual habits), tomorrow's Top 3 (gp-core tasks top = tomorrow). One checklist, Save all.
