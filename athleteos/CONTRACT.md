@@ -330,3 +330,10 @@ Gameplan blocks (one-day + gp-core.repeats, sleep hidden) and deadlines (ccRadar
 tap an item → edit / delete / (repeating) skip this day or delete all. Press-and-hold (touch) or drag (mouse) moves a
 one-off event or block, 15-min snap, across days. `openSheet` now drops listeners a form added to the shared dialog
 before mounting the next form (fixes double-firing after reopening a sheet).
+
+### Recovery in the Hub (src/recovery2.js)
+Morning check-in: soreness ≥ 3 shows area chips → rl-body.records (kind soreness, L+R, source 'hub'). "💚 Recovery" card on
+Hub Today (layout key `recovery`, after the morning card): hpReady readiness + training call (sore ≥4 or knees ≥3 → easy),
+sleep vs rl.settings.sleepGoal (default 9) + 7-night avg, sore areas with a 5-min fix, lights-out = tomorrow's wake
+(gp-core.routine.wake → rl.settings.wakeTarget → 07:00) − sleep goal, check-in streak. After noon with no check-in: a
+"20-second check-in" button that opens the morning check-in. Brief line "💤 Lights out …".

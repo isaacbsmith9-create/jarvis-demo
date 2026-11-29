@@ -550,3 +550,12 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .hc-grid.wk .hc-ev small{display:none}
 .hc-grid.wk .hc-chip{font-size:9.5px;padding:1px 3px}
 .hc-grid.wk{grid-template-columns:30px repeat(var(--n),minmax(0,1fr))}
+/* Recovery in the Hub */
+.rv-top{display:flex;gap:12px;align-items:center;margin-top:6px}
+.rv-score{flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #2fd29b}
+.rv-score.ok{border-color:#eab308}.rv-score.easy{border-color:#ef4444}
+.rv-score b{font-size:20px;line-height:1}.rv-score small{font-size:9px;color:var(--muted)}
+.rv-fix{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rv-fix li{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,#2fd29b 10%,transparent);font-size:13px}
+.rv-fix span{color:var(--muted);font-size:12px}
+.rv-areas{margin-top:4px}
