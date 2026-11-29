@@ -337,3 +337,10 @@ Hub Today (layout key `recovery`, after the morning card): hpReady readiness + t
 sleep vs rl.settings.sleepGoal (default 9) + 7-night avg, sore areas with a 5-min fix, lights-out = tomorrow's wake
 (gp-core.routine.wake → rl.settings.wakeTarget → 07:00) − sleep goal, check-in streak. After noon with no check-in: a
 "20-second check-in" button that opens the morning check-in. Brief line "💤 Lights out …".
+
+### Busy-day mode (src/busyday.js, loads after round4)
+Busy = game / varsity sit on the calendar, or ≥ 4.5 h of non-school, non-sleep items; override per day in `hub-busy.days`
+('on'|'off'), check-offs in `hub-busy.done[date]`. Busy days: "🔥 Busy day" card at the top of Hub Today with must-dos
+(check-in, up to 3 overdue/due-today + "more", Top 3, game prep: meal 3 h and snack 75 min before tip (JV ≈ 90 min before
+varsity), bag, scouting, log + review, lights out), hides nice-to-have cards until "Show everything", and "Push N
+non-urgent things to tomorrow" (not-done focus blocks not due by tomorrow + non-urgent Top 3). Brief line; shortcut `busy`.
