@@ -9973,7 +9973,7 @@ function hcSheet(o = {}) {
     <label>Start<input type="time" id="hc-st" value="${st}"></label><label>End<input type="time" id="hc-en" value="${en}"></label>
     <div class="full hc-rep" id="hc-repw"${isBl ? ' hidden' : ''}><label class="hc-ck"><input type="checkbox" id="hc-rp"${rec ? ' checked' : ''}> Repeats every week on</label><div class="hab-add">${DOW.map((n, i) => `<button type="button" class="chip${days.includes(i) ? ' on' : ''}" data-hcwd="${i}">${n}</button>`).join('')}</div></div>
     <label class="full">Notes<input id="hc-no" maxlength="160" value="${esc(o.ev?.notes || '')}"></label></div>
-    <div class="row" style="gap:8px;margin-top:6px">${ed ? (rec ? '<button type="button" class="btn danger sm" data-hcdel="skip">Skip this day</button><button type="button" class="btn danger sm" data-hcdel="all">Delete all</button>' : '<button type="button" class="btn danger sm" data-hcdel="one">Delete</button>') : ''}<button type="button" class="btn primary" id="hc-sv" style="flex:1">Save</button></div>`, (d) => {
+    <div class="row" style="gap:8px;margin-top:6px">${ed ? (rec ? '<button type="button" class="btn danger sm" data-hcdel="skip">Skip this day</button><button type="button" class="btn danger sm" data-hcdel="all">Delete all</button>' : '<button type="button" class="btn danger sm" data-hcdel="one">Delete</button>') : ''}${o.bl ? `<button type="button" class="btn sm" data-hcdone>${o.bl.done ? 'Undo done' : '✓ Done'}</button>` : ''}<button type="button" class="btn primary" id="hc-sv" style="flex:1">Save</button></div>`, (d) => {
     hcCur = o;
   });
 }
@@ -10037,6 +10037,7 @@ document.addEventListener('pointerup', (e) => {
 document.addEventListener('pointercancel', () => { if (hcDrag) { clearTimeout(hcDrag.t); hcDrag.b.style.transform = ''; hcDrag.b.classList.remove('drag'); hcDrag = null; } });
 document.addEventListener('change', (e) => { if (e.target.id === 'hc-da' && e.target.value && !document.querySelector('#hc-rp')?.checked) { const w = parseIso(e.target.value).getDay(); document.querySelectorAll('[data-hcwd]').forEach((b) => b.classList.toggle('on', +b.dataset.hcwd === w)); } if (e.target.id === 'hc-ty') { const w = document.querySelector('#hc-repw'); if (w) w.hidden = e.target.value === 'block'; } });
 document.addEventListener('click', (e) => {
+  if (hcCur?.bl && e.target.closest('[data-hcdone]')) { const D = doc('gp-d-' + hcCur.date), b = D?.blocks?.find((x) => x.id === hcCur.bl.id); if (b) { b.done = !b.done; persist('gp-d-' + hcCur.date); toast(b.done ? 'Done ✓' : 'Marked not done'); } closeSheet(); return refresh(); }
   if (hcCur && e.target.closest('#hc-sv, [data-hcwd], [data-hcdel]')) { const d = e.target.closest('#hc-sv, [data-hcwd], [data-hcdel]').closest('.sheet, [role=dialog]') || document;
     const w = e.target.closest('[data-hcwd]'); if (w) { w.classList.toggle('on'); const c = document.querySelector('#hc-rp'); if (c) c.checked = true; return; }
     const x = e.target.closest('[data-hcdel]'); if (x) return hcDelete(hcCur, x.dataset.hcdel);
@@ -10220,7 +10221,7 @@ window.Ecosystem = { ...(window.Ecosystem || {}), savedFoods: { list: sfList, ma
 //    parser) turns it into food (with macro estimates), water, training, things done (today's blocks / Top 3 tasks /
 //    habits) and tomorrow's Top 3; one checklist to confirm, then everything is saved where it belongs.
 let eodOpen = false, eodMode = false, eodText = '', eodDraft = null, eodBusy = false;
-const ED_SKIP = ['school', 'meal', 'sleep'];
+const ED_SKIP = ['school', 'sleep'];
 // ---------- water ----------
 const wtGoal = (t = todayIso()) => Number(hubSafe(() => targets(t)?.water, null)) || Number(doc('core')?.targets?.waterOz) || 97;
 function wtCard() {
@@ -10235,7 +10236,7 @@ function wtAdd(n) { const t = todayIso(), d = dayDoc(t, true); d.water = Math.ma
 // ---------- block check-offs ----------
 function ckList(t = todayIso()) {
   const D = doc('gp-d-' + t), sk = D?.skipped || {}, n = nowM();
-  return (hubSafe(() => gpBlocks(t), []) || []).filter((b) => !b.done && !sk[b.id] && !ED_SKIP.includes(b.type) && b.st + b.mins <= n);
+  return (hubSafe(() => gpBlocks(t), []) || []).filter((b) => !b.done && !sk[b.id] && !ED_SKIP.includes(b.type) && b.st <= n);
 }
 function ckMark(id, done, t = todayIso()) {
   const k = 'gp-d-' + t, D = doc(k) || (cache[k] = { blocks: [], entries: [], night: { done: {}, completedAt: null } });
@@ -10246,9 +10247,11 @@ function ckMark(id, done, t = todayIso()) {
 }
 function ckCard() {
   const L = ckList(); if (!L.length) return '';
-  return `<section class="card ck-card"><div class="row" style="justify-content:space-between"><h3>✅ Did you do these?</h3>${L.length > 1 ? '<button type="button" class="btn sm primary" data-ck="all">✓ All done</button>' : ''}</div>
+  return `<section class="card ck-card"><div class="row" style="justify-content:space-between"><h3>✅ Check off your blocks</h3>${L.length > 1 ? '<button type="button" class="btn sm primary" data-ck="all">✓ All done</button>' : ''}</div>
     <ul class="ck-list">${L.slice(0, 6).map((b) => `<li><div class="cc-rm"><b>${esc(b.title)}</b><small>${tdClock(b.st)} · ${b.mins} min</small></div><button type="button" class="btn sm ck-y" data-ck="y" data-id="${esc(b.id)}" aria-label="Did it: ${esc(b.title)}">✓</button><button type="button" class="btn sm ghost" data-ck="n" data-id="${esc(b.id)}" aria-label="Skipped: ${esc(b.title)}">✗</button></li>`).join('')}</ul></section>`;
 }
+// School blocks check themselves off once school is over (you were there).
+function ckAutoSchool(t = todayIso()) { const k = 'gp-d-' + t, D = doc(k), n = nowM(); if (!D?.blocks) return; let ch = false; for (const b of D.blocks) if (!b.done && b.type === 'school' && toMinT(b.start) + (Number(b.mins) || 60) <= n) { b.done = true; ch = true; } if (ch) persist(k); }
 // ---------- voice end of day ----------
 function eodCtx() {
   const t = todayIso(), C = doc('gp-core');
@@ -10322,7 +10325,7 @@ async function eodGo() {
 // ---------- wiring ----------
 { const _t = HUB.today; HUB.today = (el) => { _t(el); hubSafe(() => {
   const at = el.querySelector('.hsc-bar') || el.querySelector('.hub-head');
-  const e = eodCard(), c = ckCard(), w = wtCard();
+  ckAutoSchool(); const e = eodCard(), c = ckCard(), w = wtCard();
   at?.insertAdjacentHTML('afterend', e + c + w);
 }); }; }
 { const _say = r1Say; r1Say = function (t) { if (!eodMode) return _say(t); eodText = [r1Base, t].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(); const ta = $('#eod-in'); if (ta) ta.value = eodText; }; }

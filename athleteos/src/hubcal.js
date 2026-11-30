@@ -69,7 +69,7 @@ function hcSheet(o = {}) {
     <label>Start<input type="time" id="hc-st" value="${st}"></label><label>End<input type="time" id="hc-en" value="${en}"></label>
     <div class="full hc-rep" id="hc-repw"${isBl ? ' hidden' : ''}><label class="hc-ck"><input type="checkbox" id="hc-rp"${rec ? ' checked' : ''}> Repeats every week on</label><div class="hab-add">${DOW.map((n, i) => `<button type="button" class="chip${days.includes(i) ? ' on' : ''}" data-hcwd="${i}">${n}</button>`).join('')}</div></div>
     <label class="full">Notes<input id="hc-no" maxlength="160" value="${esc(o.ev?.notes || '')}"></label></div>
-    <div class="row" style="gap:8px;margin-top:6px">${ed ? (rec ? '<button type="button" class="btn danger sm" data-hcdel="skip">Skip this day</button><button type="button" class="btn danger sm" data-hcdel="all">Delete all</button>' : '<button type="button" class="btn danger sm" data-hcdel="one">Delete</button>') : ''}<button type="button" class="btn primary" id="hc-sv" style="flex:1">Save</button></div>`, (d) => {
+    <div class="row" style="gap:8px;margin-top:6px">${ed ? (rec ? '<button type="button" class="btn danger sm" data-hcdel="skip">Skip this day</button><button type="button" class="btn danger sm" data-hcdel="all">Delete all</button>' : '<button type="button" class="btn danger sm" data-hcdel="one">Delete</button>') : ''}${o.bl ? `<button type="button" class="btn sm" data-hcdone>${o.bl.done ? 'Undo done' : '✓ Done'}</button>` : ''}<button type="button" class="btn primary" id="hc-sv" style="flex:1">Save</button></div>`, (d) => {
     hcCur = o;
   });
 }
@@ -133,6 +133,7 @@ document.addEventListener('pointerup', (e) => {
 document.addEventListener('pointercancel', () => { if (hcDrag) { clearTimeout(hcDrag.t); hcDrag.b.style.transform = ''; hcDrag.b.classList.remove('drag'); hcDrag = null; } });
 document.addEventListener('change', (e) => { if (e.target.id === 'hc-da' && e.target.value && !document.querySelector('#hc-rp')?.checked) { const w = parseIso(e.target.value).getDay(); document.querySelectorAll('[data-hcwd]').forEach((b) => b.classList.toggle('on', +b.dataset.hcwd === w)); } if (e.target.id === 'hc-ty') { const w = document.querySelector('#hc-repw'); if (w) w.hidden = e.target.value === 'block'; } });
 document.addEventListener('click', (e) => {
+  if (hcCur?.bl && e.target.closest('[data-hcdone]')) { const D = doc('gp-d-' + hcCur.date), b = D?.blocks?.find((x) => x.id === hcCur.bl.id); if (b) { b.done = !b.done; persist('gp-d-' + hcCur.date); toast(b.done ? 'Done ✓' : 'Marked not done'); } closeSheet(); return refresh(); }
   if (hcCur && e.target.closest('#hc-sv, [data-hcwd], [data-hcdel]')) { const d = e.target.closest('#hc-sv, [data-hcwd], [data-hcdel]').closest('.sheet, [role=dialog]') || document;
     const w = e.target.closest('[data-hcwd]'); if (w) { w.classList.toggle('on'); const c = document.querySelector('#hc-rp'); if (c) c.checked = true; return; }
     const x = e.target.closest('[data-hcdel]'); if (x) return hcDelete(hcCur, x.dataset.hcdel);
