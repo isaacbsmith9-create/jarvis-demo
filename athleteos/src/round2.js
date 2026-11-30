@@ -6,11 +6,11 @@
 // and 14 days of history. Today's number is saved in doc "hub-score" { days: { date: { score, parts } } } for the recaps.
 const R2_BUILTIN = [
   { id: 'school-practice', name: 'School + practice', icon: '🏀', train: 'Practice is your main session. Add 15–20 min of form shooting only if your legs feel good.', blocks: [
-    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework', 765, 75, 'focus'], ['Shooting / skill work', 870, 60, 'train'], ['Snack', 990, 15, 'meal'], ['Practice', 1050, 150, 'practice'], ['Dinner', 1215, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
+    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework (if any)', 750, 45, 'focus'], ['Free time', 795, 75, 'free'], ['Shooting / skill work', 870, 60, 'train'], ['Snack', 990, 15, 'meal'], ['Practice', 1050, 150, 'practice'], ['Dinner', 1215, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
   { id: 'game', name: 'Game day', icon: '🔥', train: 'No hard training. 15 min of form shots and free throws before the game, nothing after.', blocks: [
-    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework', 765, 90, 'focus'], ['Rest / nap', 870, 45, 'free'], ['Pre-game meal', 960, 30, 'meal'], ['Warm-up', 1080, 30, 'train'], ['Game', 1140, 120, 'practice'], ['Recovery meal', 1275, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
+    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework (if any)', 750, 45, 'focus'], ['Free time / nap', 795, 165, 'free'], ['Pre-game meal', 960, 30, 'meal'], ['Warm-up', 1080, 30, 'train'], ['Game', 1140, 120, 'practice'], ['Recovery meal', 1275, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
   { id: 'off', name: 'Off day (school)', icon: '💪', train: 'Your best day for a full workout: shooting + finishing, or a lift.', blocks: [
-    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework', 765, 90, 'focus'], ['Workout', 900, 90, 'train'], ['Snack', 1005, 15, 'meal'], ['Homework', 1050, 60, 'focus'], ['Dinner', 1140, 30, 'meal'], ['Free time', 1200, 60, 'free'], ['Lights out', 1380, 30, 'sleep']] },
+    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework (if any)', 750, 45, 'focus'], ['Free time', 795, 105, 'free'], ['Workout', 900, 90, 'train'], ['Snack', 1005, 15, 'meal'], ['Free time', 1020, 120, 'free'], ['Dinner', 1140, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
   { id: 'weekend', name: 'Weekend', icon: '☀️', train: 'Long skill session in the morning while you’re fresh. Get homework done before evening.', blocks: [
     ['Breakfast', 540, 30, 'meal'], ['Shooting workout', 630, 90, 'train'], ['Lunch', 750, 30, 'meal'], ['Free time', 810, 180, 'free'], ['Homework', 1020, 60, 'focus'], ['Dinner', 1110, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
 ].map((t) => ({ ...t, builtin: true, blocks: t.blocks.map(([title, start, mins, type]) => ({ title, start, mins, type })) }));
