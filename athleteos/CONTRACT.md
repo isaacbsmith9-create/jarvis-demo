@@ -376,3 +376,10 @@ pace per remaining day, shots + makes form → shooting workout. 🛡️ Defense
 minutes, stops / possessions, slide time → workout "Defense with Owen" (type skill, def {stops, poss, slide}); stop % and best
 slide. 🔥 "Don't break it" in 📬 For you from 7 PM: check-in, habit and shooting streaks of 2+ days not done today.
 🎬 Film check (Season tab): last 2 reviews' fix items, "Watched my film" in `hub-film.weeks[monday]`; Sunday-noon message.
+
+### At a glance + practice sync (src/glance.js)
+Hub writes day-<date>.practice {start, mins, type practice|game, int, title, from:'calendar'} for today + 6 days from the
+first timed practice/game/scrimmage on the calendar (MacroLens plans meals from it); hand-set practices (no from) are kept,
+stale calendar ones removed. "👀 At a glance" under 📬 For you: Gameplan (now/next, done count, Top 3, due), Calendar (next 3
+today/tomorrow), MacroLens (cal/protein/carbs/fat/water vs targets + eat-next: meal 3 h before, snack 75 min before,
+protein meal within 1 h after, otherwise core.sched meal times / protein snack / before-bed protein).
