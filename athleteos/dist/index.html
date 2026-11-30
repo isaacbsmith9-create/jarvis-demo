@@ -7986,11 +7986,11 @@ window.Ecosystem = { ...(window.Ecosystem || {}), capture: { guess: (s) => capGu
 // and 14 days of history. Today's number is saved in doc "hub-score" { days: { date: { score, parts } } } for the recaps.
 const R2_BUILTIN = [
   { id: 'school-practice', name: 'School + practice', icon: '🏀', train: 'Practice is your main session. Add 15–20 min of form shooting only if your legs feel good.', blocks: [
-    ['School', 480, 420, 'school'], ['Snack', 900, 15, 'meal'], ['Practice', 930, 120, 'practice'], ['Dinner', 1080, 30, 'meal'], ['Homework', 1125, 60, 'focus'], ['Form shooting', 1200, 30, 'train'], ['Lights out', 1350, 30, 'sleep']] },
+    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework', 765, 75, 'focus'], ['Shooting / skill work', 870, 60, 'train'], ['Snack', 990, 15, 'meal'], ['Practice', 1050, 150, 'practice'], ['Dinner', 1215, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
   { id: 'game', name: 'Game day', icon: '🔥', train: 'No hard training. 15 min of form shots and free throws before the game, nothing after.', blocks: [
-    ['School', 480, 420, 'school'], ['Pre-game meal', 930, 30, 'meal'], ['Homework / rest', 975, 60, 'focus'], ['Warm-up', 1080, 30, 'train'], ['Game', 1140, 120, 'practice'], ['Recovery meal', 1275, 30, 'meal'], ['Lights out', 1365, 30, 'sleep']] },
+    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework', 765, 90, 'focus'], ['Rest / nap', 870, 45, 'free'], ['Pre-game meal', 960, 30, 'meal'], ['Warm-up', 1080, 30, 'train'], ['Game', 1140, 120, 'practice'], ['Recovery meal', 1275, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
   { id: 'off', name: 'Off day (school)', icon: '💪', train: 'Your best day for a full workout: shooting + finishing, or a lift.', blocks: [
-    ['School', 480, 420, 'school'], ['Snack', 915, 15, 'meal'], ['Workout', 960, 75, 'train'], ['Homework', 1050, 90, 'focus'], ['Dinner', 1140, 30, 'meal'], ['Free time', 1200, 60, 'free'], ['Lights out', 1350, 30, 'sleep']] },
+    ['School', 525, 180, 'school'], ['Lunch', 720, 30, 'meal'], ['Homework', 765, 90, 'focus'], ['Workout', 900, 90, 'train'], ['Snack', 1005, 15, 'meal'], ['Homework', 1050, 60, 'focus'], ['Dinner', 1140, 30, 'meal'], ['Free time', 1200, 60, 'free'], ['Lights out', 1380, 30, 'sleep']] },
   { id: 'weekend', name: 'Weekend', icon: '☀️', train: 'Long skill session in the morning while you’re fresh. Get homework done before evening.', blocks: [
     ['Breakfast', 540, 30, 'meal'], ['Shooting workout', 630, 90, 'train'], ['Lunch', 750, 30, 'meal'], ['Free time', 810, 180, 'free'], ['Homework', 1020, 60, 'focus'], ['Dinner', 1110, 30, 'meal'], ['Lights out', 1380, 30, 'sleep']] },
 ].map((t) => ({ ...t, builtin: true, blocks: t.blocks.map(([title, start, mins, type]) => ({ title, start, mins, type })) }));
@@ -9511,7 +9511,7 @@ window.Ecosystem = { ...(window.Ecosystem || {}), dump: { parse: ccParse, save: 
 // ---- cmdplan.js ----
 // ===================== Hub: Command Center, Round 2: auto-placed work blocks + nudges =====================
 // "🗓 Plan my work" (Command tab radar, Due soon card) finds open time before each deadline that isn't scheduled yet
-// and proposes Gameplan blocks: around calendar events + Gameplan blocks (tdItems), after school on weekdays (3:30 PM)
+// and proposes Gameplan blocks: around calendar events + Gameplan blocks (tdItems), after school + lunch on weekdays (12:15 PM; school ends 11:45)
 // or from 9 AM on weekends/holidays, until 30 min before lights out, 10-min buffer around everything, at most 2 h of
 // placed work a day, chunks of ≤60 min (long items split across days). Overdue / due-today items go first, today.
 // Saved as gp-d-<date> blocks { type 'focus', src 'Work plan', for: '<radar key>' }. A radar item counts as scheduled
@@ -9537,7 +9537,7 @@ function cpPlan() {
     let left = Math.max(15, Math.min(240, Number(x.est) || (x.type === 'exam' ? 60 : 30)));
     const last = x.due > t ? shiftIso(x.due, -1) : t, parts = [];
     for (let d = t; d <= last && left > 0; d = shiftIso(d, 1)) {
-      const base = cpFree(d) ? 9 * 60 : 15 * 60 + 30, from = d === t ? Math.max(base, cpRound(now + 15)) : base;
+      const base = cpFree(d) ? 9 * 60 : 12 * 60 + 15, from = d === t ? Math.max(base, cpRound(now + 15)) : base;
       const busy = [...(hubSafe(() => tdItems(d), []) || []).filter((i) => i.st != null).map((i) => [i.st - CP_BUF, i.st + (i.mins || 30) + CP_BUF]), ...(placed[d] || [])].sort((a, b) => a[0] - b[0]);
       let s = from;
       while (left > 0 && (used[d] || 0) < CP_CAP) {

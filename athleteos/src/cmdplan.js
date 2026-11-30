@@ -1,6 +1,6 @@
 // ===================== Hub: Command Center, Round 2: auto-placed work blocks + nudges =====================
 // "🗓 Plan my work" (Command tab radar, Due soon card) finds open time before each deadline that isn't scheduled yet
-// and proposes Gameplan blocks: around calendar events + Gameplan blocks (tdItems), after school on weekdays (3:30 PM)
+// and proposes Gameplan blocks: around calendar events + Gameplan blocks (tdItems), after school + lunch on weekdays (12:15 PM; school ends 11:45)
 // or from 9 AM on weekends/holidays, until 30 min before lights out, 10-min buffer around everything, at most 2 h of
 // placed work a day, chunks of ≤60 min (long items split across days). Overdue / due-today items go first, today.
 // Saved as gp-d-<date> blocks { type 'focus', src 'Work plan', for: '<radar key>' }. A radar item counts as scheduled
@@ -26,7 +26,7 @@ function cpPlan() {
     let left = Math.max(15, Math.min(240, Number(x.est) || (x.type === 'exam' ? 60 : 30)));
     const last = x.due > t ? shiftIso(x.due, -1) : t, parts = [];
     for (let d = t; d <= last && left > 0; d = shiftIso(d, 1)) {
-      const base = cpFree(d) ? 9 * 60 : 15 * 60 + 30, from = d === t ? Math.max(base, cpRound(now + 15)) : base;
+      const base = cpFree(d) ? 9 * 60 : 12 * 60 + 15, from = d === t ? Math.max(base, cpRound(now + 15)) : base;
       const busy = [...(hubSafe(() => tdItems(d), []) || []).filter((i) => i.st != null).map((i) => [i.st - CP_BUF, i.st + (i.mins || 30) + CP_BUF]), ...(placed[d] || [])].sort((a, b) => a[0] - b[0]);
       let s = from;
       while (left > 0 && (used[d] || 0) < CP_CAP) {
