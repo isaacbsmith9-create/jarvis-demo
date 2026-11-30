@@ -52,6 +52,7 @@ async function eodParse(text) {
     try {
       const r = await askAI(`A high-school basketball player is telling you how his day went. Turn it into things to log.
 His open items today — blocks: ${X.blocks.map((x) => x.title).join(' | ') || 'none'}; tasks: ${X.tasks.map((x) => x.title).join(' | ') || 'none'}; habits: ${X.habits.map((x) => x.title).join(' | ') || 'none'}.
+His saved foods (use these exact macros when he mentions one): ${hubSafe(() => sfTxt(), '') || 'none'}.
 Text: """${text}"""
 Reply JSON only: {"food":[{"meal":"breakfast|lunch|dinner|snacks","name":"","calories":0,"protein":0,"carbs":0,"fat":0}],"water_oz":0,"training":[{"name":"","type":"shooting|skill|lift|practice|conditioning|recovery","mins":0,"shots":null,"made":null}],"done":["exact title from his open items that he says he finished"],"tomorrow":["short task for tomorrow"]}
 Estimate realistic macros for each food. Only list "done" items from his open items. Practice that's already on his calendar doesn't need to be in training.`, true);

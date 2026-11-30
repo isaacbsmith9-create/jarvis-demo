@@ -364,3 +364,8 @@ bag / clothes / chargers (doc `hub-night {days:{date:{key:true}}}`), lights out.
 "📬 For you" at the very top of Hub Today: "👉 Do now" (top r3Now pick) + the push messages once their time has come, built
 live: morning brief (4 AM), due-soon nudge (3:37 PM, only when something is due), evening recap (8:44 PM), Sunday week in
 review (6:52 PM). Newest unread open; "Got it" → doc `hub-inbox {read:{date:[id]}}` (today only kept).
+
+### Saved foods in the Hub (src/savedfood.js)
+MacroLens saved meals (core.meals, totals of items × servings) and custom foods (core.custom) match by name in Hub quick
+add / voice (capGuess wrapper): 2+ name words (4+ letters, minus generic words) or one 6+ letter word; "2 …s"/"double" = 2
+servings. End of day's Claude prompt lists them with exact macros.
