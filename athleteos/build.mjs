@@ -43,6 +43,43 @@ ml = beforeLastScript(ml, `<style>${SUITE_CSS}
 ${SUITE_JS}
 // Suite bridge: switcher (saves before leaving), and open a section from the link that brought you here (macrolens.html#coach-schedule).
 Suite.mount(document.getElementById('suite-host'), 'ml', () => flush());
+// Inside Claude the outside food database is blocked: search foods with Claude instead (same result format).
+async function hubSampleNow() { if (typeof aiSample !== 'undefined' && aiSample) return aiSample; try { const s = await window.claude?.use?.('sample'); if (s) { aiSample = s; const l = await s.limits().catch(() => null); aiImages = !!(l && l.images); if (aiImages && typeof renderThumbs === 'function') renderThumbs(); } return s || null; } catch (e) { return null; } }
+const _hubSearchDb = searchDb;
+searchDb = async function (q) {
+  if (!window.claude?.use) return _hubSearchDb(q);
+  q = String(q || '').trim(); if (q.length < 2) return;
+  const key = q.toLowerCase();
+  if (dbCache.has(key)) { dbState = { q: key, foods: dbCache.get(key), loading: false, error: '' }; return renderSearch(); }
+  dbState = { q: key, foods: [], loading: true, error: '' }; renderSearch();
+  const s = await hubSampleNow();
+  if (!s) { dbState = { q: key, foods: [], loading: false, error: 'Food search needs Claude, which is not available in this view.' }; return renderSearch(); }
+  try {
+    const r = await s.json('List up to 8 real US foods or packaged products matching "' + q.replace(/"/g, "'") + '" with nutrition for ONE typical serving (brand products: use the label). JSON only: {"foods":[{"name":"","brand":"","serving":"1 cup (240 g)","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0}]}', { modelTier: 'default' });
+    const foods = ((r && r.foods) || []).filter((f) => f && f.name && Number(f.calories) > 0).slice(0, 8).map((f, i) => ({ id: 'ai' + Date.now() + i, source: 'AI search', brand: String(f.brand || '').slice(0, 40), name: ((f.brand && !String(f.name).toLowerCase().startsWith(String(f.brand).toLowerCase()) ? f.brand + ' ' : '') + f.name).slice(0, 80), serving: String(f.serving || '1 serving'), calories: Math.round(+f.calories), protein: Math.round(+f.protein * 10) / 10 || 0, carbs: Math.round(+f.carbs * 10) / 10 || 0, fat: Math.round(+f.fat * 10) / 10 || 0, ...(f.fiber != null ? { fiber: +f.fiber } : {}), ...(f.sugar != null ? { sugar: +f.sugar } : {}), ...(f.sodium != null ? { sodium: +f.sodium } : {}) }));
+    dbCache.set(key, foods); if (dbState.q === key) dbState = { q: key, foods, loading: false, error: foods.length ? '' : 'Nothing found. Try another name.' };
+  } catch (e) { if (dbState.q === key) dbState = { q: key, foods: [], loading: false, error: 'Claude search failed: ' + ((e && (e.code || e.message)) || 'unknown') + '. Tap Test AI connection on the Today tab.' }; }
+  renderSearch();
+};
+// "Test AI connection": shows exactly what this view allows, and switches AI on if it can.
+(function hubAiCheck() {
+  const host = document.getElementById('ai-status'); if (!host || !window.claude?.use) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.cssText = 'margin-top:8px;font-size:13px;white-space:normal;text-align:left'; b.textContent = '🔧 Test AI connection';
+  host.after(b);
+  b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = '🔧 Testing…'; const out = [];
+    try {
+      const s = await window.claude.use('sample'); out.push('Claude: ' + (s ? 'connected' : 'not available here'));
+      if (s) {
+        const l = await s.limits().catch((e) => ({ err: (e && e.code) || 'error' }));
+        out.push('photos: ' + (l && l.images ? 'yes' : 'no') + (l && l.err ? ' (' + l.err + ')' : ''));
+        try { const r = await s('Reply with the single word OK.'); out.push('test: ' + String((r && r.text) || '').trim().slice(0, 12)); aiSample = s; aiImages = !!(l && l.images); if (typeof renderThumbs === 'function') renderThumbs(); if (typeof syncDescribe === 'function') syncDescribe(); host.textContent = ''; }
+        catch (e) { out.push('test failed: ' + ((e && e.code) || '') + ' ' + ((e && e.message) || '')); }
+      }
+    } catch (e) { out.push('error: ' + ((e && e.message) || e)); }
+    b.textContent = '🔧 ' + out.join(' · '); b.disabled = false;
+  });
+})();
 window.addEventListener('pagehide', () => { try { if (pending.size) flush(); } catch {} });
 (function openFromHash() {
   const [v, g] = location.hash.slice(1).split('-');
