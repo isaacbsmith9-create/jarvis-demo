@@ -598,3 +598,6 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .ib-m.read .ib-h{opacity:.6}
 .ib-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block}
 .ib-b{padding:0 2px 10px}.ib-b p{margin:0 0 4px;font-size:13px;line-height:1.45}
+/* Workflows round 2 */
+.sh-bar{background:color-mix(in srgb,#f97316 15%,transparent)}.sh-bar i{background:#f97316}
+.sh-f{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}.sh-f input{min-width:0}

@@ -369,3 +369,10 @@ review (6:52 PM). Newest unread open; "Got it" → doc `hub-inbox {read:{date:[i
 MacroLens saved meals (core.meals, totals of items × servings) and custom foods (core.custom) match by name in Hub quick
 add / voice (capGuess wrapper): 2+ name words (4+ letters, minus generic words) or one 6+ letter word; "2 …s"/"double" = 2
 servings. End of day's Claude prompt lists them with exact macros.
+
+### Workflows round 2 (src/workflows2.js, after inbox.js)
+🎯 Makes this week card (Hub Today, after water): makes Mon–Sun from day-*.exercise btc vs `hub-shots.goal` (default 1,000),
+pace per remaining day, shots + makes form → shooting workout. 🛡️ Defense with Owen (Season tab + shortcut `defense`):
+minutes, stops / possessions, slide time → workout "Defense with Owen" (type skill, def {stops, poss, slide}); stop % and best
+slide. 🔥 "Don't break it" in 📬 For you from 7 PM: check-in, habit and shooting streaks of 2+ days not done today.
+🎬 Film check (Season tab): last 2 reviews' fix items, "Watched my film" in `hub-film.weeks[monday]`; Sunday-noon message.
