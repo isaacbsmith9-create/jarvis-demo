@@ -359,3 +359,8 @@ Plan my work → 3 goals in `hub-weekgoals {weeks:{<monday>:[{t,done}]}, later:[
 After-practice: today's auto-logged practice → focus chips + effort 1–10 → workout.focus/rpe/int (all of today's auto
 practices marked reviewed). School-night check (Sun–Thu from 8 PM, not before holidays): due tomorrow/late with ▶ / Done,
 bag / clothes / chargers (doc `hub-night {days:{date:{key:true}}}`), lights out.
+
+### Messages inside the Hub (src/inbox.js, loads last)
+"📬 For you" at the very top of Hub Today: "👉 Do now" (top r3Now pick) + the push messages once their time has come, built
+live: morning brief (4 AM), due-soon nudge (3:37 PM, only when something is due), evening recap (8:44 PM), Sunday week in
+review (6:52 PM). Newest unread open; "Got it" → doc `hub-inbox {read:{date:[id]}}` (today only kept).

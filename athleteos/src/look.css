@@ -588,3 +588,13 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .wg-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .wg-list li{display:flex;gap:10px;align-items:center;font-size:14px}.wg-list li.done span{text-decoration:line-through;opacity:.55}
 .ap-rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
+/* In-Hub messages */
+.ib-card{border:1px solid color-mix(in srgb,var(--accent,#4f8cff) 40%,transparent)}
+.ib-n{display:inline-block;min-width:18px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;text-align:center;vertical-align:middle}
+.ib-now{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;margin:8px 0;background:color-mix(in srgb,var(--accent,#4f8cff) 14%,transparent)}
+.ib-now small{font-size:10px;letter-spacing:.08em;color:var(--muted)}.ib-now b{font-size:15px}.ib-now span{font-size:12px;color:var(--muted)}
+.ib-m{border-top:1px solid var(--line,rgba(127,127,127,.18))}
+.ib-h{width:100%;display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border:0;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.ib-m.read .ib-h{opacity:.6}
+.ib-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block}
+.ib-b{padding:0 2px 10px}.ib-b p{margin:0 0 4px;font-size:13px;line-height:1.45}
