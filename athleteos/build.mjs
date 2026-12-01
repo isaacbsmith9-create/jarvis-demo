@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = (f) => readFileSync(join(here, 'src', f), 'utf8');
 const vendor = (f) => readFileSync(join(here, 'vendor', f), 'utf8');
 const SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n';
-const JS = ['icons.js', 'store.js', 'data.js', 'charts.js', 'shell.js', 'home.js', 'analytics.js', 'hoops.js', 'tests.js', 'coach.js', 'sheets.js', 'library.js', 'intel.js', 'train.js', 'calendar.js', 'routines.js', 'load.js', 'goals.js', 'mind.js', 'hoops2.js', 'analytics2.js', 'director.js', 'profile.js', 'hub.js', 'gameplan.js', 'intel2.js', 'labengine.js', 'lab.js', 'lab2.js', 'signals.js', 'visuals.js', 'today.js', 'command.js', 'patterns.js', 'school.js', 'dash2.js', 'events.js', 'ecohub.js', 'hubplus.js', 'unify.js', 'capture.js', 'round1.js', 'round2.js', 'phasea.js', 'engine.js', 'phasec.js', 'phased.js', 'phasee.js', 'syncstat.js', 'round3.js', 'weekplan.js', 'roundb.js', 'habits.js', 'roundc.js', 'roundd.js', 'rounde.js', 'cmdcenter.js', 'cmdplan.js', 'cmdfocus.js', 'apptabs.js', 'season.js', 'hubcal.js', 'recovery2.js', 'round4.js', 'savedfood.js', 'eod.js', 'workflows.js', 'busyday.js', 'inbox.js', 'workflows2.js', 'glance.js', 'tellhub.js', 'look.js', 'main.js'];
+const JS = ['icons.js', 'store.js', 'data.js', 'charts.js', 'shell.js', 'home.js', 'analytics.js', 'hoops.js', 'tests.js', 'coach.js', 'sheets.js', 'library.js', 'intel.js', 'train.js', 'calendar.js', 'routines.js', 'load.js', 'goals.js', 'mind.js', 'hoops2.js', 'analytics2.js', 'director.js', 'profile.js', 'hub.js', 'gameplan.js', 'intel2.js', 'labengine.js', 'lab.js', 'lab2.js', 'signals.js', 'visuals.js', 'today.js', 'command.js', 'patterns.js', 'school.js', 'dash2.js', 'events.js', 'ecohub.js', 'hubplus.js', 'unify.js', 'capture.js', 'round1.js', 'round2.js', 'phasea.js', 'engine.js', 'phasec.js', 'phased.js', 'phasee.js', 'syncstat.js', 'round3.js', 'weekplan.js', 'roundb.js', 'habits.js', 'roundc.js', 'roundd.js', 'rounde.js', 'cmdcenter.js', 'cmdplan.js', 'cmdfocus.js', 'apptabs.js', 'season.js', 'hubcal.js', 'recovery2.js', 'round4.js', 'savedfood.js', 'eod.js', 'workflows.js', 'busyday.js', 'inbox.js', 'workflows2.js', 'glance.js', 'tellhub.js', 'simple.js', 'look.js', 'main.js'];
 const SUITE_JS = src('suite/suite.js'), SUITE_CSS = src('suite/suite.css');
 const out = join(here, 'dist');
 mkdirSync(out, { recursive: true });
@@ -61,6 +61,27 @@ searchDb = async function (q) {
   } catch (e) { if (dbState.q === key) dbState = { q: key, foods: [], loading: false, error: 'Claude search failed: ' + ((e && (e.code || e.message)) || 'unknown') + '. Tap Test AI connection on the Today tab.' }; }
   renderSearch();
 };
+// Unsaved food protection: if a save to the account fails, keep a copy for the Hub to recover (localStorage "mlpend:<id>")
+// and show a banner with Retry.
+(function hubPend() {
+  const dirty = new Set(), _p = persist, _s = setSync;
+  persist = function (k) { dirty.add(k); return _p(k); };
+  function banner(on) {
+    let b = document.getElementById('hub-unsynced'); if (!on) { if (b) b.remove(); return; } if (b) return;
+    b = document.createElement('div'); b.id = 'hub-unsynced'; b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;background:#b45309;color:#fff;padding:10px 12px;border-radius:12px;font:600 14px system-ui,sans-serif;display:flex;gap:8px;align-items:center;justify-content:space-between';
+    const t = document.createElement('span'); t.textContent = '⚠️ Food not saved to your account yet'; b.appendChild(t);
+    const r = document.createElement('button'); r.type = 'button'; r.textContent = 'Retry'; r.style.cssText = 'background:#fff;color:#b45309;border:0;border-radius:8px;padding:6px 12px;font-weight:700';
+    r.addEventListener('click', () => { for (const k of dirty) pending.add(k); flush(); }); b.appendChild(r); document.body.appendChild(b);
+  }
+  setSync = function (st) {
+    try {
+      if (st === 'error') { for (const k of dirty) if (/^day-/.test(k) && cache[k]) localStorage.setItem('mlpend:' + k, JSON.stringify(cache[k])); banner(true); }
+      if (st === 'synced') { for (const k of dirty) localStorage.removeItem('mlpend:' + k); dirty.clear(); banner(false); }
+    } catch (e) {}
+    return _s(st);
+  };
+})();
 // "Test AI connection": shows exactly what this view allows, and switches AI on if it can.
 (function hubAiCheck() {
   const host = document.getElementById('ai-status'); if (!host || !window.claude?.use) return;

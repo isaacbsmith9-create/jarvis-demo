@@ -390,3 +390,13 @@ new events with optional weekly repeat, changes to existing events by id — rep
 day via skip + one-off copy — tasks/deadlines, tomorrow's Top 3) → one checklist → Save all. Saves through eodSave
 (food/water/training/done/tomorrow) and ccSave (events/tasks/blocks); check-in → rl-check / rl-sleep / day.feel.
 No Claude: eodParse + ccParse rule-based fallbacks.
+
+### MacroLens reliability + Simple view (src/simple.js; MacroLens bridge in build.mjs)
+MacroLens bridge: persist() keys tracked; on a failed save (setSync 'error') day docs are copied to localStorage
+"mlpend:<id>" and a "Food not saved · Retry" banner shows; cleared on the next successful sync. Hub (after the account
+copy loads) merges mlpend day docs into the account copy (new meal items by id, higher water) and clears them.
+Usual foods row under At a glance (core.meals, core.custom, frequent recents; 6) adds to the time-of-day meal, Undo;
+💧 +16 oz chip. 🍽 "Eat more tonight" in For you from 7 PM on training days under 80% of calories.
+Simple view (doc `hub-view {simple}`, default on; switch in ⚙︎ Customize): Hub Today shows only hub-head, For you,
+Tell the Hub, At a glance (+usuals), check-offs, shortcuts and time-relevant cards (morning, busy day, game day, end of
+day, Sunday reset, practice review, school-night); "Show everything (N more)" / "Always show everything".

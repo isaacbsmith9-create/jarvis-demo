@@ -615,3 +615,7 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .gl-m small{color:var(--muted);font-variant-numeric:tabular-nums}
 .gl-eat{margin-top:6px;display:flex;flex-direction:column;gap:2px}.gl-eat p{display:flex;flex-direction:column;margin:2px 0}
 .th-card textarea{width:100%;box-sizing:border-box}
+/* Usuals + Simple view */
+.us-row{margin-top:10px}.us-chips{display:flex;flex-wrap:wrap;gap:6px}.us-chips .chip{font-size:12.5px}
+.us-done{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:6px;color:#22c55e}
+.sm-more{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 16px}
