@@ -1,0 +1,402 @@
+# Athlete suite data contract
+
+All apps in the bundle (Athlete OS, Gameplan / Life OS, MacroLens, and the Basketball Training Center when it joins) are
+pages of **one artifact**, so they share one database: this device's `localStorage` (keys prefixed `ml:`) and the Claude
+account collection `data/users/<user id>`.
+
+## Rules
+
+1. **Each app writes only its own records.** It reads other apps' records read-only.
+2. **To change another app's data, link to that app** (like "Edit in Gameplan ›"). Never edit it in place.
+3. **Save before leaving.** The suite switcher calls the page's save (`flush`) before navigating.
+4. **Hypothetical data never goes into real records.** (Lab simulations live in `aos-sim` only.)
+
+## Who owns what
+
+| App | Owns (writes) | Reads |
+| --- | --- | --- |
+| Athlete OS | `aos`, `aos-*` (tests, shots, games, body, coach, plan, goals, mind, intel, sim, signals) and **workouts** in `day-*` | Gameplan blocks, MacroLens meals, signals |
+| MacroLens | `core`, meals / water / feel in `day-*` (and game-day workouts it logs) | workouts in `day-*` |
+| Student Lens | `sl-data` { updatedAt, state } (its whole backup minus uploaded file bodies). Publishes `life-school` (read-only for everyone else) { sl:true, gpa {unweighted,weighted}, classes [{id,name,teacher,period,level,core,color,active,slPct,letter}], items [{id,title,cls,type: hw/quiz/test/exam/project/essay/other,due,time,mins,done}], grades [{id,cls,cat: test/quiz/hw,title,score,max,date}], snaps {date: gpa} } | calendar, signals |
+| Gameplan / Life OS | `gp-*` (`gp-core`, `gp-d-YYYY-MM-DD`, `gp-sig`); later `life-*` | `aos-plan` calendar events, signals |
+| Recovery Lens (`recovery.html`) | `rl`, `rl-*` (sleep, check-ins, body map, protocols, readiness, baselines, AI, games, injuries); also `feel.sleepH/energy/sore/fatigue` and sessions (`source: 'recovery-lens'`) in `day-*` | meals, water, targets, workouts, calendar |
+| Basketball Training Center | `btc-app` (its whole state: drills, workouts, plan, sessions, journal…), `btc-sync` (which sessions were exported), `btc-sig`, and **finished sessions as workouts** in `day-*` | `aos-signals` (load ratio, readiness), `aos-plan` (games, practices), `aos`, `core` |
+
+## Workout format (how a finished session counts in load, analytics and the Lab)
+
+Append one entry to `day-YYYY-MM-DD` → `exercise[]` (create the day doc if missing with
+`{ breakfast: [], lunch: [], dinner: [], snacks: [], water: 0 }`):
+
+```json
+{
+  "id": "btc-<unique>",
+  "type": "shooting | handles | finishing | skill | lift | conditioning | practice | game | recovery",
+  "name": "Elite guard shooting block",
+  "mins": 60,
+  "int": "light | moderate | hard",
+  "rpe": 7,
+  "time": "16:30",
+  "kcal": 0,
+  "addedAt": 1700000000000,
+  "source": "training-center",
+  "btc": { "workoutId": "...", "drills": [{ "id": "...", "name": "...", "made": 42, "att": 60 }] }
+}
+```
+
+- `type` decides the load category. `rpe` (1–10) is preferred; without it `int` maps to 3 / 5 / 7.
+- Session load = `mins × rpe`.
+- Use a stable `id` and replace your own entry on re-save, so a session is never counted twice.
+
+## Signals (one small weekly summary per app, read by the others)
+
+| Doc | Written by | Fields |
+| --- | --- | --- |
+| `aos-signals` | Athlete OS | `week` (Monday), `acuteLoad`, `chronicLoad`, `acwr`, `readiness`, `trainDays`, `trainMins`, `plannedByDay`, `nextGame` |
+| `gp-sig` | Gameplan | `week`, `busyMinsByDay`, `schoolMinsByDay`, `openTasks`, `top3Today`, `bed`, `wake` |
+| `btc-sig` | Training Center | `week`, `sessionsDone`, `minsByArea7d`, `nextPlanned` |
+
+Signals are rewritten only when something changed.
+
+## App switcher
+
+Every page mounts the same switcher in place of its brand:
+`Suite.mount(el, '<app id>', () => save())`. App ids: `aos`, `gp`, `school`, `btc`, `ml`. App id `school` is Student Lens (`student.html` with `app.css`, `js/`, `vendor/` beside it; source `vendor/student-lens`, bridge `src/suite/sl-bridge.js`). `school.html` forwards to `student.html`. Its data stays in IndexedDB `student-lens` on the device and syncs through `sl-data`; when `life-school.sl` is set, the Athlete OS School tab is read-only and uses `slPct` and `gpa`.
+Theme: one setting for all pages, stored under `macrolens-theme`.
+
+## How the Training Center is bundled
+
+The real Training Center (artifact E5RvEW7dwnn5kDwoRuYmQw) is vendored unchanged in `vendor/training-center`
+(index.html, styles.css, pro.css, js/*.js) and built to `btc.html` plus `tc/` (its files sit under `tc/` because
+Student Lens owns `js/app.js` and friends at the bundle root). The build only renames its storage: account doc
+`tc-app` (`{ state, savedAt }`), backups `tc-backup-*` with daily backups in 14 rotating slots (`tcSlot()`), device key
+`tc:local-v3`; both brand blocks become the switcher. `src/suite/tc-bridge.js` wraps `commitSession` (last) and exports
+each finished session once to `day-*.exercise` (id `btc-<session id>`, source `training-center`, type from the main
+area, intensity from the session RPE, `btc: { attempts, makes, pct, area, completionPct }`), records exports in `tc-sync`,
+and writes `btc-sig`. Film videos stay in the device's IndexedDB `btc-film`. `js/log.js` (log a workout done outside the app) is included; logged rows without makes count as `btc.shots` volume. To pick up a new version, replace
+`vendor/training-center` and rebuild; the build stops if a storage anchor changed or an un-renamed backup doc is left.
+The old `btc-app`/`btc-sync` docs from the earlier Training Center are left in place, unused.
+
+## Event stream (ecosystem phase 1)
+
+`src/events.js` turns every app's own records into one stream of events, so no app has to change to appear in it.
+Each event: `{ id, app: aos|gp|school|btc|ml, type: '<kind>.<verb>', date: 'YYYY-MM-DD', time: 'HH:MM' | null, title, detail }`.
+Ids are stable (built from the record's own id or date), so re-reading never duplicates an event.
+
+| App | Events read from its records |
+| --- | --- |
+| MacroLens | `meal.logged` (per meal), `water.logged`, `weight.logged` |
+| Training Center | `workout.finished` (exported sessions, `source: 'training-center'`) |
+| Athlete OS | `workout.finished`, `recovery.checkin`, `mind.checkin`, `test.result`, `record.set`, `shooting.session`, `game.played`, `goal.milestone` |
+| Gameplan | `block.done`, `night.done` |
+| School | `grade.posted`; upcoming `due.<type>` items for "Coming up" |
+
+For something an app's records can't show, the app appends to **its own** `ev-<app>` doc
+(`{ events: [{ id, type, date, time, title, detail }] }`, newest 300 kept). In Athlete OS: `Ecosystem.emit(type, title, detail)`.
+Read the stream with `Ecosystem.events(from, to)` and `Ecosystem.upcoming(days)`. Shown in Intel › Timeline and the
+Home card "Across your apps". Later phases (inbox, automations, assistant) build on this stream.
+
+## Hub (index.html, the artifact's front page; Athlete OS is athlete.html)
+
+The ecosystem app: the Athlete OS bundle in `APP_MODE = 'hub'`, switcher id `hub`. It owns no data. It reads every
+app's records and the event stream to show one launcher (a live number per app), one agenda (calendar + Gameplan),
+"Needs attention" from every app, cross-app graphs (life balance, app pulse, activity, training, nutrition, sleep,
+mind, planning, school) and the Timeline. Code: `src/ecohub.js`.
+
+## Recovery Lens (recovery.html)
+
+`vendor/recovery.html` is its published page. The build only changes its app list (adds Hub, Athlete OS → `athlete.html`).
+It detects the bundle itself (`macrolens.html` exists) and then reads the shared records. Hub shows its stored readiness
+(`rl-ready`), pain flags (`rl-body`) and protocols (`rl-proto`), and the event stream attributes its records to app `rl`.
+
+## Day-record safety (src/suite/daymerge.js)
+Every page loads a merge layer under its database before its own scripts. Saving a `day-YYYY-MM-DD` doc reads the account
+copy first and merges three ways against what that page last loaded: fields and id'd list items the page changed win;
+everything it did not touch keeps the account's value (including items other apps or devices added). Apps keep saving
+whole docs as before. Lists inside day docs should give each item an `id` so they merge item by item.
+
+## Readiness owner (src/unify.js)
+Recovery Lens owns readiness. When `rl-ready.days[date].score` exists it is both `readiness(date).score` and
+`recoveryScore(date).score` everywhere in the bundle; Athlete OS adjustments (load spike, fatigue, injury) become notes.
+Days without it use Athlete OS's own calculation.
+
+## Quick capture (src/capture.js)
+Hub › Today box. Student Lens items go to doc `sl-inbox` { items [{id, kind: assignment|exam, classId, title, type, date,
+time, at, done}] } and to `life-school.items` (pending:true) right away; Student Lens adds them when it opens and sets
+`done`. Training goes to `aos-plan` events, tasks to `gp-core.tasks`, food opens MacroLens with the text copied.
+
+## Hub 2.0 Phase A (src/phasea.js)
+- **One summary format:** `Ecosystem.signals()` returns, for every app, `{ app, name, color, href, updated, stale,
+  metrics: [{k, label, v, unit}], flags: [text] }`, built from what each app already publishes. New code reads apps
+  through it, not their raw docs.
+- **One check-in:** Recovery Lens owns the morning check-in. Athlete OS's check-in buttons open `recovery.html#morning`,
+  which goes straight to it.
+- **One goals list:** `aos-goals` is the shared list. Extra auto sources: `school:gpa`, `school:wgpa`,
+  `school:cls:<class id>`, `rl:ready7`, `nut:pdays7`. Hub › Goals shows it. GPA and class-grade goals are mirrored into
+  Student Lens's goals as `hub-<goal id>` (read-only copies; edit them in the Hub or Athlete OS).
+
+## Hub 2.0 Phase B: intelligence engine (src/engine.js)
+`Ecosystem.insights()` returns one list from every app and saves it to doc `hub-insights` { v, date, at, items }.
+Item: `{ id, kind: alert|trend|pattern|win|unlock, lvl: act|watch|good|info, apps, title, evidence: [text],
+confidence: high|medium|low, action, href }`. Sources: Hub alerts and conflicts, Student Lens grades and GPA trend,
+14-day vs previous 14-day trends (sleep, readiness, protein, shooting %, training, plan kept; needs 4+ days in each),
+cross-app patterns (60 days, 10+ paired days, |r| ≥ 0.4), goals (reached, behind), and wins (check-in streak, protein
+days). When data is short it returns an `unlock` item saying what's missing. Shown in Hub › Insights.
+
+## Hub 2.0 Phase C (src/phasec.js)
+- **Action Center** (Hub › Today, top): `Ecosystem.actions()` ranks candidates from Student Lens deadlines and tests
+  (no-late classes first), engine insights and Gameplan's Top 3; the top 3 not yet done/skipped are shown. Doc
+  `hub-actions` { v, days: { date: { shown: [ids], s: { id: { s: done|skip, at, title } } } } }, kept 60 days.
+- **Morning text**: doc `hub-brief` { v, at, days: { today, tomorrow: { date, readiness, lines, text } } }, rebuilt on
+  every page load of the bundle. A scheduled Claude task reads it at 8:15 AM ET and sends `text` (updating the readiness
+  line from `rl-ready` when a newer score exists).
+- Athlete OS's Command Center and "Start your day" are replaced by a "Today" card linking to the Hub.
+
+## Hub 2.0 Phase D: Insights tab (src/phased.js)
+Hub › Insights adds, under the engine's list: Week in review (Mon–Sun vs the week before: better, slipped, best and
+toughest day), Compare (last 7 / 30 / 365 days vs the same length before, 12 metrics across apps), Habits (28-day grid
+for check-in, 8+ h sleep, trained, logged food, hit protein, kept the plan, with % and streak) and Long-term (vertical,
+GPA, weekly shooting %, weekly readiness and sleep). On Sundays the morning text gets a "📈 Week:" line.
+`Ecosystem.compare(n)`, `.habits()`, `.weekReview(date)`.
+
+## Ask AI and Records (Hub 2.0 phases E + F)
+
+`src/phasee.js` adds two Hub tabs. **Ask AI** sends one question plus `hubContext()` (Coach snapshot, app summaries,
+morning brief, readiness, 7-day schedule, Student Lens classes and work due in 14 days, Gameplan tasks, `btc-sig`,
+goals, top insights) through the `sample` capability; the last 30 Q&As are kept in doc `hub-ask` `{ v, items: [{ q, a, at }] }`.
+The per-app coaches are unchanged. **Records** computes personal records and achievements from day docs (Training
+Center makes/attempts, training streaks and weekly minutes, Recovery Lens readiness and sleep, MacroLens protein streak,
+Student Lens GPA), searches events (365 days), classes, assignments, Gameplan tasks, goals and Ask history, and
+exports a text summary or a JSON backup of every doc (except `tc-backup-*`) through the downloads capability.
+
+## Sync status
+
+`src/syncstat.js` adds a card under the Morning briefing on Hub Today: per app, the last day it sent data (from
+`appSignals()` plus day-doc activity), warning after 3 quiet days. The old standalone Training Center and Student Lens
+artifacts show a banner pointing here, since separate artifacts can't share this database.
+
+## Quick add, voice and plan my day (Round 1)
+
+`src/round1.js` extends the Hub Today capture box (capture.js). New destinations: **food** (written straight into
+`day-*.<meal>` in MacroLens's entry shape, `source: 'hub'`; macros typed or filled in by Claude), **done** (a finished
+workout via `addWorkout`, `source: 'hub'`; shooting adds `btc: { attempts, makes, shots, pct }`, which `btcOn` counts),
+and **plan** (a whole day in words becomes `gp-d-<date>.blocks`, `src: 'Hub'`, skipping same title + start). Several
+items separated by new lines or ";" preview one at a time. Voice uses the `dictation` capability, else browser speech.
+
+## Day templates and daily score (Round 2)
+
+`src/round2.js`. **Templates**: four built-ins (School + practice, Game day, Off day, Weekend) plus your own in doc
+`hub-templates` `{ v, list: [{ id, name, icon, train, blocks: [{ title, start (minutes), mins, type }] }] }`; a saved
+copy of a built-in replaces it (same id) until reset. Loading one fills the Round 1 plan preview (today, or tomorrow
+after 8 PM). **Daily score** 0–100: trained 25 (or a rest day when readiness < 45), protein 25 (share of target),
+schoolwork due today 20, check-in 15, sleep 15 (8 h+ full). Streak = days at 70+. Today's score is saved in
+`hub-score` `{ v, days: { date: { score, parts, at } } }` (90 days kept) for the recaps.
+
+## Right now, night shutdown, evening recap (Round 3)
+
+`src/round3.js`. **Right now** card (under the quick-add box): rule-based next action from the clock, today's
+`tdItems`, due work, tests tomorrow, protein gap, check-in, workout and bedtime; "Ask Claude" sends it to Ask AI.
+**Night shutdown** (from 8:30 PM, or on tap) uses Gameplan's own data: bedtime `gp-core.routine.bed`, Top 3 =
+`gp-core.tasks[].top === <tomorrow>`, routine checks in `gp-d-<night>.night.done` (+ `completedAt`). `briefFor` adds
+"⭐ Top 3: …" so it reaches the morning text. **Recap**: doc `hub-recap` `{ date, at, lines, text }` is rewritten each
+time Hub Today renders; the "Hub evening recap" scheduled task sends it (or builds it from raw docs if it's stale).
+
+## Customize Hub Today (Round 4)
+
+`src/round4.js` runs last on Hub Today. Each top-level card gets a key (known classes, "apps", or `h:<heading slug>`);
+doc `hub-layout` `{ v, order: [key], hidden: [key] }` sets the order and hides cards. Cards not in `order` keep their
+default position. "⚙︎ Customize" in the page header opens the list (move up/down, show/hide, reset).
+
+## Sunday Weekly Plan
+
+`src/weekplan.js` adds the "Plan week" Hub tab and, Saturday to Monday noon, a "Plan the week" card on Hub Today until
+that week is approved. `wpBuild(monday)` reads tdItems (calendar + Gameplan) for games/practices, `scDue` for tests and
+work, and the 7-day `rl-ready` average. Rules: game days and the day before are light, the day after a game is light
+(rest on a weekend), practice days are moderate (practice is the session), otherwise hard under a cap of 2, never
+back to back (none if readiness < 55), and at least one rest day. Study: 30 min two days before a test, 45 min review
+the day before, and a work block the day before an assignment. Days you change are locked and the rest rebalance.
+Approve writes each day's template (round2) into `gp-d-<date>` (`src: 'Weekly plan'`), skipping blocks the schedule
+already has and titles already on that day, and saves doc `hub-week` `{ v, week, days, readiness, built, approvedAt }`.
+`briefFor` adds "📅 Plan: <level> · <focus>" to the morning brief.
+
+### Weekly plan, Round A
+Each day has taps: Practice / Game / Sit / Off / ? (locks that day; the rest rebalance). `sit` = sitting with varsity
+(also auto-detected from event titles with "sitting" or "varsity only"): never hard, adds an evening note. `unsure`
+= flexible plan (light next to a game). Holidays (Thanksgiving, Dec 24/25/31, Jan 1, Jul 4) with no team event default
+to rest. Approving saves the week's day kinds in doc `hub-week-hist` `{ v, weeks: { monday: { dow: kind } } }` (last 12);
+an empty weekday takes the kind seen 2+ times in the last 6 weeks, tagged "your usual".
+
+## Day-of changes and soreness adjust (Round B)
+
+`src/roundb.js`. Right now card gets "Today changed?": Practice canceled / Practice added / Game added / Day off, with
+Undo. Doc `hub-today` `{ v, date, change, at, undo }`. Canceled: today's practice events get `skip: [today]` (aos-plan
+and gp-core.repeats), one-day Gameplan practice blocks are removed, and "Workout (practice canceled)" is added at that
+time; Undo reverses exactly those. Added: an aos-plan event (`notes: 'Added in the Hub'`). Day off: a rest day.
+Soreness reads Recovery Lens `rl-body.records` (0–10 soreness/tightness, today + yesterday, latest per area) and the
+check-in: pain/injury → rest; legs 7+ → light upper body; legs 5+ → no lower lift/sprints/conditioning; upper 5+ on a
+lift day → shooting; check-in sore 4–5 → no hard day; practice/game days keep the session with a note.
+`wpDay(date)` combines the approved plan, today's change and soreness; Right now, the brief and the score use it
+(a rest day, planned or chosen, earns the 25 "Trained" points).
+
+## Habit Builder
+
+`src/habits.js`: Habits tab + "Habits" card on Hub Today (after the score). Doc `hub-habits` `{ v, list: [{ id, name,
+icon, auto }], log: { date: { id: true } } }`; `log` holds manual checks only (120 days kept). Auto habits read existing
+data: makes100/shots200 (`exercise[].btc`), train (any workout, or a planned rest day), protein, water, sleep8,
+checkin, night (Gameplan night routine done), homework (all due that day done), score70. The evening recap adds
+"✅ Habits x/y · left: …".
+
+## Auto-logged practices, shortcut bar, voice-only (Round C)
+
+`src/roundc.js`. When a calendar (aos-plan) practice/lift/game with a start time has ended, it's added to
+`day-*.exercise` (`source: 'auto-calendar'`, `autoFrom: '<event id>|<date>'`; practice/lift moderate, game hard); a lift
+inside a practice merges into it; 3-day look-back. Not added when the event is skipped that day, the day already has
+that type logged another way, or it was declined ("Didn't go" → doc `hub-autolog` `{ declined: [key] }`). The Right now
+card shows each auto-logged workout with an effort picker. Shortcut bar (class `hsc-bar`; `.sc-bar` is taken):
+4 buttons from doc `hub-shortcuts` `{ list }` (default food, shots, voice, check-in). Voice-only: "Tell me your day"
+dictates into quick add and splits it into items (Claude JSON split, else by sentence / then / also / plus).
+
+## Morning routine + defense habit (Round D)
+
+`src/roundd.js`. Morning card (before noon until done, or via the "Morning" shortcut): 1) check-in → `rl-check.days[d]`
+`{ energy, sore, mood, at, source: 'hub' }`, `rl-sleep.nights[d].asleepH`, `day-*.feel { sleepH, energy, sore }`;
+2) today (wpDay, tdItems, due); 3) Top 3 for today (`gp-core.tasks[].top = today`). Defense: a habit with `def: true`
+("Defense with Owen") in `hub-habits`; done when a workout named /defen|owen/ is logged or tapped. Right now suggests it
+13:00–21:00 except game days, rest days and pain, with a 6-drill list. Quick add "defense with Owen 40 min" logs it.
+The brief adds "🛡️ Defense with Owen: ~35 min" on non-game, non-rest days.
+
+## Forecast, trends, why, best-day recipe (Round E)
+
+`src/rounde.js`, read-only. **Forecast** (night shutdown): tomorrow's readiness for bedtimes at, +30 and +60 min past
+`gp-core.routine.bed` = 14-day readiness average + (sleep hours − 8) × slope (your own sleep→readiness regression with
+8+ pairs, else 5/hour) − today's load (hard −4, game −6); wake = routine wake or 45 min before tomorrow's first event.
+**Trends** (Hub Today top 3, all in Insights): protein under target ≥ half of logged days, <7 h sleep ≥3 of 7 nights,
+short sleep before games (30 days), training ±40%/−50% vs the prior 3-week average, check-ins ≤3/7, score ±8 vs last
+week, shooting % 3 weeks in one direction, defense days. **Why** (Hub Today: yesterday before noon, today after 7 PM):
+for scores ≥80 / ≤55, the top 3 factors vs your 14-day average. **Recipe** (Insights): averages of 80+ days vs the rest
+(unlocks at 3 such days).
+
+### Time-of-day layout
+`hub-layout` gains `auto` (default true) and `orders: { morning, afternoon, evening }`. Periods: morning 4:00–11:59,
+afternoon 12:00–19:59, evening 20:00–3:59. With auto on, the order is your saved `orders[period]` or the built-in
+`R4_TIME[period]`; moving a card saves it for the current period only. With auto off, the single `order` is used.
+Hidden cards are hidden all day. Reset clears everything back to auto.
+
+### Weekly plan: no-school days
+`wpBlocks` treats a day as no-school when it's a weekend, a holiday, has a team practice/scrimmage starting before
+1 PM (break week), or sits between two such days. No-school practice/off/sit/unsure days use the Weekend template;
+School blocks are dropped; a template Practice block is skipped whenever the team schedule has a practice or game.
+
+### Command Center (src/cmdcenter.js)
+Hub → Command tab. **Brain dump**: type or talk everything at once; Claude (or a rule-based fallback) sorts it into
+events (→ `aos-plan`, notes "From brain dump"), time blocks (→ `gp-d-<date>`, src "Brain dump"), class work
+(→ `sl-inbox` + pending `life-school` item) and tasks (→ `gp-core.tasks` with `est`). Preview groups by day, flags
+items already on the calendar/task list (unchecked) and overlaps with existing events. **Deadline radar**: `life-school`
+items + dated `gp-core` tasks bucketed overdue / today / next 48h / this week / later. Done marks a Gameplan task done;
+Student Lens items are hidden only (doc `hub-radar {done, dismissed}`). "📡 Due soon" card on Hub Today (layout key
+`radar`); overdue line in the morning brief; shortcuts "Brain dump" and "Deadlines".
+
+### Command Center round 2 (src/cmdplan.js)
+"🗓 Plan my work" proposes Gameplan blocks for unscheduled radar items (overdue → this week): open gaps around
+`tdItems` with a 10-min buffer, weekdays from 3:30 PM, weekends/holidays from 9 AM, until 30 min before `gp-core.routine.bed`,
+≤60-min chunks (split across days), ≤2 h/day, never past the due date. Saved as `gp-d-<date>` blocks
+`{type:'focus', src:'Work plan', for:'<radar key>'}`; an item is "scheduled" when a not-done block matches its key or title.
+Radar rows show "🗓 <time>" or "Not planned". Doc `hub-nudge {date, at, text, items}` (overdue / due today / due tomorrow
+with planned times) is written alongside `hub-brief` and read by the afternoon "Hub due-tomorrow nudge" scheduled task.
+
+### Command Center round 3 (src/cmdfocus.js)
+Focus Mode: full-screen clock-based timer (survives reload), pause/resume/+5, "Finished it?" at the end; Done marks the radar
+item done. Doc `hub-focus {running, log:[{date,key,title,cls,mins,at}]}` (last 400); class = Student Lens class or guessed from
+the title. Command tab: "⏱ I have… 15/30/45/60 min" → 3 most urgent radar items that fit (chunks of bigger jobs; falls back
+to undone habits, then shooting), each ▶ Start; ▶ on every radar row; "📚 Study time" minutes per class over 7 days.
+Shortcut `focus` ("I have time").
+
+### Hub app bar + direct links (src/apptabs.js)
+App bar (every app with a live number) on top of every Hub screen. `index.html#gameplan|school|recovery|macros|training|athlete`
+redirects to that app before anything runs; `#command|today|week|habits|apps` open that Hub tab. Hub → Apps tab: copyable
+link per app + home-screen steps + last used. "💤 Falling through the cracks" card on Today (layout key `quiet`): apps with no
+activity for 3+ days (event stream, or `localStorage['suite-opened']` written by Suite.mount); ✕ snoozes 3 days (`hub-apps-quiet`).
+
+### Season Tracker (src/season.js)
+Hub → Season tab (`#season`). Schedule = calendar events of type game, "sitting/varsity only" titles and "Scout …" events
+(opponent parsed after vs / at / @ / scout). Box scores in `aos-games` (shared with Athlete OS Hoops) plus `level`
+jv|var|scrim, `us`/`them`, `potAst`, `review {worked, fix, effort, at}`. Scouting notes: doc `hub-scout {teams:{key:{name,
+players, sets, notes, at}}}` (key = first word of opponent). Hub Today card `sn-today` (layout key `game`): game today/tomorrow
+with scouting + last review's fix; after a game, log prompt (prefilled) → 3-question review. Brief line "🏀 vs X time · focus".
+
+### Hub Calendar (src/hubcal.js)
+Hub → Calendar (`#calendar`): month / week (Mon–Sun, all 7 days on a phone) / day. Shows aos-plan events (with repeats),
+Gameplan blocks (one-day + gp-core.repeats, sleep hidden) and deadlines (ccRadar, all-day 📌). Tap empty time → add
+(event types → aos-plan with optional weekly repeat days; "Homework / focus block" → gp-d-<date>.blocks src 'Calendar');
+tap an item → edit / delete / (repeating) skip this day or delete all. Press-and-hold (touch) or drag (mouse) moves a
+one-off event or block, 15-min snap, across days. `openSheet` now drops listeners a form added to the shared dialog
+before mounting the next form (fixes double-firing after reopening a sheet).
+
+### Recovery in the Hub (src/recovery2.js)
+Morning check-in: soreness ≥ 3 shows area chips → rl-body.records (kind soreness, L+R, source 'hub'). "💚 Recovery" card on
+Hub Today (layout key `recovery`, after the morning card): hpReady readiness + training call (sore ≥4 or knees ≥3 → easy),
+sleep vs rl.settings.sleepGoal (default 9) + 7-night avg, sore areas with a 5-min fix, lights-out = tomorrow's wake
+(gp-core.routine.wake → rl.settings.wakeTarget → 07:00) − sleep goal, check-in streak. After noon with no check-in: a
+"20-second check-in" button that opens the morning check-in. Brief line "💤 Lights out …".
+
+### Busy-day mode (src/busyday.js, loads after round4)
+Busy = game / varsity sit on the calendar, or ≥ 4.5 h of non-school, non-sleep items; override per day in `hub-busy.days`
+('on'|'off'), check-offs in `hub-busy.done[date]`. Busy days: "🔥 Busy day" card at the top of Hub Today with must-dos
+(check-in, up to 3 overdue/due-today + "more", Top 3, game prep: meal 3 h and snack 75 min before tip (JV ≈ 90 min before
+varsity), bag, scouting, log + review, lights out), hides nice-to-have cards until "Show everything", and "Push N
+non-urgent things to tomorrow" (not-done focus blocks not due by tomorrow + non-urgent Top 3). Brief line; shortcut `busy`.
+
+### Water strip · block check-offs · voice end of day (src/eod.js, after round4, before busyday)
+💧 strip on Hub Today: day-<date>.water vs target (targets().water → core.targets.waterOz → 97), +8/+16/+32/−8, pace from
+gp-core.routine wake→bed. ✅ "Did you do these?": today's passed Gameplan blocks (not school/meal/sleep) → ✓ block.done /
+rdone[id] for repeats, ✗ gp-d.skipped[id]. 🎙 End of day (7 PM–4 AM or shortcut `eod`): talk/type → Claude JSON (fallback:
+quick-add parser) → food (macros) into day meals, water, training via addWorkout (shooting with btc makes), done items
+(today's blocks / open tasks / manual habits), tomorrow's Top 3 (gp-core tasks top = tomorrow). One checklist, Save all.
+
+### Workflows round 1 (src/workflows.js)
+Sunday reset (Sundays from noon until goals are set or "Later"; shortcut `reset`): last week's numbers → Brain dump →
+Plan my work → 3 goals in `hub-weekgoals {weeks:{<monday>:[{t,done}]}, later:[monday]}`; "🎯 This week" card all week.
+`hub-weekreview {week, at, text}` (week = Monday of the week ending Sunday) feeds the Sunday 7 PM "Hub week in review" push.
+After-practice: today's auto-logged practice → focus chips + effort 1–10 → workout.focus/rpe/int (all of today's auto
+practices marked reviewed). School-night check (Sun–Thu from 8 PM, not before holidays): due tomorrow/late with ▶ / Done,
+bag / clothes / chargers (doc `hub-night {days:{date:{key:true}}}`), lights out.
+
+### Messages inside the Hub (src/inbox.js, loads last)
+"📬 For you" at the very top of Hub Today: "👉 Do now" (top r3Now pick) + the push messages once their time has come, built
+live: morning brief (4 AM), due-soon nudge (3:37 PM, only when something is due), evening recap (8:44 PM), Sunday week in
+review (6:52 PM). Newest unread open; "Got it" → doc `hub-inbox {read:{date:[id]}}` (today only kept).
+
+### Saved foods in the Hub (src/savedfood.js)
+MacroLens saved meals (core.meals, totals of items × servings) and custom foods (core.custom) match by name in Hub quick
+add / voice (capGuess wrapper): 2+ name words (4+ letters, minus generic words) or one 6+ letter word; "2 …s"/"double" = 2
+servings. End of day's Claude prompt lists them with exact macros.
+
+### Workflows round 2 (src/workflows2.js, after inbox.js)
+🎯 Makes this week card (Hub Today, after water): makes Mon–Sun from day-*.exercise btc vs `hub-shots.goal` (default 1,000),
+pace per remaining day, shots + makes form → shooting workout. 🛡️ Defense with Owen (Season tab + shortcut `defense`):
+minutes, stops / possessions, slide time → workout "Defense with Owen" (type skill, def {stops, poss, slide}); stop % and best
+slide. 🔥 "Don't break it" in 📬 For you from 7 PM: check-in, habit and shooting streaks of 2+ days not done today.
+🎬 Film check (Season tab): last 2 reviews' fix items, "Watched my film" in `hub-film.weeks[monday]`; Sunday-noon message.
+
+### At a glance + practice sync (src/glance.js)
+Hub writes day-<date>.practice {start, mins, type practice|game, int, title, from:'calendar'} for today + 6 days from the
+first timed practice/game/scrimmage on the calendar (MacroLens plans meals from it); hand-set practices (no from) are kept,
+stale calendar ones removed. "👀 At a glance" under 📬 For you: Gameplan (now/next, done count, Top 3, due), Calendar (next 3
+today/tomorrow), MacroLens (cal/protein/carbs/fat/water vs targets + eat-next: meal 3 h before, snack 75 min before,
+protein meal within 1 h after, otherwise core.sched meal times / protein snack / before-bed protein).
+
+### Tell the Hub (src/tellhub.js)
+One box under 📬 For you (+ shortcut `tell`): talk/type anything → Claude JSON (food, water, training, check-in, done,
+new events with optional weekly repeat, changes to existing events by id — repeating events change/cancel just that
+day via skip + one-off copy — tasks/deadlines, tomorrow's Top 3) → one checklist → Save all. Saves through eodSave
+(food/water/training/done/tomorrow) and ccSave (events/tasks/blocks); check-in → rl-check / rl-sleep / day.feel.
+No Claude: eodParse + ccParse rule-based fallbacks.
+
+### MacroLens reliability + Simple view (src/simple.js; MacroLens bridge in build.mjs)
+MacroLens bridge: persist() keys tracked; on a failed save (setSync 'error') day docs are copied to localStorage
+"mlpend:<id>" and a "Food not saved · Retry" banner shows; cleared on the next successful sync. Hub (after the account
+copy loads) merges mlpend day docs into the account copy (new meal items by id, higher water) and clears them.
+Usual foods row under At a glance (core.meals, core.custom, frequent recents; 6) adds to the time-of-day meal, Undo;
+💧 +16 oz chip. 🍽 "Eat more tonight" in For you from 7 PM on training days under 80% of calories.
+Simple view (doc `hub-view {simple}`, default on; switch in ⚙︎ Customize): Hub Today shows only hub-head, For you,
+Tell the Hub, At a glance (+usuals), check-offs, shortcuts and time-relevant cards (morning, busy day, game day, end of
+day, Sunday reset, practice review, school-night); "Show everything (N more)" / "Always show everything".
