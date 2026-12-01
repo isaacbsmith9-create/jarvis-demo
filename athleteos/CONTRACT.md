@@ -383,3 +383,10 @@ first timed practice/game/scrimmage on the calendar (MacroLens plans meals from 
 stale calendar ones removed. "👀 At a glance" under 📬 For you: Gameplan (now/next, done count, Top 3, due), Calendar (next 3
 today/tomorrow), MacroLens (cal/protein/carbs/fat/water vs targets + eat-next: meal 3 h before, snack 75 min before,
 protein meal within 1 h after, otherwise core.sched meal times / protein snack / before-bed protein).
+
+### Tell the Hub (src/tellhub.js)
+One box under 📬 For you (+ shortcut `tell`): talk/type anything → Claude JSON (food, water, training, check-in, done,
+new events with optional weekly repeat, changes to existing events by id — repeating events change/cancel just that
+day via skip + one-off copy — tasks/deadlines, tomorrow's Top 3) → one checklist → Save all. Saves through eodSave
+(food/water/training/done/tomorrow) and ccSave (events/tasks/blocks); check-in → rl-check / rl-sleep / day.feel.
+No Claude: eodParse + ccParse rule-based fallbacks.

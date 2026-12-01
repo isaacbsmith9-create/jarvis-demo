@@ -614,3 +614,4 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .gl-m i{height:7px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden;display:block}.gl-m i b{display:block;height:100%;background:var(--c);border-radius:999px}
 .gl-m small{color:var(--muted);font-variant-numeric:tabular-nums}
 .gl-eat{margin-top:6px;display:flex;flex-direction:column;gap:2px}.gl-eat p{display:flex;flex-direction:column;margin:2px 0}
+.th-card textarea{width:100%;box-sizing:border-box}
