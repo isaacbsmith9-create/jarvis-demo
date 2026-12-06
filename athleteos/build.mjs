@@ -15,6 +15,9 @@ const vendor = (f) => readFileSync(join(here, 'vendor', f), 'utf8');
 const SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n';
 const JS = ['icons.js', 'store.js', 'data.js', 'charts.js', 'shell.js', 'home.js', 'analytics.js', 'hoops.js', 'tests.js', 'coach.js', 'sheets.js', 'library.js', 'intel.js', 'train.js', 'calendar.js', 'routines.js', 'load.js', 'goals.js', 'mind.js', 'hoops2.js', 'analytics2.js', 'director.js', 'profile.js', 'hub.js', 'gameplan.js', 'intel2.js', 'labengine.js', 'lab.js', 'lab2.js', 'signals.js', 'visuals.js', 'today.js', 'command.js', 'patterns.js', 'school.js', 'dash2.js', 'events.js', 'ecohub.js', 'hubplus.js', 'unify.js', 'capture.js', 'round1.js', 'round2.js', 'phasea.js', 'engine.js', 'phasec.js', 'phased.js', 'phasee.js', 'syncstat.js', 'round3.js', 'weekplan.js', 'roundb.js', 'habits.js', 'roundc.js', 'roundd.js', 'rounde.js', 'cmdcenter.js', 'cmdplan.js', 'cmdfocus.js', 'apptabs.js', 'season.js', 'hubcal.js', 'recovery2.js', 'round4.js', 'savedfood.js', 'eod.js', 'workflows.js', 'busyday.js', 'inbox.js', 'workflows2.js', 'glance.js', 'tellhub.js', 'hub2.js', 'simple.js', 'hub3.js', 'look.js', 'main.js'];
 const SUITE_JS = src('suite/suite.js'), SUITE_CSS = src('suite/suite.css');
+// The Hub skin (design system v3) for the suite apps: fonts + one stylesheet, added last so it wins.
+const HUB_SKIN = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">\n<style>\n' + src('suite/hub-skin.css') + '\n</style>\n';
+const skinned = (html) => { const i = html.lastIndexOf('</body>'); return i < 0 ? html + HUB_SKIN : html.slice(0, i) + HUB_SKIN + html.slice(i); };
 const out = join(here, 'dist');
 mkdirSync(out, { recursive: true });
 const swap = (html, from, to, what) => { if (!html.includes(from)) throw new Error(`${what}: anchor not found`); return html.replace(from, () => to); };
@@ -109,7 +112,7 @@ window.addEventListener('pagehide', () => { try { if (pending.size) flush(); } c
   if (v === 'coach' && g && typeof setCoachGroup === 'function') setCoachGroup(g);
 })();
 </script>`);
-writeFileSync(join(out, 'macrolens.html'), SKELETON + firstScript(ml) + '\n</body></html>\n');
+writeFileSync(join(out, 'macrolens.html'), SKELETON + firstScript(ml) + HUB_SKIN + '\n</body></html>\n');
 
 // ---------- Gameplan (shares this artifact's storage: keys "ml:gp-…", docs "gp-…"; restyled with the suite look) ----------
 let gp = vendor('gameplan.html');
@@ -133,7 +136,7 @@ function gpSignals() {
 setTimeout(gpSignals, 1500);
 window.addEventListener('pagehide', () => { try { gpSignals(); if (pending.size) flush(); } catch {} });
 </script>`);
-writeFileSync(join(out, 'gameplan.html'), SKELETON + firstScript(gp) + '\n</body></html>\n');
+writeFileSync(join(out, 'gameplan.html'), SKELETON + firstScript(gp) + HUB_SKIN + '\n</body></html>\n');
 // ---------- Training Center (vendor/training-center = its published files; connected by src/suite/tc-bridge.js) ----------
 // Multi-file: btc.html plus tc/*.css and tc/js/*.js (under tc/ because Student Lens owns js/app.js etc. at the root).
 // Only its storage names change: account doc "tc-app", backups "tc-backup-*" (14 rotating daily slots), device key "tc:".
@@ -168,7 +171,7 @@ ${SUITE_JS}
 </script>
 </head>`, 'Training Center head');
 tc = beforeLastScript(tc, `<script>\n${src('suite/tc-bridge.js')}\n</script>`);
-writeFileSync(join(out, 'btc.html'), firstScript(tc));
+writeFileSync(join(out, 'btc.html'), skinned(firstScript(tc)));
 // ---------- Recovery Lens (vendor/recovery.html = its published page; built to be page 6 of this bundle) ----------
 let rlp = vendor('recovery.html');
 rlp = swap(rlp, "  { id: 'aos', plain: 'Athlete OS', href: 'index.html',", "  { id: 'hub', plain: 'Hub', href: 'index.html', desc: 'Every app in one place: your day, alerts and graphs', color: '#14b8a6' },\n  { id: 'aos', plain: 'Athlete OS', href: 'athlete.html',", 'Recovery Lens app list');
@@ -178,7 +181,7 @@ rlp = beforeLastScript(rlp, `<script>
 // Opened from another app's check-in button (recovery.html#morning): go straight to the morning check-in.
 if (location.hash === '#morning') { history.replaceState(null, '', location.pathname); setTimeout(() => { try { ACT.morning(); } catch (e) { console.error(e); } }, 800); }
 </script>`);
-writeFileSync(join(out, 'recovery.html'), firstScript(rlp));
+writeFileSync(join(out, 'recovery.html'), skinned(firstScript(rlp)));
 // ---------- Student Lens (vendor/student-lens = its published files, unchanged; connected by src/suite/sl-bridge.js) ----------
 // Multi-file: student.html plus app.css, js/*.js and vendor/pdf*.js at the bundle root (published with the page's files).
 const SLD = join(here, 'vendor', 'student-lens');
@@ -192,6 +195,6 @@ sl = swap(sl, '</head>', `<style>${SUITE_CSS}
 @media (max-width: 960px) { .sl-top-suite { display: flex; flex: none; } .sl-top-suite .suite-name { display: none; } }</style>
 </head>`, 'Student Lens head');
 sl = swap(sl, '<script src="js/app.js', `<script>\n${SUITE_JS}\n</script>\n<script>\n${src('suite/sl-bridge.js')}\n</script>\n<script src="js/app.js`, 'Student Lens boot');
-writeFileSync(join(out, 'student.html'), sl);
+writeFileSync(join(out, 'student.html'), skinned(sl));
 for (const f of ['app.css', 'js', 'vendor']) cpSync(join(SLD, f), join(out, f), { recursive: true });
 console.log('built', ['index.html', 'athlete.html', 'school.html', 'student.html', 'macrolens.html', 'gameplan.html', 'btc.html', 'recovery.html'].map((f) => join(out, f)).join(' '));

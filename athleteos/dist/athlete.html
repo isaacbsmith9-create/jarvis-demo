@@ -1490,7 +1490,7 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 @keyframes h3in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .h3 *, .h3 *::before { animation: none !important; transition: none !important; } .h3-path { stroke-dashoffset: 0; } }
 /* ---------- navigation ---------- */
-.h3 .subnav, .h3 .ap-bar { display: none !important; }
+.h3.mode-hub .subnav, .h3.mode-hub .ap-bar { display: none !important; }
 .h3-ic { width: 20px; height: 20px; flex: none; }
 .h3-side { display: none; }
 .h3-tab { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100% - 24px)); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 24px; background: rgba(14, 19, 38, .78); border: 1px solid var(--line-2); -webkit-backdrop-filter: saturate(170%) blur(22px); backdrop-filter: saturate(170%) blur(22px); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .06) inset; }
@@ -1504,8 +1504,8 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 @media (min-width: 1100px) {
   .h3-tab { display: none; }
   .h3.mode-hub body { padding-bottom: 32px; }
-  .h3 .wrap { max-width: none; margin: 0 0 0 var(--side); padding: 0 28px; transition: margin .25s ease; }
-  .h3 .topbar { margin: 0 -28px; padding-inline: 28px; }
+  .h3.mode-hub .wrap { max-width: none; margin: 0 0 0 var(--side); padding: 0 28px; transition: margin .25s ease; }
+  .h3.mode-hub .topbar { margin: 0 -28px; padding-inline: 28px; }
   .h3-side { display: flex; flex-direction: column; position: fixed; z-index: 20; inset: 0 auto 0 0; width: var(--side); padding: 18px 14px; background: linear-gradient(180deg, rgba(14, 19, 40, .92), rgba(7, 9, 18, .95)); border-right: 1px solid var(--line); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: width .25s ease; overflow: hidden auto; }
   .h3-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
   .h3-brand b { font-family: var(--f-display); font-weight: 600; font-size: 17px; letter-spacing: -.02em; white-space: nowrap; }

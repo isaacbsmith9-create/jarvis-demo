@@ -274,6 +274,47 @@
 
 </script>
 <script src="js/app.js?v=202611192231"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* ===================== The Hub skin for the suite apps =====================
+   Added at build time to MacroLens, Gameplan, Training Center, Recovery Lens and Student Lens (their own code is
+   unchanged). Maps each app's color names to The Hub palette — deep black / midnight, purple → blue → cyan → teal —
+   with Sora + Inter, glass cards and gradient primary buttons. :root:root:root outranks every app's light/dark rules. */
+:root:root:root {
+  color-scheme: dark;
+  --bg: #05060c; --bg-2: #0a0f1f;
+  --surface: #0c1120; --surface-2: #131a2e; --card: #0f1527; --card-2: #141b30; --card-3: #1a2238; --panel: #0d1222; --panel2: #141b2f; --raised: #1a2238; --raised-2: #212a43;
+  --line: rgba(140, 160, 255, .11); --line-2: rgba(140, 160, 255, .2); --line2: rgba(140, 160, 255, .2);
+  --fg: #eef1ff; --fg-2: #c3c9e4; --ink: #eef1ff; --ink2: #c3c9e4; --muted: #8890b2; --faint: #5f678a; --dim: #5f678a;
+  --accent: #7c5cff; --accent-2: #3b82f6; --accent-soft: rgba(124, 92, 255, .16); --accent-ink: #ffffff;
+  --purple: #a855f7; --violet: #a855f7; --violet-soft: rgba(168, 85, 247, .14); --blue: #3b82f6; --blue-soft: rgba(59, 130, 246, .14); --cyan: #22d3ee; --teal: #2dd4bf;
+  --em: #2dd4bf; --em-2: #14b8a6; --em-soft: rgba(45, 212, 191, .14); --em-glow: rgba(45, 212, 191, .3);
+  --good: #2dd4bf; --ok: #2dd4bf; --good-soft: rgba(45, 212, 191, .14);
+  --f-display: 'Sora', 'Inter', system-ui, sans-serif; --f-d: 'Sora', 'Inter', system-ui, sans-serif; --f-body: 'Inter', system-ui, -apple-system, sans-serif; --f-b: 'Inter', system-ui, -apple-system, sans-serif;
+  --hub-grad: linear-gradient(135deg, #7c5cff 0%, #3b82f6 55%, #22d3ee 100%);
+}
+html body { background: radial-gradient(1100px 520px at 12% -160px, rgba(124, 92, 255, .22), transparent 70%), radial-gradient(900px 520px at 100% -120px, rgba(34, 211, 238, .12), transparent 70%), #05060c !important; background-attachment: fixed !important; color: var(--fg); -webkit-font-smoothing: antialiased; }
+body, button, input, select, textarea { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+h1, h2, h3 { font-family: 'Sora', 'Inter', system-ui, sans-serif; letter-spacing: -.015em; }
+/* cards and panels */
+.card, .panel { border-radius: 20px !important; border: 1px solid rgba(140, 160, 255, .11) !important; background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012) 42%, rgba(255, 255, 255, 0)), rgba(12, 17, 32, .82) !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 24px 48px -32px rgba(0, 0, 0, .9) !important; }
+.kpi { background: rgba(140, 160, 255, .05) !important; border-color: rgba(140, 160, 255, .11) !important; }
+/* buttons and chips */
+.btn { border-radius: 12px; transition: transform .15s ease, filter .15s ease; }
+.btn:active { transform: scale(.97); }
+.btn.primary, .btn.p, .btn-primary, button.primary { background: var(--hub-grad) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 10px 26px -12px rgba(124, 92, 255, .55) !important; }
+.btn.b { background: linear-gradient(135deg, #2dd4bf, #22d3ee) !important; color: #04121a !important; border-color: transparent !important; }
+.chip.on, .chip.active, .chip[aria-pressed="true"] { background: var(--hub-grad) !important; color: #fff !important; border-color: transparent !important; }
+input:focus, select:focus, textarea:focus { border-color: #7c5cff !important; box-shadow: 0 0 0 3px rgba(124, 92, 255, .25) !important; outline: none; }
+/* bottom bars and tabs */
+.tabbar { background: rgba(10, 14, 30, .82) !important; border-top: 1px solid rgba(140, 160, 255, .16) !important; -webkit-backdrop-filter: saturate(170%) blur(22px); backdrop-filter: saturate(170%) blur(22px); }
+.tabbar .on, .tabbar [aria-current="page"], .tabbar .active, .tab.on, .tab.active, .tab[aria-selected="true"] { color: #c4b5fd !important; }
+/* sheets / dialogs */
+dialog, .sheet { background: linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 40%), #0b1020 !important; color: var(--fg); border-color: rgba(140, 160, 255, .2) !important; }
+dialog::backdrop { background: rgba(3, 4, 10, .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+::selection { background: rgba(124, 92, 255, .4); }
+
+</style>
 </body>
 </html>
 

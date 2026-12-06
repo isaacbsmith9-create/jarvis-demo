@@ -422,3 +422,9 @@ ones hidden in Customize / busy day; "Your day" is replaced by the rail. Analyti
 goal rings, calories / protein / sleep / daily score lines (14 days), training minutes + makes by week (8), 12-week
 consistency heatmap (check-in, training, food, blocks), upcoming exams and games. iPhone: compact "This week" (3 sparkline
 tiles + 8-week heatmap). Motion: card entrance, line draw, bar grow, ring fill; off with prefers-reduced-motion.
+
+### The Hub skin for the suite apps (src/suite/hub-skin.css, added by build.mjs)
+MacroLens, Gameplan, Training Center, Recovery Lens and Student Lens get one stylesheet (+ Sora/Inter) appended last
+(`HUB_SKIN` / `skinned()`): `:root:root:root` maps every app's color/font variables to The Hub palette (dark only),
+plus glass cards/panels, gradient primary buttons, glass bottom bars and dialogs. App code is unchanged. Athlete OS
+shares the Hub bundle (design system v3 tokens); Hub-only navigation rules are scoped to `.h3.mode-hub`.
