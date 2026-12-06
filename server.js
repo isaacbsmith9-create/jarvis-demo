@@ -10,6 +10,7 @@ import { parseAction } from "./lib/action.js";
 import { loadRegistry } from "./lib/registry.js";
 import { describeFailure } from "./lib/outcome.js";
 import { run as runBuild } from "./lib/builder.js";
+import { createDirectors } from "./lib/directors/index.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(HERE, "public");
@@ -37,9 +38,20 @@ const registry = await loadRegistry();
 // every build request, which looks like a broken model rather than a miswiring.
 const persona = buildPersona(registry);
 
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+// Director Headquarters: the network of specialist Directors (lib/directors/).
+// It shares this server, this origin check and this voice, and keeps its own data
+// in data/directors.json. See docs/DIRECTORS.md.
+const directors = createDirectors({
+  originAllowed: (origin) => originAllowed(origin),
+  tts: async (text) => {
+    const audio = await speak(text, cfg);
+    return { format: cfg.format, data: audio.toString("base64") };
+  },
+});
 
 // ---------------------------------------------------------------------------
 // Static files
@@ -81,13 +93,22 @@ const server = createServer(async (req, res) => {
   }
 
   const urlPath = (req.url ?? "/").split("?")[0];
+
+  if (urlPath.startsWith("/api/")) {
+    await directors.handle(req, res);
+    return;
+  }
+  if (urlPath === "/directors" || urlPath === "/directors/") {
+    req.url = "/directors.html";
+  }
   // Two roots, one containment rule: the app's own files, and the read-only
   // artifacts a build wrote, so a finished page can be opened in the browser.
   const isBuild = urlPath.startsWith(BUILDS_URL);
   const root = isBuild ? BUILDS : PUBLIC;
+  const staticPath = (req.url ?? "/").split("?")[0];
   const rel = isBuild
     ? urlPath.slice(BUILDS_URL.length - 1) // keep the leading slash
-    : urlPath === "/" ? "/index.html" : urlPath;
+    : staticPath === "/" ? "/index.html" : staticPath;
 
   const file = fileWithin(root, rel);
   if (!file) {
@@ -423,4 +444,5 @@ server.listen(PORT, "127.0.0.1", () => {
   const ids = [...registry.keys()];
   console.log(`Jarvis on http://localhost:${PORT}`);
   console.log(`primitives: ${ids.length ? ids.join(", ") : "none"}`);
+  console.log(`directors: http://localhost:${PORT}/directors (${directors.service.overview().directors.length} in the network)`);
 });

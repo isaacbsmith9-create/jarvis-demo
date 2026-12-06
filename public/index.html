@@ -107,7 +107,21 @@
   body.interface-hidden #progress,
   body.interface-hidden #artifact,
   body.interface-hidden #build-hud,
-  body.interface-hidden #controls { display: none; }
+  body.interface-hidden #controls,
+  body.interface-hidden #hub-nav { display: none; }
+
+  /* The hub's primary navigation, collapsed to the pages that exist.
+     Shared list: nav.js. */
+  #hub-nav {
+    position: fixed; top: 14px; right: 16px; z-index: 5; display: flex; gap: 6px;
+    font: 600 11px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .22em; text-transform: uppercase;
+  }
+  #hub-nav a {
+    color: var(--ink); text-decoration: none; padding: 9px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(6, 16, 26, .6); backdrop-filter: blur(6px);
+  }
+  #hub-nav a:hover { border-color: var(--cyan); color: var(--cyan); }
+  #hub-nav a[aria-current="page"] { border-color: rgba(79,216,255,.5); color: var(--cyan); }
 
   /* ---- Build HUD ("the groove") ----
      A full-frame overlay BEHIND #stage that runs only while a build is running.
@@ -200,6 +214,7 @@
 </style>
 </head>
 <body>
+  <nav id="hub-nav" aria-label="JARVIS"></nav>
   <div id="dbg" class="hidden"></div>
   <div id="build-hud" class="hidden" aria-hidden="true">
     <canvas id="bh-record"></canvas>
@@ -243,6 +258,16 @@
       <div id="hint">hold the button, or press &amp; hold <kbd>Space</kbd></div>
     </div>
   </div>
+  <script type="module">
+    import { NAV } from "/nav.js";
+    const nav = document.getElementById("hub-nav");
+    for (const n of NAV.filter((n) => n.href)) {
+      const a = document.createElement("a");
+      a.href = n.href; a.textContent = n.label;
+      if (n.id === "command") a.setAttribute("aria-current", "page");
+      nav.append(a);
+    }
+  </script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>
