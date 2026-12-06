@@ -72,7 +72,7 @@ function h4Forecast() {
   const h = Math.max(0, (F.wakeAt - start - 15) / 60), k = F.slope?.k ?? 6;
   return { score: Math.round(Math.max(20, Math.min(98, F.base + (h - 8) * k + F.load))), hrs: r1(h), bed: ccHHMM(start % 1440), late: start > bed };
 }
-const h4FcLine = () => { const F = h4Forecast(), c = F.score >= 75 ? 'go' : F.score >= 55 ? 'ok' : 'low'; return `<p class="h4-fc ${c}"><span>🔮 Tomorrow ≈ <b>${F.score}</b></span><small>estimate · ${F.late ? `${F.hrs} h if you sleep by ${fmtClock(F.bed)}` : `lights out ${fmtClock(F.bed)} for ${F.hrs} h`}</small></p>`; };
+const h4FcLine = (short) => { const F = h4Forecast(), c = F.score >= 75 ? 'go' : F.score >= 55 ? 'ok' : 'low'; return `<p class="h4-fc ${c}"><span>🔮 Tomorrow ≈ <b>${F.score}</b></span><small>estimate · ${short ? `with ${F.hrs} h of sleep` : F.late ? `${F.hrs} h if you sleep by ${fmtClock(F.bed)}` : `lights out ${fmtClock(F.bed)} for ${F.hrs} h`}</small></p>`; };
 
 // ---------- themes ----------
 const H4_THEMES = [['electric', 'Electric', '#7c5cff', '#22d3ee'], ['ocean', 'Ocean', '#0ea5e9', '#2dd4bf'], ['aurora', 'Aurora', '#10b981', '#a855f7'], ['crimson', 'Crimson', '#f43f5e', '#f97316'], ['gold', 'Gold', '#f59e0b', '#fde047'], ['mono', 'Mono', '#94a3b8', '#e2e8f0']];
@@ -295,7 +295,7 @@ function h4Animate(root) {
 // ---------- wiring ----------
 { const _t = HUB.today; HUB.today = (el) => { _t(el); hubSafe(() => {
   const at = el.querySelector('.ml-launch') || el.querySelector('.h2-hero'); at?.insertAdjacentHTML('afterend', h4TplCard());
-  const hi = el.querySelector('.h2-hero .h2-hi'); if (hi && new Date().getHours() >= 14) hi.insertAdjacentHTML('beforeend', h4FcLine());
+  const hi = el.querySelector('.h2-hero .h2-hi'); if (hi && new Date().getHours() >= 14) hi.insertAdjacentHTML('beforeend', h4FcLine(true));
   const c2 = el.querySelector('.h3-c2'); if (c2) c2.querySelector('.h3-an')?.insertAdjacentHTML('afterend', h4Compare());
   if (h4Night() && !h4All) h4NightApply(el);
 }); }; }

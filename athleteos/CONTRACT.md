@@ -443,3 +443,8 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - `html[data-tod]` morning/afternoon/evening/night backgrounds; `html.h4-game` gold glow on game days. Hero numbers count up and rings fill when you navigate to Today (reduced-motion respected).
 - Tap feedback (pop + `navigator.vibrate`) on check-off controls; confetti once per weekly makes goal, daily protein target, all weekly goals (localStorage `h4cf:*`).
 - Command bar: ⌘K / Ctrl-K, sidebar Search, More sheet. Navigation, apps, actions, templates, themes; free text goes to Tell the Hub.
+
+## Hub v5 — spaces + focused Today (`src/hub5.js`, loads after directors.js)
+- New Hub tabs (space home pages): `body`, `plan`, `game`, `insights` (hashes `#body` `#plan` `#game` `#insights`). Each = live summary cards from existing data + tiles into its tabs and apps. Child tabs get a "‹ Space" chip; `graphs` is labeled "Charts".
+- Navigation: phone bottom bar Today · Body · Plan · Game · More (More sheet: Search, then grouped tabs, then apps); desktop sidebar groups Spaces · Plan · Game · Insights · Assist.
+- Today, Simple view on (default): visible = hero, For you, Tell the Hub, check-offs + situational cards (launch, busy day, game day, after practice, end of day, Sunday reset, sleep mode). Desktop also keeps Performance, week comparison, schedule rail. Rest behind "More for today · N" (uses smAll). Simple view off = everything, as before. No data or docs changed.
