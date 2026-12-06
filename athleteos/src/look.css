@@ -1526,3 +1526,22 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .au-pick label { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--fg); font-weight: 500; }
 .nl-cf { padding: 12px; display: grid; gap: 8px; } .nl-cf small { font: 600 11px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #fcd34d; } .nl-cf b { font-size: 15px; } .nl-cf ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 6px; } .nl-cf select { padding: 4px 8px; }
 .vx-mic { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-2); background: #151c32; cursor: pointer; } .vx-mic.on { background: #fb7185; animation: pulse 1s ease-in-out infinite alternate; }
+/* ---------- Hub 3.0: Today layouts + history ---------- */
+.dz-grid { display: grid; grid-template-columns: 1fr; gap: 0 14px; align-items: start; } @media (min-width: 1100px) { .dz-grid { grid-template-columns: 1fr 1fr; } .dz-grid > .dz-full { grid-column: 1 / -1; } }
+.dz-grid > .card, .dz-grid > section, .dz-grid > details { margin-bottom: 14px; } .dz-grid > .dz-pin { box-shadow: 0 0 0 1px rgba(251, 191, 36, .35), var(--shadow); }
+.dz-rest { display: grid; grid-template-columns: 1fr; gap: 0 14px; } @media (min-width: 1100px) { .dz-rest { grid-template-columns: 1fr 1fr; } }
+.dz-ctx { margin: -4px 2px 10px; font-size: 12.5px; color: #c7cbff; font-weight: 600; }
+.dz-lbl { margin: 14px 0 6px; font: 600 11px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dz-ctxs { display: flex; flex-wrap: wrap; gap: 6px; } .dz-ctxs button { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--line-2); background: #151c32; color: var(--muted); font: 600 12.5px 'Inter', sans-serif; cursor: pointer; } .dz-ctxs button.on { background: var(--grad); color: #fff; border-color: transparent; } .dz-ctxs small { font-size: 10px; opacity: .8; }
+.dz-list { list-style: none; margin: 0; padding: 0; } .dz-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid rgba(37, 47, 80, .7); font-size: 13.5px; } .dz-list li.off label { opacity: .5; }
+.dz-list label { display: flex; gap: 8px; align-items: center; min-width: 0; } .dz-ctl { display: flex; gap: 3px; flex: none; }
+.dz-ctl button { min-width: 30px; height: 28px; padding: 0 7px; border-radius: 8px; border: 0; background: #151c32; color: var(--muted); font: 600 11.5px 'Inter', sans-serif; cursor: pointer; } .dz-ctl button.on { background: rgba(251, 191, 36, .18); } .dz-ctl button:disabled { opacity: .35; }
+@media (max-width: 1099px) { .dz-sz { display: none; } }
+.dz-add { display: flex; flex-wrap: wrap; gap: 6px; } .dz-add .chip { font-size: 12.5px; }
+.dz-old { margin-top: 14px; font-size: 12.5px; } .dz-old summary { cursor: pointer; color: var(--muted); }
+.dz-note { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 0; background: #151c32; color: var(--fg); font: inherit; cursor: pointer; } .dz-note b { display: block; font-size: 13.5px; } .dz-note span { font-size: 12px; color: var(--muted); }
+.hs-m h3 small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.hs-l { list-style: none; margin: 8px 0 0; padding: 0 0 0 6px; border-left: 2px solid #252f50; } .hs-l li { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 0 8px 10px; }
+.hs-l li::before { content: ""; position: absolute; left: -12px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: #6366f1; box-shadow: 0 0 0 3px #0f1427; }
+.hs-l li.c-training::before { background: #fb923c; } .hs-l li.c-academic::before { background: #22d3ee; } .hs-l li.c-projects::before { background: #8b5cf6; } .hs-l li.c-reviews::before { background: #14b8a6; } .hs-l li.c-decisions::before { background: #fbbf24; }
+.hs-ic { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #151c32; } .hs-l b { display: block; font-size: 14px; font-weight: 600; } .hs-l small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; } .hs-l time { font-size: 12px; color: var(--muted); white-space: nowrap; }
