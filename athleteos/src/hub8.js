@@ -20,7 +20,7 @@ H3_MOBILE.length = 0; H3_MOBILE.push('today', 'life', 'plan', 'insights');
 // ---------- shared helpers ----------
 const hxGreet = () => { const h = new Date().getHours(); return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const hxLeft = (t = todayIso()) => { const n = nowM(); return (hubSafe(() => tdItems(t), []) || []).filter((x) => x.type !== 'sleep' && !x.done && x.st + (x.mins || 30) > n); };
-const hxCat = (x) => (x.src === 'school' ? 'School' : /practice|game|shoot|workout|lift|basketball|film|scout/i.test(x.title) ? 'Basketball' : 'Personal');
+let hxCat = (x) => (x.src === 'school' ? 'School' : /practice|game|shoot|workout|lift|basketball|film|scout/i.test(x.title) ? 'Basketball' : 'Personal');
 function hxPriorities() {
   const t = todayIso(), R = (hubSafe(() => ccRadar(), []) || []).filter((x) => x.bucket !== 'later'), C = doc('gp-core')?.tasks || [], tops = new Set(C.filter((x) => x.top === t).map((x) => 'gp:' + x.id));
   const L = R.map((x) => { let s = x.bucket === 'today' ? 100 : x.bucket === 'overdue' ? 95 - Math.min(25, -x.days) : x.bucket === 'soon' ? 75 - x.days * 5 : 45 - x.days * 2; if (tops.has(x.key)) s += 15; if (['exam', 'test', 'quiz'].includes(x.type)) s += 10; if (x.late === 'none') s += 8; return { ...x, s, top: tops.has(x.key) }; });
