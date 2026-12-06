@@ -466,3 +466,9 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## Athlete OS v2 + Recovery Lens bridge
 - `src/aos2.js` (Athlete OS mode only): Home = Performance Lab (player card from core.profile, PRs from aos-tests, season line from snStats, makes/training this week, today's strain/recovery), Train today with log buttons (existing actions log-workout, add-test, add-game; shooting → btc.html), 8 doors into deep tools. Old hero hidden; widgets stay. Follows the Hub theme (hub-theme). Floating tab bar.
 - `src/suite/rl-bridge.js` (appended to recovery.html, vendor code unchanged): "Today" strip on Recovery Lens Home with Recovery/Strain/Sleep dials, sleep need, morning pulse (writes hub-pulse), training load. Same formulas as hub6/hub7.
+
+## Hub 2.0 Phase 1a (`src/hub8.js`, design system at the end of look.css)
+- Design tokens: bg #070914, surface #101426, elevated #151C32, border #252F50, text #F1F3FF, muted #8993B2; accents blue #4F7DFF, indigo #6366F1, violet #8B5CF6, teal #14B8A6, cyan #22D3EE. Card types: major (gradient border: briefing, priorities), metric (hx-m), AI (hx-brief), list (hx-pl, hx-ul), life category (hx-life).
+- Navigation: Today · Life · Plan · Insights · More (H3_MOBILE today/life/plan/insights). Life (new tab `life`, `#life`) holds Body, Game, Season. Ask AI renamed Hub Intelligence.
+- Today: hx-hero, hx-metrics, hx-brief (briefFor lines + free-time pick + other ibMsgs; ib-card hidden), hx-prio (ccRadar + Top 3 ranked by urgency; check-off = ccMark done), hx-up (phone), situational cards, hx-phys (the h2-hero dials/tiles/usuals moved in), hx-act (collapsible, localStorage "hx-act"). Desktop: hero + metrics on top, columns c1 briefing/priorities/actions, c2 physical/performance, c3 schedule/activity.
+- One bedtime: briefing "Lights out" and the Recovery card use h6Need (goal + strain + debt).
