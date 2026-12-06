@@ -14222,6 +14222,8 @@ let hxEnter = true;
 { const _g = go; go = function (...a) { hxEnter = true; return _g.apply(this, a); }; }
 window.addEventListener('hashchange', () => { hxEnter = true; }, true);
 { const _r = render; render = function () { _r(); const vb = document.querySelector('#view-hub #vbody'); if (vb && hxEnter) vb.classList.add('hx-enter'); hxEnter = false; }; }
+// A project you just created opens expanded in the list (milestones visible); the board is one tap away.
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-pj="save"]'); if (b && !b.dataset.id) pjMode = 'list'; }, true);
 
 // ---- main.js ----
 // ===================== boot =====================
