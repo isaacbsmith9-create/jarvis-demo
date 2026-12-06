@@ -400,3 +400,14 @@ Usual foods row under At a glance (core.meals, core.custom, frequent recents; 6)
 Simple view (doc `hub-view {simple}`, default on; switch in ⚙︎ Customize): Hub Today shows only hub-head, For you,
 Tell the Hub, At a glance (+usuals), check-offs, shortcuts and time-relevant cards (morning, busy day, game day, end of
 day, Sunday reset, practice review, school-night); "Show everything (N more)" / "Always show everything".
+
+### Hub 2.0 (src/hub2.js + "Hub 2.0 look" in look.css)
+New look: dark athletic theme (orange → pink accent, Barlow Condensed display type, glass cards) for the whole Hub.
+Hero on Hub Today: greeting, readiness ring (tap → check-in), tiles for calories, protein, water (hydration-plan
+checkpoint + "+16") and sleep debt (7 nights vs goal; tonight's earlier lights-out), swipeable rest-of-today timeline,
+usual-foods chips. Morning launch v2 (`ml-launch`, replaces the 3-step morning card: sleep, feel → energy+mood,
+soreness + areas, Today's 3). Smart swap (`h2-swap`, doc `hub-swap.dismissed`): sore area ≥3 or overall ≥4 + the
+earliest lift/plyo/jump/sprint ahead → 20-min mobility for those areas. For you: free-time pick (gap 10–90 min → best
+task, ▶ focus) and weekday patterns (2+ of the last 3 same weekdays). Wins (`hub-wins.list`) from Sunday reset, shown
+on Season and game day. Day recap sheet (Calendar day "📋 Recap"; Tell the Hub "what did I do …"). School week card on
+Command. Focus sessions finished without pausing are `clean`; daily streak + best on Study time.

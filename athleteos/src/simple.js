@@ -9,7 +9,7 @@
 // 4. Simple mode (default on, doc "hub-view" { simple }): Hub Today shows only For you, Tell the Hub, At a glance + usuals,
 //    check-offs, and the cards that matter right now (morning check-in, busy day, game day, end of day, Sunday reset,
 //    practice review, school-night check); everything else behind "Show everything".
-const SM_KEEP = ['hub-head', 'ib-card', 'th-card', 'gl-card', 'us-row', 'ck-card', 'bd-card', 'bd-off', 'rd-card', 'sn-today', 'eod-card', 'sw-card', 'ap-card', 'snk-card', 'hsc-bar', 'sm-more'];
+const SM_KEEP = ['hub-head', 'h2-hero', 'ml-launch', 'h2-swap', 'wg-card', 'ib-card', 'th-card', 'us-row', 'ck-card', 'bd-card', 'bd-off', 'rd-card', 'sn-today', 'eod-card', 'sw-card', 'ap-card', 'snk-card', 'hsc-bar', 'sm-more'];
 let smAll = false, usLast = null;
 const smOn = () => doc('hub-view')?.simple !== false;
 // ---------- rescue ----------
@@ -62,7 +62,7 @@ function calNudge(t = todayIso()) {
 { const _t = HUB.today; HUB.today = (el) => {
   const n = hubSafe(() => mlRescue(), 0); if (n) setTimeout(() => toast(`Recovered ${n} food${n > 1 ? 's' : ''} from MacroLens that hadn’t synced ✓`), 300);
   _t(el);
-  hubSafe(() => { const g = el.querySelector('.gl-card'); g?.insertAdjacentHTML('beforeend', usRow()); });
+  hubSafe(() => { const h = el.querySelector('.h2-hero'); if (h) h.insertAdjacentHTML('beforeend', usRow()); else el.querySelector('.gl-card')?.insertAdjacentHTML('beforeend', usRow()); });
   hubSafe(() => {
     if (!smOn() || smAll) { if (smOn()) el.querySelector('.hub-head')?.parentElement.insertAdjacentHTML('beforeend', '<div class="sm-more"><button type="button" class="btn sm" data-sm="less">Simple view</button></div>'); return; }
     const host = el.querySelector('.hub-head')?.parentElement; if (!host) return; let hid = 0;
