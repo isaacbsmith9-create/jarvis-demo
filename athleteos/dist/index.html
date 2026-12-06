@@ -2115,6 +2115,40 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .h13-dw small { font-size: 11px; color: var(--muted); font-weight: 600; } .h13-dw span { color: var(--muted); font-size: 12px; }
 .h13-dt { text-align: left; padding: 5px 7px; border-radius: 8px; border: 0; background: #1b2342; color: var(--fg); font: 500 12px 'Inter', sans-serif; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 2px solid #4f7dff; } .h13-dt.p-high { border-left-color: #fb7185; }
 @media (min-width: 1600px) { .in-g2 { grid-template-columns: repeat(3, 1fr); } }
+/* ---------- Hub 3.0: intelligence 2.0, ecosystem, activity, automations, commands ---------- */
+.hxi-rep { margin-bottom: 14px; } .hxi-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; } @media (min-width: 900px) { .hxi-facts { grid-template-columns: repeat(4, 1fr); } }
+.hxi-facts > div { padding: 10px 12px; border-radius: 12px; background: #151c32; min-width: 0; } .hxi-facts small { display: block; font: 600 10.5px 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); } .hxi-facts b { display: block; font: 600 22px var(--f-display); margin-top: 2px; } .hxi-facts span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hxi-leg { margin: 10px 0 0; } .hxi-leg b { color: #c7cbff; }
+.hxi-g { display: grid; grid-template-columns: 1fr; gap: 0; } @media (min-width: 1100px) { .hxi-g { grid-template-columns: 1fr 1fr; gap: 0 14px; } }
+.hxs-l { list-style: none; margin: 8px 0 0; padding: 0; } .hxs { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid rgba(37, 47, 80, .7); } .hxs:first-child { border-top: 0; }
+.hxs-k { font: 700 10px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; background: #1b2342; color: #c7cbff; white-space: nowrap; } .hxs-k.inline { display: inline-block; margin-right: 4px; }
+.k-fact .hxs-k { background: rgba(34, 211, 238, .14); color: #a5f3fc; } .k-metric .hxs-k { background: rgba(79, 125, 255, .16); color: #bfd0ff; } .k-pattern .hxs-k { background: rgba(251, 191, 36, .14); color: #fcd34d; } .k-recommendation .hxs-k { background: rgba(139, 92, 246, .18); color: #ddd6fe; }
+.hxs-m b { display: block; font-size: 14px; font-weight: 600; } .hxs-m small { font-size: 11.5px; color: var(--muted); } .hxs-m ul { margin: 4px 0 0; padding-left: 16px; font-size: 12.5px; color: #cfd5f5; }
+.hxs-a { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 520px) { .hxs { grid-template-columns: auto minmax(0, 1fr); } .hxs-a { grid-column: 2; justify-content: flex-start; } }
+.hxi-up { list-style: none; margin: 8px 0 0; padding: 0; } .hxi-up li { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(37, 47, 80, .7); font-size: 13.5px; } .hxi-up li:first-child { border-top: 0; }
+.hxi-askh { margin: 6px 2px 8px; font: 600 11.5px 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.eco-st { display: flex; align-items: center; gap: 10px; } .eco-st i { width: 10px; height: 10px; border-radius: 50%; background: #8993b2; } .eco-st.s-synced i { background: #14b8a6; box-shadow: 0 0 10px #14b8a6; } .eco-st.s-error i { background: #fb7185; } .eco-st.s-loading i { background: #fbbf24; }
+.eco-g { display: grid; grid-template-columns: 1fr; gap: 0 14px; } @media (min-width: 900px) { .eco-g { grid-template-columns: 1fr 1fr; } } @media (min-width: 1500px) { .eco-g { grid-template-columns: repeat(3, 1fr); } }
+.eco-c { border-top: 3px solid var(--ec) !important; } .eco-h { display: flex; align-items: center; gap: 12px; } .eco-h > div { flex: 1; min-width: 0; } .eco-h b { display: block; font: 600 16px var(--f-display); } .eco-h small { font-size: 12px; } .eco-h a.btn { text-decoration: none; }
+.eco-ok { color: #5eead4; } .eco-old { color: #fcd34d; } .eco-no { color: var(--muted); }
+.eco-have { margin: 8px 0 0; font-size: 13px; color: #cfd5f5; } .eco-sum { margin: 2px 0 0; padding-left: 18px; font-size: 13px; display: grid; gap: 3px; }
+.eco-ai { margin-top: 10px; padding: 10px; border-radius: 12px; background: rgba(139, 92, 246, .1); border: 1px solid rgba(139, 92, 246, .25); } .eco-ai small { color: #c4b5fd; font-weight: 600; font-size: 11px; } .eco-ai p { margin: 4px 0 0; font-size: 13.5px; }
+.eco-d { margin: 10px 0 6px; font-size: 12.5px; } .eco-d summary { cursor: pointer; color: var(--muted); font-weight: 600; } .eco-d p { margin: 4px 0; }
+.ac-bell { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line-2); background: #101426; color: var(--fg); cursor: pointer; } .ac-bell .h3-ic { width: 19px; height: 19px; }
+.ac-bell i { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #fb7185; color: #fff; font: 700 10.5px/18px 'Inter', sans-serif; font-style: normal; text-align: center; }
+.ac-l { list-style: none; margin: 0; padding: 0; } .ac-i { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 12px 0; border-top: 1px solid rgba(37, 47, 80, .7); } .ac-i:first-child { border-top: 0; }
+.ac-i.s-new .ac-m b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6366f1; margin-right: 7px; vertical-align: middle; } .ac-i.s-done { opacity: .55; }
+.ac-ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #151c32; } .ac-m b { font-size: 14px; font-weight: 600; } .ac-m p { margin: 3px 0 0; font-size: 13px; color: #cfd5f5; } .ac-m small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.ac-a { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; } .ac-b { display: flex; gap: 2px; } .ac-b button { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; } .ac-b button:hover { background: #151c32; color: var(--fg); }
+.au-hl { margin: 4px 0 8px; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, .08); border: 1px solid rgba(251, 191, 36, .25); } .au-hl p { margin: 2px 0; font-size: 14px; font-weight: 500; } .au-hl small { font-size: 11px; color: #fcd34d; }
+.au-g { display: grid; grid-template-columns: 1fr; gap: 0 14px; } @media (min-width: 900px) { .au-g { grid-template-columns: 1fr 1fr; } }
+.au-c.off { opacity: .55; } .au-h { display: flex; justify-content: space-between; gap: 10px; } .au-h b { display: block; font: 600 15.5px var(--f-display); } .au-h small { font-size: 12px; color: var(--muted); }
+.au-sw { position: relative; flex: none; width: 42px; height: 24px; } .au-sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; } .au-sw i { position: absolute; inset: 0; border-radius: 99px; background: #252f50; transition: background .2s; } .au-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; } .au-sw input:checked + i { background: #6366f1; } .au-sw input:checked + i::after { transform: translateX(18px); }
+.au-acts, .au-pick { list-style: none; margin: 0; padding: 0; } .au-acts li, .au-pick li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 13px; } .au-acts em, .au-pick em { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; white-space: nowrap; } em.auto { background: rgba(20, 184, 166, .14); color: #5eead4; } em.ask { background: rgba(139, 92, 246, .16); color: #ddd6fe; }
+.au-pick label { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--fg); font-weight: 500; }
+.nl-cf { padding: 12px; display: grid; gap: 8px; } .nl-cf small { font: 600 11px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #fcd34d; } .nl-cf b { font-size: 15px; } .nl-cf ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 6px; } .nl-cf select { padding: 4px 8px; }
+.vx-mic { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-2); background: #151c32; cursor: pointer; } .vx-mic.on { background: #fb7185; animation: pulse 1s ease-in-out infinite alternate; }
 
 </style>
 <div class="wrap">
@@ -2144,7 +2178,7 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
 <dialog class="sheet" id="sheet" aria-label="Form"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.APP_MODE = "hub";(function(){var m={gameplan:"gameplan.html",school:"student.html",student:"student.html",recovery:"recovery.html",macros:"macrolens.html",macrolens:"macrolens.html",training:"btc.html",athlete:"athlete.html"}[location.hash.slice(1).toLowerCase()];if(m)location.replace(m);var h={today:"#hub-today",command:"#hub-command",week:"#hub-weekplan",habits:"#hub-habits",apps:"#hub-apps",season:"#hub-season",calendar:"#hub-calendar",report:"#hub-report",widget:"#hub-widget",body:"#hub-body",plan:"#hub-plan",game:"#hub-game",insights:"#hub-insights",life:"#hub-life",tasks:"#hub-tasks",projects:"#hub-projects",notes:"#hub-notes",review:"#hub-review",intelligence:"#hub-ask"}[location.hash.slice(1).toLowerCase()];if(h)history.replaceState(null,"",h);})();</script>
+<script>window.APP_MODE = "hub";(function(){var m={gameplan:"gameplan.html",school:"student.html",student:"student.html",recovery:"recovery.html",macros:"macrolens.html",macrolens:"macrolens.html",training:"btc.html",athlete:"athlete.html"}[location.hash.slice(1).toLowerCase()];if(m)location.replace(m);var h={today:"#hub-today",command:"#hub-command",week:"#hub-weekplan",habits:"#hub-habits",apps:"#hub-apps",season:"#hub-season",calendar:"#hub-calendar",report:"#hub-report",widget:"#hub-widget",body:"#hub-body",plan:"#hub-plan",game:"#hub-game",insights:"#hub-insights",life:"#hub-life",tasks:"#hub-tasks",projects:"#hub-projects",notes:"#hub-notes",review:"#hub-review",intelligence:"#hub-ask",activity:"#hub-activity",automations:"#hub-automations",ecosystem:"#hub-ecosystem"}[location.hash.slice(1).toLowerCase()];if(h)history.replaceState(null,"",h);})();</script>
 <script>
 // ===================== Shared day records: merge instead of overwrite =====================
 // Several apps write the same "day-YYYY-MM-DD" doc (MacroLens meals and water, Athlete OS and Recovery Lens check-ins,
@@ -14224,6 +14258,401 @@ window.addEventListener('hashchange', () => { hxEnter = true; }, true);
 { const _r = render; render = function () { _r(); const vb = document.querySelector('#view-hub #vbody'); if (vb && hxEnter) vb.classList.add('hx-enter'); hxEnter = false; }; }
 // A project you just created opens expanded in the list (milestones visible); the board is one tap away.
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-pj="save"]'); if (b && !b.dataset.id) pjMode = 'list'; }, true);
+
+// ---- hub14.js ----
+// ===================== Hub 3.0 — context layer, cross-app intelligence, ecosystem =====================
+// All seven apps are pages of ONE artifact sharing one account database (data/users/<id>), so the Hub reads their docs
+// directly; nothing is copied. This file adds:
+//  · HX_APPS: which docs each app owns, what the Hub can read/write, and what it can't (honest limits).
+//  · hxCtx(): unified context by app, each section tagged with its source docs (used by Hub Intelligence + commands).
+//  · hxSignals(): cross-app rules. Every item is typed: fact (read from a doc), metric (calculated), pattern (two areas
+//    lining up), recommendation (a suggestion, with why + an optional action that needs your OK).
+//  · Intelligence page 2.0 (tab "ask"), Ecosystem page (tab "ecosystem") with per-app status and summaries.
+const HX_APPS = [
+  { id: 'gp', name: 'Gameplan', color: '#f59e0b', docs: ['gp-core', 'gp-d-*', 'gp-sig'], reads: 'Tasks (the Hub task system), Top 3, routine, day blocks', writes: 'Tasks, Top 3, blocks', limits: 'Routine editing stays in Gameplan.' },
+  { id: 'school', name: 'Student Lens', color: '#22d3ee', docs: ['life-school', 'sl-data'], reads: 'Classes, assignments, exams, grades, GPA', writes: 'Nothing (read-only)', limits: 'One-way: checking an assignment off in the Hub hides it in the Hub only; tick it in Student Lens too.' },
+  { id: 'btc', name: 'Training Center', color: '#fb923c', docs: ['tc-app', 'btc-sig', 'day-* exercise (btc)'], reads: 'Finished sessions (minutes, makes, attempts), weekly summary', writes: 'Nothing', limits: 'Sessions appear after you finish them in Training Center.' },
+  { id: 'rl', name: 'Recovery Lens', color: '#10b981', docs: ['rl', 'rl-check', 'rl-sleep', 'rl-ready', 'rl-body'], reads: 'Readiness, sleep, check-ins, soreness, sleep goal', writes: 'Soreness (map), morning pulse', limits: 'Readiness is calculated by Recovery Lens from its check-in.' },
+  { id: 'ml', name: 'MacroLens', color: '#84cc16', docs: ['day-* (food, water)', 'ml-*'], reads: 'Meals, calories, protein, water, targets', writes: 'Usual foods, water', limits: 'Photo/AI food search lives in MacroLens.' },
+  { id: 'aos', name: 'Athlete OS', color: '#4f7dff', docs: ['aos-*', 'core', 'day-* exercise'], reads: 'Workouts, tests & PRs, games, goals, mind check-ins', writes: 'Tests, weight (same data)', limits: 'Same code as the Hub, so everything is shared.' },
+];
+const hxLatest = (pred, n = 60) => { const t = todayIso(); for (let i = 0; i < n; i++) { const d = shiftIso(t, -i); if (hubSafe(() => pred(d), false)) return d; } return null; };
+function hxAppStatus(id) {
+  const t = todayIso(), S = doc('life-school');
+  const s = {
+    gp: () => ({ ok: !!doc('gp-core'), latest: hxLatest((d) => (doc('gp-d-' + d)?.blocks || []).length), have: `${(doc('gp-core')?.tasks || []).filter((x) => !x.done).length} open tasks` }),
+    school: () => ({ ok: !!S, latest: S?.updatedAt ? isoDate(new Date(S.updatedAt)) : null, have: S ? `${(S.classes || []).length} classes · ${(S.items || []).filter((x) => !x.done).length} open items` : 'Open Student Lens once to publish your classes' }),
+    btc: () => ({ ok: !!doc('btc-sig') || !!hxLatest((d) => (dayDoc(d)?.exercise || []).some((x) => x.btc)), latest: hxLatest((d) => (dayDoc(d)?.exercise || []).some((x) => x.btc)), have: `${(h3Data()?.shots || []).slice(-1)[0]?.[0] || 0} makes this week` }),
+    rl: () => ({ ok: !!doc('rl-check') || !!doc('rl-sleep'), latest: hxLatest((d) => doc('rl-check')?.days?.[d] || doc('rl-sleep')?.nights?.[d]), have: `${Object.keys(doc('rl-sleep')?.nights || {}).length} nights of sleep` }),
+    ml: () => ({ ok: !!hxLatest((d) => hasFood(d)), latest: hxLatest((d) => hasFood(d)), have: hubSafe(() => `${Math.round(totalsOf(t).calories || 0)} kcal today`, '') }),
+    aos: () => ({ ok: true, latest: hxLatest((d) => (dayDoc(d)?.exercise || []).length), have: `${(doc('aos-tests')?.results || []).length} test results · ${(doc('aos-games')?.games || []).length} games` }),
+  }[id];
+  const r = hubSafe(s, { ok: false, latest: null, have: '' }) || {}; r.age = r.latest ? daysBetween(r.latest, t) : null; return r;
+}
+const hxSyncState = () => document.getElementById('sync')?.dataset.s || 'local';
+const hxPending = () => { let n = 0; try { for (let i = 0; i < localStorage.length; i++) if (/^mlpend:/.test(localStorage.key(i))) n++; } catch {} return n; };
+// ---------- unified context ----------
+// One context for every Claude call (Hub Intelligence answers, commands, summaries): hiContext gains sources,
+// typed signals and free time, so nothing builds its own competing copy.
+{ const _h = hiContext; hiContext = function () { const b = _h(), t = todayIso(); return { ...b, sources: HX_APPS.map((a) => ({ app: a.name, docs: a.docs, latestData: hxAppStatus(a.id).latest })), signals: hxSignals().map((s) => ({ kind: s.kind, area: s.area, title: s.title, why: s.why })),
+  freeTimeToday: hxFree(t, 30).map((f) => `${tdClock(f.st)}–${tdClock(f.st + f.mins)}`), freeTimeTomorrow: hxFree(shiftIso(t, 1), 30).map((f) => `${tdClock(f.st)}–${tdClock(f.st + f.mins)}`),
+  legend: 'Signals are typed: fact = read from an app, metric = calculated, pattern = two areas lining up (not proof of cause), recommendation = a suggestion. Keep these distinctions in your answer.' }; }; }
+const hxCtx = () => hiContext();
+// Free blocks on a day: between school end (12:15 on weekdays, 9:00 weekends) and bedtime, around everything scheduled.
+function hxFree(d, min = 30) {
+  const wd = parseIso(d).getDay(), n = d === todayIso() ? nowM() : 0, start = Math.max(n + 10, wd > 0 && wd < 6 ? 12 * 60 + 15 : 9 * 60), bed = toMinT(hubSafe(() => h6Need(d).bed, '22:00') || '22:00') - 30;
+  const its = (hubSafe(() => tdItems(d), []) || []).filter((x) => x.type !== 'sleep' && x.st != null).map((x) => [x.st, x.st + (x.mins || 30)]).sort((a, b) => a[0] - b[0]), out = []; let cur = start;
+  for (const [s, e] of its) { if (e <= cur) continue; if (s - cur >= min) out.push({ st: cur, mins: s - cur }); cur = Math.max(cur, e); }
+  if (bed - cur >= min) out.push({ st: cur, mins: bed - cur }); return out.filter((f) => f.st < bed).map((f) => ({ ...f, mins: Math.min(f.mins, 180) }));
+}
+// ---------- cross-app signals ----------
+function hxSignals() {
+  const t = todayIso(), tm = shiftIso(t, 1), out = [], add = (o) => out.push({ id: o.id, kind: o.kind, area: o.area, title: o.title, why: o.why || [], action: o.action || null, rank: o.rank || 50 });
+  const g = hubSafe(() => rvGoal(), 9) || 9, N = doc('rl-sleep')?.nights || {}, sl3 = [0, 1, 2].map((i) => N[shiftIso(t, -i)]?.asleepH).filter((x) => x > 0), slAvg = sl3.length ? sl3.reduce((a, b) => a + b, 0) / sl3.length : null;
+  const st3 = [1, 2, 3].map((i) => hubSafe(() => h6Strain(shiftIso(t, -i)).strain, 0) || 0), stAvg = st3.reduce((a, b) => a + b, 0) / 3, A = hubSafe(() => h7Acwr(), null);
+  // 1. hard training + short sleep
+  if (slAvg != null && slAvg < g - 1 && (stAvg >= 11 || (A?.ok && A.r > 1.3))) add({ id: 'load-sleep', kind: 'pattern', area: 'Physical', rank: 90, title: 'Hard training week, short on sleep', why: [`Sleep ${r1(slAvg)} h avg (last ${sl3.length} nights) vs ${g} h goal · Recovery Lens`, `Strain ${r1(stAvg)} avg last 3 days${A?.ok ? ` · load ${A.r}× normal` : ''} · calculated`], action: { type: 'reminder', title: `Lights out by ${fmtClock(hubSafe(() => h6Need(t).bed, '22:00'))} tonight` } });
+  // 2. deadlines stacking up during a busy basketball stretch
+  const due3 = tkAll().filter((x) => !x.done && x.due >= t && x.due <= shiftIso(t, 3)), bb3 = [0, 1, 2, 3].reduce((a, i) => a + (hubSafe(() => tdItems(shiftIso(t, i)), []) || []).filter((x) => /practice|game|lift|workout/i.test(`${x.type} ${x.title}`)).length, 0);
+  if (due3.length >= 3 && bb3 >= 3) { const f = hxFree(t, 45)[0] || hxFree(tm, 45)[0], fd = hxFree(t, 45)[0] ? t : tm; add({ id: 'deadline-crunch', kind: 'pattern', area: 'School + Basketball', rank: 85, title: `${due3.length} deadlines in 3 days during ${bb3} practices/games`, why: [`Due: ${due3.slice(0, 3).map((x) => x.title).join(', ')}`, `${bb3} basketball sessions on the calendar in the same window`], action: f ? { type: 'block', title: `Work block: ${due3[0].title}`, date: fd, start: ccHHMM(f.st), mins: Math.min(60, f.mins) } : null }); }
+  // 3. nutrition vs training
+  const m = mondayOf(t), W = hubSafe(() => h4Stats(Array.from({ length: daysBetween(m, t) + 1 }, (_, i) => shiftIso(m, i))), null), P = hubSafe(() => targets(t).protein, null);
+  if (W && W.train >= 180 && P && W.proAvg != null && W.proAvg < P * 0.8) add({ id: 'fuel', kind: 'pattern', area: 'Nutrition + Training', rank: 70, title: 'Training a lot, protein running low', why: [`${fmtDur(W.train)} training this week · Athlete OS / Training Center`, `Protein ${Math.round(W.proAvg)} g avg vs ${P} g target on ${W.pro.length} logged days · MacroLens`] });
+  if (W && W.sessions >= 3 && W.pro.length < Math.max(1, daysBetween(m, t))) add({ id: 'fuel-log', kind: 'fact', area: 'Nutrition', rank: 40, title: `Food logged ${W.pro.length} of ${daysBetween(m, t) + 1} days this week`, why: ['Days without food logs can’t count toward protein or calories · MacroLens'] });
+  // 4. stalled / postponed tasks
+  for (const x of tkAll().filter((y) => !y.done && y.due && daysBetween(y.due, t) >= 7).slice(0, 2)) { const f = hxFree(t, 30)[0]; add({ id: 'stalled:' + x.key, kind: 'recommendation', area: 'Tasks', rank: 75, title: `“${x.title}” has been overdue ${daysBetween(x.due, t)} days`, why: [`Due ${fmtDL(x.due)} · ${x.src === 'sl' ? 'Student Lens' : 'Gameplan'}`, x.ro ? 'If it’s already done, tick it in Student Lens' : 'Finish it, reschedule it, or delete it'], action: x.ro ? null : f ? { type: 'block', title: x.title, date: t, start: ccHHMM(f.st), mins: Math.min(45, f.mins) } : { type: 'reschedule', key: x.key, due: tm } }); }
+  for (const x of (tkCore().tasks || []).filter((y) => !y.done && (y.moves || 0) >= 2).slice(0, 2)) add({ id: 'moved:' + x.id, kind: 'fact', area: 'Tasks', rank: 72, title: `“${x.title}” has been pushed back ${x.moves} times`, why: ['Counted every time its due date moved later'] });
+  // 5. game tomorrow / today
+  const gm = (hubSafe(() => snSched(t, tm), []) || []).find((s) => s.kind !== 'scout');
+  if (gm) { const when = gm.date === t ? 'today' : 'tomorrow', rd = hubSafe(() => hpReady(t), null); add({ id: 'game:' + gm.date, kind: 'fact', area: 'Basketball', rank: 95, title: `Game ${when}: ${gm.home === 'away' ? '@' : 'vs'} ${gm.opp}${gm.time ? ' · ' + fmtClock(gm.time) : ''}`, why: [rd != null ? `Readiness ${rd} · Recovery Lens` : 'No check-in yet today', `Bed by ${fmtClock(hubSafe(() => h6Need(t).bed, '22:00'))} for ${hubSafe(() => h6Need(t).need, g)} h`, P ? `Protein target ${P} g · MacroLens` : null].filter(Boolean), action: gm.date === tm ? { type: 'task', title: `Pack bag + pre-game meal plan (${gm.opp})`, due: t, category: 'basketball', priority: 'medium' } : null }); }
+  // 6. recovery before training
+  const pu = hubSafe(() => h6Pulse(t), null), rd = hubSafe(() => hpReady(t), null), trainToday = (hubSafe(() => tdItems(t), []) || []).some((x) => /lift|workout|conditioning|plyo/i.test(`${x.type} ${x.title}`) && !x.done);
+  if (trainToday && (pu?.flag === 'high' || (rd != null && rd < 55))) add({ id: 'recover-first', kind: 'recommendation', area: 'Physical', rank: 88, title: 'Check recovery before your extra workout today', why: [pu?.flag === 'high' ? `Morning pulse ${pu.today}, ${pu.diff} above your normal ${pu.base}` : `Readiness ${rd}`, 'A lift/conditioning session is on today’s schedule'] });
+  // 7. exam coming, little study
+  const ex = (doc('life-school')?.items || []).filter((x) => !x.done && ['exam', 'test'].includes(x.type) && x.due >= t && x.due <= shiftIso(t, 10)).sort((a, b) => a.due.localeCompare(b.due))[0], study7 = (doc('hub-focus')?.log || []).filter((l) => l.date > shiftIso(t, -7)).reduce((a, l) => a + (l.mins || 0), 0);
+  if (ex && study7 < 90) { const f = hxFree(t, 40)[0] || hxFree(tm, 40)[0], fd = hxFree(t, 40)[0] ? t : tm; add({ id: 'exam:' + ex.id, kind: 'recommendation', area: 'School', rank: 86, title: `${ex.title} in ${daysBetween(t, ex.due)} days, ${study7} min studied this week`, why: [`Exam ${fmtDL(ex.due)} · Student Lens`, `${study7} min of focus logged in 7 days · Hub focus log`], action: f ? { type: 'block', title: `Study: ${ex.title}`, date: fd, start: ccHHMM(f.st), mins: Math.min(45, f.mins) } : null }); }
+  // 8. metrics worth knowing
+  if (A?.ok && A.r > 1.5) add({ id: 'acwr', kind: 'metric', area: 'Physical', rank: 80, title: `Training load ${A.r}× your 4-week average`, why: ['7-day load ÷ 28-day weekly average · calculated'] });
+  if (pu?.today != null && pu.base) add({ id: 'pulse', kind: 'metric', area: 'Physical', rank: 30, title: `Morning pulse ${pu.today} (normal ${pu.base})`, why: ['Median of your recent mornings · calculated'] });
+  const over = tkAll().filter((x) => !x.done && x.due && x.due < t).length; if (over) add({ id: 'overdue', kind: 'fact', area: 'Tasks', rank: 60, title: `${over} overdue item${over > 1 ? 's' : ''}`, why: ['Gameplan tasks + Student Lens assignments past their due date'] });
+  if (parseIso(t).getDay() === 0 && !doc('hub-reviews')?.weeks?.[mondayOf(t)]) add({ id: 'review', kind: 'recommendation', area: 'Planning', rank: 65, title: 'Weekly review is due', why: ['It’s Sunday and this week’s review isn’t written'], action: { type: 'open', sub: 'review' } });
+  const dis = new Set(doc('hub-sig')?.dismissed?.[t] || []);
+  return out.filter((s) => !dis.has(s.id)).sort((a, b) => b.rank - a.rank);
+}
+// apply a signal's action (always from a tap)
+function hxDo(a) {
+  if (!a) return; const C = tkCore(); C.tasks = C.tasks || [];
+  if (a.type === 'block') { const k = 'gp-d-' + a.date, G = doc(k) || (cache[k] = { blocks: [], entries: [], night: { done: {}, completedAt: null } }); G.blocks = [...(G.blocks || []), { id: uid('b'), title: a.title, start: a.start, mins: a.mins || 30, type: 'focus', done: false, src: 'Hub' }]; persist(k); toast(`Added ${fmtClock(a.start)} ${a.title} to ${fmtDL(a.date)}`); }
+  else if (a.type === 'task') { const pr = a.priority || 'medium'; C.tasks.push({ id: uid('t'), title: a.title, u: pr === 'high', i: pr !== 'low', due: a.due || '', done: false, top: null, created: Date.now(), cat: a.category || 'personal', src: 'Hub' }); persist('gp-core'); toast('Task added'); }
+  else if (a.type === 'reschedule') { const x = C.tasks.find((y) => 'gp:' + y.id === a.key); if (x) { x.due = a.due; x.moves = (x.moves || 0) + 1; persist('gp-core'); toast(`Moved to ${fmtDL(a.due)}`); } }
+  else if (a.type === 'reminder') { hubSafe(() => acAdd({ kind: 'reminder', title: a.title, body: '' })); toast('Reminder added to Activity'); }
+  else if (a.type === 'open') return go('hub', a.sub);
+  hubSafe(() => saveBrief()); refresh();
+}
+const hxActLabel = (a) => (!a ? '' : a.type === 'block' ? `Add ${fmtClock(a.start)} block · ${fmtD(a.date)}` : a.type === 'task' ? 'Add task' : a.type === 'reschedule' ? `Move to ${fmtD(a.due)}` : a.type === 'reminder' ? 'Remind me' : 'Open');
+// track postponements going forward (any time a Gameplan task's due date moves later)
+{ const _s = tkSave; tkSave = function (id) { const x = id ? (tkCore().tasks || []).find((y) => y.id === id) : null, before = x?.due; const r = _s(id); if (x && before && x.due && x.due > before) { x.moves = (x.moves || 0) + 1; persist('gp-core'); } return r; }; }
+{ const _d = tbDrop; tbDrop = function (key, col) { const x = (tkCore().tasks || []).find((y) => 'gp:' + y.id === key), before = x?.due; const r = _d(key, col); if (x && before && x.due && x.due > before) { x.moves = (x.moves || 0) + 1; persist('gp-core'); } return r; }; }
+// ---------- Intelligence page 2.0 ----------
+const HX_KIND = { fact: ['Fact', 'from your apps'], metric: ['Metric', 'calculated'], pattern: ['Pattern', 'two areas lining up, not proof of cause'], recommendation: ['Suggestion', 'the Hub’s idea; you decide'] };
+const hxSig = (s) => `<li class="hxs k-${s.kind}"><span class="hxs-k">${HX_KIND[s.kind][0]}</span><div class="hxs-m"><b>${esc(s.title)}</b><small>${esc(s.area)}</small>${s.why.length ? `<ul>${s.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}</div><div class="hxs-a">${s.action ? `<button type="button" class="btn sm primary" data-hxs="do" data-id="${esc(s.id)}">${esc(hxActLabel(s.action))}</button>` : ''}<button type="button" class="btn sm ghost" data-hxs="hide" data-id="${esc(s.id)}" aria-label="Dismiss for today">✕</button></div></li>`;
+{ const _a = HUB.ask; HUB.ask = (el) => { _a(el); hubSafe(() => {
+  const t = todayIso(), S = hxSignals(), recs = S.filter((s) => s.kind === 'recommendation' || s.action), obs = S.filter((s) => !recs.includes(s)), cross = S.filter((s) => s.kind === 'pattern');
+  const left = hxLeft(t), P = hxPriorities(), free = hxFree(t, 30), rd = hubSafe(() => hpReady(t), null), st = hubSafe(() => h6Strain(t).strain, null);
+  const upcoming = []; for (let i = 1; i <= 7; i++) { const d = shiftIso(t, i), due = tkAll().filter((x) => !x.done && x.due === d), gm = (hubSafe(() => snSched(d, d), []) || []).filter((s) => s.kind !== 'scout'); if (due.length >= 2 || gm.length || due.some((x) => ['exam', 'test'].includes(x.type))) upcoming.push(`<li><b>${fmtDL(d)}</b><span>${[...gm.map((x) => `🏀 ${x.home === 'away' ? '@' : 'vs'} ${esc(x.opp)}`), ...due.slice(0, 3).map((x) => `${['exam', 'test'].includes(x.type) ? '📝' : '☑️'} ${esc(x.title)}`)].join(' · ')}${due.length > 3 ? ` +${due.length - 3}` : ''}</span></li>`); }
+  const changes = (hubSafe(() => hxActivity(), '') || '').match(/<ul class="hx-al">[\s\S]*<\/ul>/)?.[0] || '<p class="small muted">Nothing new in the last few days.</p>';
+  const rep = `<section class="card hxi-rep"><div class="hx-bh"><span class="hx-ai">✦</span><div><h3>Daily intelligence report</h3><small>${fmtDL(t)} · computed from your apps, not AI</small></div></div>
+    <div class="hxi-facts"><div><small>Still today</small><b>${left.length}</b><span>${left[0] ? `next ${tdClock(left[0].st)} ${esc(hubSafe(() => hcShort(left[0].title), left[0].title))}` : 'nothing scheduled'}</span></div><div><small>Open priorities</small><b>${P.length}</b><span>${P[0] ? esc(P[0].title) : 'all clear'}</span></div><div><small>Free time left</small><b>${fmtDur(free.reduce((a, f) => a + f.mins, 0))}</b><span>${free[0] ? `next ${tdClock(free[0].st)}` : 'none'}</span></div><div><small>Body</small><b>${rd ?? '—'}</b><span>readiness${st != null ? ` · strain ${st.toFixed(1)}` : ''}</span></div></div>
+    <p class="tiny muted hxi-leg">${Object.values(HX_KIND).map(([a, b]) => `<b>${a}</b> ${b}`).join(' · ')}</p></section>`;
+  const block = `${rep}
+    <div class="hxi-g">${`<section class="card"><h3>💡 Recommendations</h3>${recs.length ? `<ul class="hxs-l">${recs.map(hxSig).join('')}</ul>` : '<p class="small muted">No suggestions right now.</p>'}</section>`}
+      <section class="card"><h3>🔎 Observations</h3>${obs.length ? `<ul class="hxs-l">${obs.map(hxSig).join('')}</ul>` : '<p class="small muted">Nothing stands out today.</p>'}</section>
+      <section class="card"><h3>⚠️ Coming up (7 days)</h3>${upcoming.length ? `<ul class="hxi-up">${upcoming.join('')}</ul>` : '<p class="small muted">No busy days or exams ahead.</p>'}</section>
+      <section class="card"><h3>🔗 Cross-app</h3>${cross.length ? `<ul class="hxs-l">${cross.map(hxSig).join('')}</ul>` : '<p class="small muted">No cross-app patterns right now.</p>'}${(hubSafe(() => inConnections(), []) || []).filter((c) => c.r != null && Math.abs(c.r) >= 0.4).map((c) => `<p class="small" style="margin:8px 0 0"><span class="hxs-k inline">Pattern</span> ${esc(c.h)}: ${inStrength(c.r).toLowerCase()} (r ${c.r}, ${c.n} days)</p>`).join('')}</section>
+      <section class="card"><h3>🕘 Recent changes</h3>${changes}</section></div>
+    <p class="hxi-askh">Ask Hub Intelligence</p>`;
+  const hero = el.querySelector('.hi-hero'); hero?.insertAdjacentHTML('afterend', block);
+}); }; }
+// ---------- Ecosystem page ----------
+SUBS.hub.push(['ecosystem', 'Ecosystem']); H3_I.ecosystem = '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 7 3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/>';
+{ const g = H3_GROUPS.find((x) => x[0] === 'More'); if (g) g[1].splice(1, 0, 'ecosystem'); }
+const HX_SUM = {
+  gp: () => { const C = doc('gp-core'), t = todayIso(); return [`${(C?.tasks || []).filter((x) => !x.done).length} open tasks, ${(C?.tasks || []).filter((x) => x.top === t).length} in Top 3 today`, `${(doc('gp-d-' + t)?.blocks || []).length} blocks today, ${(doc('gp-d-' + t)?.blocks || []).filter((b) => b.done).length} done`]; },
+  school: () => { const S = doc('life-school'), t = todayIso(), it = (S?.items || []).filter((x) => !x.done); return [`${it.filter((x) => x.due && x.due < t).length} overdue · ${it.filter((x) => x.due >= t && x.due <= shiftIso(t, 7)).length} due this week`, ...(S?.classes || []).filter((c) => c.slPct != null).slice(0, 4).map((c) => `${c.name}: ${Math.round(c.slPct)}%${c.letter ? ' ' + c.letter : ''}`), S?.gpa != null ? `GPA ${S.gpa}` : null].filter(Boolean); },
+  btc: () => { const W = wrStats(mondayOf(todayIso())); return [`${W.S.makes.toLocaleString()} makes this week${W.S.pct != null ? ` (${W.S.pct}%)` : ''}`, `${fmtDur(W.S.train)} training, ${W.S.sessions} sessions`]; },
+  rl: () => { const t = todayIso(), W = wrStats(mondayOf(t)); return [`Readiness today ${hubSafe(() => hpReady(t), null) ?? '—'} · week avg ${W.readyAvg ?? '—'}`, `Sleep ${W.S.sleepAvg != null ? r1(W.S.sleepAvg) + ' h' : '—'} avg (goal ${hubSafe(() => rvGoal(), 9)} h) · ${W.S.checks} check-ins`, (hubSafe(() => rvSore(t), []) || []).length ? `Sore: ${rvSore(t).map(([a]) => a).join(', ')}` : 'No soreness logged today']; },
+  ml: () => { const t = todayIso(), T = totalsOf(t), G = targets(t), W = wrStats(mondayOf(t)); return [`Today ${Math.round(T.calories || 0)} / ${G.calories} kcal · ${Math.round(T.protein || 0)} / ${G.protein} g protein`, `${W.S.pro.length} days logged this week · protein avg ${W.S.proAvg != null ? Math.round(W.S.proAvg) + ' g' : '—'}`, hxPending() ? `⚠️ ${hxPending()} unsynced MacroLens save(s) on this device` : null].filter(Boolean); },
+  aos: () => { const W = wrStats(mondayOf(todayIso())), A = hubSafe(() => h7Acwr(), null), S = hubSafe(() => snStats(), null); return [`${fmtDur(W.S.train)} training this week${A?.ok ? ` · load ${A.r}×` : ''}`, S?.n ? `${S.n} games · ${S.ppg ?? '—'} ppg` : 'No games logged', `${(doc('aos-tests')?.results || []).length} test results`]; },
+};
+let ecoAI = {}, ecoBusy = '';
+HUB.ecosystem = (el) => {
+  const sync = hxSyncState(), pend = hxPending();
+  el.innerHTML = `<section class="hub-head h5-head"><p class="h5-kick">⌘ MORE</p><h1>Ecosystem</h1><p class="hub-sum">All your apps are pages of one artifact sharing one account database. The Hub reads their data directly; this shows what is actually there.</p></section>
+    <section class="card eco-sync"><div class="eco-st s-${sync}"><i></i><b>${{ synced: 'Account database: synced', loading: 'Account database: syncing…', error: 'Account database: not synced', local: 'This device only (open inside Claude to sync)' }[sync] || sync}</b></div>${pend ? `<p class="small" style="color:#fcd34d;margin:6px 0 0">${pend} MacroLens save(s) waiting on this device. Opening the Hub retries them.</p>` : ''}<p class="tiny muted" style="margin:6px 0 0">Apps update the shared data when you use them. Nothing runs in the background while every app is closed (the only exception: your scheduled phone messages).</p></section>
+    <div class="eco-g">${HX_APPS.map((a) => { const s = hxAppStatus(a.id), stale = s.age != null && s.age > 3, A = AP_LIST.find((x) => x.id === a.id), L = hubSafe(() => HX_SUM[a.id](), []) || [];
+      return `<section class="card eco-c" style="--ec:${a.color}"><div class="eco-h"><span class="ad-ic" style="--c:${a.color}">${A ? `<svg viewBox="0 0 24 24" class="h3-ic" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${AD_SVG[a.id] || ''}</svg>` : ''}</span><div><b>${a.name}</b><small class="eco-${!s.ok ? 'no' : stale ? 'old' : 'ok'}">${!s.ok ? 'No data yet' : s.latest ? `Latest data ${s.age === 0 ? 'today' : s.age === 1 ? 'yesterday' : fmtD(s.latest)}` : 'Connected'}</small></div>${A ? `<a class="btn sm" href="${A.href}" data-ml>Open</a>` : ''}</div>
+        <p class="eco-have">${esc(s.have || '')}</p><h4 class="tk-g">Summary</h4><ul class="eco-sum">${L.map((x) => `<li>${esc(x)}</li>`).join('') || '<li class="muted">Nothing logged yet.</li>'}</ul>
+        ${ecoAI[a.id] ? `<div class="eco-ai"><small>✦ Claude</small><p>${esc(ecoAI[a.id])}</p></div>` : ''}
+        <details class="eco-d"><summary>What the Hub can see and do</summary><p><b>Reads:</b> ${esc(a.reads)}</p><p><b>Writes:</b> ${esc(a.writes)}</p><p><b>Limits:</b> ${esc(a.limits)}</p><p class="tiny muted">Data: ${a.docs.map(esc).join(', ')}</p></details>
+        ${aiOn() ? `<button type="button" class="btn sm ghost" data-eco="${a.id}"${ecoBusy ? ' disabled' : ''}>${ecoBusy === a.id ? 'Summarizing…' : '✦ AI summary'}</button>` : ''}</section>`; }).join('')}</div>`;
+};
+async function ecoSummary(id) {
+  if (!aiOn() || ecoBusy) return; ecoBusy = id; refresh(); const a = HX_APPS.find((x) => x.id === id);
+  try { const r = await askAI(`${typeof ASK_RULES !== 'undefined' ? ASK_RULES : ''}\nSummarize the user's ${a.name} data in 3 short sentences: what's going well, what needs attention, one specific next step. Use only these facts.\nFACTS: ${JSON.stringify(HX_SUM[id]())}\nWEEK: ${JSON.stringify(hubSafe(() => wrPlain(wrStats(mondayOf(todayIso()))), {}))}\nReturn JSON: {"summary": string}`, true); ecoAI[id] = String(r.summary || ''); }
+  catch (e) { toast(hubSafe(() => aiError(e), 'Couldn’t summarize.')); }
+  ecoBusy = ''; refresh();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hxs]'); if (b) { const s = hxSignals().find((x) => x.id === b.dataset.id); if (b.dataset.hxs === 'do' && s) return hxDo(s.action); if (b.dataset.hxs === 'hide') { const D = doc('hub-sig') || (cache['hub-sig'] = { v: 1, dismissed: {} }), t = todayIso(); D.dismissed = { [t]: [...(D.dismissed?.[t] || []), b.dataset.id] }; persist('hub-sig'); return refresh(); } }
+  const c = e.target.closest('[data-eco]'); if (c) return ecoSummary(c.dataset.eco);
+});
+window.Ecosystem = { ...(window.Ecosystem || {}), hx: { ...(window.Ecosystem?.hx || {}), ctx: hxCtx, signals: hxSignals, free: hxFree, apps: HX_APPS, status: hxAppStatus } };
+
+// ---- hub15.js ----
+// ===================== Hub 3.0 — Activity center · Automations · Commands · Voice =====================
+// Honest limits: automations run while a Hub page is open (on open, then every minute). An artifact has no background
+// process, so nothing fires while every app is closed (your scheduled phone messages are separate and still work).
+// Low-impact actions (notify, highlight in briefing, refresh briefing, weekly report) run automatically; anything that
+// changes tasks, blocks or priorities waits in Activity for your approval.
+// Docs: "hub-activity" { items: [{ id, at, kind, title, body, src, status new|read|saved|dismissed|done, action, key }] }
+//       "hub-auto" { rules: [...], log: [...], snap: {...}, fired: { key: at }, hl: { date: [text] } }
+// ---------- Activity center ----------
+const hxAgo = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const acDoc = () => doc('hub-activity') || (cache['hub-activity'] = { v: 1, items: [] });
+function acAdd(o) {
+  const D = acDoc(); D.items = D.items || []; if (o.key && D.items.some((x) => x.key === o.key)) return null;
+  const it = { id: uid('ac'), at: Date.now(), status: 'new', kind: o.kind || 'info', title: o.title, body: o.body || '', src: o.src || 'Hub', action: o.action || null, key: o.key || null }; D.items.push(it);
+  D.items = D.items.filter((x) => x.status === 'saved' || x.at > Date.now() - 30 * 864e5).slice(-200); persist('hub-activity'); return it;
+}
+const acUnread = () => (acDoc().items || []).filter((x) => x.status === 'new').length;
+SUBS.hub.push(['activity', 'Activity'], ['automations', 'Automations']);
+Object.assign(H3_I, { activity: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', automations: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>' });
+{ const g = H3_GROUPS.find((x) => x[0] === 'More'); if (g) g[1].splice(1, 0, 'activity', 'automations'); }
+hubSafe(() => AD_INTEL.push(['activity', 'Activity', 'Reminders, approvals, automation results'], ['automations', 'Automations', 'Rules that organize things for you'], ['ecosystem', 'Ecosystem', 'What each app shares with the Hub']));
+let acF = 'new';
+HUB.activity = (el) => {
+  const L = [...(acDoc().items || [])].reverse(), f = { new: (x) => x.status === 'new' || (x.action && x.status !== 'done' && x.status !== 'dismissed'), saved: (x) => x.status === 'saved', all: (x) => x.status !== 'dismissed' }[acF], rows = L.filter(f);
+  el.innerHTML = `<section class="hub-head h5-head"><p class="h5-kick">⌘ MORE</p><h1>Activity</h1><p class="hub-sum">Reminders, approvals and what your automations did. Nothing here changes your data until you approve it.</p></section>
+    <div class="tk-top"><nav class="tk-views">${[['new', 'Needs you'], ['saved', 'Saved'], ['all', 'All']].map(([k, l]) => `<button type="button" class="${acF === k ? 'on' : ''}" data-acf="${k}">${l}${k === 'new' && rows.length && acF === 'new' ? ` <i>${rows.length}</i>` : ''}</button>`).join('')}</nav>${L.some((x) => x.status === 'new') ? '<button type="button" class="btn sm" data-ac="readall">Mark all read</button>' : ''}</div>
+    <section class="card">${rows.length ? `<ul class="ac-l">${rows.map((x) => `<li class="ac-i s-${x.status} k-${x.kind}"><span class="ac-ic">${{ approval: '✋', reminder: '⏰', automation: '⚙️', deadline: '📅', report: '📊', info: '💬' }[x.kind] || '💬'}</span><div class="ac-m"><b>${esc(x.title)}</b>${x.body ? `<p>${esc(x.body)}</p>` : ''}<small>${esc(x.src)} · ${hubSafe(() => hxAgo(x.at), '')}${x.status === 'done' ? ' · done ✓' : ''}</small>
+      ${x.action && x.status !== 'done' && x.status !== 'dismissed' ? `<div class="ac-a"><button type="button" class="btn sm primary" data-ac="ok" data-id="${x.id}">${esc(auActLabel(x.action))}</button><button type="button" class="btn sm" data-ac="no" data-id="${x.id}">Not now</button></div>` : ''}</div>
+      <div class="ac-b"><button type="button" title="${x.status === 'saved' ? 'Unsave' : 'Save'}" data-ac="save" data-id="${x.id}">${x.status === 'saved' ? '★' : '☆'}</button><button type="button" title="Dismiss" data-ac="dis" data-id="${x.id}">✕</button></div></li>`).join('')}</ul>` : `<div class="hx-empty"><b>${acF === 'new' ? 'You’re all caught up' : 'Nothing here'}</b><span>Automations and reminders show up here.</span></div>`}</section>`;
+};
+function acBell() {
+  const n = acUnread(), b = `<button type="button" class="ac-bell" data-h3go="activity" aria-label="Activity${n ? `, ${n} new` : ''}">${h3Ico('activity')}${n ? `<i>${n > 9 ? '9+' : n}</i>` : ''}</button>`;
+  document.querySelectorAll('.ac-bell').forEach((x) => x.remove()); document.querySelector('.top-actions')?.insertAdjacentHTML('afterbegin', b);
+}
+// ---------- automation engine ----------
+const AU_TRIG = {
+  'task.created': ['A task is created', 'snapshot'], 'task.completed': ['A task is completed', 'snapshot'], 'deadline.soon': ['A deadline is coming up', 'state'], 'task.overdue': ['A high-priority task becomes overdue', 'state'],
+  'event.added': ['A calendar event is added', 'snapshot'], 'goal.updated': ['A goal is updated', 'snapshot'], 'workout.logged': ['A workout is logged', 'snapshot'], 'checkin.recorded': ['A morning check-in is recorded', 'snapshot'],
+  'game.tomorrow': ['A game is tomorrow', 'state'], 'review.due': ['The weekly review is due (Sunday)', 'state'], 'time.daily': ['Every day at a time', 'state'],
+};
+const AU_ACT = { notify: ['Add to Activity', 'auto'], highlight: ['Highlight in today’s briefing', 'auto'], briefing: ['Refresh the briefing', 'auto'], report: ['Post the weekly report', 'auto'], create_task: ['Create a task', 'approve'], suggest_block: ['Suggest a time block before it’s due', 'approve'], raise_priority: ['Raise its priority to High', 'approve'], reschedule: ['Suggest a new time', 'approve'], milestone: ['Add a milestone to a project', 'approve'], ai_review: ['Write the weekly review with Claude', 'approve'] };
+const AU_TPL = [
+  { tpl: 'game', name: 'Game tomorrow', desc: 'Highlight the game, surface recovery and fuel, suggest prep.', trigger: { type: 'game.tomorrow' }, acts: [{ type: 'highlight', mode: 'auto' }, { type: 'notify', mode: 'auto' }, { type: 'create_task', mode: 'approve', title: 'Pack bag + pre-game meal for {opp}' }] },
+  { tpl: 'assign', name: 'Upcoming assignment', desc: 'When school work is due within 2 days: highlight it and suggest a work block.', trigger: { type: 'deadline.soon', days: 2 }, cond: { cat: 'school' }, acts: [{ type: 'highlight', mode: 'auto' }, { type: 'suggest_block', mode: 'approve' }] },
+  { tpl: 'review', name: 'Weekly review', desc: 'Sunday 5 PM: compile the week, list unfinished priorities, offer Claude’s review.', trigger: { type: 'review.due', at: '17:00' }, acts: [{ type: 'report', mode: 'auto' }, { type: 'ai_review', mode: 'approve' }] },
+  { tpl: 'missed', name: 'Missed priority', desc: 'When a high-priority task goes overdue: highlight it and suggest when to do it.', trigger: { type: 'task.overdue' }, acts: [{ type: 'highlight', mode: 'auto' }, { type: 'notify', mode: 'auto' }, { type: 'reschedule', mode: 'approve' }] },
+  { tpl: 'checkin', name: 'Morning check-in reminder', desc: 'At 8:00, if there’s no check-in yet, remind me.', trigger: { type: 'time.daily', at: '08:00' }, cond: { noCheckin: true }, acts: [{ type: 'notify', mode: 'auto', title: 'Do your 20-second check-in and morning pulse' }] },
+];
+const auDoc = () => { const D = doc('hub-auto') || (cache['hub-auto'] = { v: 1, rules: AU_TPL.map((t) => ({ id: uid('au'), on: true, ...JSON.parse(JSON.stringify(t)) })), log: [], snap: null, fired: {}, hl: {} }); D.rules = D.rules || []; D.log = D.log || []; D.fired = D.fired || {}; D.hl = D.hl || {}; return D; };
+const auFill = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+function auSnap() { const t = todayIso(), ex = []; for (let i = 0; i < 3; i++) for (const w of dayDoc(shiftIso(t, -i))?.exercise || []) ex.push(w.id); return { tasks: (tkCore().tasks || []).map((x) => x.id), doneAt: Math.max(0, ...(tkCore().tasks || []).map((x) => x.doneAt || 0)), events: (doc('aos-plan')?.events || []).map((e) => e.id), goals: JSON.stringify([doc('aos-goals')?.goals || [], doc('hub-weekgoals')?.weeks?.[mondayOf(t)] || []]).length + ':' + JSON.stringify(doc('aos-goals')?.goals || []).replace(/\s/g, '').length, ex, checks: Object.keys(doc('rl-check')?.days || {}) }; }
+function auEvents(prev, cur) { // what changed since the last run → [{type, vars, key}]
+  const t = todayIso(), n = nowM(), out = [], C = tkCore().tasks || [];
+  if (prev) {
+    for (const x of C.filter((y) => !prev.tasks.includes(y.id))) out.push({ type: 'task.created', vars: { title: x.title, cat: tkCatOf(x), pri: tkPri(x), id: x.id }, key: 'tc:' + x.id });
+    for (const x of C.filter((y) => y.doneAt && y.doneAt > prev.doneAt)) out.push({ type: 'task.completed', vars: { title: x.title, cat: tkCatOf(x), pri: tkPri(x), id: x.id }, key: 'td:' + x.id + ':' + x.doneAt });
+    for (const e of (doc('aos-plan')?.events || []).filter((y) => !prev.events.includes(y.id))) out.push({ type: 'event.added', vars: { title: e.title, date: e.date }, key: 'ev:' + e.id });
+    if (prev.goals !== cur.goals) out.push({ type: 'goal.updated', vars: {}, key: 'gl:' + t + ':' + cur.goals });
+    for (const id of cur.ex.filter((y) => !prev.ex.includes(y))) out.push({ type: 'workout.logged', vars: {}, key: 'wo:' + id });
+    for (const d of cur.checks.filter((y) => !prev.checks.includes(y))) out.push({ type: 'checkin.recorded', vars: { date: d }, key: 'ci:' + d });
+  }
+  for (const x of tkAll().filter((y) => !y.done && y.due && y.due >= t)) out.push({ type: 'deadline.soon', vars: { title: x.title, due: x.due, cat: x.cat, pri: x.pri, key: x.key, days: daysBetween(t, x.due) }, key: 'dl:' + x.key + ':' + x.due });
+  for (const x of tkAll().filter((y) => !y.done && y.due && y.due < t && y.pri === 'high')) out.push({ type: 'task.overdue', vars: { title: x.title, due: x.due, cat: x.cat, pri: x.pri, key: x.key }, key: 'od:' + x.key + ':' + x.due });
+  const gm = (hubSafe(() => snSched(shiftIso(t, 1), shiftIso(t, 1)), []) || []).find((s) => s.kind !== 'scout'); if (gm) out.push({ type: 'game.tomorrow', vars: { opp: gm.opp, time: gm.time ? fmtClock(gm.time) : '', date: gm.date }, key: 'gm:' + gm.date });
+  out.push({ type: 'review.due', vars: {}, key: 'rv:' + mondayOf(t), sunday: parseIso(t).getDay() === 0 });
+  out.push({ type: 'time.daily', vars: {}, key: 'tm:' + t });
+  return out.map((e) => ({ ...e, n }));
+}
+function auMatch(r, e) {
+  const T = r.trigger || {}, c = r.cond || {}; if (T.type !== e.type) return false;
+  if (e.type === 'deadline.soon' && e.vars.days > (Number(T.days) || 2)) return false;
+  if ((e.type === 'review.due') && (!e.sunday || e.n < toMinT(T.at || '17:00'))) return false;
+  if (e.type === 'time.daily' && (e.n < toMinT(T.at || '08:00') || e.n > toMinT(T.at || '08:00') + 240)) return false;
+  if (c.cat && e.vars.cat && e.vars.cat !== c.cat) return false; if (c.pri && e.vars.pri && e.vars.pri !== c.pri) return false;
+  if (c.noCheckin && hubSafe(() => rdDone(todayIso()), false)) return false;
+  return true;
+}
+let auUsed = [];
+function auPlan(r, a, e) { // turn a rule action into an executable action object
+  const v = e.vars, t = todayIso();
+  if (a.type === 'create_task') return { type: 'task', title: auFill(a.title || 'Follow up: {title}', v).slice(0, 90), due: e.type === 'game.tomorrow' ? t : v.due || '', category: e.type === 'game.tomorrow' ? 'basketball' : v.cat || 'personal', priority: 'medium' };
+  if (a.type === 'suggest_block' || a.type === 'reschedule') { let d = t, f = null; for (let i = 0; i < 4 && !f; i++) { d = shiftIso(t, i); if (v.due && d > v.due && a.type === 'suggest_block') break; f = hxFree(d, 40).map((x) => { let st = x.st; for (const u of auUsed.filter((q) => q.d === d)) if (st < u.e && u.s < st + 40) st = u.e + 10; return { st, mins: x.st + x.mins - st }; }).find((x) => x.mins >= 40); } if (f) auUsed.push({ d, s: f.st, e: f.st + Math.min(60, f.mins) }); return f ? { type: 'block', title: (a.type === 'reschedule' ? 'Catch up: ' : 'Work on: ') + v.title, date: d, start: ccHHMM(f.st), mins: Math.min(60, f.mins) } : null; }
+  if (a.type === 'raise_priority') return v.key?.startsWith('gp:') ? { type: 'priority', key: v.key, title: v.title } : null;
+  if (a.type === 'milestone') return a.project ? { type: 'milestone', project: a.project, title: auFill(a.title || '{title}', v) } : null;
+  if (a.type === 'ai_review') return { type: 'ai_review', mon: mondayOf(t) };
+  return null;
+}
+function auExec(a) { // runs only from an approval tap (or for auto low-impact types)
+  if (!a) return false;
+  if (a.type === 'priority') { const x = (tkCore().tasks || []).find((y) => 'gp:' + y.id === a.key); if (!x) return false; x.u = true; x.i = true; persist('gp-core'); toast(`“${x.title}” is now High priority`); return true; }
+  if (a.type === 'milestone') { const P = (pjDoc().list || []).find((p) => p.name.toLowerCase() === String(a.project).toLowerCase()); if (!P) { toast(`No project named “${a.project}”`); return false; } P.milestones = [...(P.milestones || []), { id: uid('m'), title: a.title, done: false }]; persist('hub-projects'); toast('Milestone added'); return true; }
+  if (a.type === 'ai_review') { go('hub', 'review'); setTimeout(() => wrWrite(a.mon), 50); return true; }
+  hxDo(a); return true;
+}
+const auActLabel = (a) => (a.type === 'priority' ? 'Make High priority' : a.type === 'milestone' ? 'Add milestone' : a.type === 'ai_review' ? 'Write review with Claude' : hxActLabel(a));
+let auRunning = false, auLast = 0;
+function auRun(force) {
+  if (window.APP_MODE !== 'hub' || auRunning || (!force && Date.now() - auLast < 50000)) return; if (typeof dbReady !== 'undefined' && !dbReady && window.claude?.use) return;
+  auRunning = true; auLast = Date.now();
+  try {
+    const D = auDoc(), cur = auSnap(), ev = auEvents(D.snap, cur), t = todayIso(); let changed = !D.snap; auUsed = [];
+    for (const r of D.rules.filter((x) => x.on)) { let asks = 0; for (const e of ev) {
+      if (!auMatch(r, e)) continue; const fk = r.id + '|' + e.key; if (D.fired[fk]) continue; D.fired[fk] = Date.now(); changed = true; const done = [];
+      for (const a of r.acts || []) {
+        const label = auFill(a.title || e.vars.title || r.name, e.vars);
+        if (a.type === 'notify') { acAdd({ kind: e.type === 'deadline.soon' ? 'deadline' : 'automation', title: auFill(a.title || ({ 'game.tomorrow': 'Game tomorrow {opp} {time}', 'deadline.soon': '{title} is due {due}', 'task.overdue': '“{title}” is overdue', 'time.daily': r.name }[e.type] || r.name), e.vars), body: r.desc || '', src: `Automation · ${r.name}`, key: 'n|' + fk }); done.push('posted to Activity'); }
+        else if (a.type === 'highlight') { const txt = { 'game.tomorrow': `🏀 Game tomorrow ${auFill('vs {opp} {time}', e.vars)}. Bed by ${fmtClock(hubSafe(() => h6Need(t).bed, '22:00'))}, protein ${hubSafe(() => targets(t).protein, '')} g, hydrate all day.`, 'deadline.soon': `📅 ${e.vars.title} due ${e.vars.days === 0 ? 'today' : e.vars.days === 1 ? 'tomorrow' : fmtDL(e.vars.due)}`, 'task.overdue': `⏰ Overdue high priority: ${e.vars.title}` }[e.type] || `⚙️ ${r.name}: ${label}`; D.hl[t] = [...new Set([...(D.hl[t] || []), txt])]; done.push('highlighted in briefing'); }
+        else if (a.type === 'briefing') { hubSafe(() => saveBrief()); done.push('briefing refreshed'); }
+        else if (a.type === 'report') { const W = wrStats(mondayOf(t)); acAdd({ kind: 'report', title: 'Your weekly review is ready', body: `${W.done.length} tasks done, ${W.missed.length} missed · ${fmtDur(W.S.train)} training · ${W.S.makes} makes · sleep ${W.S.sleepAvg != null ? r1(W.S.sleepAvg) + ' h' : '—'}. Unfinished: ${tkAll().filter((x) => !x.done && x.pri === 'high').slice(0, 3).map((x) => x.title).join(', ') || 'none high priority'}.`, src: `Automation · ${r.name}`, action: { type: 'open', sub: 'review' }, key: 'r|' + fk }); done.push('weekly report posted'); }
+        else { if (asks >= 2) { done.push(`${AU_ACT[a.type]?.[0] || a.type}: skipped (2 suggestions per run max)`); continue; } const act = auPlan(r, a, e); if (act) { asks++; acAdd({ kind: 'approval', title: `${r.name}: ${auActLabel(act)}`, body: act.title || e.vars.title || '', src: `Automation · ${r.name}`, action: act, key: 'a|' + fk + '|' + a.type }); done.push(`${AU_ACT[a.type]?.[0] || a.type} (waiting for you)`); } else done.push(`${AU_ACT[a.type]?.[0] || a.type}: no free time found`); }
+      }
+      D.log.push({ id: uid('lg'), at: Date.now(), rule: r.name, ruleId: r.id, event: e.type, what: auFill(e.vars.title || e.vars.opp || '', e.vars), did: done }); r.lastAt = Date.now();
+    } }
+    for (const k of Object.keys(D.fired)) if (D.fired[k] < Date.now() - 60 * 864e5) delete D.fired[k];
+    for (const k of Object.keys(D.hl)) if (k < shiftIso(t, -3)) delete D.hl[k];
+    D.log = D.log.slice(-150); D.snap = cur; if (changed || JSON.stringify(D.snap) !== JSON.stringify(cur)) persist('hub-auto');
+  } catch (e) { console.error('automations', e); }
+  auRunning = false; hubSafe(() => acBell());
+}
+// Highlights show at the top of today's briefing
+{ const _b = hxBrief; hxBrief = function (free) { const h = _b(free), L = doc('hub-auto')?.hl?.[todayIso()] || []; return L.length ? h.replace('<div class="hx-bl">', `<div class="au-hl">${L.map((x) => `<p>${esc(x)}</p>`).join('')}<small>from your automations</small></div><div class="hx-bl">`) : h; }; }
+// ---------- Automations page ----------
+let auEdit = null;
+HUB.automations = (el) => {
+  const D = auDoc(), L = [...D.log].reverse().slice(0, 25);
+  el.innerHTML = `<section class="hub-head h5-head"><p class="h5-kick">⌘ MORE</p><h1>Automations</h1><p class="hub-sum">Rules that organize things for you. They run while the Hub is open (on open, then every minute). Changes to your tasks and schedule always wait for your OK in Activity.</p></section>
+    <div class="tk-top"><span class="small muted">${D.rules.filter((r) => r.on).length} of ${D.rules.length} on</span><div class="row" style="gap:8px"><button type="button" class="btn sm" data-au="run">Run now</button><button type="button" class="btn primary" data-au="new">＋ New automation</button></div></div>
+    <div class="au-g">${D.rules.map((r) => `<section class="card au-c${r.on ? '' : ' off'}"><div class="au-h"><div><b>${esc(r.name)}</b><small>${esc(AU_TRIG[r.trigger?.type]?.[0] || r.trigger?.type)}${r.trigger?.days ? ` · within ${r.trigger.days} days` : ''}${r.trigger?.at ? ` · ${fmtClock(r.trigger.at)}` : ''}${r.cond?.cat ? ` · ${r.cond.cat}` : ''}${r.cond?.pri ? ` · ${r.cond.pri}` : ''}</small></div><label class="au-sw"><input type="checkbox" data-au="toggle" data-id="${r.id}"${r.on ? ' checked' : ''} aria-label="${esc(r.name)} on"><i></i></label></div>
+      ${r.desc ? `<p class="small muted" style="margin:6px 0 8px">${esc(r.desc)}</p>` : ''}<ul class="au-acts">${(r.acts || []).map((a) => `<li><span>${esc(AU_ACT[a.type]?.[0] || a.type)}</span><em class="${a.mode === 'auto' && AU_ACT[a.type]?.[1] === 'auto' ? 'auto' : 'ask'}">${a.mode === 'auto' && AU_ACT[a.type]?.[1] === 'auto' ? 'automatic' : 'asks you'}</em></li>`).join('')}</ul>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><small class="muted">${r.lastAt ? `Last ran ${hubSafe(() => hxAgo(r.lastAt), '')}` : 'Hasn’t run yet'}</small><span><button type="button" class="btn sm ghost" data-au="edit" data-id="${r.id}">Edit</button></span></div></section>`).join('')}</div>
+    <section class="card"><h3>History</h3>${L.length ? `<ul class="hx-al">${L.map((x) => `<li><span class="hx-ai2">⚙️</span><div><b>${esc(x.rule)}${x.what ? ` · ${esc(x.what)}` : ''}</b><small>${esc(x.did.join(', ') || 'no action')} · ${hubSafe(() => hxAgo(x.at), '')}</small></div></li>`).join('')}</ul>` : '<p class="small muted">Nothing has run yet. Rules fire when their trigger happens while the Hub is open.</p>'}</section>`;
+};
+function auForm(r) {
+  const T = r?.trigger || { type: 'deadline.soon', days: 2 }, c = r?.cond || {}, acts = Object.fromEntries((r?.acts || []).map((a) => [a.type, a]));
+  const body = `<div class="tk-form"><label>Name<input id="au-n" value="${esc(r?.name || '')}" placeholder="e.g. Bio test prep"></label><label>Description<input id="au-d" value="${esc(r?.desc || '')}"></label>
+    <div class="tk-2"><label>When<select id="au-t">${Object.entries(AU_TRIG).map(([k, [l]]) => `<option value="${k}"${T.type === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Days before / time<input id="au-p" value="${esc(T.at || T.days || '')}" placeholder="2 or 17:00"></label></div>
+    <div class="tk-2"><label>Only category<select id="au-cat"><option value="">Any</option>${TK_CATS.map(([k, l]) => `<option value="${k}"${c.cat === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Only priority<select id="au-pri"><option value="">Any</option>${['high', 'medium', 'low'].map((p) => `<option value="${p}"${c.pri === p ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>
+    <label class="r4-auto"><input type="checkbox" id="au-nc"${c.noCheckin ? ' checked' : ''}> <span><b>Only if I haven’t checked in today</b></span></label>
+    <p class="small muted" style="margin:4px 0 0">Then:</p><ul class="au-pick">${Object.entries(AU_ACT).map(([k, [l, m]]) => `<li><label><input type="checkbox" data-aua="${k}"${acts[k] ? ' checked' : ''}> ${l}</label><em class="${m === 'auto' ? 'auto' : 'ask'}">${m === 'auto' ? 'automatic' : 'asks you'}</em></li>`).join('')}</ul>
+    <div class="tk-2"><label>Task / note text<input id="au-tt" value="${esc(acts.create_task?.title || acts.notify?.title || '')}" placeholder="Use {title}, {opp}, {due}"></label><label>Project (for milestones)<input id="au-pj" value="${esc(acts.milestone?.project || '')}"></label></div>
+    <div class="row" style="gap:8px;margin-top:12px">${r ? `<button type="button" class="btn" data-au="del" data-id="${r.id}">Delete</button>` : ''}<button type="button" class="btn primary" data-au="save" data-id="${r?.id || ''}" style="flex:1">Save automation</button></div></div>`;
+  (H3_DESK() ? h13Drawer : openSheet)(r ? 'Edit automation' : 'New automation', body, () => {});
+}
+function auSave(id) {
+  const v = (k) => document.getElementById(k)?.value ?? '', name = v('au-n').trim(); if (!name) return toast('Name the automation');
+  const type = v('au-t'), p = v('au-p').trim(), acts = [...document.querySelectorAll('[data-aua]:checked')].map((x) => ({ type: x.dataset.aua, mode: AU_ACT[x.dataset.aua][1], ...(x.dataset.aua === 'create_task' || x.dataset.aua === 'notify' ? { title: v('au-tt').trim() || undefined } : {}), ...(x.dataset.aua === 'milestone' ? { project: v('au-pj').trim(), title: v('au-tt').trim() || undefined } : {}) }));
+  if (!acts.length) return toast('Pick at least one action');
+  const D = auDoc(); let r = D.rules.find((x) => x.id === id); if (!r) { r = { id: uid('au'), on: true }; D.rules.push(r); }
+  Object.assign(r, { name, desc: v('au-d').trim(), trigger: { type, ...(/^\d{1,2}:\d{2}$/.test(p) ? { at: p.padStart(5, '0') } : /^\d+$/.test(p) ? { days: Number(p) } : {}) }, cond: { cat: v('au-cat') || undefined, pri: v('au-pri') || undefined, noCheckin: document.getElementById('au-nc')?.checked || undefined }, acts });
+  persist('hub-auto'); hubSafe(() => closeSheet()); h13Close(); toast('Automation saved'); refresh();
+}
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-acf]'); if (f) { acF = f.dataset.acf; return refresh(); }
+  const a = e.target.closest('[data-ac]'); if (a) { const D = acDoc(), x = (D.items || []).find((y) => y.id === a.dataset.id), k = a.dataset.ac;
+    if (k === 'readall') { for (const y of D.items) if (y.status === 'new' && !y.action) y.status = 'read'; }
+    else if (!x) return; else if (k === 'ok') { if (auExec(x.action)) x.status = 'done'; } else if (k === 'no' || k === 'dis') x.status = 'dismissed'; else if (k === 'save') x.status = x.status === 'saved' ? 'read' : 'saved';
+    persist('hub-activity'); return refresh(); }
+  const u = e.target.closest('[data-au]'); if (u) { const k = u.dataset.au, D = auDoc();
+    if (k === 'new') return auForm(null); if (k === 'edit') return auForm(D.rules.find((r) => r.id === u.dataset.id)); if (k === 'save') return auSave(u.dataset.id);
+    if (k === 'del') { D.rules = D.rules.filter((r) => r.id !== u.dataset.id); persist('hub-auto'); hubSafe(() => closeSheet()); h13Close(); return refresh(); }
+    if (k === 'run') { auRun(true); toast('Automations checked'); return refresh(); } }
+});
+document.addEventListener('change', (e) => { const t = e.target.closest?.('[data-au="toggle"]'); if (!t) return; const r = auDoc().rules.find((x) => x.id === t.dataset.id); if (r) { r.on = t.checked; persist('hub-auto'); toast(`${r.name} ${r.on ? 'on' : 'off'}`); refresh(); } });
+// mark Activity read when you open it
+{ const _a = HUB.activity; HUB.activity = (el) => { _a(el); setTimeout(() => hubSafe(() => { const D = acDoc(); let ch = false; for (const y of D.items || []) if (y.status === 'new' && !y.action) { y.status = 'read'; ch = true; } if (ch) persist('hub-activity'); acBell(); }), 1500); }; }
+{ const _r = render; render = function () { _r(); if (window.APP_MODE !== 'hub') return; hubSafe(() => acBell()); setTimeout(() => auRun(), 300); }; }
+setInterval(() => auRun(), 60000);
+
+// ---------- natural-language commands (⌘K) ----------
+const NL_DOW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+function nlDate(s) {
+  const t = todayIso(), x = String(s || '').toLowerCase().trim(); if (!x) return null; if (/^today|tonight/.test(x)) return t; if (/^tomorrow|^tmrw/.test(x)) return shiftIso(t, 1);
+  const m = x.match(/(next\s+)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*/); if (m) { const want = NL_DOW.findIndex((d) => d.startsWith(m[2])), cur = parseIso(t).getDay(); let add = (want - cur + 7) % 7 || 7; if (m[1] && add < 7) add += 7; return shiftIso(t, add); }
+  const d = x.match(/(\d{1,2})\/(\d{1,2})/); if (d) { const y = new Date().getFullYear(), iso = `${y}-${String(d[1]).padStart(2, '0')}-${String(d[2]).padStart(2, '0')}`; return iso < t ? `${y + 1}${iso.slice(4)}` : iso; }
+  const mo = x.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})/); if (mo) { const y = new Date().getFullYear(), iso = `${y}-${String(MON.findIndex((q) => q.toLowerCase() === mo[1]) + 1).padStart(2, '0')}-${String(mo[2]).padStart(2, '0')}`; return iso < t ? `${y + 1}${iso.slice(4)}` : iso; }
+  const inN = x.match(/in (\d+) days?/); if (inN) return shiftIso(t, Number(inN[1])); return null;
+}
+const NL_NAV = [[/basketball schedule|games?|season/, 'season'], [/goal/, 'goals'], [/task|to.?do/, 'tasks'], [/calendar|schedule/, 'calendar'], [/recover|sleep|body|pulse|strain/, 'body'], [/insight|chart|analytic|trend/, 'insights'], [/project/, 'projects'], [/note/, 'notes'], [/review/, 'review'], [/automation/, 'automations'], [/activity|notification|inbox/, 'activity'], [/habit/, 'habits'], [/life/, 'life'], [/ecosystem|apps? status|connection/, 'ecosystem'], [/apps?/, 'apps']];
+function nlParse(q) {
+  const s = q.trim(), low = s.toLowerCase();
+  let m = s.match(/^(?:add|create|new|make)\s+(?:a\s+|an\s+)?(?:task\s*:?\s*)?(.+?)(?:\s+(?:due|by|on|for)\s+(.+))?$/i);
+  if (m && !m[2]) { const tr = m[1].match(/^(.*?)\s+(today|tonight|tomorrow|tmrw|(?:next\s+)?(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*|\d{1,2}\/\d{1,2}|in \d+ days?)$/i); if (tr && nlDate(tr[2])) m = [m[0], tr[1], tr[2]]; }
+  if (m && !/^(?:a\s+|an\s+)?(?:new\s+)?(?:project|note)\b/i.test(m[1])) { const title = m[1].replace(/^(?:task|reminder)\s+(?:to\s+)?/i, '').trim(), due = nlDate(m[2] || ''); if (title) return { kind: 'task', title: title.charAt(0).toUpperCase() + title.slice(1), due: due || (m[2] ? null : ''), dueRaw: m[2] || '', cat: /assignment|homework|essay|quiz|test|exam|econ|bio|calc|spanish|psych|english|history|study|reading|lab/i.test(title) ? 'school' : /practice|shoot|workout|lift|game|film|handles/i.test(title) ? 'basketball' : 'personal' }; }
+  m = s.match(/^(?:create|new|start|add)\s+(?:a\s+)?(?:new\s+)?project\s*:?\s*(.*)$/i); if (m) return { kind: 'project', name: m[1].trim() };
+  m = s.match(/^(?:new\s+note|note|add\s+(?:a\s+)?note)\s*:?\s*(.*)$/i); if (m) return { kind: 'note', title: m[1].trim() };
+  if (/^(show|open|go to|view|see)\b/.test(low)) { const hit = NL_NAV.find(([re]) => re.test(low)); if (hit) return { kind: 'nav', sub: hit[1] }; }
+  if (/\?$|^(what|how|why|when|should|plan|analy[sz]e|summari[sz]e|organi[sz]e|which|who|am i|do i|is my|give me|compare)\b/.test(low)) return { kind: 'ask', q: s };
+  return null;
+}
+function nlPreview(p) {
+  if (p.kind === 'task') return { ic: '☑️', t: `Add task: ${p.title}`, s: p.due ? `due ${fmtDL(p.due)} · ${p.cat}` : p.dueRaw ? `couldn’t read “${p.dueRaw}”, no date set` : `no due date · ${p.cat}` };
+  if (p.kind === 'project') return { ic: '📁', t: `Create project${p.name ? ': ' + p.name : ''}`, s: 'opens the project form' };
+  if (p.kind === 'note') return { ic: '📝', t: `New note${p.title ? ': ' + p.title : ''}`, s: 'opens the note editor' };
+  if (p.kind === 'nav') return { ic: '→', t: `Open ${h3Label(p.sub)}`, s: 'Hub' };
+  if (p.kind === 'ask') return { ic: '✦', t: `Ask Hub Intelligence: “${p.q.length > 60 ? p.q.slice(0, 60) + '…' : p.q}”`, s: aiOn() ? 'answers from your data' : 'needs Claude' };
+  return null;
+}
+let nlConfirm = null;
+function nlRun(p, q) {
+  try { const R = JSON.parse(localStorage.getItem('nl-recent') || '[]').filter((x) => x !== q); localStorage.setItem('nl-recent', JSON.stringify([q, ...R].slice(0, 6))); } catch {}
+  if (p.kind === 'task') { h4KClose(); nlConfirm = p; return h4KOpen(); }
+  h4KClose();
+  if (p.kind === 'project') { go('hub', 'projects'); setTimeout(() => { pjForm(null); const i = document.getElementById('pj-n'); if (i) i.value = p.name || ''; }, 60); }
+  else if (p.kind === 'note') { go('hub', 'notes'); setTimeout(() => { ntForm(null); const i = document.getElementById('nt-t'); if (i) i.value = p.title || ''; }, 60); }
+  else if (p.kind === 'nav') go('hub', p.sub);
+  else if (p.kind === 'ask') { if (!aiOn()) return toast('Hub Intelligence needs Claude: open the Hub inside the Claude app.'); go('hub', 'ask'); setTimeout(() => hiRun(p.q), 60); }
+}
+{ const _l = h4KList; h4KList = function () {
+  const q = h4KQ.trim(), L = _l();
+  if (!q) { let R = []; try { R = JSON.parse(localStorage.getItem('nl-recent') || '[]'); } catch {} return [...R.map((r) => ({ ic: '↺', t: r, s: 'Recent', run: () => { h4KQ = r; const i = document.getElementById('h4-kq'); if (i) i.value = r; h4KSel = 0; h4KDraw(); } })), ...['Add Bio review sheet due Friday', 'What should I prioritize tomorrow?', 'Show my basketball schedule', 'Summarize my recovery this week'].map((x) => ({ ic: '💡', t: x, s: 'Try', run: () => { h4KQ = x; const i = document.getElementById('h4-kq'); if (i) i.value = x; h4KSel = 0; h4KDraw(); } })), ...L].slice(0, 12); }
+  const p = nlParse(q); if (!p) return L; const pv = nlPreview(p); return [{ ...pv, s: pv.s, run: () => nlRun(p, q) }, ...L.filter((x) => !/^Tell the Hub/.test(x.t) || p.kind !== 'ask')];
+}; }
+{ const _d = h4KDraw; h4KDraw = function () {
+  if (!nlConfirm) return _d(); const box = document.querySelector('.h4-k-list'); if (!box) return; const p = nlConfirm;
+  box.innerHTML = `<div class="nl-cf"><small>This will change your data</small><b>☑️ Add task “${esc(p.title)}”</b><ul><li>Due: <select id="nl-due"><option value="">No date</option>${Array.from({ length: 14 }, (_, i) => shiftIso(todayIso(), i)).map((d) => `<option value="${d}"${d === p.due ? ' selected' : ''}>${fmtDL(d)}</option>`).join('')}${p.due && daysBetween(todayIso(), p.due) >= 14 ? `<option value="${p.due}" selected>${fmtDL(p.due)}</option>` : ''}</select></li><li>Category: <select id="nl-cat">${TK_CATS.map(([k, l]) => `<option value="${k}"${k === p.cat ? ' selected' : ''}>${l}</option>`).join('')}</select></li><li>Saved to: Tasks (Gameplan)</li></ul>
+    <div class="row" style="gap:8px"><button type="button" class="btn" data-nl="back">Back</button><button type="button" class="btn primary" data-nl="ok" style="flex:1">Add task</button></div></div>`; box.__L = [];
+}; }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-nl]'); if (!b) return; if (b.dataset.nl === 'back') { nlConfirm = null; return h4KDraw(); }
+  const p = nlConfirm; if (!p) return; const due = document.getElementById('nl-due')?.value || '', cat = document.getElementById('nl-cat')?.value || p.cat, C = tkCore(); C.tasks = C.tasks || [];
+  const x = { id: uid('t'), title: p.title.slice(0, 90), u: false, i: true, due, done: false, top: null, created: Date.now(), cat, src: 'Command' }; C.tasks.push(x); persist('gp-core'); hubSafe(() => saveBrief());
+  const ok = (tkCore().tasks || []).some((y) => y.id === x.id); nlConfirm = null; h4KClose(); toast(ok ? `Added “${x.title}”${due ? ` · due ${fmtDL(due)}` : ''} ✓ (Tasks)` : 'Couldn’t add the task'); refresh();
+});
+{ const _c = h4KClose; h4KClose = function () { nlConfirm = null; return _c(); }; }
+
+// ---------- voice foundation ----------
+// Input: the artifact's dictation capability (real, same one Tell the Hub uses). Output: the browser's speech synthesis
+// when the device offers it. Window.Ecosystem.voice = { listen, speak, can } is the integration point.
+let vxDict = null, vxOn = false;
+async function vxListen(onText, onEnd) {
+  if (vxOn) { try { await vxDict?.stop(); } catch {} vxOn = false; onEnd?.(); return; }
+  if (!vxDict && window.claude?.use) { try { vxDict = await claude.use('dictation'); } catch { vxDict = null; } if (vxDict) { vxDict.onPartial?.(({ text }) => vxOn && onText?.(text, false)); vxDict.onFinal?.(({ text }) => onText?.(text, true)); vxDict.onState?.(({ state }) => { if (state === 'idle' && vxOn) { vxOn = false; onEnd?.(); } }); } }
+  if (!vxDict) return toast('Voice input needs the Claude app (dictation). Your keyboard’s 🎤 works too.');
+  try { await vxDict.start(); vxOn = true; } catch (e) { toast(e?.code === 'not_granted' ? 'Allow Dictation for this page to talk to the Hub' : 'Voice isn’t available right now'); }
+}
+const vxCan = () => ({ listen: !!window.claude?.use, speak: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' });
+function vxSpeak(text) { if (!vxCan().speak) return toast('Read-aloud isn’t available on this device'); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/[•\-–]\s/g, '').slice(0, 1200)); u.rate = 1.03; speechSynthesis.speak(u); } catch { toast('Read-aloud isn’t available on this device'); } }
+{ const _o = h4KOpen; h4KOpen = function () { _o(); hubSafe(() => { const q = document.querySelector('.h4-k-q'); if (q && !q.querySelector('.vx-mic')) q.querySelector('kbd')?.insertAdjacentHTML('beforebegin', '<button type="button" class="vx-mic" data-vx="mic" aria-label="Speak a command">🎙</button>'); }); }; }
+{ const _b = hxBrief; hxBrief = function (free) { const h = _b(free); return vxCan().speak ? h.replace('<div class="hx-bact">', '<div class="hx-bact"><button type="button" class="btn sm ghost" data-vx="read">🔊 Read aloud</button>') : h; }; }
+document.addEventListener('click', (e) => {
+  const v = e.target.closest('[data-vx]'); if (!v) return;
+  if (v.dataset.vx === 'read') return vxSpeak([...document.querySelectorAll('.hx-brief .au-hl p, .hx-brief .h3-brief-line, .hx-brief .rec li b')].map((x) => x.textContent).join('. '));
+  if (v.dataset.vx === 'mic') { v.classList.toggle('on', !vxOn); vxListen((txt, fin) => { const i = document.getElementById('h4-kq'); if (!i) return; i.value = txt; h4KQ = txt; h4KSel = 0; h4KDraw(); }, () => document.querySelector('.vx-mic')?.classList.remove('on')); }
+});
+window.Ecosystem = { ...(window.Ecosystem || {}), voice: { listen: vxListen, speak: vxSpeak, can: vxCan }, automations: { run: auRun, doc: auDoc }, activity: { add: acAdd }, command: { parse: nlParse, date: nlDate } };
 
 // ---- main.js ----
 // ===================== boot =====================
