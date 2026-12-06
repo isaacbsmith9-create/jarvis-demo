@@ -434,3 +434,12 @@ Calendar: `HC_PX` is 1.1 px/min on desktop (0.8 phone), hour lines follow `--hpx
 glowing NOW line, gradient today pill and month-cell ring. Week tab: glass day columns, gradient-ring today, taller on
 desktop. Training Center: build-time `TC_RECOLOR` maps its orange/gold hexes, rgba glows and Barlow/Figtree fonts in
 tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). Skin: --brand/--hi → indigo/cyan.
+
+## Hub v4 — feel + power tools (`src/hub4.js`, look.css "v4" section)
+- New docs: `hub-theme` `{ v, accent }` (electric | ocean | aurora | crimson | gold | mono); `hub-tpl` `{ v, date, kind, at, undo: { blocks[], removed[], skipEv[], skipRep[], busy } }`.
+- New Hub tabs: `report` (Monthly report: KPIs, month heatmap, training/makes by week, highlights, wins, vs previous month) and `widget` (one-screen rings, next block, +16 water; nav hidden). Hashes `#report`, `#widget` map to `#hub-report`, `#hub-widget`.
+- Today: quick-template card (Game / Sick / Exam / Rest day; undo restores every change); readiness forecast chip in the hero after 2 PM (same model as Night shutdown's `reForecast`, labeled estimate); desktop column 2 and Insights get "This week vs last" (same weekdays).
+- Sleep mode 22:00–05:00: `html[data-night]` warm palette; Today shows only the sleep-mode card (lights out = routine bed, forecast, tomorrow's Top 3), Night shutdown and End of day until "Show everything".
+- `html[data-tod]` morning/afternoon/evening/night backgrounds; `html.h4-game` gold glow on game days. Hero numbers count up and rings fill when you navigate to Today (reduced-motion respected).
+- Tap feedback (pop + `navigator.vibrate`) on check-off controls; confetti once per weekly makes goal, daily protein target, all weekly goals (localStorage `h4cf:*`).
+- Command bar: ⌘K / Ctrl-K, sidebar Search, More sheet. Navigation, apps, actions, templates, themes; free text goes to Tell the Hub.
