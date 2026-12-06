@@ -462,3 +462,7 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Soreness map writes `rl-body` soreness records (L+R, source "hub-map"), same as the check-in; flags an area sore 4+ of 14 days.
 - Training load = 7-day load ÷ (28-day load ÷ 4) using v6 load; needs 8 training days in 28. >1.5 also posts "Training load spike" in For you.
 - Today: "📓 Log yesterday · 9 taps" chip before noon until logged. Insights space shows "What moves your numbers". Command bar: journal, body test, body weight.
+
+## Athlete OS v2 + Recovery Lens bridge
+- `src/aos2.js` (Athlete OS mode only): Home = Performance Lab (player card from core.profile, PRs from aos-tests, season line from snStats, makes/training this week, today's strain/recovery), Train today with log buttons (existing actions log-workout, add-test, add-game; shooting → btc.html), 8 doors into deep tools. Old hero hidden; widgets stay. Follows the Hub theme (hub-theme). Floating tab bar.
+- `src/suite/rl-bridge.js` (appended to recovery.html, vendor code unchanged): "Today" strip on Recovery Lens Home with Recovery/Strain/Sleep dials, sleep need, morning pulse (writes hub-pulse), training load. Same formulas as hub6/hub7.

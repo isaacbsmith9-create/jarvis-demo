@@ -1835,6 +1835,45 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .h7-gauge i { display: block; } .h7-gauge .lo { background: rgba(96, 165, 250, .4); border-radius: 99px 0 0 99px; } .h7-gauge .ok { background: rgba(45, 212, 191, .55); } .h7-gauge .ca { background: rgba(251, 191, 36, .6); } .h7-gauge .sp { background: rgba(251, 113, 133, .6); border-radius: 0 99px 99px 0; }
 .h7-gauge em { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #fff; }
 .h7-load.spike { border-color: rgba(251, 113, 133, .5) !important; } .h7-load.caution { border-color: rgba(251, 191, 36, .45) !important; }
+/* =====================================================================================================
+   Athlete OS v2 — Performance Lab
+   ===================================================================================================== */
+.pl-hero { position: relative; isolation: isolate; overflow: hidden; margin: 4px 0 14px; padding: 22px 20px 18px; border-radius: 26px; border: 1px solid var(--line-2); background: radial-gradient(120% 140% at 100% 0%, rgba(var(--h4b), .25), transparent 55%), radial-gradient(110% 140% at 0% 0%, rgba(var(--h4a), .38), transparent 52%), linear-gradient(180deg, #0f1530, #0a0f20); box-shadow: 0 30px 70px -40px rgba(var(--h4a), .8); }
+.pl-hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; border: 18px solid rgba(255, 255, 255, .035); z-index: -1; }
+.pl-top { display: flex; align-items: center; gap: 14px; }
+.pl-av { flex: none; width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; font: 700 26px var(--f-display); color: #fff; background: var(--grad); box-shadow: 0 10px 26px -10px var(--glow); }
+.pl-id small { font: 600 11px 'Inter', sans-serif; letter-spacing: .18em; color: #a5b4fc; }
+.pl-id h1 { margin: 2px 0 2px; font: 600 clamp(24px, 7vw, 34px) var(--f-display); letter-spacing: -.025em; text-transform: none; }
+.pl-id p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.pl-prs { display: flex; gap: 8px; overflow-x: auto; margin: 16px -4px 0; padding: 0 4px 2px; scrollbar-width: none; } .pl-prs::-webkit-scrollbar { display: none; }
+.pl-pr { flex: none; display: flex; flex-direction: column; padding: 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); color: var(--fg); font: inherit; text-align: left; }
+.pl-pr small { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .pl-pr b { font: 600 18px var(--f-display); }
+.pl-pr.add { cursor: pointer; border-style: dashed; }
+.pl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (min-width: 900px) { .pl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pl-grid > div { padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); min-width: 0; }
+.pl-grid small { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pl-grid b { display: block; font: 600 24px var(--f-display); letter-spacing: -.02em; margin-top: 3px; } .pl-grid b em { font: 500 12px 'Inter', sans-serif; color: var(--muted); font-style: normal; }
+.pl-grid span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pl-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.pl-list li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 8px; padding: 10px 12px; margin-top: 6px; border-radius: 14px; background: rgba(140, 160, 255, .05); border-left: 3px solid var(--c); }
+.pl-list li.now { background: linear-gradient(135deg, rgba(var(--h4a), .25), rgba(var(--h4b), .06)); } .pl-list li.done { opacity: .55; }
+.pl-list small { color: var(--muted); font-size: 12px; } .pl-list span { color: var(--muted); font-size: 12px; }
+.pl-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (min-width: 900px) { .pl-acts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pl-acts .btn { text-align: center; justify-content: center; text-decoration: none; }
+.pl-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+@media (min-width: 900px) { .pl-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pl-door { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 0 10px; align-items: center; padding: 14px; border-radius: 18px; border: 1px solid var(--line-2); background: linear-gradient(180deg, rgba(255, 255, 255, .04), transparent), rgba(12, 17, 32, .8); color: var(--fg); font: inherit; text-align: left; cursor: pointer; min-width: 0; transition: transform .15s ease, background .2s ease; }
+.pl-door:hover { background: rgba(var(--h4a), .12); transform: translateY(-1px); }
+.pl-door span { grid-row: 1 / 3; font-size: 24px; } .pl-door b { font: 600 14.5px var(--f-display); } .pl-door small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-sec { margin: 6px 2px 8px; font: 600 11.5px 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+/* Athlete OS: floating glass tab bar like the Hub */
+.h3.mode-aos .tabbar { background: transparent !important; border: 0 !important; box-shadow: none !important; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.h3.mode-aos .tabbar-inner { margin: 0 auto; width: min(560px, calc(100% - 20px)); border-radius: 24px; border: 1px solid var(--line-2); background: rgba(10, 14, 28, .82); -webkit-backdrop-filter: saturate(160%) blur(22px); backdrop-filter: saturate(160%) blur(22px); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .8); padding: 6px; }
+.h3.mode-aos .tab { border-radius: 16px; font-family: 'Inter', sans-serif; font-weight: 600; }
+.h3.mode-aos .tab.on { color: #fff; background: linear-gradient(135deg, rgba(var(--h4a), .4), rgba(var(--h4b), .2)); }
+.h3.mode-aos .subnav button.on { background: var(--grad); color: #fff; border-color: transparent; }
 
 </style>
 <div class="wrap">
@@ -13172,6 +13211,46 @@ document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key ==
 let h7Dirty = false;
 hubSafe(() => document.getElementById('sheet')?.addEventListener('close', () => { if (h7Dirty) { h7Dirty = false; setTimeout(() => refresh(), 30); } }));
 window.Ecosystem = { ...(window.Ecosystem || {}), body2: { impact: h7Impact, acwr: h7Acwr, sore: h7Sore } };
+
+// ---- aos2.js ----
+// ===================== Athlete OS v2: Performance Lab home =====================
+// Athlete OS (athlete.html, same bundle as the Hub, not hub mode) stops repeating the Hub's daily dials. Its home is now
+// the Performance Lab: a player card (profile, PRs from aos-tests, season line from the game log, this week's makes and
+// training, today's strain/recovery from the same Body math), today's training with one-tap logging, and doors into the
+// deep tools (shot chart, shooting, tests, training plan, game log, film, mind, coach). The old home widgets stay below.
+const PL_PR = [['vert', 'Vert'], ['appvert', 'Approach'], ['lane', 'Lane agility'], ['sprint20', '20-yd'], ['pushups', 'Push-ups']];
+const PL_DOORS = [['hoops-court', '🎯', 'Shot chart', 'Where you make it'], ['hoops-categories', '🏀', 'Shooting', 'Catch & shoot, off the dribble'], ['train-tests', '📏', 'Tests & PRs', 'Vert, speed, strength'], ['train-plan', '🗓️', 'Training plan', 'Calendar & routines'],
+  ['hoops-games', '📋', 'Game log', 'Box scores, trends'], ['hoops-iq', '🎬', 'Film & IQ', 'Clips and lessons'], ['coach-program', '💪', 'S&C program', 'Strength & power'], ['mind-checkin', '🧠', 'Mind', 'Confidence & focus']];
+function plCard() {
+  const P = core()?.profile || {}, t = todayIso(), ft = (n) => (n ? `${Math.floor(n / 12)}'${n % 12}"` : null);
+  const prs = PL_PR.map(([id, l]) => { const tt = hubSafe(() => testById(id), null), pr = hubSafe(() => prOf(id), null); return tt && pr ? `<span class="pl-pr"><small>${l}</small><b>${esc(hubSafe(() => fmtVal(tt, pr.value), String(pr.value)))}</b></span>` : ''; }).join('');
+  const S = hubSafe(() => snStats(), null), D = hubSafe(() => h3Data(), null), wk = D ? D.shots[D.shots.length - 1] : [0, 0], m = mondayOf(t);
+  const W = hubSafe(() => h4Stats(Array.from({ length: daysBetween(m, t) + 1 }, (_, i) => shiftIso(m, i))), null), st = hubSafe(() => h6Strain(t).strain, null), rd = hubSafe(() => hpReady(t), null);
+  const meta = [P.position || 'Guard', ft(P.heightIn), P.weightLb ? P.weightLb + ' lb' : null, P.age ? P.age + ' yrs' : null].filter(Boolean).join(' · ');
+  return `<section class="pl-hero"><div class="pl-top"><div class="pl-av">${esc((P.name || 'A')[0].toUpperCase())}</div><div class="pl-id"><small>PERFORMANCE LAB</small><h1>${esc(P.name || 'Your player card')}</h1><p>${esc(meta)}</p></div></div>
+    <div class="pl-prs">${prs || '<button type="button" class="pl-pr add" data-act="add-test"><small>No tests yet</small><b>＋ Add a test</b></button>'}</div>
+    <div class="pl-grid">
+      <div><small>Season</small><b>${S && S.n ? `${S.ppg ?? '—'} <em>ppg</em>` : '—'}</b><span>${S && S.n ? `${S.n} games${S.fg != null ? ` · FG ${S.fg}%` : ''}${S.tp != null ? ` · 3P ${S.tp}%` : ''}${S.ft != null ? ` · FT ${S.ft}%` : ''}` : 'log a game to start'}</span></div>
+      <div><small>Makes this week</small><b>${wk[0].toLocaleString()}</b><span>${wk[1] ? `${Math.round(wk[0] / wk[1] * 100)}% of ${wk[1].toLocaleString()}` : 'no shots logged yet'}</span></div>
+      <div><small>Training this week</small><b>${W ? fmtDur(W.train) : '—'}</b><span>${W ? `${W.sessions} sessions` : ''}</span></div>
+      <div><small>Today</small><b>${st != null ? st.toFixed(1) : '—'} <em>strain</em></b><span>${rd != null ? `recovery ${rd}` : 'no check-in yet'}</span></div>
+    </div></section>`;
+}
+function plToday() {
+  const t = todayIso(), its = (hubSafe(() => tdItems(t), []) || []).filter((x) => /practice|game|lift|train|workout|shoot|plyo|conditioning|gym/i.test(`${x.type} ${x.title}`)), n = nowM();
+  return `<section class="card pl-today"><div class="row" style="justify-content:space-between"><h3>🏋️ Train today</h3><a class="btn sm ghost" href="index.html#body" data-ml>Body →</a></div>
+    ${its.length ? `<ul class="pl-list">${its.map((x) => `<li class="${x.done ? 'done' : x.st <= n && n < x.st + (x.mins || 30) ? 'now' : ''}" style="--c:${x.color || '#3b82f6'}"><small>${tdClock(x.st)}</small><b>${esc(hubSafe(() => hcShort(x.title), x.title))}</b><span>${fmtDur(x.mins || 30)}</span></li>`).join('')}</ul>` : '<p class="small muted" style="margin:6px 0 0">Nothing on the schedule. Rest day, or log what you did.</p>'}
+    <div class="pl-acts"><a class="btn primary" href="btc.html" data-ml>🏀 Shooting session</a><button type="button" class="btn" data-act="log-workout">💪 Log workout</button><button type="button" class="btn" data-act="add-test">📏 Add test</button><button type="button" class="btn" data-act="add-game">📋 Log game</button></div></section>`;
+}
+const plDoors = () => `<div class="pl-doors">${PL_DOORS.map(([go, e, l, s]) => `<button type="button" class="pl-door" data-go="${go}"><span>${e}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div>`;
+if (window.APP_MODE !== 'hub') {
+  document.documentElement.classList.add('mode-aos');
+  const _h = RENDER.home; RENDER.home = (el) => {
+    _h(el);
+    hubSafe(() => { const hero = el.querySelector('.hero'); if (hero) hero.hidden = true; (el.querySelector('.widgets') || el.firstElementChild)?.insertAdjacentHTML('beforebegin', plCard() + plToday() + plDoors() + '<p class="pl-sec">More</p>'); });
+  };
+}
+if (window.APP_MODE !== 'hub') { const _r = render; render = function () { _r(); hubSafe(() => h4ApplyTheme()); }; }
 
 // ---- main.js ----
 // ===================== boot =====================
