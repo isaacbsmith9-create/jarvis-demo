@@ -479,6 +479,7 @@ document.addEventListener('input', (e) => { const t = e.target; if (t.id === 'dx
 document.addEventListener('change', (e) => { if (e.target.id === 'dx-sess') { sessId = e.target.value; refresh(); } });
 document.addEventListener('keydown', (e) => { if (e.target.id === 'dx-in' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) document.querySelector('[data-dx="send"]')?.click(); if (e.target.id === 'dx-jin' && e.key === 'Enter') document.querySelector('[data-dx="jarvis"]')?.click(); });
 
+/*@@DX2@@*/
 // ---------- styles ----------
 const css = document.createElement('style'); css.textContent = `
 .dx-av{display:inline-grid;place-items:center;flex:none;border-radius:30%;font:700 14px var(--f-display);color:#fff;background:linear-gradient(135deg,hsl(var(--h) 70% 48%),hsl(calc(var(--h) + 40) 65% 38%));letter-spacing:.02em}
