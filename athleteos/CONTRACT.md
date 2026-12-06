@@ -411,3 +411,14 @@ earliest lift/plyo/jump/sprint ahead → 20-min mobility for those areas. For yo
 task, ▶ focus) and weekday patterns (2+ of the last 3 same weekdays). Wins (`hub-wins.list`) from Sunday reset, shown
 on Season and game day. Day recap sheet (Calendar day "📋 Recap"; Tell the Hub "what did I do …"). School week card on
 Command. Focus sessions finished without pausing are `clean`; daily streak + best on Study time.
+
+### The Hub — design system v3 (src/hub3.js + "design system v3" in look.css; audit in REDESIGN.md)
+Presentation only; every feature and data doc unchanged. Dark-first tokens on `html.h3` (deep black / midnight,
+purple→blue→cyan→teal gradient, Sora + Inter). Navigation: desktop ≥1100 px collapsible sidebar (`.h3-side`, groups
+Overview / Plan / Performance / Assist / Apps, collapsed state in localStorage "h3-side"); iPhone bottom bar (`.h3-tab`:
+Today, Calendar, Command, Insights, More sheet). The old pill subnav and app bar are hidden. Desktop Today: hero + three
+columns (actions · analytics `h3-an` · schedule rail `h3-sched` with deadlines and goals); desktop shows all cards except
+ones hidden in Customize / busy day; "Your day" is replaced by the rail. Analytics (real data, empty states otherwise):
+goal rings, calories / protein / sleep / daily score lines (14 days), training minutes + makes by week (8), 12-week
+consistency heatmap (check-in, training, food, blocks), upcoming exams and games. iPhone: compact "This week" (3 sparkline
+tiles + 8-week heatmap). Motion: card entrance, line draw, bar grow, ring fill; off with prefers-reduced-motion.
