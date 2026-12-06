@@ -1365,3 +1365,24 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .hx-phys .h2-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .hx-phys .h2-tile { min-width: 0; }
 .hx-phys .h2-tt { min-width: 0; } .hx-phys .h2-tt small { white-space: normal; }
+/* ---------- Hub 2.0 app directory ---------- */
+.ad-bar { display: flex; gap: 10px; align-items: center; margin: 0 0 14px; }
+.ad-search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: #101426; border: 1px solid var(--line); }
+.ad-search .h3-ic { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.ad-search input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 11px 0; font-size: 15px; }
+.ad-sec { margin: 0 0 16px; } .ad-sec h4 { margin: 0 0 8px 2px; font: 600 11.5px 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ad-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 700px) { .ad-grid { grid-template-columns: 1fr 1fr; } } @media (min-width: 1250px) { .ad-grid { grid-template-columns: repeat(3, 1fr); } }
+.ad-it { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 6px; border-radius: 16px; background: #101426; border: 1px solid var(--line); min-width: 0; transition: border-color .2s ease, background .2s ease; }
+.ad-it:hover { border-color: color-mix(in srgb, var(--c) 45%, #252f50); background: #121a33; }
+.ad-it.hid { opacity: .45; }
+.ad-main { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px; color: var(--fg); text-decoration: none; border-radius: 12px; }
+.ad-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, #151c32); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); }
+.ad-ic .h3-ic { width: 21px; height: 21px; }
+.ad-tx { min-width: 0; } .ad-tx b { display: block; font-size: 14.5px; font-weight: 600; } .ad-tx small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-pin, .ad-cp, .ad-ed button { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; }
+.ad-pin:hover, .ad-cp:hover, .ad-ed button:hover { background: #151c32; color: var(--fg); } .ad-pin.on { color: #fbbf24; }
+.ad-ed { display: flex; gap: 2px; } .ad-ed button { width: auto; min-width: 32px; padding: 0 8px; font-size: 13px; font-weight: 600; background: #151c32; }
+.ad-hidn { margin: -6px 0 14px 2px; }
+.ad-how summary { cursor: pointer; list-style: none; } .ad-how summary::-webkit-details-marker { display: none; }
+@media (max-width: 699px) { .ad-sec.compact .ad-grid { grid-template-columns: 1fr 1fr; } .ad-sec.compact .ad-tx small { display: none; } .ad-sec.compact .ad-it { padding: 4px; } .ad-sec.compact .ad-ic { width: 36px; height: 36px; } .ad-sec.compact .ad-pin { width: 28px; } .ad-sec.compact .ad-main { gap: 9px; padding: 4px; } .ad-sec.compact .ad-tx b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
