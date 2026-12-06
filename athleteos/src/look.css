@@ -1181,3 +1181,34 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .h6-parts li { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; } .h6-parts li:first-child { border-top: 0; } .h6-parts small { color: var(--muted); }
 .h6-warn { color: #fda4af; }
 .h6-tm { text-align: center; } .h6-tm b { display: block; font-family: var(--f-display); font-size: 64px; font-weight: 600; line-height: 1; } .h6-tm small { color: var(--muted); }
+/* =====================================================================================================
+   THE HUB — v7: Body v2 (journal, tests, soreness map, load)
+   ===================================================================================================== */
+.h6-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; } .h6-chips .h6-pchip { margin: 0; }
+.h6-pchip.j { border-color: rgba(var(--h4a), .45); background: rgba(var(--h4a), .12); color: #ddd6fe; }
+.h7-jl { list-style: none; margin: 0; padding: 0; }
+.h7-jl li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; } .h7-jl li:first-child { border-top: 0; }
+.h7-yn { display: flex; gap: 6px; flex: none; }
+.h7-yn button { min-width: 52px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(140, 160, 255, .05); color: var(--muted); font: 600 13px 'Inter', sans-serif; cursor: pointer; }
+.h7-yn button.on.y { background: rgba(45, 212, 191, .2); border-color: rgba(45, 212, 191, .6); color: #ccfbf1; }
+.h7-yn button.on.n { background: rgba(251, 113, 133, .16); border-color: rgba(251, 113, 133, .5); color: #fecdd3; }
+.h7-il { list-style: none; margin: 8px 0 0; padding: 0; }
+.h7-il li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); } .h7-il li:first-child { border-top: 0; }
+.h7-il span { font-weight: 600; font-size: 14px; } .h7-il b { font-family: var(--f-display); font-size: 18px; text-align: right; } .h7-il small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.h7-il b.up { color: #2dd4bf; } .h7-il b.dn { color: #fb7185; }
+.h7-tl { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 900px) { .h7-tl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.h7-tl button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(140, 160, 255, .05); color: var(--fg); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.h7-tl span { font-size: 12px; color: var(--muted); } .h7-tl b { font-family: var(--f-display); font-size: 20px; font-weight: 600; } .h7-tl small { font-size: 11.5px; color: var(--muted); }
+.h7-tl em { font-style: normal; font-weight: 600; } .h7-tl em.up { color: #2dd4bf; } .h7-tl em.dn { color: #fb7185; }
+.h7-due { margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(251, 191, 36, .1); border: 1px solid rgba(251, 191, 36, .25); }
+.h7-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 360px; margin: 8px auto 0; }
+.h7-fig { width: 100%; height: auto; }
+.h7-sil { fill: rgba(140, 160, 255, .1); stroke: rgba(140, 160, 255, .25); stroke-width: 1; }
+.h7-pt { cursor: pointer; } .h7-pt circle { stroke: rgba(255, 255, 255, .35); stroke-width: 1; transition: r .15s; } .h7-pt circle.on { stroke: #fff; filter: drop-shadow(0 0 5px rgba(251, 146, 60, .8)); }
+.h7-pt:hover circle, .h7-pt:focus circle { r: 9.5; } .h7-pt:focus { outline: none; }
+.h7-leg { display: flex; justify-content: center; gap: 14px; font-size: 11.5px; color: var(--muted); margin-top: 6px; } .h7-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+.h7-gauge { position: relative; display: grid; grid-template-columns: 40fr 25fr 10fr 25fr; height: 8px; border-radius: 99px; overflow: visible; margin: 4px 0 8px; }
+.h7-gauge i { display: block; } .h7-gauge .lo { background: rgba(96, 165, 250, .4); border-radius: 99px 0 0 99px; } .h7-gauge .ok { background: rgba(45, 212, 191, .55); } .h7-gauge .ca { background: rgba(251, 191, 36, .6); } .h7-gauge .sp { background: rgba(251, 113, 133, .6); border-radius: 0 99px 99px 0; }
+.h7-gauge em { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #fff; }
+.h7-load.spike { border-color: rgba(251, 113, 133, .5) !important; } .h7-load.caution { border-color: rgba(251, 191, 36, .45) !important; }

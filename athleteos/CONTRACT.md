@@ -455,3 +455,10 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Strain target from readiness (75+: 14–18, 55–74: 10–14, <55: 5–10, none: 10–14).
 - `h2Debt` wrapped: bedtime also moves 15 min (strain 14+) or 30 min (17+) earlier; returns `extra`. Sleep need = goal + extra + payback.
 - Today hero: Recovery · Strain · Sleep dials replace the readiness ring; "❤️ 30-second morning pulse" chip before noon until taken. Body space: Strain, Morning pulse, Sleep need cards. Command bar: "Morning pulse".
+
+## Hub v7 — Body v2 (`src/hub7.js`)
+- New doc `hub-journal` `{ v, days: { date: { late, screens, ontime, water, protein, stretch, caffeine, nap, stress: bool } } }` (date = day the behavior happened; water/protein pre-filled from logs). Impact = next-morning readiness (and pulse, sleep) on yes vs no days, needs 3+ each.
+- Body tests use Athlete OS `aos-tests` results (same PRs) and `core.weights`; "Test day is due" after 28 days without a result.
+- Soreness map writes `rl-body` soreness records (L+R, source "hub-map"), same as the check-in; flags an area sore 4+ of 14 days.
+- Training load = 7-day load ÷ (28-day load ÷ 4) using v6 load; needs 8 training days in 28. >1.5 also posts "Training load spike" in For you.
+- Today: "📓 Log yesterday · 9 taps" chip before noon until logged. Insights space shows "What moves your numbers". Command bar: journal, body test, body weight.
