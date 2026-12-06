@@ -939,3 +939,23 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
   .h3-c3 .cc-rm { flex: 1 0 100%; }
   .h3-c3 .cc-r > .btn { padding: 6px 10px; }
 }
+/* v3.1: icon tiles, desktop tab layouts */
+.h3-emo { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border-radius: 10px; font-size: 15px; line-height: 1; vertical-align: -8px; background: linear-gradient(135deg, rgba(124, 92, 255, .28), rgba(34, 211, 238, .14)); box-shadow: inset 0 0 0 1px rgba(140, 160, 255, .22), 0 6px 14px -8px rgba(124, 92, 255, .8); }
+.h3-ph .h3-emo { width: 24px; height: 24px; font-size: 12px; border-radius: 8px; margin-right: 8px; vertical-align: -6px; }
+.h3.mode-hub .hub-head { margin-bottom: 4px; }
+.h3.mode-hub .hub-head .hub-sum, .h3.mode-hub .hub-head > p { color: var(--muted); font-size: 14px; max-width: 70ch; }
+@media (min-width: 1100px) {
+  .h3.mode-hub #vbody:not([data-sub="today"]) { max-width: 1240px; margin-inline: auto; }
+  .h3.mode-hub #vbody[data-sub="ask"] { max-width: 880px; }
+  .h3.mode-hub #vbody:is([data-sub="season"], [data-sub="command"], [data-sub="apps"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; grid-auto-flow: row dense; }
+  .h3.mode-hub #vbody:is([data-sub="season"], [data-sub="command"], [data-sub="apps"]) > * { margin: 0 !important; min-width: 0; }
+  .h3.mode-hub #vbody:is([data-sub="season"], [data-sub="command"], [data-sub="apps"]) > :is(.hub-head, .cc-prev, .cp-card, .h2-week, .sn-stats) { grid-column: 1 / -1; }
+  .h3.mode-hub #vbody[data-sub="graphs"] .h3-an .h3-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1099px) {
+  .h3-grid2 { grid-template-columns: 1fr !important; }
+  .h3-goals { flex-wrap: nowrap; gap: 4px; justify-content: space-between; }
+  .h3-goals .h3-ring.big { --s: 74px; }
+  .h3-goals .h3-ring.big b { font-size: 16px; }
+  .h3-goals .h3-ring small { font-size: 7.5px; letter-spacing: .06em; }
+}

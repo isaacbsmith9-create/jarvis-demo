@@ -178,3 +178,16 @@ document.addEventListener('click', (e) => {
   if (b.dataset.h3 === 'collapse') { h3Collapsed = !h3Collapsed; try { localStorage.setItem('h3-side', h3Collapsed ? '1' : '0'); } catch {} h3Nav(); }
 });
 window.Ecosystem = { ...(window.Ecosystem || {}), h3: { data: h3Data, analytics: h3Analytics } };
+// ---------- v3.1: icon tiles for card titles, Insights gets the performance dashboard ----------
+const H3_EMO = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Extended_Pictographic})*)\s*/u;
+function h3Tiles(root) {
+  for (const h of root.querySelectorAll('.card h3, .h3-ph b')) {
+    if (h.querySelector('.h3-emo')) continue;
+    const tn = [...h.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!tn || h.firstChild !== tn && h.firstChild?.nodeType !== 3) continue;
+    const m = tn.textContent.trimStart().match(H3_EMO); if (!m) continue;
+    tn.textContent = tn.textContent.trimStart().slice(m[0].length);
+    const s = document.createElement('span'); s.className = 'h3-emo'; s.setAttribute('aria-hidden', 'true'); s.textContent = m[1]; h.insertBefore(s, h.firstChild);
+  }
+}
+{ const _g = HUB.graphs; HUB.graphs = (el) => { _g(el); hubSafe(() => { const head = el.querySelector('.hub-head'); (head || el.firstElementChild)?.insertAdjacentHTML(head ? 'afterend' : 'beforebegin', h3Analytics(true).replace('<h3>Performance</h3>', '<h3>📈 Performance dashboard</h3>').replace(/<button type="button" class="btn sm ghost" data-h3go="graphs">All insights →<\/button>/, '')); }); }; }
+{ const _r = render; render = function () { _r(); hubSafe(() => { const vb = document.querySelector('#view-hub #vbody'); if (vb) h3Tiles(vb); }); }; }
