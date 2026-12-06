@@ -193,3 +193,13 @@ function h3Tiles(root) {
 { const _r = render; render = function () { _r(); hubSafe(() => { const vb = document.querySelector('#view-hub #vbody'); if (vb) h3Tiles(vb); }); }; }
 // ---------- v3.2: calendar scale on desktop ----------
 { const _c = HUB.calendar; HUB.calendar = (el) => { HC_PX = H3_DESK() ? 1.1 : 0.8; _c(el); }; }
+// ---------- v3.3: message lines get icon chips; Right now card tidied ----------
+function h3Lines(root) {
+  for (const p of root.querySelectorAll('.ib-b p, .h3-brief-line')) {
+    if (p.querySelector('.h3-li')) continue; const tn = p.firstChild; if (!tn || tn.nodeType !== 3) continue;
+    const m = tn.textContent.match(H3_EMO); if (!m) { p.classList.add('h3-plain'); continue; }
+    tn.textContent = tn.textContent.slice(m[0].length); const s = document.createElement('span'); s.className = 'h3-li'; s.setAttribute('aria-hidden', 'true'); s.textContent = m[1]; p.insertBefore(s, tn);
+  }
+}
+{ const _r = render; render = function () { _r(); hubSafe(() => { const vb = document.querySelector('#view-hub #vbody'); if (vb) h3Lines(vb); }); }; }
+{ const _c = r3NowCard; r3NowCard = function () { return _c().replace('<span class="tiny muted">RIGHT NOW · ', '<span class="h3-kicker">⚡ RIGHT NOW · ').replace('<p class="small" style="margin:8px 0 0"><span class="muted">Then:</span>', '<p class="h3-then"><span>THEN</span>'); }; }

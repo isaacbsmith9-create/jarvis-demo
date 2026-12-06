@@ -994,3 +994,20 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 }
 @media (min-width: 1100px) { .h3.mode-hub #vbody { width: 100%; box-sizing: border-box; } .h3 .hc-grid.wk { min-width: 0; } }
 @media (min-width: 1100px) { .h3 .hc-grid.wk .hc-ev small { display: block; } .h3 .hc-grid.wk .hc-ev b { font-size: 11.5px; -webkit-line-clamp: 2; } }
+/* v3.3: briefing lines + Right now */
+.h3 .ib-b { padding: 4px 0 10px; }
+.h3 .ib-b p { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 8px 2px; font-size: 13.5px; line-height: 1.45; border-bottom: 1px solid rgba(140, 160, 255, .07); }
+.h3 .ib-b p:last-of-type { border-bottom: 0; }
+.h3 .ib-b p.h3-plain:first-child { font-family: var(--f-display); font-weight: 600; font-size: 14.5px; padding-top: 2px; color: #c7d2fe; }
+.h3-li { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; font-size: 13px; line-height: 1; background: rgba(140, 160, 255, .08); box-shadow: inset 0 0 0 1px rgba(140, 160, 255, .14); margin-top: -2px; }
+.h3 .ib-b .btn { margin-top: 10px; }
+.h3 .ib-h { padding: 11px 2px; }
+.h3 .ib-h b { font-family: var(--f-display); font-weight: 600; }
+.h3 .r3-now { background: linear-gradient(135deg, rgba(59, 130, 246, .14), transparent 55%), rgba(12, 17, 32, .82) !important; }
+.h3-kicker { font: 700 11px 'Inter', sans-serif; letter-spacing: .1em; color: #93c5fd; }
+.h3 .r3-title { font-family: var(--f-display); font-weight: 600; font-size: 19px; letter-spacing: -.015em; margin: 8px 0 0; }
+.h3-then { display: flex; gap: 8px; align-items: baseline; margin: 10px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(140, 160, 255, .06); font-size: 13px; }
+.h3-then span { font: 700 10px 'Inter', sans-serif; letter-spacing: .12em; color: var(--muted); }
+.h3 .r3-now .rb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(140, 160, 255, .08); }
+.h3 .r3-now .rb-row .chip { padding: 5px 10px; font-size: 12px; }
+.h3 .r3-now .rb-row .tiny { width: 100%; font: 600 11px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
