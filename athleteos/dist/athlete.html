@@ -2168,6 +2168,62 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .hs-l li::before { content: ""; position: absolute; left: -12px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: #6366f1; box-shadow: 0 0 0 3px #0f1427; }
 .hs-l li.c-training::before { background: #fb923c; } .hs-l li.c-academic::before { background: #22d3ee; } .hs-l li.c-projects::before { background: #8b5cf6; } .hs-l li.c-reviews::before { background: #14b8a6; } .hs-l li.c-decisions::before { background: #fbbf24; }
 .hs-ic { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #151c32; } .hs-l b { display: block; font-size: 14px; font-weight: 600; } .hs-l small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; } .hs-l time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+/* =====================================================================================================
+   Hub 3.0 — visual polish: one icon language, calmer Today
+   ===================================================================================================== */
+/* icon tiles (card titles + briefing lines) */
+.h3 .h3-emo.hv, .h3 .h3-li.hv { --tc: 99, 102, 241; display: inline-grid; place-items: center; color: rgb(var(--tc)); background: rgba(var(--tc), .13); box-shadow: inset 0 0 0 1px rgba(var(--tc), .22); font-size: 0; }
+.h3 .h3-emo.hv { width: 32px; height: 32px; border-radius: 10px; } .h3 .h3-emo.hv svg { width: 17px; height: 17px; }
+.h3 .h3-li.hv { width: 26px; height: 26px; border-radius: 8px; } .h3 .h3-li.hv svg { width: 14px; height: 14px; }
+.hv[data-tone="warm"] { --tc: 251, 146, 60 !important; } .hv[data-tone="rose"] { --tc: 251, 113, 133 !important; } .hv[data-tone="teal"] { --tc: 20, 184, 166 !important; } .hv[data-tone="violet"] { --tc: 139, 92, 246 !important; }
+.hv[data-tone="orange"] { --tc: 251, 146, 60 !important; } .hv[data-tone="cyan"] { --tc: 34, 211, 238 !important; } .hv[data-tone="gold"] { --tc: 251, 191, 36 !important; } .hv[data-tone="blue"] { --tc: 79, 125, 255 !important; } .hv[data-tone="lime"] { --tc: 132, 204, 22 !important; }
+/* Today: no lonely header row; customize lives in the greeting */
+.h3 #view-hub .hub-head.hv-headless { display: none; }
+.hv-cust { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(7, 9, 20, .3); color: #c9d1ff; font-size: 15px; cursor: pointer; z-index: 2; } .hv-cust:hover { background: rgba(255, 255, 255, .12); }
+.hx-hero { margin-top: 8px; }
+/* day progress */
+.hv-day { margin: 16px 0 0; max-width: 520px; } .hv-dt { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: #cdd3f5; font-weight: 600; }
+.hv-rd { padding: 2px 9px; border-radius: 99px; font-size: 11.5px; } .hv-rd.go { background: rgba(20, 184, 166, .2); color: #5eead4; } .hv-rd.ok { background: rgba(251, 191, 36, .16); color: #fcd34d; } .hv-rd.low { background: rgba(251, 113, 133, .18); color: #fda4af; }
+.hv-bar { height: 6px; margin-top: 7px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; } .hv-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #22d3ee, #4f7dff, #8b5cf6); box-shadow: 0 0 12px rgba(79, 125, 255, .6); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.hx-next { margin-top: 12px; }
+/* metrics: calmer empty state, progress where it means something */
+.hx-m b.hv-na { font: 600 15px 'Inter', sans-serif !important; color: #5d6789; margin-top: 8px; letter-spacing: 0; }
+.hv-mb { height: 4px; margin-top: 8px; border-radius: 99px; background: #1b2342; overflow: hidden; } .hv-mb i { display: block; height: 100%; background: var(--c); border-radius: 99px; }
+.hx-m small { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
+/* briefing: tighter list */
+.hx-bl .h3-brief-line { padding: 9px 0; font-size: 14px; align-items: center; }
+.hv-more summary { cursor: pointer; padding: 8px 0 2px; font-size: 12.5px; font-weight: 600; color: #a8b4ff; list-style: none; } .hv-more summary::-webkit-details-marker { display: none; } .hv-more summary::after { content: " ▾"; }
+.hx-bact { align-items: center; } .hx-bact .btn.ghost { padding-left: 6px; padding-right: 6px; }
+/* upcoming as a light timeline */
+.hx-ul.hv-tl { gap: 0; position: relative; padding-left: 4px; }
+.hx-ul.hv-tl::before { content: ""; position: absolute; left: 83px; top: 14px; bottom: 14px; width: 2px; background: linear-gradient(#252f50, transparent); }
+.hx-ul.hv-tl li { background: transparent; border-left: 0; border-radius: 0; padding: 9px 0; grid-template-columns: 70px 1fr; gap: 22px; position: relative; }
+.hx-ul.hv-tl li::before { content: ""; position: absolute; left: 75px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #10162c; }
+.hx-ul.hv-tl time b { font-size: 13px; } .hx-ul.hv-tl div b { font-size: 14.5px; }
+/* cards: a touch more air and a quieter header line */
+.h3 .card { padding: 16px; } @media (min-width: 1100px) { .h3 .card { padding: 18px 20px; } }
+.h3 .card > .row:first-child, .h3 .card > .hx-bh { margin-bottom: 4px; }
+.h3 .card .btn.sm.ghost { color: #8d97bd; font-weight: 600; }
+.hx-pl li { padding: 11px 0; } .hx-pm b { font-size: 14.5px; }
+.hx-pri { font-size: 10.5px; letter-spacing: .02em; }
+/* bottom bar a little lighter so content reads under it */
+.h3-tab { background: rgba(12, 16, 34, .86) !important; border-color: rgba(47, 59, 99, .8) !important; }
+.rec { margin: 8px 0 6px; } .rec-h { flex-wrap: nowrap; } .rec-h small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; letter-spacing: .04em; }
+.rec-h .linkish { flex: none; padding: 3px 9px; border-radius: 99px; background: rgba(139, 92, 246, .18); color: #ddd6fe; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.rec ol { gap: 8px; } .rec li b { font-size: 14px; line-height: 1.4; }
+.hx-bact { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px !important; }
+.hx-bact .btn { justify-content: center; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 6px; font-size: 12.5px; background: #151c32 !important; border: 1px solid var(--line-2) !important; color: var(--fg) !important; }
+.hx-bact .btn[data-h3go="ask"] { background: linear-gradient(135deg, rgba(139, 92, 246, .3), rgba(79, 125, 255, .2)) !important; border-color: rgba(139, 92, 246, .45) !important; }
+.hx-brief { overflow: hidden; } .rec { min-width: 0; max-width: 100%; box-sizing: border-box; } .rec-h small { flex: 1 1 auto; } .rec ol { padding-left: 18px; margin-right: 0; } .rec li { overflow-wrap: anywhere; }
+.rec ol { display: block !important; } .rec ol li { margin: 0 0 8px; min-width: 0; } .rec ol li:last-child { margin-bottom: 0; }
+.rec-h { flex-wrap: wrap !important; row-gap: 6px; } .rec-h small { white-space: normal !important; }
+.hx-brief > * { max-width: 100%; min-width: 0; }
+.h3 .hx-li.hv, .h3 .h4-ci.hv, .h3 .hx-ai2.hv, .h3 .hs-ic.hv, .h3 .ac-ic.hv { --tc: 99, 102, 241; display: inline-grid; place-items: center; color: rgb(var(--tc)); background: rgba(var(--tc), .13); box-shadow: inset 0 0 0 1px rgba(var(--tc), .22); font-size: 0; }
+.h3 .hx-li.hv svg { width: 21px; height: 21px; } .h3 .hx-ai2.hv svg, .h3 .hs-ic.hv svg, .h3 .ac-ic.hv svg { width: 16px; height: 16px; }
+.h3 .h4-ci.hv { width: 22px; height: 22px; border-radius: 7px; } .h3 .h4-ci.hv svg { width: 13px; height: 13px; }
+.hv-k { --tc: 99, 102, 241; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; vertical-align: -5px; border-radius: 6px; color: rgb(var(--tc)); background: rgba(var(--tc), .15); } .hv-k svg { width: 12px; height: 12px; }
+.hx-ls b.hv-na, .h5-st b.hv-na { font: 600 14px 'Inter', sans-serif !important; color: #5d6789 !important; margin-top: 6px; }
+.hx-life .hx-li { background: color-mix(in srgb, var(--lc) 16%, #151c32) !important; color: var(--lc) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 30%, transparent) !important; }
 
 </style>
 <div class="wrap">
@@ -14810,6 +14866,66 @@ document.addEventListener('click', (e) => { const c = e.target.closest('[data-hs
 document.addEventListener('input', (e) => { if (e.target.id !== 'hs-q') return; hsQ = e.target.value; const p = e.target.selectionStart; refresh(); const i = document.getElementById('hs-q'); if (i) { i.focus(); i.setSelectionRange(p, p); } });
 { const _r = render; render = function () { _r(); if (window.APP_MODE === 'hub' && (typeof dbReady === 'undefined' || dbReady || !window.claude?.use)) hubSafe(() => hsScan()); }; }
 window.Ecosystem = { ...(window.Ecosystem || {}), layout: { context: dzContext, active: dzActive, open: dzOpen }, history: { all: hsAll } };
+
+// ---- hub17.js ----
+// ===================== Hub 3.0 — visual polish pass =====================
+// Presentation only. 1) Card-title and briefing emoji become one consistent line-icon set (unknown emoji stay as-is).
+// 2) Today: Customize moves into the greeting (no lonely header row), a real day-progress bar (scheduled items done or
+// past), briefing trimmed of lines Priorities already shows and folded after 4, Upcoming as a light timeline,
+// empty metrics say "Not set" instead of a bare dash, Top 3 / week goals get progress bars.
+const HV_I = {
+  '🎙': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', '✅': '<path d="M5 12.5 9.5 17 19 7.5"/>', '☑️': '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  '📬': '<path d="M3.5 13.5 6 5h12l2.5 8.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M3.5 13.5h5l1 2h5l1-2h5"/>', '🧠': '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 0V5a1 1 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 0"/>',
+  '🔥': '<path d="M12 21c4 0 6.5-2.6 6.5-6.2 0-4.3-3.5-6.3-4.3-10.3-1.9 1.4-3.2 3.4-3.4 5.7-.9-.7-1.5-1.8-1.6-2.9-2 1.7-3.7 4.3-3.7 7.5C5.5 18.4 8 21 12 21z"/>', '❤️': '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', '💚': '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  '😴': '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', '🌙': '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', '💤': '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  '🩹': '<circle cx="12" cy="5" r="2"/><path d="M12 7.5v6M8 10l4-1 4 1M10 21l2-7.5 2 7.5"/>', '📈': '<path d="M4 18 9.5 12l3.5 3.5L20 8M15 8h5v5"/>', '📊': '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+  '🧪': '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/>', '📏': '<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>', '🏀': '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c2.5 2 2.5 10 0 12M18 6c-2.5 2-2.5 10 0 12"/>',
+  '📚': '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>', '🗓️': '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', '🗓': '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  '📅': '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', '🎯': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>', '⚖️': '<path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>',
+  '📁': '<path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/>', '📌': '<path d="M9 3h6l-1 6 4 3H6l4-3zM12 12v9"/>', '🏆': '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>',
+  '💡': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>', '🔎': '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', '⚠️': '<path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5v.5"/>',
+  '🔗': '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', '🕘': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>', '🚀': '<path d="M12 3c3 2 5 6 4 11l-4 3-4-3c-1-5 1-9 4-11zM9 17l-2 4M15 17l2 4M12 10v.5"/>',
+  '📝': '<path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 20z"/><path d="M9 12h6M9 15.5h6"/>', '🏋️': '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>', '⭐': '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+  '➡️': '<path d="M4 12h15M14 6l6 6-6 6"/>', '📋': '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 11h7M8.5 15h5"/>', '🍗': '<path d="M7 3v8a3 3 0 0 0 6 0V3M10 3v18"/><path d="M17 3c-1.7 0-3 2.5-3 6s1.3 4 3 4v8"/>', '💧': '<path d="M12 3.5s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  '🥩': '<path d="M7 3v8a3 3 0 0 0 6 0V3M10 3v18"/><path d="M17 3c-1.7 0-3 2.5-3 6s1.3 4 3 4v8"/>', '💪': '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>', '⚡': '<path d="M13 3 5 13.5h6L10 21l9-11h-6z"/>', '🧭': '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  '🚨': '<path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5v.5"/>', '👉': '<path d="M4 12h15M14 6l6 6-6 6"/>', '🍽': '<path d="M7 3v8a3 3 0 0 0 6 0V3M10 3v18"/><path d="M17 3c-1.7 0-3 2.5-3 6s1.3 4 3 4v8"/>', '⏰': '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M5 4 3 6M19 4l2 2"/>',
+  '🗺️': '<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/>', '🎬': '<rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M3.5 11h17M7 7l2-3M12 7l2-3M17 7l2-3"/>', '🌱': '<path d="M12 21v-8M12 13c0-4 3-7 8-7 0 4-3 7-8 7zM12 15c0-3-2.5-5.5-7-5.5 0 3.5 2.5 5.5 7 5.5z"/>', '🏔️': '<path d="M3 20 10 8l4 6 2-3 5 9z"/>',
+};
+const HV_TONE = { '🔥': 'warm', '❤️': 'rose', '💚': 'teal', '😴': 'violet', '🌙': 'violet', '💤': 'violet', '🏀': 'orange', '📚': 'cyan', '🏆': 'gold', '⭐': 'gold', '⚠️': 'rose', '🚨': 'rose', '💡': 'gold', '💧': 'cyan', '🎯': 'blue', '✅': 'teal', '☑️': 'teal', '⏰': 'gold', '🍗': 'lime', '🥩': 'lime', '🍽': 'lime' };
+const hvSvg = (e) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HV_I[e]}</svg>`;
+function hvIcons(root) {
+  for (const s of root.querySelectorAll('.h3-emo:not(.hv), .h3-li:not(.hv)')) { const e = s.textContent.trim(), k = HV_I[e] ? e : HV_I[e.replace(/️/g, '')] ? e.replace(/️/g, '') : HV_I[e + '️'] ? e + '️' : null; s.classList.add('hv'); if (!k) continue; s.innerHTML = hvSvg(k); s.dataset.tone = HV_TONE[k] || HV_TONE[e] || 'indigo'; }
+}
+{ const _r = render; render = function () { _r(); if (window.APP_MODE !== 'hub') return; hubSafe(() => { const vb = document.querySelector('#view-hub #vbody'); if (vb) { hubSafe(() => h3Tiles(vb)); hubSafe(() => h3Lines(vb)); hvIcons(vb); } }); }; }
+// ---------- Today polish ----------
+function hvDay(t = todayIso()) { const n = nowM(), its = (hubSafe(() => tdItems(t), []) || []).filter((x) => x.type !== 'sleep'), done = its.filter((x) => x.done || x.st + (x.mins || 30) <= n).length; return { done, all: its.length, pct: its.length ? Math.round(done / its.length * 100) : 0 }; }
+{ const _h = hxHero; hxHero = function () { const h = _h(), D = hvDay(), rd = hubSafe(() => hpReady(todayIso()), null);
+  const bar = `<div class="hv-day"><div class="hv-dt"><span>${D.all ? `${D.done} of ${D.all} done` : 'Nothing scheduled'}</span>${rd != null ? `<span class="hv-rd ${rd >= 75 ? 'go' : rd >= 55 ? 'ok' : 'low'}">Readiness ${rd}</span>` : ''}</div><div class="hv-bar"><i style="width:${D.pct}%"></i></div></div>`;
+  return h.replace('<div class="hx-next">', bar + '<div class="hx-next">').replace('<p class="hx-date">', '<button type="button" class="hv-cust" data-dz="open" aria-label="Customize Today">⚙︎</button><p class="hx-date">'); }; }
+{ const _b = hxBrief; hxBrief = function (free) {
+  let h = _b(free); const rows = [...h.matchAll(/<p class="h3-brief-line">([\s\S]*?)<\/p>/g)].map((m) => m[0]);
+  const keep = rows.filter((r) => !/^<p class="h3-brief-line">(🚨|👉|Overdue)/.test(r) && !/Turn in /.test(r));
+  if (rows.length) { const first = keep.slice(0, 4).join(''), more = keep.slice(4); h = h.replace(/<div class="hx-bl">[\s\S]*?<\/div>/, `<div class="hx-bl">${first}${more.length ? `<details class="hv-more"><summary>${more.length} more</summary>${more.join('')}</details>` : ''}</div>`); }
+  return h; }; }
+{ const _m = hxMetrics; hxMetrics = function () {
+  const t = todayIso(), C = doc('gp-core')?.tasks || [], top = C.filter((x) => x.top === t), G = doc('hub-weekgoals')?.weeks?.[mondayOf(t)] || [];
+  let h = _m().replace(/<b>—<\/b>/g, '<b class="hv-na">Not set</b>');
+  if (top.length) h = h.replace(/(<small>Top 3<\/small><b>[^<]*<\/b><span>[^<]*<\/span>)/, `$1<div class="hv-mb"><i style="width:${Math.round(top.filter((x) => x.done).length / top.length * 100)}%"></i></div>`);
+  if (G.length) h = h.replace(/(<small>Week goals<\/small><b>[^<]*<\/b><span>[^<]*<\/span>)/, `$1<div class="hv-mb"><i style="width:${Math.round(G.filter((g) => g.done).length / G.length * 100)}%"></i></div>`);
+  return h; }; }
+{ const _u = hxUpcoming; hxUpcoming = function () { return _u().replace('<ol class="hx-ul">', '<ol class="hx-ul hv-tl">'); }; }
+{ const _t = HUB.today; HUB.today = (el) => { _t(el); hubSafe(() => { const head = el.querySelector('.hub-head'); if (head && el.querySelector('.hx-hero:not(.h5-off) .hv-cust')) head.classList.add('hv-headless'); }); }; }
+// Briefing order: what to do next first, then the day's facts.
+{ const _b = hxBrief; hxBrief = function (free) { const h = _b(free); try { const tp = document.createElement('template'); tp.innerHTML = h; const card = tp.content.firstElementChild, rec = card?.querySelector('.rec'), hl = card?.querySelector('.au-hl'), bh = card?.querySelector('.hx-bh'); if (rec && bh) bh.after(rec); if (hl && rec) rec.after(hl); return card ? card.outerHTML : h; } catch { return h; } }; }
+{ const _b = hxBrief; hxBrief = function (free) { return _b(free).replace('>✦ Ask Hub Intelligence</button>', '>✦ Ask</button>').replace('>🔊 Read aloud</button>', '>🔊 Listen</button>').replace('>Plan my work</button>', '>Plan work</button>'); }; }
+// Life category tiles, comparison rows and space kickers use the same icon set.
+function hvIcons2(root) {
+  const key = (e) => (HV_I[e] ? e : HV_I[e.replace(/️/g, '')] ? e.replace(/️/g, '') : HV_I[e + '️'] ? e + '️' : null);
+  for (const s of root.querySelectorAll('.hx-li:not(.hv), .h4-ci:not(.hv), .hx-ai2:not(.hv), .hs-ic:not(.hv), .ac-ic:not(.hv)')) { const k = key(s.textContent.trim()); s.classList.add('hv'); if (!k) continue; s.innerHTML = hvSvg(k); s.dataset.tone = HV_TONE[k] || 'indigo'; }
+  for (const p of root.querySelectorAll('.h5-kick:not(.hv)')) { p.classList.add('hv'); const m = p.textContent.match(/^(\S+)\s+(.*)$/), k = m && key(m[1]); if (k) p.innerHTML = `<span class="hv-k" data-tone="${HV_TONE[k] || 'indigo'}">${hvSvg(k)}</span>${esc(m[2])}`; }
+  for (const b of root.querySelectorAll('.hx-ls b, .h5-st b')) if (b.textContent.trim() === '—') { b.textContent = 'Not set'; b.classList.add('hv-na'); }
+}
+{ const _r = render; render = function () { _r(); if (window.APP_MODE !== 'hub') return; hubSafe(() => { const vb = document.querySelector('#view-hub #vbody'); if (vb) hvIcons2(vb); }); }; }
 
 // ---- main.js ----
 // ===================== boot =====================
