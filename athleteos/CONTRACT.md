@@ -491,3 +491,10 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Insights tab rebuilt: range 4 / 12 weeks (inWeeks → wrStats per Monday + training days and on-time rate). Tabs: Overview (active days, training, week vs last, month vs last, best week, habit impact, consistency heatmap), Productivity (tasks done, on-time rate, study, blocks, week table), Basketball (hours, training days, makes vs goal, shooting %, latest tests), Physical (sleep, readiness, strain, protein, pulse, food-logging days, load card), Academic (items due vs done, study, Student Lens grades), Goals & projects (week goals, habits %, project progress, long-term goals), Connections.
 - Connections: Pearson r on daily pairs (60 days) or weekly pairs (12 weeks): sleep→readiness, strain→next readiness, strain→that night's sleep, sleep→shooting % (20+ shots), training vs tasks done, school load vs study. Shown only with n ≥ 10, labeled weak/moderate/strong, with a scatter and a "pattern, not proof" note.
 - build.mjs now compiles every inline script of index.html and athlete.html and fails the build on a syntax error (a duplicate top-level name had blanked the app in testing).
+
+## Hub 2.0 Phase 5 — desktop (`src/hub13.js`, ≥1100 px only)
+- Side panel `.h13-drawer`: tkForm / pjForm / ntForm render into a right panel (openSheet routed while h13Route); page shifts left; closes on save/delete, ✕ or Esc. Today priorities (Gameplan tasks) open there.
+- Tasks: List / Board. Board columns overdue · today · week · later · nodate · done (done = last 7 days). Drag a Gameplan task: today → due today, week → tomorrow, later → +8 days, nodate → clears due (and today's Top 3), done → tkToggle. Overdue isn't a drop target. Student Lens items aren't draggable.
+- Projects: List / Board (active · paused · done), drag changes status, click opens it in the list.
+- Calendar week view: "Due this week" strip. Insights: inPanel wraps charts in `.chart` so the existing hover tooltip shows values; 3 columns at ≥1600 px.
+- Entrance animation plays only when a screen is opened (go/hashchange), not on refresh after taps.
