@@ -19,7 +19,7 @@
   shotAdd('pnr-3', 'Three off a ball screen (under)', 'PnR 3', 'move', '3', 2, 'They go under the screen: stop behind it and shoot.');
 
   /* ---------- Ball screens get their own group; floaters + ball screens are offered at every spot ---------- */
-  if (!SHOT_FAMS.some(function (f) { return f.k === 'pnr'; })) SHOT_FAMS.splice(3, 0, { k: 'pnr', n: 'Ball screens', c: '#e9d98d', ic: 'shield' });
+  if (!SHOT_FAMS.some(function (f) { return f.k === 'pnr'; })) SHOT_FAMS.splice(3, 0, { k: 'pnr', n: 'Ball screens', c: '#a5b4fc', ic: 'shield' });
   SHOT_FAMS.forEach(function (f) { if (f.k === 'touch') f.n = 'Floaters & finishing'; });
   var FAM_ORDER = ['catch', 'move', 'pnr', 'touch', 'create', 'ft']; SHOT_FAMS.sort(function (a, b) { var x = FAM_ORDER.indexOf(a.k), y = FAM_ORDER.indexOf(b.k); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
   [['pnr-reject', 'Reject pull-up', 'Reject pull', '3 mid', 2.2, 'They jump the screen: reject it, attack the other way, pull up.'],

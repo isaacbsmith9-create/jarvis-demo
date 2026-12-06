@@ -205,7 +205,7 @@ ACT['sp-mode'] = function (el) { var o = bState().opts; o.mode = el.dataset.v; i
   var _rv = routeView; routeView = function (r) { if (r === 'spots') { spState(); return viewSpots(); } return _rv(r); };
   Object.assign(TAB_OF, { spots: 'shots' });
   function typesHTML() {
-    var cards = [['#spots', 'crosshair', 'Feel-good shooting', 'Spot map: tap spots, set shots, fits your time', '#ff913d', '']]
+    var cards = [['#spots', 'crosshair', 'Feel-good shooting', 'Spot map: tap spots, set shots, fits your time', '#8b5cf6', '']]
       .concat(MODE_ORDER.map(function (m) { return [null, MODES[m].ic, MODES[m].n, MODES[m].d, MODES[m].c, m]; }));
     return '<section class="panel sp-types"><div class="phead"><div><h3>What kind of workout?</h3><div class="sub">Tap a type. Shooting opens the spot map, the rest open the builder set to that type.</div></div></div><div class="sp-tgrid">' +
       cards.map(function (c) { var inner = '<span class="sp-ti" style="--mc:' + c[4] + '">' + ic(c[1], 20) + '</span><b>' + esc(c[2]) + '</b><small>' + esc(c[3]) + '</small>'; return c[0] ? '<a class="sp-tc" href="' + c[0] + '">' + inner + '</a>' : '<button class="sp-tc" data-a="sp-mode" data-v="' + c[5] + '">' + inner + '</button>'; }).join('') + '</div></section>';

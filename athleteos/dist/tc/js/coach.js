@@ -116,7 +116,7 @@ function radarSVG(r, size) {
   AREAS.forEach(function (a, i) { var ang = -Math.PI / 2 + (i / n) * 2 * Math.PI, v = (r[a].v == null ? 0 : r[a].v) / 100; pts.push((cx + Math.cos(ang) * R * v).toFixed(1) + ',' + (cy + Math.sin(ang) * R * v).toFixed(1));
     var lx = cx + Math.cos(ang) * (R + 20), ly = cy + Math.sin(ang) * (R + 20); labels += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="' + (Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end') + '">' + esc(a.replace('Game Situations', 'Game IQ').replace('Pick-and-Roll', 'PnR').replace('Ball Handling', 'Handle')) + '</text>';
     grid += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R).toFixed(1) + '" y2="' + (cy + Math.sin(ang) * R).toFixed(1) + '" stroke="var(--line)"/>'; });
-  return '<svg class="radar" viewBox="-56 -6 ' + (size + 112) + ' ' + (size + 12) + '" role="img" aria-label="Skill ratings">' + grid + '<polygon points="' + pts.join(' ') + '" fill="rgba(255, 145, 61, 0.22)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>' + labels + '</svg>';
+  return '<svg class="radar" viewBox="-56 -6 ' + (size + 112) + ' ' + (size + 12) + '" role="img" aria-label="Skill ratings">' + grid + '<polygon points="' + pts.join(' ') + '" fill="rgba(139, 92, 246, 0.22)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>' + labels + '</svg>';
 }
 function weekStrip(ws) {
   var items = coachWeekItems(ws), own = S.plan.filter(function (p) { return !p.coach && p.date >= ws && p.date <= addDays(ws, 6); });

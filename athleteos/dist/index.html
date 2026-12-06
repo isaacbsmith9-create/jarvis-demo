@@ -1582,6 +1582,41 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
   .h3-goals .h3-ring.big b { font-size: 16px; }
   .h3-goals .h3-ring small { font-size: 7.5px; letter-spacing: .06em; }
 }
+/* v3.2: Calendar + Week */
+.h3 .hc-bar { margin-top: 4px; }
+.h3 .hc-seg { background: rgba(140, 160, 255, .07); border: 1px solid var(--line); border-radius: 14px; }
+.h3 .hc-t { font-family: var(--f-display); font-weight: 600; font-size: 20px; letter-spacing: -.015em; text-transform: none; }
+.h3 .hc-scroll { border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(255, 255, 255, .03), transparent 30%), rgba(10, 14, 28, .85); box-shadow: 0 24px 48px -32px rgba(0, 0, 0, .9); }
+.h3 .hc-dh { background: rgba(10, 14, 28, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.h3 .hc-dh small { font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; }
+.h3 .hc-dh b { font-family: var(--f-display); font-weight: 600; }
+.h3 .hc-dh.on b { background: var(--grad); color: #fff; border-radius: 999px; padding: 1px 8px; box-shadow: 0 6px 14px -6px var(--glow); }
+.h3 .hc-col, .h3 .hc-hl { background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(60px * var(--hpx, .8) - 1px), rgba(140, 160, 255, .07) calc(60px * var(--hpx, .8) - 1px), rgba(140, 160, 255, .07) calc(60px * var(--hpx, .8))); }
+.h3 .hc-colw { border-left-color: rgba(140, 160, 255, .07); }
+.h3 .hc-ev { border-radius: 10px; border-left-width: 3px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 34%, #0d1224), color-mix(in srgb, var(--c) 16%, #0d1224)); box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--c) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .06); transition: transform .15s ease, box-shadow .15s ease; }
+.h3 .hc-ev:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--c) 80%, transparent); z-index: 2; }
+.h3 .hc-ev b { font-family: 'Inter', sans-serif; font-weight: 600; }
+.h3 .hc-now { height: 2px; background: linear-gradient(90deg, #f472b6, #fb7185); box-shadow: 0 0 12px rgba(251, 113, 133, .8); }
+.h3 .hc-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #fb7185; box-shadow: 0 0 10px #fb7185; }
+.h3 .hc-chip { border-radius: 8px; font-family: 'Inter', sans-serif; font-weight: 600; }
+.h3 .hc-chip.due { background: rgba(251, 113, 133, .16); color: #fecdd3; }
+.h3 .hc-mc { border-radius: 14px; border-color: rgba(140, 160, 255, .09); background: rgba(140, 160, 255, .03); transition: background .15s ease, border-color .15s ease; }
+.h3 .hc-mc:hover { background: rgba(140, 160, 255, .08); border-color: var(--line-2); }
+.h3 .hc-mc.on { border-color: transparent; background: linear-gradient(rgba(16, 21, 40, .95), rgba(16, 21, 40, .95)) padding-box, var(--grad) border-box; border: 1.5px solid transparent; }
+.h3 .hc-mc.on b { color: #c4b5fd; }
+.h3 .hc-mc i { border-radius: 6px; font-family: 'Inter', sans-serif; }
+.h3 .hc-mh span { font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
+/* Week tab */
+.h3 .wk-d { border-radius: 18px; background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01) 40%), rgba(12, 17, 32, .8); border: 1px solid var(--line); }
+.h3 .wk-d.today { border-color: transparent; background: linear-gradient(rgba(14, 19, 38, .96), rgba(14, 19, 38, .96)) padding-box, var(--grad) border-box; border: 1.5px solid transparent; box-shadow: 0 18px 40px -24px rgba(124, 92, 255, .8); }
+.h3 .wk-d li { border-radius: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 24%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); }
+@media (min-width: 1100px) {
+  .h3 .hc-scroll { max-height: 72vh; }
+  .h3 .wk-d { min-height: 340px; padding: 12px 10px; }
+  .h3 .wk-grid { gap: 10px; }
+}
+@media (min-width: 1100px) { .h3.mode-hub #vbody { width: 100%; box-sizing: border-box; } .h3 .hc-grid.wk { min-width: 0; } }
+@media (min-width: 1100px) { .h3 .hc-grid.wk .hc-ev small { display: block; } .h3 .hc-grid.wk .hc-ev b { font-size: 11.5px; -webkit-line-clamp: 2; } }
 
 </style>
 <div class="wrap">
@@ -10269,7 +10304,7 @@ window.Ecosystem = { ...(window.Ecosystem || {}), season: { sched: snSched, stat
 // Saves: events → aos-plan.events (same fields as Brain dump); "Homework / focus block" → gp-d-<date>.blocks (src 'Calendar').
 SUBS.hub.splice(1, 0, ['calendar', 'Calendar']);
 let hcView = 'week', hcDate = null, hcDrag = null, hcCur = null;
-const HC_H0 = 6, HC_H1 = 24, HC_PX = 0.8; // px per minute
+const HC_H0 = 6, HC_H1 = 24; let HC_PX = 0.8; // px per minute (1.1 on desktop)
 const HC_TYPES = [['practice', 'Practice'], ['game', 'Game'], ['lift', 'Lift'], ['shooting', 'Shooting'], ['skill', 'Skill workout'], ['conditioning', 'Conditioning'], ['recovery', 'Recovery'], ['film', 'Film / scouting'], ['personal', 'Personal'], ['testing', 'Testing'], ['block', 'Homework / focus block (Gameplan)']];
 const hcD = () => hcDate || todayIso();
 function hcDue() { const m = {}; for (const x of hubSafe(() => ccRadar(), []) || []) (m[x.due] = m[x.due] || []).push(x); return m; }
@@ -10298,7 +10333,7 @@ function hcCol(d, due, showHead) {
 }
 function hcGrid(days) {
   const due = hcDue(), hrs = Array.from({ length: HC_H1 - HC_H0 }, (_, i) => HC_H0 + i);
-  return `<div class="hc-scroll"><div class="hc-grid${days.length > 1 ? ' wk' : ''}" style="--n:${days.length}">
+  return `<div class="hc-scroll"><div class="hc-grid${days.length > 1 ? ' wk' : ''}" style="--n:${days.length};--hpx:${HC_PX}">
     <div class="hc-hrs"><div class="hc-dh sp"></div><div class="hc-ad sp"></div><div class="hc-hl" style="height:${(HC_H1 - HC_H0) * 60 * HC_PX}px">${hrs.map((h) => `<span style="top:${(h - HC_H0) * 60 * HC_PX}px">${h % 12 || 12}${h < 12 ? 'a' : 'p'}</span>`).join('')}</div></div>
     ${days.map((d) => hcCol(d, due, days.length > 1)).join('')}</div></div>`;
 }
@@ -11656,6 +11691,8 @@ function h3Tiles(root) {
 }
 { const _g = HUB.graphs; HUB.graphs = (el) => { _g(el); hubSafe(() => { const head = el.querySelector('.hub-head'); (head || el.firstElementChild)?.insertAdjacentHTML(head ? 'afterend' : 'beforebegin', h3Analytics(true).replace('<h3>Performance</h3>', '<h3>📈 Performance dashboard</h3>').replace(/<button type="button" class="btn sm ghost" data-h3go="graphs">All insights →<\/button>/, '')); }); }; }
 { const _r = render; render = function () { _r(); hubSafe(() => { const vb = document.querySelector('#view-hub #vbody'); if (vb) h3Tiles(vb); }); }; }
+// ---------- v3.2: calendar scale on desktop ----------
+{ const _c = HUB.calendar; HUB.calendar = (el) => { HC_PX = H3_DESK() ? 1.1 : 0.8; _c(el); }; }
 
 // ---- look.js ----
 // ===================== COURTSIDE LOOK: Home structure =====================

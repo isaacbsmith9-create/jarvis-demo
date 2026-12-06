@@ -4,8 +4,8 @@
 var MODES = {
   rhythm: { n: 'Rhythm', c: '#55c98b', ic: 'repeat', d: 'Basics and volume. Get up shots and feel the ball go in.', when: 'Before practice, game days, the day before a game.', ex: '200 makes: mid pull-ups off the dribble, mid catch-and-shoot, floaters, catch-and-shoot threes.' },
   skill: { n: 'Skill', c: '#8db8de', ic: 'target', d: 'Specific moves on purpose. Blocked reps until they are clean.', when: 'The day after a game, light days, learning a new move.', ex: 'Pickups, cross-jab sweep, your exact mid-range moves, specific finishes, the cuff.' },
-  game: { n: 'Game-like', c: '#ff913d', ic: 'flame', d: 'As hard as possible. Reads, time, contact, fatigue and consequences.', when: 'Off days and days with no game for 2+ days.', ex: 'Shot clock, one dribble max, catch on the move, miss = sprint.' },
-  creative: { n: 'Creative', c: '#e9d98d', ic: 'sparkles', d: 'Expand what your body can do. Wild reps you would never script.', when: 'End of a hard session or a fun day.', ex: 'Self-lobs, catch at the highest point and score, freestyle handle combos.' },
+  game: { n: 'Game-like', c: '#8b5cf6', ic: 'flame', d: 'As hard as possible. Reads, time, contact, fatigue and consequences.', when: 'Off days and days with no game for 2+ days.', ex: 'Shot clock, one dribble max, catch on the move, miss = sprint.' },
+  creative: { n: 'Creative', c: '#a5b4fc', ic: 'sparkles', d: 'Expand what your body can do. Wild reps you would never script.', when: 'End of a hard session or a fun day.', ex: 'Self-lobs, catch at the highest point and score, freestyle handle combos.' },
   strength: { n: 'Strength', c: '#f5c154', ic: 'shield', d: 'Strong with the ball: absorb contact and keep control.', when: 'Off days, paired with game-like work.', ex: 'Cuff and power dribbles, finishing through a pad, holding your line.' },
 };
 var MODE_ORDER = ['rhythm', 'skill', 'game', 'creative', 'strength'];

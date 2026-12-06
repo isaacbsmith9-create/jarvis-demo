@@ -428,3 +428,9 @@ MacroLens, Gameplan, Training Center, Recovery Lens and Student Lens get one sty
 (`HUB_SKIN` / `skinned()`): `:root:root:root` maps every app's color/font variables to The Hub palette (dark only),
 plus glass cards/panels, gradient primary buttons, glass bottom bars and dialogs. App code is unchanged. Athlete OS
 shares the Hub bundle (design system v3 tokens); Hub-only navigation rules are scoped to `.h3.mode-hub`.
+
+### v3.2: Calendar / Week polish + suite brand colors
+Calendar: `HC_PX` is 1.1 px/min on desktop (0.8 phone), hour lines follow `--hpx`; gradient event chips with times,
+glowing NOW line, gradient today pill and month-cell ring. Week tab: glass day columns, gradient-ring today, taller on
+desktop. Training Center: build-time `TC_RECOLOR` maps its orange/gold hexes, rgba glows and Barlow/Figtree fonts in
+tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). Skin: --brand/--hi → indigo/cyan.

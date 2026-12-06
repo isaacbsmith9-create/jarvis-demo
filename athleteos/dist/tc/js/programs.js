@@ -50,7 +50,7 @@ var PROGRAMS = [
         ['d-short-clock-finish', [3, 8], ['Count out loud', 'Start from the corner and the wing', 'Two-second clock', 'First to 10 makes']],
       ], opt: [['d-floater-ladder', [3, 8], ['Short, medium, long', 'Off one foot and two feet', 'Floater over a raised hand', '3 in a row from each distance']]] },
     ] },
-  { id: 'shooter', n: 'Shot Maker', sub: 'Feel-good + creation + movement', c: '#ff913d', ic: 'crosshair', about: 'Three kinds of shooting days. Rhythm days keep the shot feeling good. Creation days rotate snatchbacks, spin fades, step-backs and hesi pulls. Movement days shoot off cuts, relocations and sprints. Constraints get tighter each week.',
+  { id: 'shooter', n: 'Shot Maker', sub: 'Feel-good + creation + movement', c: '#8b5cf6', ic: 'crosshair', about: 'Three kinds of shooting days. Rhythm days keep the shot feeling good. Creation days rotate snatchbacks, spin fades, step-backs and hesi pulls. Movement days shoot off cuts, relocations and sprints. Constraints get tighter each week.',
     s: [
       { n: 'Feel-Good Rhythm', focus: 'Shooting', d: [
         ['d-form-close', [2, 10], ['Close and one-handed: swish only', 'Step back after every swish', 'Eyes closed on the release, check the follow-through', '10 swishes in a row']],
@@ -127,7 +127,7 @@ function pgById(id) {
   var p = PROGRAMS.filter(function (x) { return x.id === id; })[0];
   if (p) return { id: p.id, n: p.n, sub: p.sub, c: p.c, ic: p.ic, about: p.about, custom: false, weeks: PG_WEEKS.map(function (wn, w) { return p.s.map(function (s) { return { n: s.n, focus: s.focus, drills: s.d.map(function (x) { return pgDrillSpec(x, w); }).filter(Boolean), opt: pgState().inSeason ? [] : (s.opt || []).map(function (x) { return pgDrillSpec(x, w); }).filter(Boolean) }; }); }), wnames: PG_WEEKS };
   var m = pgState().mine.filter(function (x) { return x.id === id; })[0]; if (!m) return null;
-  return { id: m.id, n: m.n, sub: 'My program', c: m.c || '#e9d98d', ic: 'notebook-pen', about: m.about || '', custom: true, wnames: m.weeks.map(function (_, i) { return 'Week ' + (i + 1); }),
+  return { id: m.id, n: m.n, sub: 'My program', c: m.c || '#a5b4fc', ic: 'notebook-pen', about: m.about || '', custom: true, wnames: m.weeks.map(function (_, i) { return 'Week ' + (i + 1); }),
     weeks: m.weeks.map(function (wk) { return wk.map(function (wid) { var wo = S.workouts.find(function (x) { return x.id === wid; }); return wo ? { n: wo.name, focus: wo.category, workoutId: wo.id, drills: wo.items.map(function (i) { return { id: i.drillId, name: i.name, cat: i.category, metric: i.metric, sets: i.targetSets, n: i.targetAttempts, mins: i.timeLimitSec ? Math.round(i.timeLimitSec / 60) : 0, time: !!i.timeLimitSec, cue: i.layer || '', item: i }; }), opt: [] } : { n: 'Removed workout', focus: '', drills: [], opt: [], gone: true }; }); }) };
 }
 function pgAll() { return PROGRAMS.map(function (p) { return p.id; }).concat(pgState().mine.map(function (m) { return m.id; })); }
@@ -149,7 +149,7 @@ function viewPrograms() {
   return pageHead('Train', 'Programs', '<button class="btn sm" data-a="pg-new">' + ic('plus', 15) + ' Build my own</button>') + pgSeasonRow() +
     (act.length ? '<section class="panel pg-mine"><div class="phead"><div><h3>My programs</h3><div class="sub">Pick up where you left off</div></div></div>' + act.map(row).join('') + '</section>' : '') +
     '<div class="kick" style="margin:18px 2px 10px">' + (act.length ? 'More programs' : 'Pick a program') + '</div><div class="pg-grid">' + others.map(function (p) { var ss = sum(p.weeks, function (w) { return w.length; }); return '<a class="pg-card" href="#prog-' + p.id + '" style="--c:' + p.c + '">' + pgTile(p, 48) + '<b>' + esc(p.n) + '</b><small>' + esc(p.sub) + '</small><em>' + p.weeks.length + ' weeks · ' + ss + ' sessions</em></a>'; }).join('') +
-    '<button class="pg-card pg-newc" data-a="pg-new">' + '<span class="pg-tile" style="--c:#e9d98d;--s:48px">' + ic('plus', 22) + '</span><b>Build my own</b><small>Weeks made of your Workout Writer workouts</small></button></div>';
+    '<button class="pg-card pg-newc" data-a="pg-new">' + '<span class="pg-tile" style="--c:#a5b4fc;--s:48px">' + ic('plus', 22) + '</span><b>Build my own</b><small>Weeks made of your Workout Writer workouts</small></button></div>';
 }
 function pgSeasonRow() { var on = pgState().inSeason; return '<label class="pg-season"><span><b>In-season mode</b><small>' + (on ? 'On: sessions are about a third shorter, optional drills hidden' : 'Shorter sessions for game weeks') + '</small></span><input type="checkbox" class="pg-switch" data-c="pg-season" ' + (on ? 'checked' : '') + ' aria-label="In-season mode"></label>'; }
 function viewProgramPage(id) {
@@ -209,7 +209,7 @@ ACT['pg-week-add'] = function (el) {
 };
 /* build-your-own */
 ACT['pg-new'] = function () { modal('Build a program', '<form data-form="pg-new" class="grid" style="gap:12px"><div class="fld"><label class="f" for="pg-nn">Name</label><input id="pg-nn" name="n" maxlength="40" required placeholder="e.g. Summer Guard Program"></div><div class="fld"><label class="f" for="pg-nw">Weeks</label><select id="pg-nw" name="w">' + [1, 2, 3, 4, 6, 8, 10, 12].map(function (n) { return '<option' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div><div class="fld"><label class="f" for="pg-na">What it’s for (optional)</label><input id="pg-na" name="a" maxlength="160"></div><p class="tiny muted">Sessions come from your Workout Writer workouts. You add them week by week.</p><div class="btns"><button class="btn p" type="submit">Create</button></div></form>'); };
-FORM['pg-new'] = function (f) { var n = f.n.value.trim(); if (!n) return; var p = { id: 'my-' + uid(), n: n, about: f.a.value.trim(), weeks: [], c: '#e9d98d' }; for (var i = 0; i < +f.w.value; i++) p.weeks.push([]); pgState().mine.push(p); pgState().active[p.id] = { started: Date.now() }; save(); closeModalSafe(); location.hash = '#prog-' + p.id; };
+FORM['pg-new'] = function (f) { var n = f.n.value.trim(); if (!n) return; var p = { id: 'my-' + uid(), n: n, about: f.a.value.trim(), weeks: [], c: '#a5b4fc' }; for (var i = 0; i < +f.w.value; i++) p.weeks.push([]); pgState().mine.push(p); pgState().active[p.id] = { started: Date.now() }; save(); closeModalSafe(); location.hash = '#prog-' + p.id; };
 function closeModalSafe() { closeModal(); }
 function pgMine(id) { return pgState().mine.filter(function (x) { return x.id === id; })[0]; }
 ACT['pg-addweek'] = function (el) { var m = pgMine(el.dataset.p); if (!m) return; m.weeks.push([]); PG.week[m.id] = m.weeks.length - 1; save(); render(); };

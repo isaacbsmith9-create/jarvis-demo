@@ -3,7 +3,7 @@
    Each block starts the right tool: Spot Map, Workout Builder in a mode, a saved workout,
    a Shot Lab routine, or logs a program session. */
 var WT = {
-  'spot-feel': { n: 'Feel-good shooting', g: 'Shooting', c: '#ff913d', ic: 'crosshair', m: 30, spot: 'feel' },
+  'spot-feel': { n: 'Feel-good shooting', g: 'Shooting', c: '#8b5cf6', ic: 'crosshair', m: 30, spot: 'feel' },
   rhythm: { n: 'Rhythm shooting (light)', g: 'Shooting', c: '#7fb0d6', ic: 'repeat', m: 30, mode: 'rhythm', focus: ['Shooting'] },
   'spot-movement': { n: 'Movement 3s', g: 'Shooting', c: '#ffa55c', ic: 'crosshair', m: 30, spot: 'movement' },
   'spot-create': { n: 'Shot creation', g: 'Shooting', c: '#ff7a59', ic: 'zap', m: 30, spot: 'create' },
@@ -31,7 +31,7 @@ function myWeek() {
 function wtInfo(k) {
   if (WT[k]) return WT[k];
   var id = k.slice(2), x;
-  if (k.indexOf('w:') === 0 && (x = S.workouts.find(function (w) { return w.id === id; }))) { var base = x.wt && WT[x.wt]; return { n: x.name, g: 'Yours', c: base ? base.c : '#e9d98d', ic: base ? base.ic : 'dumbbell', m: x.minutes || 30, workout: id, hard: base ? base.hard : 0 }; }
+  if (k.indexOf('w:') === 0 && (x = S.workouts.find(function (w) { return w.id === id; }))) { var base = x.wt && WT[x.wt]; return { n: x.name, g: 'Yours', c: base ? base.c : '#a5b4fc', ic: base ? base.ic : 'dumbbell', m: x.minutes || 30, workout: id, hard: base ? base.hard : 0 }; }
   if (k.indexOf('r:') === 0 && (x = (S.shotPlans || []).find(function (r) { return r.id === id; }))) return { n: x.name, g: 'Yours', c: '#ffc48a', ic: 'crosshair', m: Math.max(10, Math.round(sum(x.steps, function (s) { return s[2]; }) / 2.6 / 5) * 5), routine: id };
   if (k.indexOf('p:') === 0 && (x = weekState().programs.find(function (p) { return p.id === id; }))) return { n: x.name, g: 'Yours', c: '#7dd3a8', ic: 'book-open', m: 45, program: id };
   return { n: 'Removed item', g: 'Yours', c: '#666', ic: 'x', m: 0, gone: 1 };
@@ -64,7 +64,7 @@ function wkStats(ws) {
   });
   return out;
 }
-var WT_GC = { Shooting: '#ff913d', 'Skill & CLA': '#ff5d5d', Team: '#ffd166', Body: '#55c98b', Yours: '#e9d98d' };
+var WT_GC = { Shooting: '#8b5cf6', 'Skill & CLA': '#ff5d5d', Team: '#ffd166', Body: '#55c98b', Yours: '#a5b4fc' };
 function wkBlock(b, ws, compact) {
   var t = wtInfo(b.k), can = !t.gone && b.k !== 'rest' && b.k !== 'practice' && b.k !== 'game-day';
   return '<div class="wk-b' + (b.done ? ' done' : '') + '" draggable="true" data-bid="' + b.id + '" style="--c:' + t.c + '"><div class="wk-bt"><span class="wk-bi">' + ic(t.ic, 14) + '</span><b>' + esc(t.n) + '</b></div>' +

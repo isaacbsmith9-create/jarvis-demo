@@ -7,7 +7,7 @@
 // Saves: events → aos-plan.events (same fields as Brain dump); "Homework / focus block" → gp-d-<date>.blocks (src 'Calendar').
 SUBS.hub.splice(1, 0, ['calendar', 'Calendar']);
 let hcView = 'week', hcDate = null, hcDrag = null, hcCur = null;
-const HC_H0 = 6, HC_H1 = 24, HC_PX = 0.8; // px per minute
+const HC_H0 = 6, HC_H1 = 24; let HC_PX = 0.8; // px per minute (1.1 on desktop)
 const HC_TYPES = [['practice', 'Practice'], ['game', 'Game'], ['lift', 'Lift'], ['shooting', 'Shooting'], ['skill', 'Skill workout'], ['conditioning', 'Conditioning'], ['recovery', 'Recovery'], ['film', 'Film / scouting'], ['personal', 'Personal'], ['testing', 'Testing'], ['block', 'Homework / focus block (Gameplan)']];
 const hcD = () => hcDate || todayIso();
 function hcDue() { const m = {}; for (const x of hubSafe(() => ccRadar(), []) || []) (m[x.due] = m[x.due] || []).push(x); return m; }
@@ -36,7 +36,7 @@ function hcCol(d, due, showHead) {
 }
 function hcGrid(days) {
   const due = hcDue(), hrs = Array.from({ length: HC_H1 - HC_H0 }, (_, i) => HC_H0 + i);
-  return `<div class="hc-scroll"><div class="hc-grid${days.length > 1 ? ' wk' : ''}" style="--n:${days.length}">
+  return `<div class="hc-scroll"><div class="hc-grid${days.length > 1 ? ' wk' : ''}" style="--n:${days.length};--hpx:${HC_PX}">
     <div class="hc-hrs"><div class="hc-dh sp"></div><div class="hc-ad sp"></div><div class="hc-hl" style="height:${(HC_H1 - HC_H0) * 60 * HC_PX}px">${hrs.map((h) => `<span style="top:${(h - HC_H0) * 60 * HC_PX}px">${h % 12 || 12}${h < 12 ? 'a' : 'p'}</span>`).join('')}</div></div>
     ${days.map((d) => hcCol(d, due, days.length > 1)).join('')}</div></div>`;
 }

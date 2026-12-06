@@ -1,6 +1,6 @@
 /* ==================== Film Room: your own clips, slow-mo, frame step, tagged moments ====================
    Videos stay in this browser (IndexedDB). Only the clip details, tags and notes sync with the rest of your data. */
-var FILM_TAGS = { make: ['Make', 'var(--good)'], miss: ['Miss', 'var(--bad)'], good: ['Good decision', '#8db8de'], bad: ['Bad decision', 'var(--warn)'], to: ['Turnover', '#ef6a5e'], def: ['Defense', '#e9d98d'], form: ['Shot form', '#ff913d'], note: ['Note', '#a5a3aa'] };
+var FILM_TAGS = { make: ['Make', 'var(--good)'], miss: ['Miss', 'var(--bad)'], good: ['Good decision', '#8db8de'], bad: ['Bad decision', 'var(--warn)'], to: ['Turnover', '#ef6a5e'], def: ['Defense', '#a5b4fc'], form: ['Shot form', '#8b5cf6'], note: ['Note', '#a5a3aa'] };
 var FORM_CHECKS = ['Balanced base, feet set before the catch', 'Elbow under the ball', 'One motion, no hitch', 'Eyes on the target the whole shot', 'Held the follow-through', 'Landed where I took off'];
 var FILM = { db: null, url: null, urlFor: null };
 function filmState() { if (!S.film || !Array.isArray(S.film.clips)) S.film = { clips: [] }; return S.film; }

@@ -57,7 +57,7 @@ var POSITIONS = ['Point guard', 'Shooting guard', 'Combo guard', 'Wing', 'Forwar
 
 /* Courses: original coaching content. Each lesson has key points and drills to practice it. */
 var COURSES = [
-  { id: 'shot', title: 'Shooting Mechanics Reset', area: 'Shooting', color: '#ff913d', blurb: 'Rebuild a repeatable jumper from the feet up.', lessons: [
+  { id: 'shot', title: 'Shooting Mechanics Reset', area: 'Shooting', color: '#8b5cf6', blurb: 'Rebuild a repeatable jumper from the feet up.', lessons: [
     { t: 'Start at the rim', m: 12, pts: ['Shoot one-handed 3 feet from the rim before anything else. It strips the shot down to the release.', 'Ball sits on the finger pads with a gap under the palm.', 'Elbow sits under the ball, not flared out. Your wrist makes a tray.', 'Hold the follow-through until the ball hits the rim: fingers in the cup.'], drills: ['d-form-close'] },
     { t: 'Feet and base', m: 10, pts: ['Feet about shoulder width, shooting foot slightly ahead, toes pointed at the rim or slightly turned.', 'Bend at the knees and hips, not just the knees. Power comes from the legs.', 'Land where you took off. Drifting forward or sideways shows a balance problem.'], drills: ['d-closeout-footwork'] },
     { t: 'The one-motion release', m: 12, pts: ['Ball goes up as your legs go up: one smooth motion, no hitch at the top.', 'Set point: ball above your forehead so you can see the rim under it.', 'Guide hand stays on the side and comes off cleanly. It never pushes the ball.'], drills: ['d-form-close', 'd-gather-types'] },
@@ -65,7 +65,7 @@ var COURSES = [
     { t: 'Catch-and-shoot rhythm', m: 12, pts: ['Hands ready and knees bent before the catch.', 'Inside foot first when moving laterally (1-2), or hop to square fast.', 'Catch it in your shot pocket: no dipping the ball to your knees.'], drills: ['d-closeout-footwork', 'd-relocation'] },
     { t: 'Take it to game speed', m: 15, pts: ['Shoot at the speed you will play at. Slow practice shots do not transfer.', 'Add movement and fatigue once your form holds for 10 in a row.', 'Track every attempt in Shot Lab so you see real percentages, not feelings.'], drills: ['d-movement-3s'] },
   ] },
-  { id: 'handle', title: 'Handle Under Pressure', area: 'Ball Handling', color: '#e9d98d', blurb: 'Keep your dribble alive against real pressure.', lessons: [
+  { id: 'handle', title: 'Handle Under Pressure', area: 'Ball Handling', color: '#a5b4fc', blurb: 'Keep your dribble alive against real pressure.', lessons: [
     { t: 'Pound it low', m: 8, pts: ['A hard dribble comes back faster, so the defender has less time to poke it.', 'Below the knee when you are guarded, waist-high only in the open floor.', 'Eyes up: you cannot read the defense staring at the ball.'], drills: ['d-pound-series'] },
     { t: 'The weak hand', m: 10, pts: ['Defenses will force you left (or right). Your weak hand decides how good you are.', 'Two-ball work makes the weak hand keep up with the strong one.', 'Spend twice as many reps on the weak hand until they feel the same.'], drills: ['d-two-ball', 'd-spider'] },
     { t: 'Change of pace beats change of direction', m: 10, pts: ['Most defenders can mirror a crossover. Few can handle stop-and-go.', 'The hesitation works because of the burst after it.', 'Sell it with your eyes and shoulders, not by bouncing the ball higher.'], drills: ['d-hesi-drive'] },

@@ -142,7 +142,9 @@ writeFileSync(join(out, 'gameplan.html'), SKELETON + firstScript(gp) + HUB_SKIN 
 // Only its storage names change: account doc "tc-app", backups "tc-backup-*" (14 rotating daily slots), device key "tc:".
 const TCD = join(here, 'vendor', 'training-center');
 mkdirSync(join(out, 'tc', 'js'), { recursive: true });
-for (const f of ['styles.css', 'pro.css']) cpSync(join(TCD, f), join(out, 'tc', f));
+// The Hub palette for Training Center: its orange / gold brand colors and condensed font are swapped at build time.
+const TC_RECOLOR = [[/#ff913d/gi, '#8b5cf6'], [/#e9d98d/gi, '#a5b4fc'], [/#b8a75f/gi, '#818cf8'], [/#c9b46a/gi, '#818cf8'], [/#ffa25a/gi, '#7c5cff'], [/#ff7a1f/gi, '#3b82f6'], [/rgba\(233, ?217, ?141/g, 'rgba(165, 180, 252'], [/rgba\(255, ?145, ?61/g, 'rgba(139, 92, 246'], [/rgba\(255, ?122, ?31/g, 'rgba(59, 130, 246'], [/"Barlow Condensed"/g, '"Sora"'], [/"Figtree"/g, '"Inter"']];
+for (const f of ['styles.css', 'pro.css']) writeFileSync(join(out, 'tc', f), TC_RECOLOR.reduce((t, [a, b]) => t.replace(a, b), readFileSync(join(TCD, f), 'utf8')));
 for (const f of readdirSync(join(TCD, 'js'))) {
   let t = readFileSync(join(TCD, 'js', f), 'utf8');
   if (f === 'app.js') {
@@ -154,13 +156,14 @@ for (const f of readdirSync(join(TCD, 'js'))) {
   }
   if (f === 'backups.js') t = swap(t, "UI.dbNs.doc('data/users/' + UI.uid + '/backup-' + t)", "UI.dbNs.doc('data/users/' + UI.uid + '/tc-backup-' + tcSlot(t))", 'TC backup list');
   if (/[^\w]backup-'/.test(t.replace(/tc-backup-'/g, ''))) throw new Error('Training Center: unrenamed backup doc in ' + f);
-  writeFileSync(join(out, 'tc', 'js', f), t);
+  writeFileSync(join(out, 'tc', 'js', f), TC_RECOLOR.reduce((x, [a, b]) => x.replace(a, b), t));
 }
 let tc = readFileSync(join(TCD, 'index.html'), 'utf8');
 const TC_BRAND = '<a class="brand" href="#home" aria-label="Training Center home">\n      <span class="mk" aria-hidden="true">TC</span>\n      <span class="nm">Training Center<small>Player development</small></span>\n    </a>';
 tc = swap(tc, TC_BRAND, '<div class="brand" id="suite-host-side"></div>', 'Training Center side brand');
 tc = swap(tc, TC_BRAND.replace(/\n {4}/g, '\n        ').replace('\n    </a>', '\n        </a>'), '<div id="suite-host"></div>', 'Training Center top brand');
 tc = tc.replace(/(href|src)="(styles\.css|pro\.css|js\/[a-z0-9-]+\.js)"/g, '$1="tc/$2"');
+tc = TC_RECOLOR.reduce((x, [a, b]) => x.replace(a, b), tc);
 tc = swap(tc, '</head>', `<style>${SUITE_CSS}
 .suite { --surface: var(--panel); --surface-2: var(--raised); --fg: var(--ink); }
 #suite-host-side { padding: 4px 4px 16px; }</style>

@@ -4,7 +4,7 @@
    Players can add their own types; those save in S.shotTypes. */
 var SHOT_FAMS = [
   { k: 'catch', n: 'Off the catch', c: '#7fb0d6', ic: 'crosshair' },
-  { k: 'move', n: 'Off the dribble', c: '#ff913d', ic: 'zap' },
+  { k: 'move', n: 'Off the dribble', c: '#8b5cf6', ic: 'zap' },
   { k: 'create', n: 'Fades & shot creation', c: '#c8a46b', ic: 'sparkles' },
   { k: 'touch', n: 'Touch & finishing', c: '#55c98b', ic: 'circle-dot' },
   { k: 'ft', n: 'Free throws', c: '#ffd166', ic: 'target' },

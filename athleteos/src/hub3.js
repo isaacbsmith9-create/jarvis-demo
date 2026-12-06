@@ -191,3 +191,5 @@ function h3Tiles(root) {
 }
 { const _g = HUB.graphs; HUB.graphs = (el) => { _g(el); hubSafe(() => { const head = el.querySelector('.hub-head'); (head || el.firstElementChild)?.insertAdjacentHTML(head ? 'afterend' : 'beforebegin', h3Analytics(true).replace('<h3>Performance</h3>', '<h3>📈 Performance dashboard</h3>').replace(/<button type="button" class="btn sm ghost" data-h3go="graphs">All insights →<\/button>/, '')); }); }; }
 { const _r = render; render = function () { _r(); hubSafe(() => { const vb = document.querySelector('#view-hub #vbody'); if (vb) h3Tiles(vb); }); }; }
+// ---------- v3.2: calendar scale on desktop ----------
+{ const _c = HUB.calendar; HUB.calendar = (el) => { HC_PX = H3_DESK() ? 1.1 : 0.8; _c(el); }; }

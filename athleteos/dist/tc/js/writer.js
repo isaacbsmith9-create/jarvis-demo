@@ -212,7 +212,7 @@ ACT['wr-save'] = function (el) {
   wrState();
   var _rv = routeView; routeView = function (r) { if (r === 'writer') return viewWriterList(); if (r === 'writer-edit') return viewWriter(); return _rv(r); };
   Object.assign(TAB_OF, { writer: 'train', 'writer-edit': 'train' });
-  var _train = viewTrain; viewTrain = function () { var h = _train(); return h.replace('<div class="sp-tgrid">', '<div class="sp-tgrid"><a class="sp-tc" href="#writer"><span class="sp-ti" style="--mc:#e9d98d;background:#e9d98d">' + ic('notebook-pen', 20) + '</span><b>Write my own</b><small>Your drills, your variations, your words</small></a>'); };
+  var _train = viewTrain; viewTrain = function () { var h = _train(); return h.replace('<div class="sp-tgrid">', '<div class="sp-tgrid"><a class="sp-tc" href="#writer"><span class="sp-ti" style="--mc:#a5b4fc;background:#a5b4fc">' + ic('notebook-pen', 20) + '</span><b>Write my own</b><small>Your drills, your variations, your words</small></a>'); };
   var bl = $('.side a[data-r="builder"]'); if (bl && !$('.side a[data-r="writer"]')) bl.insertAdjacentHTML('beforebegin', '<a href="#writer" data-r="writer"><i>' + ic('notebook-pen', 20) + '</i>Workout Writer</a>');
   render();
 })();
