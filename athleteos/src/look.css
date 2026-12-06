@@ -1430,3 +1430,24 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .nt-k { font: 600 11px 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); } .nt-c b { font: 600 15.5px var(--f-display); }
 .nt-c p { margin: 0; font-size: 13.5px; color: #cfd5f5; line-height: 1.45; white-space: pre-line; } .nt-c small { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
 .h3 .h5-crumb { display: inline-flex !important; width: auto !important; max-width: max-content; }
+/* ---------- Hub 2.0 Phase 3: intelligence, weekly review, recommendations ---------- */
+.hi-hero { display: flex; gap: 16px; align-items: center; margin: 4px 0 14px; padding: 20px; border-radius: var(--r-lg); border: 1px solid rgba(139, 92, 246, .35); background: radial-gradient(120% 160% at 0% 0%, rgba(139, 92, 246, .35), transparent 55%), radial-gradient(90% 140% at 100% 0%, rgba(34, 211, 238, .16), transparent 55%), linear-gradient(160deg, #181c48, #0e1430); }
+.hi-hero h1 { margin: 0 0 4px; font: 600 clamp(28px, 7vw, 38px) var(--f-display); letter-spacing: -.03em; text-transform: none; } .hi-hero p { margin: 0; color: #cdd3f5; font-size: 14px; max-width: 60ch; }
+.hx-ai.big { width: 54px; height: 54px; border-radius: 16px; font-size: 24px; }
+.hi-box textarea { width: 100%; font-size: 15px; border-radius: 14px; }
+.hi-groups { display: grid; gap: 10px; margin-top: 12px; } .hi-groups small { display: block; font: 600 11px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.hi-chips { display: flex; flex-wrap: wrap; gap: 6px; } .hi-chips .chip { font-size: 12.5px; padding: 6px 11px; text-align: left; }
+@media (min-width: 1100px) { .hi-groups { grid-template-columns: repeat(3, 1fr); } }
+.hi-a .ask-body { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: #dfe3fb; }
+.hi-think span { animation: hiDot 1.2s infinite; } .hi-think span:nth-child(2) { animation-delay: .2s; } .hi-think span:nth-child(3) { animation-delay: .4s; }
+@keyframes hiDot { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
+.hi-acts { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; } .hi-acts > small { font: 600 11px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hi-act { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #151c32; font-size: 13.5px; } .hi-act.done { opacity: .6; } .hi-act em { font-style: normal; color: #5eead4; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.rec { margin-top: 12px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(139, 92, 246, .12), rgba(34, 211, 238, .05)); border: 1px solid rgba(139, 92, 246, .25); }
+.rec-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .rec-h small { font: 600 11px 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #c4b5fd; }
+.rec ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; } .rec li b { font-weight: 600; font-size: 14px; } .rec li small { display: block; color: var(--muted); font-size: 12px; }
+.wr-k { grid-template-columns: repeat(2, 1fr) !important; } @media (min-width: 700px) { .wr-k { grid-template-columns: repeat(5, 1fr) !important; } } .wr-k .hx-m { grid-row: auto !important; }
+.wr-sum { margin: 4px 0 10px; font-size: 15px; line-height: 1.5; color: #e4e7fb; }
+.wr-3 { display: grid; grid-template-columns: 1fr; gap: 10px; } @media (min-width: 900px) { .wr-3 { grid-template-columns: repeat(3, 1fr); } }
+.wr-col { padding: 12px; border-radius: 14px; background: #151c32; border-top: 3px solid var(--wc, #6366f1); } .wr-col.w { --wc: #14b8a6; } .wr-col.i { --wc: #fbbf24; } .wr-col.p { --wc: #4f7dff; }
+.wr-col h4 { margin: 0 0 6px; font: 600 13px 'Inter', sans-serif; text-transform: none; letter-spacing: 0; color: var(--fg); } .wr-col ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 13.5px; color: #dfe3fb; }

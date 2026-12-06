@@ -480,3 +480,9 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - `hub-projects` { list: [{ id, name, desc, cat, status active|paused|done, deadline, milestones: [{ id, title, done }], at }] }; progress = (done milestones + done linked tasks) / all.
 - `hub-notes` { list: [{ id, title, body, cat note|idea|plan|decision|reference, proj, goal, pin, at, upd }] }; search + type filter.
 - Connections: Calendar day view lists what's due; Plan week shows task load by day; Goals shows active projects; Today priority categories use task cat; Recent activity shows finished tasks; ⌘K New task / note / project; app directory Core lists Tasks, Projects, Notes.
+
+## Hub 2.0 Phase 3 — Intelligence (`src/hub11.js`)
+- Hub Intelligence (tab `ask`, `#intelligence`): real Claude via askAI/sample. Context = hubContext() + open tasks (unified), overdue, done last 14 days, projects, Body (strain, target, pulse, sleep need, load ratio, habit impact), this/last week (wrStats), this/last month, recent note titles. Claude returns {answer, actions}; actions (task | block | top3) are applied only when tapped (gp-core task with src "Hub Intelligence", gp-d-<date> block type focus, Top 3). History in hub-ask (items gain actions with state).
+- Weekly review (tab `review` under Insights, `#review`): wrStats(monday) computed from logs (tasks done by doneAt, missed by due, h4Stats, school items, games, habits %, week goals, strain/readiness/sleep/pulse by day). Rule-based wins/improvements shown until "Write my review" asks Claude (numbers only) → saved in `hub-reviews` { weeks: { monday: { at, summary, wins, improve, priorities } } }. 12 weeks back. Sunday 5 PM For you message.
+- Briefing "Suggested next": rule-based from real data (labeled), or Claude's 3 recommendations cached per day in `hub-recs` { date, at, recs: [{ text, why }] }.
+- Outside Claude: AI buttons disabled with "Needs Claude"; all computed parts still work.
