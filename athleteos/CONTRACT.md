@@ -448,3 +448,10 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - New Hub tabs (space home pages): `body`, `plan`, `game`, `insights` (hashes `#body` `#plan` `#game` `#insights`). Each = live summary cards from existing data + tiles into its tabs and apps. Child tabs get a "‹ Space" chip; `graphs` is labeled "Charts".
 - Navigation: phone bottom bar Today · Body · Plan · Game · More (More sheet: Search, then grouped tabs, then apps); desktop sidebar groups Spaces · Plan · Game · Insights · Assist.
 - Today, Simple view on (default): visible = hero, For you, Tell the Hub, check-offs + situational cards (launch, busy day, game day, after practice, end of day, Sunday reset, sleep mode). Desktop also keeps Performance, week comparison, schedule rail. Rest behind "More for today · N" (uses smAll). Simple view off = everything, as before. No data or docs changed.
+
+## Hub v6 — Body v1 (`src/hub6.js`)
+- New doc `hub-pulse` `{ v, days: { date: { rhr, at } } }` (kept 180 days). Baseline = median of up to 14 earlier mornings in 30 days (needs 4); +5 bpm = high, +3 = watch.
+- Strain 0–21 = 21·(1 − e^(−load/190)); load = logged workouts (mins × EX_INT) + calendar practice ×1.1 / game ×1.4 (as it happens; skipped if a practice/game workout is logged).
+- Strain target from readiness (75+: 14–18, 55–74: 10–14, <55: 5–10, none: 10–14).
+- `h2Debt` wrapped: bedtime also moves 15 min (strain 14+) or 30 min (17+) earlier; returns `extra`. Sleep need = goal + extra + payback.
+- Today hero: Recovery · Strain · Sleep dials replace the readiness ring; "❤️ 30-second morning pulse" chip before noon until taken. Body space: Strain, Morning pulse, Sleep need cards. Command bar: "Morning pulse".
