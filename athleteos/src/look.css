@@ -1724,3 +1724,26 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .xc-dl div{min-width:0}.xc-dl dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#8993B2}.xc-dl dd{margin:2px 0 0;font-size:13px;font-weight:600}
 .xs-connected{color:#3ddc97}.xs-error{color:#fca5a5}.xs-nodata,.xs-local{color:#fcd34d}
 .xc-arch summary{cursor:pointer}.xc-arch p{margin:8px 0 0}
+
+/* ===================== Hub 4.0 · Capture Inbox ===================== */
+.cp-top{display:inline-flex;align-items:center;gap:6px;position:relative;border:1px solid rgba(124,92,255,.45);background:linear-gradient(135deg,rgba(79,125,255,.22),rgba(124,92,255,.22));color:#fff;font:700 13px Inter,system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}
+.cp-top i{font-style:normal;background:#ff5d73;color:#fff;border-radius:999px;font-size:10.5px;padding:1px 6px;margin-left:2px}
+@media (max-width:520px){.cp-top span{display:none}.cp-top{padding:7px 10px}}
+.cp-f textarea#cp-t{font-size:16px}
+.cp-more summary{cursor:pointer;color:#8993B2;font-size:13px;margin:4px 0}
+.cp-btns{gap:8px;margin-top:10px}
+.cp-props{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed rgba(124,92,255,.5);background:rgba(124,92,255,.07);display:grid;gap:8px}
+.cp-pr{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#252F50)}
+.cp-pr select,.cp-pr input[type=date]{grid-column:2;min-width:0}
+.cp-pt{min-width:0;font-weight:600}
+.cp-why{grid-column:2;color:#8993B2}
+@media (min-width:700px){.cp-pr{grid-template-columns:auto 1fr 170px 150px}.cp-pr select,.cp-pr input[type=date]{grid-column:auto}.cp-why{grid-column:2/-1}}
+.cp-quick .row{gap:8px}
+.cp-l{list-style:none;margin:0;padding:0}
+.cp-i{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line,#252F50)}.cp-i:first-child{border-top:0}
+.cp-ic{font-size:20px;line-height:1.2}
+.cp-m{min-width:0}.cp-m small{display:block;color:#8993B2;margin-top:2px}.cp-m p{margin:4px 0 0;font-size:13px;color:#a9b1cc}
+.cp-a{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+@media (min-width:900px){.cp-i{grid-template-columns:auto 1fr auto}.cp-a{grid-column:3;margin:0;align-self:center}}
+.cp-orig{font-style:italic;margin:0 0 6px}
+.cp-nudge{display:block;width:100%;text-align:left;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(124,92,255,.4);background:rgba(124,92,255,.1);color:inherit;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}

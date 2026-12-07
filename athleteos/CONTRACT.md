@@ -549,3 +549,9 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Sync = the Hub's database read on open (`connectStore` wrapped to stamp `XC.loadedAt`) + `xcResync()` (re-reads the account collection, skipping keys with unsaved local changes). Real errors only.
 - `xcWeek()` 7-day load map (games, training minutes, exams/school items, tasks, open time); `xcInsights()` time budget, demanding days, exam near game, readiness vs training, load spike, protein on training days, sleep before demanding days + existing cross-area patterns. Each lists its source apps.
 - `window.Ecosystem.xc` exposes connectors/status/insights/week/resync.
+
+## Hub 4.0 · Phase 2 — Universal Capture Inbox (`src/hub19.js`, sub `inbox`; hash `#inbox`)
+- Doc `hub-capture` `{ items: [{ id, at, text, title, cat, due, time, pri, proj, notes, status: inbox|done|archived, sug{cat,title,due,time,pri,proj,why,src: ai|rules}, out{type,label,at} }] }`. Processed/archived items are kept up to 300.
+- Capture: the "＋ Capture" button in the Hub top bar (with an unprocessed count), the Inbox quick box, and ⌘K. "✦ Split & organize" (`TASK:capture`) or rules (`cqSplit`/`cqGuess`) propose items. You edit or untick them, then "Add to inbox" or "Approve & file now". Goals, projects, opportunities and undated reminders always wait for confirmation.
+- Filing (`cqFile`) reuses the existing stores: task/reminder/task-in-project → gp-core (`src: 'Inbox'`, reminder `remind: true`); new project → hub-projects; new goal → aos-goals (milestone goal); step toward a goal → milestone on a milestone goal, otherwise a task with `goal`, or a director-objective task (`dir`, `obj`); note/idea/research/info → hub-notes; opportunity → Business Director knowledge (stage idea); schedule → `gp-d-<date>` block (type focus).
+- Quick capture in `capture.js` (files instantly) is unchanged. `data-cq` / `cq*` names avoid the command planner's `data-cp` / `cp*`.
