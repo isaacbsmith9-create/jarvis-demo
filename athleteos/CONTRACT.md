@@ -542,3 +542,10 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 **Hub subs:** `jbrief` (8-section daily briefing + weekly intelligence review), `jdirs` (autonomy), `jprojects`, `jrecs`, `jintel`, `jactivity`; shared `.j-nav` also on directors/dxassign/meetings/decisions. Hash routes: `#jarvis #briefing #recommendations #jprojects #intel`.
 
 **Projects (still `hub-projects`, one system):** added `objective, priority, start, owner, dirs[{id, role Lead|Support|Advisor}], objId, log[], decisions[{at,text,src,mt}], meetings[ids], report{at, facts{ms,tasks,days,onTime,decisions,meetings}, text}, completedAt`; milestone `due, dir, doneAt`; task `ms`. Progress = `pjProg` (finished milestones + tasks only). AI planning (`TASK:project-plan`) is a draft until approved.
+
+## Hub 4.0 · Phase 1 — Cross-App Intelligence (`src/hub18.js`, upgrades sub `ecosystem`; hash `#crossapp`)
+- Connector registry `XC_CONN` `{ id, name, owns, keys(docKey) }` + `xcStatus(c)` → status (connected / nodata / error / local), freshness (newest record date: ≤1 d fresh, ≤7 stale, older out of date), last sync, last new data, errors, summary (`HX_SUM`).
+- Doc `hub-xc` `{ lastSync, apps: { id: { sig, firstAt, changedAt, checkedAt } } }`. The signature is the record count plus size of the app's docs (day docs: last 21 days). It changes → "last new data".
+- Sync = the Hub's database read on open (`connectStore` wrapped to stamp `XC.loadedAt`) + `xcResync()` (re-reads the account collection, skipping keys with unsaved local changes). Real errors only.
+- `xcWeek()` 7-day load map (games, training minutes, exams/school items, tasks, open time); `xcInsights()` time budget, demanding days, exam near game, readiness vs training, load spike, protein on training days, sleep before demanding days + existing cross-area patterns. Each lists its source apps.
+- `window.Ecosystem.xc` exposes connectors/status/insights/week/resync.
