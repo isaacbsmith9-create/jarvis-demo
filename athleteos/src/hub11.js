@@ -105,12 +105,12 @@ async function wrWrite(mon) {
   try {
     const W = wrStats(mon), P = wrStats(shiftIso(mon, -7)), nx = shiftIso(mon, 7), next = { tasksDue: tkAll().filter((x) => !x.done && x.due >= nx && x.due <= shiftIso(nx, 6)).map((x) => `${x.title} (${x.due})`), games: (hubSafe(() => snSched(nx, shiftIso(nx, 6)), []) || []).filter((s) => s.kind !== 'scout').map((g) => `${g.date} ${g.home === 'away' ? '@' : 'vs'} ${g.opp}`) };
     const r = await askAI(`${typeof ASK_RULES !== 'undefined' ? ASK_RULES : ''}\nWrite a weekly performance review for the user from these numbers ONLY. Be specific (use the numbers), honest about misses, encouraging but not fluffy. Correlation is not causation.\nTHIS WEEK: ${JSON.stringify(wrPlain(W))}\nWEEK BEFORE: ${JSON.stringify(wrPlain(P))}\nNEXT WEEK: ${JSON.stringify(next)}\nReturn JSON: {"summary": string (2-3 sentences), "wins": [3 strings], "improve": [3 strings], "priorities": [3 strings for next week, each a concrete action]}`, true);
-    const D = wrDoc(); D.weeks = { ...(D.weeks || {}), [mon]: { at: Date.now(), summary: String(r.summary || ''), wins: (r.wins || []).slice(0, 3).map(String), improve: (r.improve || []).slice(0, 3).map(String), priorities: (r.priorities || []).slice(0, 3).map(String) } }; persist('hub-reviews');
+    const D = wrDoc(); D.weeks = { ...(D.weeks || {}), [mon]: { ...(D.weeks?.[mon] || {}), at: Date.now(), summary: String(r.summary || ''), wins: (r.wins || []).slice(0, 3).map(String), improve: (r.improve || []).slice(0, 3).map(String), priorities: (r.priorities || []).slice(0, 3).map(String) } }; persist('hub-reviews');
   } catch (e) { toast(hubSafe(() => aiError(e), 'Couldn’t write the review. Try again.')); }
   wrBusy = false; refresh();
 }
 HUB.review = (el) => {
-  const mon = shiftIso(mondayOf(todayIso()), -7 * wrOff), W = wrStats(mon), P = wrStats(shiftIso(mon, -7)), R = wrDoc().weeks?.[mon], rules = wrRules(W, P), cur = wrOff === 0, g = hubSafe(() => rvGoal(), 9);
+  const mon = shiftIso(mondayOf(todayIso()), -7 * wrOff), W = wrStats(mon), P = wrStats(shiftIso(mon, -7)), R = wrDoc().weeks?.[mon]?.wins ? wrDoc().weeks[mon] : null, rules = wrRules(W, P), cur = wrOff === 0, g = hubSafe(() => rvGoal(), 9);
   const nx = shiftIso(mon, 7), upT = tkAll().filter((x) => !x.done && x.due >= nx && x.due <= shiftIso(nx, 6)), upG = (hubSafe(() => snSched(nx, shiftIso(nx, 6)), []) || []).filter((s) => s.kind !== 'scout');
   const kp = (l, v, s, c) => `<div class="hx-m" style="--c:${c}"><small>${l}</small><b>${v}</b><span>${s}</span></div>`, lbl = W.days.map((d) => DOW[parseIso(d).getDay()].slice(0, 2));
   el.innerHTML = `<section class="hub-head h5-head"><p class="h5-kick">📊 INSIGHTS</p><h1>Weekly review</h1><p class="hub-sum">${fmtD(mon)} – ${fmtD(W.end)}${cur ? ' · so far' : ''}</p></section>

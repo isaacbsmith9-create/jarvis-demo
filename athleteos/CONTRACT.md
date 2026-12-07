@@ -563,3 +563,12 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - `dpIssues(d)`: missed (flexible, ended, not done), conflicts (flexible overlapping a fixed item or an earlier block), past bedtime.
 - `dpReplan(d, {until, lost, pull})`: proposes move / tomorrow / unschedule for flexible blocks only. The block in progress is never moved. Proposals are applied only by "Apply selected" (`dpApply`) and logged in `hub-planner.log`.
 - Running long (+15–60 min) extends the current block, then proposes a fix. If it now overlaps a fixed commitment, the planner warns instead of moving the block. Finishing early shortens the block and offers to pull later work earlier. Completing a linked block completes its task.
+
+## Hub 4.0 · Phase 4 — Weekly Life Review (`src/hub21.js`, extends sub `review`; hash `#weekly`)
+- Keeps the hub11 weekly review (numbers, wins/improve, AI write-up, charts, vs previous week, next week). Adds `lrWeek(mon)`:
+  - Accomplishments: high-priority tasks done, project milestones (`doneAt`), projects completed, goal steps and goals reached, objectives reached, new test PRs, games with points.
+  - Goal progress: aos-goals via `goalState`, director objectives with the week's start → end value.
+  - Unfinished tasks (due by Sunday, open, last 3 weeks) with carry-over: next Monday, pick a date, or let go (removes the due date, keeps the task). Student Lens items are read-only.
+  - Planning stats: time blocks planned/done/auto, replans from `hub-planner`, inbox captured/processed.
+- `hub-reviews.weeks[mon]` gains `reflect { well, block, learn, change, energy 1–5, rating 1–5 }`, `focus[]`, `done`, `upd`. "Write my review" now merges into the record instead of replacing it, and the AI card only shows when `wins` exists.
+- Completing the review writes the focus (up to 3) into `hub-weekgoals.weeks[nextMonday]` as `{ t, done:false }`. Past completed reviews are listed.

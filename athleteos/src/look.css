@@ -1773,3 +1773,16 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .dp-prop li{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--line,#252F50)}
 .dp-prop li small{display:block;color:#a9b1cc;margin-top:2px}.dp-prop li.k-drop{opacity:.85;border-color:rgba(255,93,115,.4)}.dp-prop li.k-tomorrow{border-color:rgba(255,184,77,.4)}
 .dp-prop li{justify-content:flex-start;text-align:left}.dp-prop li>div{flex:1;min-width:0}.dp-prop li>input{flex:none;margin-top:3px}
+
+/* ===================== Hub 4.0 · Weekly Life Review ===================== */
+.lr-status{display:flex;justify-content:space-between;align-items:center;gap:12px;border-color:rgba(124,92,255,.45);background:rgba(124,92,255,.08)}.lr-status.ok{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.07)}.lr-status small{display:block;color:#8993B2;margin-top:2px}
+.lr-mv{color:#8993B2}.lr-mv.up b{color:#3ddc97}
+.lr-u{list-style:none;margin:8px 0 0;padding:0}
+.lr-u li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line,#252F50)}.lr-u li:first-child{border-top:0}
+.lr-u li>div:first-child{min-width:0;flex:1 1 200px}.lr-u small{display:block;color:#8993B2}.lr-u .row{gap:6px;flex-wrap:wrap}.lr-u input[type=date]{width:150px}
+.lr-ref{display:grid;gap:10px}.lr-ref label{display:grid;gap:4px;font-weight:600;font-size:13px}
+.lr-rate{display:flex;flex-wrap:wrap;gap:16px}.lr-rate small{display:block;color:#8993B2;margin-bottom:4px}
+.lr-dots{display:flex;gap:6px}.lr-dots button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line,#252F50);background:none;color:inherit;font-weight:700;cursor:pointer}.lr-dots button.on{background:linear-gradient(135deg,#4f7dff,#7c5cff);border-color:transparent;color:#fff}
+.lr-f{margin:8px 0;padding-left:20px;display:grid;gap:6px}.lr-f li span{margin-right:8px}
+.lr-foot{justify-content:center;margin:8px 0 16px}
+.lr-h{list-style:none;margin:0;padding:0}.lr-h li{border-top:1px solid var(--line,#252F50);padding:8px 0}.lr-h li:first-child{border-top:0}.lr-h small{display:block;color:#8993B2}
