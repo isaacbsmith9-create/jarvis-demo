@@ -16347,7 +16347,7 @@ const NV_SEC = [
   ['insights', 'Insights', '📊', ['insights', 'review', 'graphs', 'report', 'timeline', 'history', 'ecosystem', 'ask']],
   ['more', 'More', '⋯', ['automations', 'apps', 'widget']],
 ];
-const NV_LBL = { today: 'Today', planner: 'Day Planner', plan: 'Plan space', weekplan: 'Plan week', week: 'Week', command: 'Deadlines', directors: 'Command center', jbrief: 'Daily briefing', jdirs: 'Director team', create: 'New director', ask: 'Ask & intelligence', ecosystem: 'Cross-app' };
+const NV_LBL = { today: 'Today', life: 'Life overview', insights: 'Insights overview', planner: 'Day Planner', plan: 'Plan space', weekplan: 'Plan week', week: 'Week', command: 'Deadlines', directors: 'Command center', jbrief: 'Daily briefing', jdirs: 'Director team', create: 'New director', ask: 'Ask & intelligence', ecosystem: 'Cross-app' };
 let nvOpen = null;
 const NV_TAB = { planner: 'Plan', directors: 'Directors', habits: 'Habits', today: 'Today' };
 function nvTree() { const keys = SUBS.hub.map((s) => s[0]), have = new Set(keys), used = new Set(NV_SEC.flatMap((s) => s[3])); return NV_SEC.map(([k, l, ic, ps]) => [k, l, ic, [...ps.filter((p) => have.has(p)), ...(k === 'more' ? keys.filter((p) => !used.has(p)) : [])]]).filter((s) => s[3].length); }
