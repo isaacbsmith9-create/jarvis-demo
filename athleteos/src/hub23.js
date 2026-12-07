@@ -6,7 +6,7 @@
 const NV_SEC = [
   ['today', 'Today', '☀️', ['today', 'activity']],
   ['life', 'Life', '🧭', ['life', 'body', 'game', 'season', 'records']],
-  ['plan', 'Plan', '🗓️', ['planner', 'tasks', 'weekplan', 'calendar', 'plan', 'week', 'command', 'projects', 'notes', 'goals', 'inbox']],
+  ['plan', 'Plan', '🗓️', ['planner', 'tasks', 'weekplan', 'calendar', 'week', 'command', 'projects', 'notes', 'goals', 'inbox']],
   ['habits', 'Habits', '✅', ['habits']],
   ['jarvis', 'Directors', '🧠', ['directors', 'jbrief', 'jrecs', 'dxassign', 'jprojects', 'meetings', 'decisions', 'jintel', 'jactivity', 'jdirs', 'create']],
   ['insights', 'Insights', '📊', ['insights', 'review', 'graphs', 'report', 'timeline', 'history', 'ecosystem', 'ask']],
