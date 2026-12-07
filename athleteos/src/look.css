@@ -2033,3 +2033,16 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .lt-day li{position:relative;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--rule)}
 .lt-day li::before{content:"";position:absolute;left:-21px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px #0b0d14}
 .lt-day li span{font-size:18px}.lt-day li b{display:block;font:600 14.5px var(--fs)}.lt-day li small{color:var(--ink2)}
+
+/* ===================== Routines 2.0 ===================== */
+.rt2{border-left:3px solid var(--rc)!important}
+.rt2-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rt2-k{display:block;font:700 10.5px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--rc)}
+.rt2-h b{display:block;font:600 17px var(--fs);margin:2px 0}.rt2-h small{color:var(--ink2)}
+.rt2-p b{font:800 30px var(--fd);color:var(--rc)}
+.rt2-bar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:10px 0}.rt2-bar i{display:block;height:100%;background:var(--rc);border-radius:99px;transition:width .4s}
+.rt2-a{gap:8px}
+.rt2-light{border-color:#6b5a2a!important}.rt2-light small{display:block;color:var(--ink2);margin-top:2px}
+.rt2-sug{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.rt2-s{text-align:left;border:1px solid var(--rule);border-left:3px solid var(--rc);background:var(--panel2);color:inherit;border-radius:12px;padding:12px;cursor:pointer}.rt2-s b{display:block;font:600 15px var(--fs)}.rt2-s small{color:var(--ink3)}
+.rt2-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:inherit;cursor:pointer}.rt2-link b{font:800 20px var(--fd);text-transform:uppercase;letter-spacing:.02em}.rt2-link small{flex:1;color:var(--ink2)}.rt2-link span{font-size:22px;color:var(--ink3)}
