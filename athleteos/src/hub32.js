@@ -1,15 +1,15 @@
-// ===================== Design system v5: muted palette for every color the app sets in JS =====================
+// ===================== Design system v6 (midnight + gold, bold): palette for every color the app sets in JS =====================
 // One restrained palette: charcoal surfaces (CSS), muted section accents, muted calendar / time-block / chart colors.
 // Mental Performance hooks on Game Day (pregame: ask; postgame low rating: debrief) open that director's chat with a draft.
-const DS_SEC = { today: '#c9a25a', life: '#6fae8f', plan: '#7393c9', habits: '#7fb07a', jarvis: '#9a8ccf', insights: '#b98aa2', more: '#8a8f9c' };
+const DS_SEC = { today: '#e0b44c', life: '#2fbf9b', plan: '#5b8def', habits: '#4cc26e', jarvis: '#9b7bff', insights: '#e86a92', more: '#8a97b0' };
 Object.assign(VB_SEC, DS_SEC);
-const DS_EV = { practice: '#c98a52', game: '#c46a6f', shooting: '#5fa6b5', skill: '#9282c4', workout: '#9282c4', lift: '#7a83c4', conditioning: '#c4a35a', recovery: '#6fae8f', film: '#a18cc4', nutrition: '#93ad62', sleep: '#5f6675', personal: '#5fa69a', testing: '#c4b25a', routine: '#b98aa2', school: '#7393c9', social: '#b97fa0' };
+const DS_EV = { practice: '#f08a3c', game: '#ef5a5a', shooting: '#2bb7d9', skill: '#9b7bff', workout: '#9b7bff', lift: '#6c7cff', conditioning: '#f2b33d', recovery: '#2fbf9b', film: '#b48cff', nutrition: '#8ccf4d', sleep: '#6b7a99', personal: '#22c3a5', testing: '#e8cc45', routine: '#e86a92', school: '#5b8def', social: '#e45da8' };
 Object.assign(VB_EV, DS_EV); hubSafe(() => { for (const t of EV_TYPES) if (DS_EV[t[0]]) t[2] = DS_EV[t[0]]; });
-hubSafe(() => Object.entries({ school: '#7393c9', practice: '#c98a52', train: '#9282c4', focus: '#c4a35a', meal: '#6fae8f', work: '#5fa69a', life: '#b97fa0', free: '#5fa6b5' }).forEach(([k, c]) => { if (GP_TYPES[k]) GP_TYPES[k][1] = c; }));
-HB_PAL.splice(0, HB_PAL.length, '#7fb07a', '#7393c9', '#c9a25a', '#b97fa0', '#9a8ccf', '#5fa6b5', '#c46a6f', '#93ad62');
-Object.assign(H3_C, { purple: '#9a8ccf', blue: '#7393c9', cyan: '#5fa6b5', teal: '#5fa69a', pink: '#b98aa2', amber: '#c9a25a' });
-hubSafe(() => { for (const c of TK_CATS) c[2] = { school: '#7393c9', basketball: '#c98a52', health: '#6fae8f', project: '#9a8ccf', personal: '#8a8f9c' }[c[0]] || c[2]; });
-hubSafe(() => { for (const q of VB_QA) q[3] = { habits: '#7fb07a', capture: '#7393c9', planner: '#5fa6b5', jbrief: '#9a8ccf' }[q[0]] || q[3]; });
+hubSafe(() => Object.entries({ school: '#5b8def', practice: '#f08a3c', train: '#9b7bff', focus: '#f2b33d', meal: '#2fbf9b', work: '#22c3a5', life: '#e45da8', free: '#2bb7d9' }).forEach(([k, c]) => { if (GP_TYPES[k]) GP_TYPES[k][1] = c; }));
+HB_PAL.splice(0, HB_PAL.length, '#4cc26e', '#5b8def', '#e0b44c', '#e45da8', '#9b7bff', '#2bb7d9', '#ef5a5a', '#8ccf4d');
+Object.assign(H3_C, { purple: '#9b7bff', blue: '#5b8def', cyan: '#2bb7d9', teal: '#22c3a5', pink: '#e86a92', amber: '#e0b44c' });
+hubSafe(() => { for (const c of TK_CATS) c[2] = { school: '#5b8def', basketball: '#f08a3c', health: '#2fbf9b', project: '#9b7bff', personal: '#8a97b0' }[c[0]] || c[2]; });
+hubSafe(() => { for (const q of VB_QA) q[3] = { habits: '#4cc26e', capture: '#5b8def', planner: '#2bb7d9', jbrief: '#9b7bff' }[q[0]] || q[3]; });
 // Game Day ↔ Mental Performance
 { const _g = gdCard; gdCard = function () { let h = _g(); if (!h) return h; const G = gdToday(), saved = (doc('aos-games')?.games || []).find((x) => x.date === G?.t && x.from === 'hub-gd');
   if (!/class="gd-card post"/.test(h)) return h.replace(/<\/section>$/, `<button type="button" class="btn sm" data-mp="pre">🧠 Pregame mindset</button></section>`);

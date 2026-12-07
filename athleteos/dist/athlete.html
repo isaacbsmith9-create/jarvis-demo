@@ -2817,6 +2817,55 @@ html body,.h3 body{background:var(--bg0)!important}
 .h3 #view-hub .dx-jv h3::before,.h3 #view-hub .x-hero .h5-kick::before{content:"";display:inline-block;width:28px;height:28px;margin-right:10px;vertical-align:middle;border-radius:50%;background:var(--jv-av) center/cover no-repeat;border:1px solid var(--ln2)}
 .h3 #view-hub .x-hero .h5-kick::before{width:22px;height:22px;margin-right:8px}
 .h3 #view-hub .dx-jv .ai-badge{background:color-mix(in srgb,var(--acc) 18%,transparent)!important;color:var(--acc)!important;border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)!important;box-shadow:none!important}
+/* =====================================================================================================
+   DESIGN SYSTEM v6 — Midnight + Gold, bold. Overrides v5 tokens; same structure, more color.
+   Navy surfaces, gold primary actions, vivid (not neon) section colors tinting cards, headers and edges.
+   ===================================================================================================== */
+:root{--bg0:#070b16;--s1:#0f1628;--s2:#152036;--s3:#1c2a45;--ln:#1f2c48;--ln2:#2b3b5e;--t1:#eef2fa;--t2:#a3b0c9;--t3:#6f7d99;--acc:#e0b44c;--gold:#e0b44c;--gold2:#f3cd6e;--blue:#5b8def;--good:#4cc26e;--warn:#f2b33d;--bad:#ef5a5a}
+.h3-side{background:#0a1121!important}
+.h3 .h3-top,.h3 header.top,.h3 .topbar{background:rgba(7,11,22,.92)!important}
+/* cards: section-tinted background + colored top edge + colored headings */
+.h3 #view-hub :is(.card,.rt-pin,.td-more,.x-hero,.j-exec,.hx-brief,.pw-strip,.lr-status,.dc-rev){background:color-mix(in srgb,var(--sec,var(--acc)) 6%,var(--s1))!important;border:1px solid color-mix(in srgb,var(--sec,var(--acc)) 22%,var(--ln))!important;border-top:3px solid color-mix(in srgb,var(--sec,var(--acc)) 80%,transparent)!important}
+.h3 #view-hub :is(.card h3,.rt-pin-h b,.td-more>summary b,.dc-h2,.xc-h2,.h3-ph b){color:color-mix(in srgb,var(--sec,var(--acc)) 55%,#fff)!important}
+.h3 #view-hub :is(h1,.hub-head h1){color:var(--t1)!important}
+.h3 #view-hub .h5-kick{color:var(--sec,var(--acc))!important}
+/* the Today hero: navy panel with a gold edge */
+.h3 #view-hub .hx-hero{background:linear-gradient(0deg,var(--s1),var(--s1))!important;border:1px solid color-mix(in srgb,var(--gold) 35%,var(--ln))!important;border-left:4px solid var(--gold)!important}
+.h3 #view-hub .hx-date{color:var(--gold)!important}
+.h3 #view-hub .hx-hero h1{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* primary = filled gold, dark text */
+.h3 .btn.primary,.h3 #view-hub .btn.primary{background:var(--gold)!important;border:1px solid var(--gold2)!important;color:#1a1405!important}
+.h3 #view-hub .btn.primary:hover{background:var(--gold2)!important}
+.h3 #view-hub .btn:not(.primary):not(.ghost):not(.nw-b):not(.hb-do){background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--s2))!important;border:1px solid color-mix(in srgb,var(--sec,var(--blue)) 40%,var(--ln2))!important}
+.h3 #view-hub .nw-b{background:color-mix(in srgb,var(--gold) 12%,var(--s2))!important;border-color:color-mix(in srgb,var(--gold) 35%,var(--ln2))!important}
+.h3 #view-hub .nw{background:color-mix(in srgb,var(--gold) 6%,var(--s1))!important;border-left:4px solid var(--gold)!important}
+.h3 #view-hub .nw-i{background:var(--s2)!important}
+.h3 #view-hub :is(.chip.on,.ns-chip.on){background:var(--gold)!important;border-color:var(--gold)!important;color:#1a1405!important}
+.h3 #view-hub :is(input,select,textarea){background:#0b1222!important;border-color:var(--ln2)!important}
+.h3 #view-hub :is(input,select,textarea):focus{border-color:var(--gold)!important;outline:2px solid color-mix(in srgb,var(--gold) 30%,transparent)!important}
+.h3 #view-hub .tk-views button.on,.h3 #view-hub .j-lv button.on{background:var(--gold)!important;color:#1a1405!important}
+/* tiles + quick actions: colored fills */
+.h3 #view-hub .vb-q{background:color-mix(in srgb,var(--qc) 16%,var(--s1))!important;border:1px solid color-mix(in srgb,var(--qc) 40%,transparent)!important;border-left:4px solid var(--qc)!important}
+.h3 #view-hub .nv-t{background:color-mix(in srgb,var(--sc,var(--acc)) 10%,var(--s2))!important;border-left:4px solid var(--sc,var(--acc))!important}
+/* progress + rings */
+.h3 #view-hub :is(.x-bar,.rt2-bar,.pj-bar){background:#0b1222!important}
+.h3 #view-hub .hb-ring{background:radial-gradient(closest-side,var(--s1) 74%,transparent 76%),conic-gradient(var(--gold) calc(var(--p)*1%),var(--s3) 0)!important}
+.h3 #view-hub .hx-prog i,.h3 #view-hub .hx-bar i{background:var(--gold)!important;background-image:none!important}
+/* navigation: gold active state */
+.nv-sec button{background:var(--s1)!important;border-color:var(--ln)!important}
+.nv-sec button.cur{background:color-mix(in srgb,var(--sc) 22%,var(--s1))!important;border-color:var(--sc)!important;color:#fff!important}
+.nv-sub button.on{color:#fff!important;border-bottom:3px solid var(--sc,var(--gold))!important}
+.h3-side .h3-nv.on{background:color-mix(in srgb,var(--gold) 12%,var(--s2))!important;border-color:color-mix(in srgb,var(--gold) 40%,var(--ln2))!important;box-shadow:inset 4px 0 0 var(--gold)!important;color:#fff!important}
+.h3-tab{background:rgba(10,17,33,.95)!important;border-color:var(--ln2)!important}
+.h3-tab button.on{background:var(--gold)!important;color:#1a1405!important}
+.h3-tab button.on *{color:#1a1405!important;stroke:#1a1405}
+.cp-top{background:color-mix(in srgb,var(--gold) 14%,var(--s2))!important;border-color:color-mix(in srgb,var(--gold) 45%,var(--ln2))!important}
+/* calendar: stronger event colors */
+.h3 .hc-ev{background:color-mix(in srgb,var(--c) 30%,var(--s1))!important;border-left:4px solid var(--c)!important}
+.h3 .hc-chip{background:color-mix(in srgb,var(--c) 28%,var(--s1))!important;border-left:3px solid var(--c)!important}
+.h3 #view-hub .dx-jv .ai-badge{background:color-mix(in srgb,var(--gold) 18%,transparent)!important;color:var(--gold)!important;border-color:color-mix(in srgb,var(--gold) 40%,transparent)!important}
+.h3 #view-hub .hv-bar i{background:var(--gold)!important;background-image:none!important;box-shadow:none!important}.h3 #view-hub .hv-bar{background:#0b1222!important}
+.h3 #view-hub :is(.hc-seg button.on,.subnav button.on){background:var(--gold)!important;background-image:none!important;color:#1a1405!important;box-shadow:none!important}.h3 #view-hub .hc-dh.on b{background:var(--gold)!important;background-image:none!important;color:#1a1405!important;box-shadow:none!important}
 
 </style>
 <div class="wrap">
@@ -17266,18 +17315,18 @@ function tdFold(vb) { if (!vb.isConnected || h3Active() !== 'today') return; con
   vb.appendChild(det); const box = det.querySelector('.td-more-b'); for (const x of rest) box.appendChild(x); det.querySelector('summary span').textContent = `${box.children.length} cards: briefing, habits, recovery, trends…`; }
 
 // ---- hub32.js ----
-// ===================== Design system v5: muted palette for every color the app sets in JS =====================
+// ===================== Design system v6 (midnight + gold, bold): palette for every color the app sets in JS =====================
 // One restrained palette: charcoal surfaces (CSS), muted section accents, muted calendar / time-block / chart colors.
 // Mental Performance hooks on Game Day (pregame: ask; postgame low rating: debrief) open that director's chat with a draft.
-const DS_SEC = { today: '#c9a25a', life: '#6fae8f', plan: '#7393c9', habits: '#7fb07a', jarvis: '#9a8ccf', insights: '#b98aa2', more: '#8a8f9c' };
+const DS_SEC = { today: '#e0b44c', life: '#2fbf9b', plan: '#5b8def', habits: '#4cc26e', jarvis: '#9b7bff', insights: '#e86a92', more: '#8a97b0' };
 Object.assign(VB_SEC, DS_SEC);
-const DS_EV = { practice: '#c98a52', game: '#c46a6f', shooting: '#5fa6b5', skill: '#9282c4', workout: '#9282c4', lift: '#7a83c4', conditioning: '#c4a35a', recovery: '#6fae8f', film: '#a18cc4', nutrition: '#93ad62', sleep: '#5f6675', personal: '#5fa69a', testing: '#c4b25a', routine: '#b98aa2', school: '#7393c9', social: '#b97fa0' };
+const DS_EV = { practice: '#f08a3c', game: '#ef5a5a', shooting: '#2bb7d9', skill: '#9b7bff', workout: '#9b7bff', lift: '#6c7cff', conditioning: '#f2b33d', recovery: '#2fbf9b', film: '#b48cff', nutrition: '#8ccf4d', sleep: '#6b7a99', personal: '#22c3a5', testing: '#e8cc45', routine: '#e86a92', school: '#5b8def', social: '#e45da8' };
 Object.assign(VB_EV, DS_EV); hubSafe(() => { for (const t of EV_TYPES) if (DS_EV[t[0]]) t[2] = DS_EV[t[0]]; });
-hubSafe(() => Object.entries({ school: '#7393c9', practice: '#c98a52', train: '#9282c4', focus: '#c4a35a', meal: '#6fae8f', work: '#5fa69a', life: '#b97fa0', free: '#5fa6b5' }).forEach(([k, c]) => { if (GP_TYPES[k]) GP_TYPES[k][1] = c; }));
-HB_PAL.splice(0, HB_PAL.length, '#7fb07a', '#7393c9', '#c9a25a', '#b97fa0', '#9a8ccf', '#5fa6b5', '#c46a6f', '#93ad62');
-Object.assign(H3_C, { purple: '#9a8ccf', blue: '#7393c9', cyan: '#5fa6b5', teal: '#5fa69a', pink: '#b98aa2', amber: '#c9a25a' });
-hubSafe(() => { for (const c of TK_CATS) c[2] = { school: '#7393c9', basketball: '#c98a52', health: '#6fae8f', project: '#9a8ccf', personal: '#8a8f9c' }[c[0]] || c[2]; });
-hubSafe(() => { for (const q of VB_QA) q[3] = { habits: '#7fb07a', capture: '#7393c9', planner: '#5fa6b5', jbrief: '#9a8ccf' }[q[0]] || q[3]; });
+hubSafe(() => Object.entries({ school: '#5b8def', practice: '#f08a3c', train: '#9b7bff', focus: '#f2b33d', meal: '#2fbf9b', work: '#22c3a5', life: '#e45da8', free: '#2bb7d9' }).forEach(([k, c]) => { if (GP_TYPES[k]) GP_TYPES[k][1] = c; }));
+HB_PAL.splice(0, HB_PAL.length, '#4cc26e', '#5b8def', '#e0b44c', '#e45da8', '#9b7bff', '#2bb7d9', '#ef5a5a', '#8ccf4d');
+Object.assign(H3_C, { purple: '#9b7bff', blue: '#5b8def', cyan: '#2bb7d9', teal: '#22c3a5', pink: '#e86a92', amber: '#e0b44c' });
+hubSafe(() => { for (const c of TK_CATS) c[2] = { school: '#5b8def', basketball: '#f08a3c', health: '#2fbf9b', project: '#9b7bff', personal: '#8a97b0' }[c[0]] || c[2]; });
+hubSafe(() => { for (const q of VB_QA) q[3] = { habits: '#4cc26e', capture: '#5b8def', planner: '#2bb7d9', jbrief: '#9b7bff' }[q[0]] || q[3]; });
 // Game Day ↔ Mental Performance
 { const _g = gdCard; gdCard = function () { let h = _g(); if (!h) return h; const G = gdToday(), saved = (doc('aos-games')?.games || []).find((x) => x.date === G?.t && x.from === 'hub-gd');
   if (!/class="gd-card post"/.test(h)) return h.replace(/<\/section>$/, `<button type="button" class="btn sm" data-mp="pre">🧠 Pregame mindset</button></section>`);

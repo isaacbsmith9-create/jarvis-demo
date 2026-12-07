@@ -632,3 +632,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Mental Performance director: reads `aos-mind` check-ins (category `mind`), metrics confidence/focus/stress/night routine/game rating, 5 new JARVIS rules. Game Day card links to it (`Ecosystem.dir.ask(tpl, q)`).
 
 - Brand art (art/hub-icon.png, art/jarvis-avatar.png, generated with Higgsfield) is embedded as small webp data URIs in look.css (`--hub-icon`, `--jv-av`): sidebar + top-bar mark, JARVIS on the Command Center and Ask JARVIS.
+
+## Design system v6: Midnight + Gold (bold)
+- Appended after v5 in look.css; only tokens and color rules change. Navy surfaces (--bg0 #070b16, --s1 #0f1628), gold primary (--gold #e0b44c, dark text), vivid section colors in hub32.js DS_SEC/DS_EV. Cards tint by section (--sec) with a colored top edge and heading.
