@@ -572,3 +572,10 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
   - Planning stats: time blocks planned/done/auto, replans from `hub-planner`, inbox captured/processed.
 - `hub-reviews.weeks[mon]` gains `reflect { well, block, learn, change, energy 1–5, rating 1–5 }`, `focus[]`, `done`, `upd`. "Write my review" now merges into the record instead of replacing it, and the AI card only shows when `wins` exists.
 - Completing the review writes the focus (up to 3) into `hub-weekgoals.weeks[nextMonday]` as `{ t, done:false }`. Past completed reviews are listed.
+
+## Hub 4.0 · Phase 5 — Personal Projects Workspace (`src/hub22.js`)
+- Still one project system (`hub-projects`). Plan → Projects cards get a health badge and "Open workspace"; the workspace links back with "Open in Plan → Projects". `Ecosystem.jprojects { open(id, tab), form(pre), current() }` is exposed from directors3.
+- `pwHealth(p)` → done / paused / stalled (no activity 14 d: log, task done/created, milestone doneAt) / at risk (past the deadline, or ≤ 7 d left under 80%, or ≥ 25 points behind the time elapsed with 3+ items) / on track.
+- `pwTime(p)`: minutes of time blocks linked to the project's tasks (`for`) or with `proj`, planned vs done vs done this week.
+- Workspace strip: health, next action (earliest open project task), time spent, "Plan time this week" (`pwPlanWeek`: unscheduled project tasks placed across the next 7 days before each due date, via the Day Planner approval sheet), "Capture to project" (inbox with the project preselected).
+- JARVIS projects dashboard: "Needs attention" list, health on cards, 5 templates (business launch, skill, exam prep, app build, content channel) that prefill the project form with weekly-dated milestones.

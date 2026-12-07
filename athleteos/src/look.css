@@ -1786,3 +1786,14 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .lr-f{margin:8px 0;padding-left:20px;display:grid;gap:6px}.lr-f li span{margin-right:8px}
 .lr-foot{justify-content:center;margin:8px 0 16px}
 .lr-h{list-style:none;margin:0;padding:0}.lr-h li{border-top:1px solid var(--line,#252F50);padding:8px 0}.lr-h li:first-child{border-top:0}.lr-h small{display:block;color:#8993B2}
+
+/* ===================== Hub 4.0 · Projects Workspace ===================== */
+.pw-h{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(61,220,151,.15);color:#3ddc97;white-space:nowrap;vertical-align:middle}
+.pw-h.h-risk{background:rgba(255,184,77,.15);color:#ffc46b}.pw-h.h-stalled{background:rgba(255,93,115,.15);color:#ff8a9b}.pw-h.h-paused,.pw-h.h-done{background:rgba(137,147,178,.15);color:#a9b1cc}
+.pj-h .pw-h{margin-top:4px}
+.pw-strip{display:grid;gap:12px}
+.pw-s1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pw-s1 small{color:#a9b1cc}
+.pw-s2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pw-s2>div{min-width:0}.pw-s2 small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#8993B2}.pw-s2 b{display:block;overflow:hidden;text-overflow:ellipsis}.pw-s2 span{font-size:12px;color:#8993B2}
+.pw-s3{gap:6px;flex-wrap:wrap}
+.pw-warn{display:grid;gap:6px;border-color:rgba(255,184,77,.45)}.pw-warn .li-btn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left}.pw-warn small{color:#8993B2}
+.j-pch .pw-h{margin-left:auto;margin-right:6px}
