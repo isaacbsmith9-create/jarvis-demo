@@ -635,3 +635,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Design system v6: Midnight + Gold (bold)
 - Appended after v5 in look.css; only tokens and color rules change. Navy surfaces (--bg0 #070b16, --s1 #0f1628), gold primary (--gold #e0b44c, dark text), vivid section colors in hub32.js DS_SEC/DS_EV. Cards tint by section (--sec) with a colored top edge and heading.
+
+## Micro-interactions (hub33.js + end of look.css)
+- On existing controls only: askAI wrapper = spinner then check on the pressed button; Remove/Delete/Clear/Archive in Hub views need a 0.65 s hold (keyboard still works); "Done for the day" becomes slide-to-confirm (hidden original button is clicked); error toasts shake; check-offs pop with a burst; sheets grow from the tap point; clipboard copies show "Copied"; tapping a disabled button explains why; top-bar + opens Capture / Task / Event / +16 oz water / Day Planner; .r4-auto and .au-sw checkboxes are bouncy switches; liquid-glass top bar, bottom bar, menus, toast. Reduced-motion respected.

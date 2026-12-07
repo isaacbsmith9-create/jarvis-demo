@@ -2866,6 +2866,81 @@ html body,.h3 body{background:var(--bg0)!important}
 .h3 #view-hub .dx-jv .ai-badge{background:color-mix(in srgb,var(--gold) 18%,transparent)!important;color:var(--gold)!important;border-color:color-mix(in srgb,var(--gold) 40%,transparent)!important}
 .h3 #view-hub .hv-bar i{background:var(--gold)!important;background-image:none!important;box-shadow:none!important}.h3 #view-hub .hv-bar{background:#0b1222!important}
 .h3 #view-hub :is(.hc-seg button.on,.subnav button.on){background:var(--gold)!important;background-image:none!important;color:#1a1405!important;box-shadow:none!important}.h3 #view-hub .hc-dh.on b{background:var(--gold)!important;background-image:none!important;color:#1a1405!important;box-shadow:none!important}
+/* =====================================================================================================
+   MICRO-INTERACTIONS (hub33.js) — spinner→check, hold-to-fill, slide-to-confirm, shake, pop, grow, copied,
+   why-gray, plus menu, bouncy switch, liquid glass.
+   ===================================================================================================== */
+/* 1 spinner → check */
+.h3 .mi-busy,.h3 .mi-ok{position:relative!important;color:transparent!important;pointer-events:none}
+.h3 .mi-busy>*,.h3 .mi-ok>*{visibility:hidden}
+.h3 .mi-busy::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-color:#fff #fff4 #fff4 #fff4;animation:miSpin .7s linear infinite}
+.h3 .btn.primary.mi-busy::after{border-color:#1a1405 #1a140544 #1a140544 #1a140544}
+.h3 .mi-ok::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--good);font:700 17px var(--fB);animation:miPop .35s cubic-bezier(.34,1.56,.64,1)}
+.h3 .btn.primary.mi-ok::after{color:#1a1405}
+@keyframes miSpin{to{transform:rotate(360deg)}}
+@keyframes miPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+/* 2 hold to fill */
+.h3 #view-hub button{position:relative}
+.h3 #view-hub button.mi-holding{overflow:hidden;color:#fff!important}
+.h3 #view-hub button.mi-holding::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bad) 70%,transparent);transform-origin:left;animation:miFill .65s linear forwards;z-index:0;border-radius:inherit}
+.h3 #view-hub button.mi-holding>*{position:relative;z-index:1}
+@keyframes miFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 3 slide to confirm */
+.mi-slide{--p:0;position:relative;height:52px;border-radius:999px;background:color-mix(in srgb,var(--gold) calc(10% + var(--p)*40%),var(--s2));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--ln2));overflow:hidden;touch-action:none;user-select:none;width:100%;margin-top:8px}
+.mi-sl-t{position:absolute;inset:0;display:grid;place-items:center;font:600 14px var(--fB);color:var(--t2);opacity:calc(1 - var(--p)*1.4);letter-spacing:.02em;padding-left:40px}
+.mi-sl-k{position:absolute!important;left:4px;top:4px;width:44px;height:44px;border-radius:50%!important;background:var(--gold)!important;color:#1a1405!important;font:700 18px var(--fB)!important;border:0!important;cursor:grab;transition:transform .35s cubic-bezier(.34,1.56,.64,1);display:grid;place-items:center;padding:0!important;min-height:0!important}
+.mi-slide.drag .mi-sl-k{transition:none;cursor:grabbing}
+.mi-slide.ok{background:color-mix(in srgb,var(--good) 35%,var(--s2));border-color:var(--good)}
+.mi-slide.ok .mi-sl-k{background:var(--good)!important;color:#06200f!important}
+.mi-slide:not(.drag):not(.ok) .mi-sl-k{animation:miNudge 2.4s ease-in-out infinite}
+@keyframes miNudge{0%,70%,100%{translate:0}80%{translate:10px}90%{translate:0}}
+/* 4 shake */
+.mi-shake{animation:miShake .45s cubic-bezier(.36,.07,.19,.97)!important}
+@keyframes miShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+#toast.mi-err{border-left:4px solid var(--bad)!important}
+/* 5 pop + burst */
+.mi-burst{position:fixed;z-index:9999;pointer-events:none;width:0;height:0}
+.mi-burst b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bc);color:#0b1020;font:800 15px var(--fB);animation:miHeart .55s cubic-bezier(.34,1.56,.64,1) forwards}
+.mi-burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--bc);animation:miRay .6s ease-out forwards;transform:rotate(var(--a)) translateY(0)}
+@keyframes miHeart{0%{transform:scale(0)}50%{transform:scale(1.35)}75%{transform:scale(.9)}100%{transform:scale(1);opacity:0}}
+@keyframes miRay{0%{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(-30px) scale(.3);opacity:0}}
+.h3 #view-hub :is([data-gdk],.rt-ck,[data-tk="toggle"],.hb-do,[data-rtp]):active{transform:scale(.94)!important;transition:transform .08s}
+/* 6 grow to screen */
+.sheet-in.mi-grow{animation:miGrow .38s cubic-bezier(.2,.9,.25,1.08)}
+@keyframes miGrow{from{transform:scale(.12);opacity:0;border-radius:40px}60%{opacity:1}to{transform:scale(1);opacity:1}}
+/* 7 + 8 bubbles */
+.mi-bub{position:fixed;z-index:10000;padding:7px 12px;border-radius:10px;font:600 13px var(--fB,system-ui);color:var(--t1,#fff);background:rgba(20,28,48,.82);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);box-shadow:0 10px 30px -10px #000a;pointer-events:none;animation:miBub 1.6s ease forwards;max-width:min(320px,90vw)}
+.mi-bub.ok{color:#bff0cc;border-color:color-mix(in srgb,var(--good) 50%,transparent)}
+@keyframes miBub{0%{opacity:0;transform:translateY(6px) scale(.9)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.h3 :is(#view-hub,#sheet) button:disabled,.h3 .mi-gray{opacity:.45!important;filter:saturate(.3);cursor:help!important;pointer-events:none}
+/* 9 plus menu */
+.mi-plus{position:fixed;z-index:9000;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:18px;min-width:210px;transform-origin:top right;animation:miMenu .26s cubic-bezier(.34,1.56,.64,1)}
+.mi-plus.out{animation:miMenuOut .18s ease forwards}
+.mi-pi{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:0;background:transparent;color:var(--t1);font:600 15px var(--fB);text-align:left;cursor:pointer;animation:miItem .3s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*35ms)}
+.mi-pi span{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08);font-size:17px}
+.mi-pi:hover,.mi-pi:focus-visible{background:rgba(224,180,76,.16);outline:none}
+@keyframes miMenu{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes miMenuOut{to{opacity:0;transform:scale(.8)}}
+@keyframes miItem{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.cp-top{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.cp-top.mi-open{background:var(--gold)!important;color:#1a1405!important}
+.cp-top.mi-open>:first-child,.cp-top.mi-open{--rot:45deg}
+/* 10 bouncy switch */
+input.mi-sw{appearance:none;-webkit-appearance:none;width:46px!important;height:28px!important;min-height:0!important;flex:none;border-radius:999px!important;background:var(--s3)!important;border:1px solid var(--ln2)!important;position:relative;cursor:pointer;transition:background .25s;padding:0!important;margin:0 6px 0 0;vertical-align:middle}
+input.mi-sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#e7ecf6;box-shadow:0 2px 6px #0008;transition:transform .4s cubic-bezier(.34,1.8,.5,1),width .2s}
+input.mi-sw:active::after{width:28px}
+input.mi-sw:checked{background:var(--gold)!important;border-color:var(--gold)!important}
+input.mi-sw:checked::after{transform:translateX(18px);background:#fff}
+input.mi-sw:checked:active::after{transform:translateX(12px)}
+input.mi-sw:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 11 liquid glass */
+.glass,.h3 .h3-tab,.h3 header:has(.top-actions),.h3 .nv-panel,.h3 #toast{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 40%,rgba(255,255,255,0)),rgba(14,22,42,.58)!important;backdrop-filter:blur(22px) saturate(180%)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 18px 40px -18px rgba(0,0,0,.7)!important}
+.h3 header:has(.top-actions){border-width:0 0 1px!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)!important}
+.h3 .h3-tab{border-radius:26px!important}
+.h3 .h3-tab button.on{background:linear-gradient(180deg,#f3cd6e,#e0b44c)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px -6px rgba(224,180,76,.6)!important;transition:background .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.h3 .h3-tab button:active{transform:scale(.92)}
+#sheet .sheet-in{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+@media (prefers-reduced-motion:reduce){.mi-shake,.sheet-in.mi-grow,.mi-plus,.mi-pi,.mi-slide .mi-sl-k{animation:none!important}input.mi-sw::after{transition:none}}
 
 </style>
 <div class="wrap">
@@ -17342,6 +17417,108 @@ const TD_SIDE = ['gd-card', 'vb-qa', 'hx-hero', 'hx-up', 'h3-sched'];
     let wrap = vb.querySelector(':scope > .td-cols'); if (!wrap) { wrap = document.createElement('div'); wrap.className = 'td-cols'; wrap.innerHTML = '<div class="td-col td-main"></div><div class="td-col td-side"></div>'; } const [m, s] = wrap.children;
     for (const x of kids) (TD_SIDE.some((c) => x.classList.contains(c)) ? s : m).appendChild(x); const more = vb.querySelector(':scope > .td-more'); vb.insertBefore(wrap, more || null); };
   lay(); setTimeout(lay, 160); }); }; }
+
+// ---- hub33.js ----
+// ===================== Micro-interactions: how buttons feel =====================
+// Applied to controls that already exist (no new features):
+//  1 spinner → check on AI buttons (real: tied to askAI's promise)   2 hold-to-fill on Remove / Delete / Clear / Archive
+//  3 slide to confirm "Done for the day"                             4 shake on error toasts (toast + the button you pressed)
+//  5 pop + burst when you check something off                        6 sheets grow out of the button you tapped
+//  7 "Copied ✓" bubble on every clipboard copy                      8 tapping a gray (disabled) button says why
+//  9 the top-bar ＋ opens a quick menu (Capture, Task, Event, Water) 10 bouncy switches for on/off checkboxes
+// 11 liquid-glass top bar, bottom bar and menus (CSS).
+const MI = { x: innerWidth / 2, y: innerHeight / 2, btn: null, at: 0 };
+const miRM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('pointerdown', (e) => { MI.x = e.clientX; MI.y = e.clientY; MI.btn = e.target.closest('button, a, [role="button"]'); MI.at = Date.now(); }, true);
+document.addEventListener('click', (e) => { if (e.clientX || e.clientY) { MI.x = e.clientX; MI.y = e.clientY; } const b = e.target.closest('button, a, [role="button"]'); if (b) { MI.btn = b; MI.at = Date.now(); } }, true);
+const miRecent = () => (MI.btn && MI.btn.isConnected && Date.now() - MI.at < 2500 ? MI.btn : null);
+function miBubble(text, el, cls = '') { const r = (el && el.isConnected ? el.getBoundingClientRect() : { left: MI.x, top: MI.y, width: 0 }), d = document.createElement('div');
+  d.className = 'mi-bub ' + cls; d.textContent = text; document.body.appendChild(d); const w = d.offsetWidth;
+  d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = Math.max(8, r.top - 40) + 'px'; setTimeout(() => d.remove(), 1600); }
+function miShake(el) { if (!el || !el.isConnected || miRM()) return; el.classList.remove('mi-shake'); void el.offsetWidth; el.classList.add('mi-shake'); setTimeout(() => el.classList.remove('mi-shake'), 500); }
+
+// 1 — spinner → check on the button that started an AI call
+{ const _a = askAI; askAI = function (...args) { const b = miRecent(), p = _a.apply(this, args);
+  if (b && b.tagName === 'BUTTON' && !b.closest('#sheet .sheet-head')) { b.classList.remove('mi-ok'); b.classList.add('mi-busy'); b.setAttribute('aria-busy', 'true');
+    Promise.resolve(p).then(() => { b.classList.remove('mi-busy'); b.removeAttribute('aria-busy'); if (b.isConnected) { b.classList.add('mi-ok'); setTimeout(() => b.classList.remove('mi-ok'), 1100); } },
+      () => { b.classList.remove('mi-busy'); b.removeAttribute('aria-busy'); miShake(b); }); }
+  return p; }; }
+
+// 2 — hold to fill on destructive buttons
+const MI_DEL = /^\s*(🗑\s*)?(remove|delete|clear|archive)\b/i;
+const miIsDel = (b) => b && b.tagName === 'BUTTON' && !b.closest('#sheet') && !b.hasAttribute('data-close') && (MI_DEL.test(b.textContent || '') || /^(del|remove)$/.test(b.dataset.tk || b.dataset.cq || '')) && b.closest('#view-hub');
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!miIsDel(b) || e.detail === 0) { if (b) b.__miHeld = false; return; }
+  if (b.__miHeld) { b.__miHeld = false; return; } e.preventDefault(); e.stopImmediatePropagation(); miShake(b); miBubble('Hold to ' + (b.textContent.trim().split(/\s+/).pop() || 'confirm').toLowerCase(), b); }, true);
+document.addEventListener('pointerdown', (e) => { const b = e.target.closest('button'); if (!miIsDel(b)) return; b.classList.add('mi-holding');
+  const done = () => { clearTimeout(t); b.classList.remove('mi-holding'); for (const k of ['pointerup', 'pointerleave', 'pointercancel']) b.removeEventListener(k, done); };
+  const t = setTimeout(() => { done(); b.__miHeld = true; navigator.vibrate?.(15); b.click(); }, 650);
+  for (const k of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(k, done); });
+document.addEventListener('contextmenu', (e) => { if (miIsDel(e.target.closest('button'))) e.preventDefault(); });
+
+// 3 — slide to confirm "Done for the day"
+function miSlide(btn) { if (btn.__miSl || !btn.isConnected) return; btn.__miSl = true; const label = btn.textContent.replace(/^✓\s*/, '').trim();
+  const w = document.createElement('div'); w.className = 'mi-slide'; w.innerHTML = `<span class="mi-sl-t">${esc(label)} — slide</span><button type="button" class="mi-sl-k" aria-label="${esc(label)}">→</button>`;
+  btn.hidden = true; btn.after(w); const k = w.querySelector('.mi-sl-k'); let x0 = null, dx = 0;
+  const max = () => w.clientWidth - k.offsetWidth - 8;
+  k.addEventListener('pointerdown', (e) => { x0 = e.clientX; k.setPointerCapture(e.pointerId); w.classList.add('drag'); });
+  k.addEventListener('pointermove', (e) => { if (x0 == null) return; dx = Math.max(0, Math.min(max(), e.clientX - x0)); k.style.transform = `translateX(${dx}px)`; w.style.setProperty('--p', (dx / max()).toFixed(3)); });
+  const end = () => { if (x0 == null) return; x0 = null; w.classList.remove('drag'); if (dx > max() * 0.85) { k.style.transform = `translateX(${max()}px)`; w.classList.add('ok'); k.textContent = '✓'; navigator.vibrate?.(20); setTimeout(() => btn.click(), 260); } else { dx = 0; k.style.transform = ''; w.style.setProperty('--p', 0); } };
+  k.addEventListener('pointerup', end); k.addEventListener('pointercancel', end);
+  k.addEventListener('click', (e) => { if (e.detail === 0) btn.click(); }); }
+
+// 4 — shake on error
+{ const _t = toast; toast = function (msg) { _t(msg); const el = document.getElementById('toast'), bad = /(can[’']?t|couldn[’']?t|failed|error|invalid|required|add at least|enter a|pick a|choose a|must|not available|try again)/i.test(String(msg || ''));
+  el?.classList.toggle('mi-err', bad); if (bad) { miShake(el); miShake(document.activeElement?.matches?.('input,select,textarea') ? document.activeElement : miRecent()); navigator.vibrate?.([10, 40, 10]); } }; }
+
+// 5 — pop + burst when checking something off
+const MI_CHECK = '[data-gdk], .rt-ck, [data-tk="toggle"], .hb-do, [data-rtp], .r3-night li button, [data-r3s], .ck-b, [data-ck]';
+document.addEventListener('click', (e) => { const el = e.target.closest(MI_CHECK); if (!el || miRM()) return; const on = el.classList.contains('on') || !!el.closest('li.on') || el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-pressed') === 'true';
+  if (on) return; const c = getComputedStyle(el).getPropertyValue('--hc') || getComputedStyle(el).getPropertyValue('--rc') || '', col = c.trim() || '#e0b44c';
+  const box = document.createElement('div'); box.className = 'mi-burst'; box.style.left = MI.x + 'px'; box.style.top = MI.y + 'px'; box.style.setProperty('--bc', col);
+  box.innerHTML = '<b>✓</b>' + Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45}deg"></i>`).join(''); document.body.appendChild(box); setTimeout(() => box.remove(), 700); navigator.vibrate?.(8); }, true);
+
+function miBurst(col) { if (miRM()) return; const box = document.createElement('div'); box.className = 'mi-burst'; box.style.left = MI.x + 'px'; box.style.top = MI.y + 'px'; box.style.setProperty('--bc', col || '#e0b44c');
+  box.innerHTML = '<b>✓</b>' + Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45}deg"></i>`).join(''); document.body.appendChild(box); setTimeout(() => box.remove(), 700); navigator.vibrate?.(8); }
+document.addEventListener('change', (e) => { const i = e.target; if (i.matches?.('input[type=checkbox]:not(.mi-sw)') && i.checked && i.closest('#view-hub, #sheet')) miBurst(); }, true);
+// 6 — sheets grow out of what you tapped
+{ const _o = openSheet; openSheet = function (...a) { const d = _o.apply(this, a); hubSafe(() => { if (miRM()) return; const s = d.querySelector('.sheet-in'); if (!s) return; const r = s.getBoundingClientRect();
+  s.style.transformOrigin = `${Math.round(MI.x - r.left)}px ${Math.round(MI.y - r.top)}px`; s.classList.remove('mi-grow'); void s.offsetWidth; s.classList.add('mi-grow'); }); return d; }; }
+
+// 7 — "Copied ✓"
+hubSafe(() => { const c = navigator.clipboard; if (!c?.writeText) return; const _w = c.writeText.bind(c); c.writeText = (t) => { const b = miRecent(); return _w(t).then((v) => { miBubble('Copied ✓', b, 'ok'); return v; }); }; });
+
+// 8 — tapping a gray (disabled) button says why
+function miWhy(b) { if (b.dataset.why || b.title) return b.dataset.why || b.title; const box = b.closest('form, .sheet-in, .card, section') || document;
+  const empty = [...box.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea')].find((i) => !i.value && i.offsetParent);
+  if (empty) { miShake(empty); empty.focus?.(); const l = empty.getAttribute('aria-label') || empty.placeholder || empty.closest('label')?.textContent?.trim() || 'the empty field'; return `Fill in “${l.replace(/[…:]+$/, '').slice(0, 40)}” first`; }
+  if (b.getAttribute('aria-busy') === 'true') return 'Working on it…'; if (/ai|ask|generate|plan/i.test(b.textContent) && typeof aiOn === 'function' && !aiOn()) return 'AI works when the app is opened inside Claude';
+  return 'Not available right now'; }
+document.addEventListener('click', (e) => { if (e.target.closest('button:not([disabled])')) return; const b = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.matches?.('button[disabled]')); if (b && b.closest('#view-hub, #sheet')) miBubble(miWhy(b), b); });
+
+// 9 — the ＋ quick menu
+const MI_PLUS = [['📥', 'Capture', 'data-cq="open"'], ['✅', 'Task', 'data-tk="new"'], ['📅', 'Event', 'data-act="event"'], ['💧', '+16 oz water', 'data-mi="water"'], ['🗓️', 'Day Planner', 'data-mi="planner"']];
+let miMenu = null;
+function miPlusClose() { if (!miMenu) return; const m = miMenu; miMenu = null; m.classList.add('out'); document.querySelector('.cp-top')?.classList.remove('mi-open'); setTimeout(() => m.remove(), 180); }
+function miPlusOpen(btn) { if (miMenu) return miPlusClose(); const r = btn.getBoundingClientRect(), m = document.createElement('div'); m.className = 'mi-plus glass'; m.setAttribute('role', 'menu');
+  m.innerHTML = MI_PLUS.map(([ic, l, at], i) => `<button type="button" role="menuitem" class="mi-pi" ${at} data-mi-raw style="--i:${i}"><span>${ic}</span>${esc(l)}</button>`).join('');
+  document.body.appendChild(m); const w = m.offsetWidth; m.style.top = r.bottom + 8 + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; miMenu = m; btn.classList.add('mi-open'); m.querySelector('button')?.focus(); }
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('.cp-top'); if (p && !e.target.closest('[data-cq="goinbox"]') && !e.target.closest('[data-mi-raw]')) { e.preventDefault(); e.stopImmediatePropagation(); return miPlusOpen(p); }
+  const it = e.target.closest('.mi-pi'); if (it) { setTimeout(miPlusClose, 0); const k = it.dataset.mi;
+    if (k === 'water') { e.stopImmediatePropagation(); hubSafe(() => addWater(16)); const w = dayDoc(todayIso())?.water; toast(`💧 +16 oz${w ? ` · ${w} oz today` : ''}`); return hubSafe(() => refresh()); }
+    if (k === 'planner') { e.stopImmediatePropagation(); return go('hub', 'planner'); } return; }
+  if (miMenu && !e.target.closest('.mi-plus')) miPlusClose(); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && miMenu) miPlusClose(); });
+
+// 10 + 3 — enhance controls as they appear
+let miQ = false;
+function miScan() { miQ = false; hubSafe(() => {
+  document.querySelectorAll('#view-hub [data-nw="ns:done"], #sheet [data-nw="ns:done"]').forEach(miSlide);
+  document.querySelectorAll(':is(#view-hub, #sheet) :is(.r4-auto, .au-sw) input[type=checkbox]:not(.mi-sw)').forEach((i) => { i.classList.add('mi-sw'); i.setAttribute('role', 'switch'); });
+  document.querySelectorAll('#view-hub button[disabled]:not([data-why]), #sheet button[disabled]:not([data-why])').forEach((b) => { b.classList.add('mi-gray'); });
+}); }
+new MutationObserver(() => { if (!miQ) { miQ = true; requestAnimationFrame(miScan); } }).observe(document.documentElement, { childList: true, subtree: true });
+window.Ecosystem = { ...(window.Ecosystem || {}), ui: { bubble: miBubble, shake: miShake, plus: () => miPlusOpen(document.querySelector('.cp-top')) } };
 
 // ---- main.js ----
 // ===================== boot =====================
