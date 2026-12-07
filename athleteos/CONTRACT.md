@@ -630,3 +630,5 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - One token set at the end of look.css (`--bg0 --s1 --s2 --s3 --ln --t1 --t2 --t3 --acc --r --rs`, Sora headings / Inter body). Flat surfaces: no gradients, glows or heavy shadows in Hub views. Section and event colors are muted in place (VB_SEC, GP_TYPES, HB_PAL, H3_C, TK_CATS, VB_QA), not duplicated.
 - Desktop Today (≥1100 px): `.td-cols` = main (Right now, nudges, priorities) + side (quick actions, hero, schedule, game card). Phone keeps one column. The rest still folds into "More for today".
 - Mental Performance director: reads `aos-mind` check-ins (category `mind`), metrics confidence/focus/stress/night routine/game rating, 5 new JARVIS rules. Game Day card links to it (`Ecosystem.dir.ask(tpl, q)`).
+
+- Brand art (art/hub-icon.png, art/jarvis-avatar.png, generated with Higgsfield) is embedded as small webp data URIs in look.css (`--hub-icon`, `--jv-av`): sidebar + top-bar mark, JARVIS on the Command Center and Ask JARVIS.
