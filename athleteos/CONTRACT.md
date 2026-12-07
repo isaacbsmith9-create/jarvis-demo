@@ -604,3 +604,8 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## Week template + sync cues (`src/hub26.js`)
 - The week template = `gp-core.repeats` (shared by Gameplan, Calendar, Day Planner, Today). The editor suggests rows from the last planned school day (school/meal blocks), breakfast 08:15 on weekdays, and wind-down (night-routine bed − wind). Only ticked rows are saved. Saving adds `skip` dates where a one-day block of the same type already overlaps (no doubles).
 - The Day Planner shows a setup prompt until a template exists (and when a day has < 3 items), plus a "🔁 Week template" button. Task rows show "🗓 Day time" when a Gameplan block is linked (`cpScheduled`).
+
+## Post-practice check-in + Night shutdown (`src/hub27.js`)
+- Post-practice: a calendar practice / game / lift that ended within 4 h, with no check-in yet, shows "How was <event>?" with a 1–10 rating (5 faces), shots made and a note. Saved as `day-<date>.post[eventKey] = { title, type, rating, makes, note, at }`.
+- Night shutdown: from wind-down (`gp-core.routine.bed − wind`, default 21:30) until 2 AM. The sheet shows done today, "Move all to tomorrow" (gp tasks due ≤ today → tomorrow; unfinished flexible blocks unscheduled), tomorrow's Top 3 (sets `gp-core.tasks[].top = tomorrow`), tomorrow's first block and lights-out. "Done for the day" writes `hub-now.shut[date]` and `hub-shutdown { date, at, text }`, which the 10:41 PM phone message reads.
+- Phone messages (scheduled tasks, Claude app push): breakfast check 8:26 AM weekdays, post-practice check-in 6:07 PM daily, night shutdown 10:41 PM daily — alongside the existing 8:15 AM brief, 3:37 PM due nudge, 8:44 PM recap and Sunday review.
