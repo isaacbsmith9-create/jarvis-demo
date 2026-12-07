@@ -2669,6 +2669,15 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .rt2-sug{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .rt2-s{text-align:left;border:1px solid var(--rule);border-left:3px solid var(--rc);background:var(--panel2);color:inherit;border-radius:12px;padding:12px;cursor:pointer}.rt2-s b{display:block;font:600 15px var(--fs)}.rt2-s small{color:var(--ink3)}
 .rt2-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:inherit;cursor:pointer}.rt2-link b{font:800 20px var(--fd);text-transform:uppercase;letter-spacing:.02em}.rt2-link small{flex:1;color:var(--ink2)}.rt2-link span{font-size:22px;color:var(--ink3)}
+/* pinned routine checklists on Today */
+.rt-pin{margin:0 0 12px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--rc)}
+.rt-pin-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rt-pin-h span{font-size:20px}.rt-pin-h b{font:800 22px var(--fd);text-transform:uppercase;letter-spacing:.02em}.rt-pin-h em{font:800 18px var(--fd);font-style:normal;color:var(--rc);margin-right:auto}
+.rt-pin ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rt-ck{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--rule);color:var(--ink);font:600 15px var(--fb);cursor:pointer;transition:background .2s,transform .12s}
+.rt-ck:active{transform:scale(.98)}
+.rt-ck i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;border:2px solid var(--rc);font-style:normal;font-weight:800;color:#fff}
+.rt-ck.on{background:color-mix(in srgb,var(--rc) 14%,var(--panel2))}.rt-ck.on i{background:var(--rc)}.rt-ck.on span{color:var(--ink2);text-decoration:line-through}
+.rt-pin.done{opacity:.85}
 
 </style>
 <div class="wrap">
@@ -17025,6 +17034,20 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-nw
 // routines live in the Habits section
 SUBS.hub.push(['routines', 'Routines']); hubSafe(() => { H3_I.routines = '<path d="M5 6h10M5 12h14M5 18h8"/><path d="M18 4l2 2-2 2"/>'; const H = NV_SEC.find((s) => s[0] === 'habits'); if (H && !H[3].includes('routines')) H[3].push('routines'); });
 hubSafe(() => { const _h = HUB.habits; HUB.habits = (el) => { _h(el); hubSafe(() => { const N = rtNight(), td = (hubSafe(() => routinesOn(todayIso()), []) || []); el.querySelector('.hb-sum')?.insertAdjacentHTML('afterend', `<button type="button" class="card rt2-link" data-h3go="routines"><b>▶ Routines</b><small>${td.length ? `${td.length} today · ` : ''}Night routine ${N.done}/${N.steps.length}</small><span>›</span></button>`); }); }; });
+// ---------- pinned checklists at the top of Today: morning (4 AM–noon) and night (8 PM–2 AM) ----------
+function rtPinHtml() {
+  const n = nowM(), t = todayIso(), out = [];
+  if (n >= 240 && n < 720) for (const r of (hubSafe(() => routinesOn(t), []) || []).filter((r) => r.cat === 'morning')) { const D = hubSafe(() => routineState(t, r.id)?.done, []) || [], k = r.steps.filter((_, i) => D[i]).length;
+    out.push({ c: rcat(r.cat)[2], ic: '☀️', name: r.name, k, n: r.steps.length, run: `<button type="button" class="btn sm" data-act="run-routine" data-id="${r.id}" data-date="${t}">▶ Run</button>`, steps: r.steps.map((s, i) => [`m|${r.id}|${i}`, s.title, !!D[i]]) }); }
+  if (n >= 1200 || n < 120) { const N = rtNight(); if (N.steps.length) out.push({ c: '#8b5cf6', ic: '🌙', name: 'Night routine', k: N.done, n: N.steps.length, run: '<button type="button" class="btn sm" data-rt2="night">▶ Run</button>', steps: N.steps.map((s) => [`n|${s.id}`, s.label, !!N.N[s.id]]) }); }
+  return out.map((p) => `<section class="rt-pin${p.k === p.n ? ' done' : ''}" style="--rc:${p.c}"><div class="rt-pin-h"><span>${p.ic}</span><b>${esc(p.name)}</b><em>${p.k === p.n ? '✓ Done' : `${p.k}/${p.n}`}</em>${p.k === p.n ? '' : p.run}</div>
+    <ul>${p.steps.map(([id, l, on]) => `<li><button type="button" class="rt-ck${on ? ' on' : ''}" data-rtp="${id}" aria-pressed="${on}"><i>${on ? '✓' : ''}</i><span>${esc(l)}</span></button></li>`).join('')}</ul></section>`).join('');
+}
+{ const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'today') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return; vb.querySelectorAll(':scope > .rt-pin').forEach((x) => x.remove()); const h = rtPinHtml(); if (!h) return; const a = vb.querySelector(':scope > .nv'); if (a) a.insertAdjacentHTML('afterend', h); else vb.insertAdjacentHTML('afterbegin', h); }); }; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-rtp]'); if (!b) return; const p = b.dataset.rtp.split('|');
+  if (p[0] === 'm') { const t = todayIso(), cur = !!(hubSafe(() => routineState(t, p[1])?.done, []) || [])[Number(p[2])]; hubSafe(() => setStep(t, p[1], Number(p[2]), !cur)); persist('aos-plan'); }
+  else { const N = rtNight(); hubSafe(() => r3Step(p[1], !N.N[p[1]])); }
+  refresh(); });
 
 // ---- main.js ----
 // ===================== boot =====================

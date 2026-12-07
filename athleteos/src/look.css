@@ -2046,3 +2046,12 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .rt2-sug{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .rt2-s{text-align:left;border:1px solid var(--rule);border-left:3px solid var(--rc);background:var(--panel2);color:inherit;border-radius:12px;padding:12px;cursor:pointer}.rt2-s b{display:block;font:600 15px var(--fs)}.rt2-s small{color:var(--ink3)}
 .rt2-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:inherit;cursor:pointer}.rt2-link b{font:800 20px var(--fd);text-transform:uppercase;letter-spacing:.02em}.rt2-link small{flex:1;color:var(--ink2)}.rt2-link span{font-size:22px;color:var(--ink3)}
+/* pinned routine checklists on Today */
+.rt-pin{margin:0 0 12px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--rc)}
+.rt-pin-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rt-pin-h span{font-size:20px}.rt-pin-h b{font:800 22px var(--fd);text-transform:uppercase;letter-spacing:.02em}.rt-pin-h em{font:800 18px var(--fd);font-style:normal;color:var(--rc);margin-right:auto}
+.rt-pin ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rt-ck{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--rule);color:var(--ink);font:600 15px var(--fb);cursor:pointer;transition:background .2s,transform .12s}
+.rt-ck:active{transform:scale(.98)}
+.rt-ck i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;border:2px solid var(--rc);font-style:normal;font-weight:800;color:#fff}
+.rt-ck.on{background:color-mix(in srgb,var(--rc) 14%,var(--panel2))}.rt-ck.on i{background:var(--rc)}.rt-ck.on span{color:var(--ink2);text-decoration:line-through}
+.rt-pin.done{opacity:.85}

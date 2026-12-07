@@ -38,3 +38,17 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-nw
 // routines live in the Habits section
 SUBS.hub.push(['routines', 'Routines']); hubSafe(() => { H3_I.routines = '<path d="M5 6h10M5 12h14M5 18h8"/><path d="M18 4l2 2-2 2"/>'; const H = NV_SEC.find((s) => s[0] === 'habits'); if (H && !H[3].includes('routines')) H[3].push('routines'); });
 hubSafe(() => { const _h = HUB.habits; HUB.habits = (el) => { _h(el); hubSafe(() => { const N = rtNight(), td = (hubSafe(() => routinesOn(todayIso()), []) || []); el.querySelector('.hb-sum')?.insertAdjacentHTML('afterend', `<button type="button" class="card rt2-link" data-h3go="routines"><b>▶ Routines</b><small>${td.length ? `${td.length} today · ` : ''}Night routine ${N.done}/${N.steps.length}</small><span>›</span></button>`); }); }; });
+// ---------- pinned checklists at the top of Today: morning (4 AM–noon) and night (8 PM–2 AM) ----------
+function rtPinHtml() {
+  const n = nowM(), t = todayIso(), out = [];
+  if (n >= 240 && n < 720) for (const r of (hubSafe(() => routinesOn(t), []) || []).filter((r) => r.cat === 'morning')) { const D = hubSafe(() => routineState(t, r.id)?.done, []) || [], k = r.steps.filter((_, i) => D[i]).length;
+    out.push({ c: rcat(r.cat)[2], ic: '☀️', name: r.name, k, n: r.steps.length, run: `<button type="button" class="btn sm" data-act="run-routine" data-id="${r.id}" data-date="${t}">▶ Run</button>`, steps: r.steps.map((s, i) => [`m|${r.id}|${i}`, s.title, !!D[i]]) }); }
+  if (n >= 1200 || n < 120) { const N = rtNight(); if (N.steps.length) out.push({ c: '#8b5cf6', ic: '🌙', name: 'Night routine', k: N.done, n: N.steps.length, run: '<button type="button" class="btn sm" data-rt2="night">▶ Run</button>', steps: N.steps.map((s) => [`n|${s.id}`, s.label, !!N.N[s.id]]) }); }
+  return out.map((p) => `<section class="rt-pin${p.k === p.n ? ' done' : ''}" style="--rc:${p.c}"><div class="rt-pin-h"><span>${p.ic}</span><b>${esc(p.name)}</b><em>${p.k === p.n ? '✓ Done' : `${p.k}/${p.n}`}</em>${p.k === p.n ? '' : p.run}</div>
+    <ul>${p.steps.map(([id, l, on]) => `<li><button type="button" class="rt-ck${on ? ' on' : ''}" data-rtp="${id}" aria-pressed="${on}"><i>${on ? '✓' : ''}</i><span>${esc(l)}</span></button></li>`).join('')}</ul></section>`).join('');
+}
+{ const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'today') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return; vb.querySelectorAll(':scope > .rt-pin').forEach((x) => x.remove()); const h = rtPinHtml(); if (!h) return; const a = vb.querySelector(':scope > .nv'); if (a) a.insertAdjacentHTML('afterend', h); else vb.insertAdjacentHTML('afterbegin', h); }); }; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-rtp]'); if (!b) return; const p = b.dataset.rtp.split('|');
+  if (p[0] === 'm') { const t = todayIso(), cur = !!(hubSafe(() => routineState(t, p[1])?.done, []) || [])[Number(p[2])]; hubSafe(() => setStep(t, p[1], Number(p[2]), !cur)); persist('aos-plan'); }
+  else { const N = rtNight(); hubSafe(() => r3Step(p[1], !N.N[p[1]])); }
+  refresh(); });
