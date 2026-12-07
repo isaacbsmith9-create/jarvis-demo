@@ -1865,3 +1865,28 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 /* day planner + inbox rows tinted by their color */
 .dp-b{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,#0d1224),rgba(21,28,50,.5) 70%)}
 .dp-b .dp-m b{font-weight:800}
+
+/* ===================== Right now prompts ===================== */
+.nw{border-radius:20px;padding:14px;margin:0 0 14px;background:linear-gradient(140deg,rgba(245,158,11,.16),rgba(236,72,153,.12) 50%,rgba(79,125,255,.12));border:1.5px solid rgba(245,158,11,.45);box-shadow:0 12px 30px -16px rgba(245,158,11,.6)}
+.nw-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.nw-h b{font-size:17px;font-weight:800}.nw-h span{background:#f59e0b;color:#1a1000;font-weight:800;font-size:12px;border-radius:999px;padding:1px 8px}
+.nw-cfg{margin-left:auto;border:0;background:none;color:#c9cfe6;font-size:16px;cursor:pointer}
+.nw-i{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px;border-radius:16px;margin-top:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--nc) 24%,#0d1224),color-mix(in srgb,var(--nc) 8%,#0d1224));border:1.5px solid color-mix(in srgb,var(--nc) 50%,transparent);border-left:5px solid var(--nc)}
+.nw-ic{font-size:26px;line-height:1}
+.nw-m{min-width:0;padding-right:20px}.nw-m b{display:block;font-size:15.5px;font-weight:800}.nw-m small{display:block;color:#c9cfe6;margin-top:2px}
+.nw-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.nw-b{border:0;border-radius:12px;padding:9px 13px;font:800 13.5px Inter,system-ui,sans-serif;color:#fff;background:var(--nc);cursor:pointer;text-decoration:none;box-shadow:0 4px 12px -4px var(--nc)}
+.nw-b.ghost{background:rgba(255,255,255,.08);box-shadow:none;color:#c9cfe6}
+.nw-x{position:absolute;top:8px;right:8px;border:0;background:none;color:#8993B2;cursor:pointer;font-size:14px}
+.nw-desc{display:flex;gap:6px;margin-top:8px}.nw-desc input{flex:1;min-width:0}
+.nw-more{display:block;width:100%;margin-top:8px;border:0;background:none;color:#ffc46b;font-weight:800;cursor:pointer}
+
+/* ===================== Week template ===================== */
+.dt-r{display:grid;grid-template-columns:1fr 110px 74px;gap:6px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#252F50);position:relative}
+.dt-r .dt-t{grid-column:1/-1;font-weight:700}.dt-r.sug{opacity:.92}
+.dt-r select{grid-column:1/-1}
+.dt-on{grid-column:1/-1;display:flex;gap:6px;align-items:center;font-weight:700;color:#3ddc97}
+.dt-d{grid-column:1/-1;display:flex;gap:4px}.dt-d button{flex:1;min-width:0;height:34px;border-radius:10px;border:1.5px solid var(--line,#252F50);background:none;color:#8993B2;font-weight:800;cursor:pointer}.dt-d button.on{background:linear-gradient(135deg,#3b82f6,#a855f7);border-color:transparent;color:#fff}
+.dt-r small{grid-column:1/-1}.dt-r .pj-x{position:absolute;top:8px;right:0}
+@media (min-width:700px){.dt-r{grid-template-columns:2fr 110px 80px 150px}.dt-r .dt-t,.dt-r select{grid-column:auto}}
+.dt-empty{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1.5px solid rgba(59,130,246,.5);background:linear-gradient(135deg,rgba(59,130,246,.16),rgba(168,85,247,.1))}.dt-empty small{display:block;color:#c9cfe6;margin-top:2px}.dt-empty .row{gap:8px}
+.dt-sched{font-size:11.5px;font-weight:800;color:#7dd3fc;background:rgba(56,189,248,.14);border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:center;margin-left:6px}

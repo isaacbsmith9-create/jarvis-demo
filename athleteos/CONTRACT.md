@@ -590,3 +590,17 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Section colors (`VB_SEC`): today amber, life green, plan blue, habits green, directors purple, insights pink, more gray. They are applied as `--sc` to section-bar buttons, panels, tiles, the sibling row, bottom-bar icons and sidebar groups; `--sec` colors page kickers.
 - Today gets 4 large quick-action buttons: Habits (done/total), Capture (inbox count), Day Planner (to replan), Briefing.
 - Bigger, bolder `.btn` sizes in the Hub; primary buttons use a blue → purple → pink gradient; calendar events and chips are saturated with bold text.
+
+## Right now prompts (`src/hub25.js`)
+- A card at the top of Hub pages (all of them on Today, otherwise 2 + "more"), built from real data while the Hub is open:
+  - Morning: sleep → Recovery Lens, morning pulse.
+  - Meals at check-in times (school days: breakfast 08:25), if that meal is empty: one-tap usual foods (`usAdd`), "Describe it" (Claude estimates macros, marked `est`), or MacroLens.
+  - Water behind pace for `targets().waterOz` at check times (`addWater`).
+  - A Gameplan block that ended within 3 h and isn't done: Done / Not yet → Replan.
+  - Open time ≥ 20 min: the best-fitting task / unchecked habit / stretch, with "Start now" (adds a linked block).
+  - Evening: habits left (`hbToggle`), plan tomorrow if it has no blocks.
+- Doc `hub-now { cfg { on, meals { m: [schoolDay, otherDay] }, water[] }, done { date: { id: at } }, seen }`. "Start your day" header on the first morning open. ⚙ edits times and toggles.
+
+## Week template + sync cues (`src/hub26.js`)
+- The week template = `gp-core.repeats` (shared by Gameplan, Calendar, Day Planner, Today). The editor suggests rows from the last planned school day (school/meal blocks), breakfast 08:15 on weekdays, and wind-down (night-routine bed − wind). Only ticked rows are saved. Saving adds `skip` dates where a one-day block of the same type already overlaps (no doubles).
+- The Day Planner shows a setup prompt until a template exists (and when a day has < 3 items), plus a "🔁 Week template" button. Task rows show "🗓 Day time" when a Gameplan block is linked (`cpScheduled`).
