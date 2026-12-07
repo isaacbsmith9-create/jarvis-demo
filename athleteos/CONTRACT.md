@@ -620,3 +620,8 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Templates (morning weekdays 07:50, pregame/postgame on game days, post-practice on training days, recovery Sundays) create editable routines. Streaks / 4-week % come from `routineStats`. Light-day hint on game days or readiness < 55. Right now prompts at a routine's start time (within 60 min) with ▶ Start.
 - The Habits section bar button still goes straight to Habits; Routines sits in its page row and in a link card on Habits.
 - Pinned checklists on Today (right under the section bar): morning routines (cat morning, scheduled today) 4 AM–noon, night routine (Gameplan) 8 PM–2 AM. Tapping a step toggles it (`setStep` / `r3Step`); the card stays, marked ✓ Done, until its window ends.
+
+## Game Day · smarter morning · clean Today (`src/hub31.js`)
+- Game day (calendar game today with a time): a card under the section bar with a countdown and a pregame timeline counted back from tip (meal −3.5 h, feet up −2.5 h, snack + water −75 min, visualize −60, arrive −45, warm-up −20; checked in `day-<date>.gd.done`), plus any Pregame routine. After the event ends: stat entry + 1–10 rating + lesson → `aos-games.games` (`from: 'hub-gd'`, Athlete OS fields), editable.
+- The morning routine card gets a strip: readiness (+ sleep) or a "Log sleep" link, next item today, what's due today, and the game time.
+- Clean Today: visible cards other than the section bar, game card, routines, quick actions, Right now, nudges, hero, priorities, upcoming and night cards fold into `details.td-more` ("More for today"; open state in localStorage `td-more`). Re-applied after layout re-sorts.
