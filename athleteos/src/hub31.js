@@ -37,7 +37,7 @@ document.addEventListener('click', (e) => {
   const s = `<div class="mb-strip">${rd != null ? `<span><b>${rd}</b> readiness${slept ? ` · ${slept} h sleep` : ''}</span>` : '<a href="recovery.html" data-ml class="mb-log">😴 Log sleep</a>'}${first ? `<span>Next: <b>${esc(first.title)}</b> ${tdClock(first.st)}</span>` : ''}<span>${due.length ? `Due today: <b>${due.slice(0, 2).map((x) => esc(x.title)).join(', ')}</b>${due.length > 2 ? ` +${due.length - 2}` : ''}` : 'Nothing due today'}</span>${g ? `<span>🏀 Game ${fmtClock(g.g.time)}</span>` : ''}</div>`;
   return h.replace(/(<section class="rt-pin[^"]*" style="--rc:#ffc23d">[\s\S]*?<\/div>)/, `$1${s}`) || h; }; }
 // ---------- clean Today ----------
-const TD_KEEP = /\b(nv|gd-card|rt-pin|vb-qa|nw|cp-nudge|dp-nudge|hx-hero|hx-prio|hx-up|h4-night|r3-night|hub-head|td-more)\b/;
+const TD_KEEP = /\b(td-cols|nv|gd-card|rt-pin|vb-qa|nw|cp-nudge|dp-nudge|hx-hero|hx-prio|hx-up|h3-sched|h4-night|r3-night|hub-head|td-more)\b/;
 let tdOpen = false; try { tdOpen = localStorage.getItem('td-more') === '1'; } catch {}
 { const _r = render; render = function () { _r(); hubSafe(() => {
   if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'today') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return;

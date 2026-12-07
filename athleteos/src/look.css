@@ -2072,3 +2072,118 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .td-more>summary{list-style:none;display:flex;flex-direction:column;gap:2px;padding:14px 16px;cursor:pointer}.td-more>summary::-webkit-details-marker{display:none}
 .td-more>summary b{font:800 20px var(--fd);text-transform:uppercase;letter-spacing:.02em}.td-more>summary b::after{content:" ▾";color:var(--ink3)}.td-more[open]>summary b::after{content:" ▴"}.td-more>summary span{font-size:12.5px;color:var(--ink3)}
 .td-more-b{padding:0 10px 10px;display:grid;gap:12px}
+
+/* =====================================================================================================
+   DESIGN SYSTEM v5 — premium, restrained, consistent. Final layer: overrides every earlier pass.
+   Type: Sora (titles, headings, big numbers) + Inter (everything else). Scale 12 · 13 · 14.5 · 16 · 18 · 22 · 28 · 36.
+   Surfaces: charcoal. One muted accent per section (--sec). No gradients, glows or text shadows.
+   ===================================================================================================== */
+:root{--bg0:#0b0c0f;--s1:#131519;--s2:#191c21;--s3:#20242a;--ln:#252930;--ln2:#30353e;--t1:#e8e9ec;--t2:#a2a6b0;--t3:#6d7280;--acc:#8a93d6;--good:#7fb07a;--warn:#c9a25a;--bad:#c46a6f;--r:14px;--rs:10px;--fH:'Sora','Inter',system-ui,sans-serif;--fB:'Inter',system-ui,-apple-system,sans-serif}
+html body,.h3 body{background:var(--bg0)!important}
+.h3 #view-hub,.mode-hub #view-hub{background:var(--bg0)!important;background-image:none!important;color:var(--t1);font-family:var(--fB);font-size:14.5px}
+.h3 #view-hub *{text-shadow:none!important}
+/* ---------- type ---------- */
+.h3 #view-hub .hub-head h1,.h3 #view-hub h1{font-family:var(--fH)!important;font-weight:600!important;font-size:28px!important;line-height:1.15!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--t1)!important;background:none!important;-webkit-text-fill-color:currentColor}
+.h3 #view-hub .h5-kick,.h3 #view-hub .rt2-k,.h3 #view-hub .dc-a,.h3 #view-hub .gd-k,.h3 #view-hub .j-k{font:600 11px/1.2 var(--fB)!important;letter-spacing:.12em!important;text-transform:uppercase;color:color-mix(in srgb,var(--sec,var(--acc)) 75%,var(--t2))!important}
+.h3 #view-hub .hub-sum{font-size:14.5px;line-height:1.5;color:var(--t2);max-width:62ch}
+.h3 #view-hub :is(.card h3,.nw-h b,.rt-pin-h b,.td-more>summary b,.nv-ph b,.dc-h2,.lt-day h3,.hb-sum>div:last-child b,.rt2-link b,.xc-h2,.h3-ph b){font-family:var(--fH)!important;font-weight:600!important;font-size:16px!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--t1)!important}
+.h3 #view-hub :is(.dc-h2,.xc-h2){font-size:18px!important;margin:20px 0 10px}
+.h3 #view-hub :is(.card h4,.tk-g,.x-kp small,.hx-m small,.xc-dl dt,.gd-stats span){font:600 11px var(--fB)!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--t3)!important}
+.h3 #view-hub :is(small,.small,.sub,.muted){color:var(--t2)}
+.h3 #view-hub .tiny{color:var(--t3)}
+.h3 #view-hub :is(.x-kp b,.hx-m b,.r3-bed b,.gd-h b,.hb-ring b,.rt2-p b,.rt-pin-h em,.tk-wk b,.gd-line b,.pj-pct,.dp-tm b,.h4-lo b){font-family:var(--fH)!important;font-weight:600!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em!important;text-transform:none!important;font-style:normal}
+.h3 #view-hub :is(.x-kp b,.hx-m b){font-size:26px!important}
+.h3 #view-hub :is(.r3-bed b,.gd-h b,.h4-lo b){font-size:34px!important;line-height:1.05}
+.h3 #view-hub .rt-pin-h em,.h3 #view-hub .rt2-p b{font-size:16px!important;color:var(--t2)!important}
+/* ---------- surfaces ---------- */
+.h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.td-more,.hx-hero,.x-hero,.j-exec,.j-strip,.dt-empty,.dp-alert,.pw-strip,.xc-sync,.lr-status,.nv-panel,.cp-nudge,.h4-night,.r3-night,.hx-brief,.pw-warn,.dc-rev,.rt2-light,.lt-add,.cp-quick){background:var(--s1)!important;background-image:none!important;border:1px solid var(--ln)!important;border-radius:var(--r)!important;box-shadow:none!important}
+.h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.hx-hero,.td-more>summary){padding:16px!important}
+.h3 #view-hub :is(.nw-i,.nv-t,.vb-q,.h2-wd,.tk-wk>div,.dp-b,.gd-tl button,.rt-ck,.j-rec,.x-pr,.dc-o,.lt-day li,.rt2-s,.dt-r,.ns section,.cp-i,.j-dc,.eco-c,.j-pc,.pj-c,.x-card,.dx-card){background:var(--s2)!important;background-image:none!important;border:1px solid var(--ln)!important;border-radius:var(--rs)!important;box-shadow:none!important}
+.h3 #view-hub :is(.hx-hero,.x-hero)::before,.h3 #view-hub :is(.hx-hero,.x-hero)::after{display:none!important}
+.h3 #view-hub .hx-hero{border-left:3px solid var(--sec,var(--acc))!important}
+.h3 #view-hub .hx-hero :is(h1,h2,.hx-hi){font-size:24px!important}
+/* accent edges stay, but quiet */
+.h3 #view-hub :is(.rt-pin,.nw-i,.nv-t,.dp-b,.rt2,.dc-c,.hb-row,.j-rec,.vb-q){border-left-width:3px!important}
+.h3 #view-hub .vb-q{border-top-width:1px!important;border-left-color:var(--qc)!important}
+.h3 #view-hub .vb-q b{font:600 15px var(--fH)!important;text-transform:none!important;color:var(--t1)!important}
+.h3 #view-hub .vb-q span{font-size:20px!important}
+.h3 #view-hub .gd-card{border-left:3px solid var(--bad)!important}
+.h3 #view-hub .gd-tl li.next button{border-color:var(--bad)!important;box-shadow:none!important}
+.h3 #view-hub .gd-k{color:#d08a8f!important}
+.h3 #view-hub .r3-night{border-left:3px solid #8e86c4!important}
+.h3 #view-hub .nw{border-left:3px solid var(--warn)!important}
+.h3 #view-hub .nw-h span{background:var(--s3)!important;color:var(--t1)!important}
+/* ---------- controls ---------- */
+.h3 #view-hub .btn{min-height:36px!important;border-radius:var(--rs)!important;font:600 14px var(--fB)!important;box-shadow:none!important;background-image:none!important;transform:none}
+.h3 #view-hub .btn.sm{min-height:32px!important;font-size:13px!important;padding-inline:12px!important}
+.h3 #view-hub .btn:not(.primary):not(.ghost):not(.nw-b):not(.hb-do){background:var(--s2)!important;border:1px solid var(--ln2)!important;color:var(--t1)!important}
+.h3 #view-hub .btn:not(.primary):not(.ghost):hover{background:var(--s3)!important}
+.h3 .btn.primary,.h3 #view-hub .btn.primary{background:color-mix(in srgb,var(--sec,var(--acc)) 62%,#1a1c22)!important;border:1px solid color-mix(in srgb,var(--sec,var(--acc)) 70%,transparent)!important;color:#fff!important}
+.h3 #view-hub .btn.ghost{background:transparent!important;border-color:transparent!important;color:var(--t2)!important}
+.h3 #view-hub .btn.hb-do{background:color-mix(in srgb,var(--hc) 45%,var(--s2))!important;border:1px solid color-mix(in srgb,var(--hc) 60%,transparent)!important}
+.h3 #view-hub .nw-b{background:var(--s3)!important;border:1px solid var(--ln2)!important;color:var(--t1)!important;font:600 13px var(--fB)!important;border-radius:var(--rs)!important}
+.h3 #view-hub .nw-b.ghost{background:transparent!important;color:var(--t2)!important}
+.h3 #view-hub .chip,.h3 #view-hub .ns-chip{background:transparent!important;border:1px solid var(--ln2)!important;color:var(--t2)!important;font:500 13px var(--fB)!important;border-radius:999px!important}
+.h3 #view-hub :is(.chip.on,.ns-chip.on){background:color-mix(in srgb,var(--sec,var(--acc)) 18%,var(--s2))!important;border-color:color-mix(in srgb,var(--sec,var(--acc)) 55%,transparent)!important;color:var(--t1)!important}
+.h3 #view-hub .tag{background:var(--s3)!important;color:var(--t2)!important;font:600 11.5px var(--fB)!important;border-radius:999px!important}
+.h3 #view-hub :is(input,select,textarea){background:var(--s2)!important;border:1px solid var(--ln2)!important;border-radius:var(--rs)!important;color:var(--t1)!important}
+.h3 #view-hub .tk-views,.h3 #view-hub .j-lv{background:var(--s1)!important;border:1px solid var(--ln)!important}
+.h3 #view-hub .tk-views button.on,.h3 #view-hub .j-lv button.on{background:var(--s3)!important;color:var(--t1)!important;box-shadow:none!important}
+/* progress + checks */
+.h3 #view-hub :is(.x-bar,.rt2-bar,.pj-bar){background:var(--s3)!important}
+.h3 #view-hub :is(.x-bar i,.rt2-bar i,.pj-bar i,.hv-dp i){background:var(--xc,var(--sec,var(--acc)))!important;background-image:none!important;box-shadow:none!important}
+.h3 #view-hub .rt-ck.on{background:color-mix(in srgb,var(--rc) 10%,var(--s2))!important}
+.h3 #view-hub .rt-ck i{border-width:1.5px!important;border-radius:7px!important}
+.h3 #view-hub .rt-ck.on i{background:color-mix(in srgb,var(--rc) 70%,#111)!important}
+.h3 #view-hub .hab-full>li.hb-row .hab-grid span{background:var(--s3)!important;box-shadow:none!important}
+.h3 #view-hub .hab-full>li.hb-row .hab-grid span.on{background:color-mix(in srgb,var(--hc) 75%,#111)!important;box-shadow:none!important}
+.h3 #view-hub .hb-ring{background:radial-gradient(closest-side,var(--s1) 74%,transparent 76%),conic-gradient(var(--good) calc(var(--p)*1%),var(--s3) 0)!important}
+/* ---------- navigation ---------- */
+.nv-sec button{background:var(--s1)!important;border:1px solid var(--ln)!important;color:var(--t2)!important;font:600 14px var(--fB)!important;box-shadow:none!important;border-radius:999px!important;padding:9px 14px!important}
+.nv-sec button.cur{color:var(--t1)!important;border-color:color-mix(in srgb,var(--sc) 55%,var(--ln))!important;background:color-mix(in srgb,var(--sc) 9%,var(--s1))!important}
+.nv-sec button.open{color:var(--t1)!important;background:var(--s3)!important;border-color:var(--sc)!important}
+.nv-sec button i{background:color-mix(in srgb,var(--bad) 80%,#000)!important}
+.nv-sub{border-bottom:1px solid var(--ln)!important}.nv-sub button{color:var(--t3)!important;font:600 13.5px var(--fB)!important}.nv-sub button.on{color:var(--t1)!important;border-bottom:2px solid var(--sc,var(--acc))!important;background:none!important}
+.nv-t .h3-ic{color:var(--sc)!important;background:color-mix(in srgb,var(--sc) 12%,transparent)!important}
+.nv-t b{font:600 14.5px var(--fH)!important}
+.h3-tab{background:rgba(19,21,25,.94)!important;border:1px solid var(--ln)!important;box-shadow:none!important;backdrop-filter:blur(12px)}
+.h3-tab button.on{background:var(--s3)!important;color:var(--t1)!important;box-shadow:none!important}
+.h3-side{background:#0e1013!important;border-right:1px solid var(--ln)!important}
+.h3-side .h3-nv.on{background:var(--s2)!important;border:1px solid var(--ln2)!important;box-shadow:inset 3px 0 0 var(--sc,var(--acc))!important}
+.h3-side .h3-grp small{color:var(--t3)!important;font:600 10.5px var(--fB)!important;letter-spacing:.14em}
+.cp-top{background:var(--s2)!important;border:1px solid var(--ln2)!important;box-shadow:none!important}
+.cp-top i,.ac-bell i{background:color-mix(in srgb,var(--bad) 85%,#000)!important}
+/* ---------- calendar + charts ---------- */
+.h3 .hc-ev{background:color-mix(in srgb,var(--c) 20%,var(--s1))!important;border:0!important;border-left:3px solid var(--c)!important;color:var(--t1)!important;box-shadow:none!important;transform:none!important}
+.h3 .hc-ev b{font-weight:600!important}
+.h3 .hc-chip{background:color-mix(in srgb,var(--c) 18%,var(--s1))!important;color:var(--t1)!important;border-left:2px solid var(--c)!important;font-weight:500!important}
+.h3 #view-hub svg text{fill:var(--t3)}
+/* ---------- motion: calm ---------- */
+@keyframes dsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.h3 #view-hub #vbody.hx-enter > *{animation:dsIn .3s ease both!important}
+.h3 #view-hub #vbody.hx-enter .vb-q,.nv-panel .nv-t,.nw-i{animation:dsIn .25s ease both!important}
+.h3 #view-hub :is(.btn,.chip,.nv-t,.vb-q,.rt-ck):active{transform:scale(.98)!important}
+@media (hover:hover){.h3 #view-hub .btn:hover,.nv-t:hover{transform:none!important}}
+/* ---------- mobile ---------- */
+@media (max-width:699px){
+  .h3 #view-hub .hub-head h1,.h3 #view-hub h1{font-size:26px!important}
+  .h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.hx-hero){padding:14px!important}
+  .h3 #view-hub .vb-qa{gap:8px!important}.h3 #view-hub .vb-q{padding:12px!important}
+}
+/* ---------- desktop: room for data ---------- */
+@media (min-width:1100px){
+  .h3 #view-hub .hub-head h1,.h3 #view-hub h1{font-size:34px!important}
+  .h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.hx-hero){padding:20px!important}
+  .h3 #vbody{max-width:1320px!important}
+  .h3 #vbody[data-sub="today"] .td-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:20px;align-items:start}
+  .h3 #vbody[data-sub="today"] .td-col{display:grid;gap:14px;min-width:0}.h3 #vbody[data-sub="today"] .td-col > *{margin:0!important}
+  .h3 #vbody[data-sub="today"] .td-col .vb-qa{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .h3 #vbody :is(.j-bg,.dp-g,.h4-rgrid){gap:16px!important}
+  .h3 #vbody[data-sub="insights"] .in-grid,.h3 #vbody[data-sub="graphs"] .h3-grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .h3 #vbody :is(.eco-g,.j-pg,.dx-grid){grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
+}
+/* v5: no glow behind the Today hero, flat progress */
+.h3 #view-hub .hx-glow{display:none!important}
+.h3 #view-hub .hx-hero h1{background:none!important;-webkit-text-fill-color:var(--t1)!important;color:var(--t1)!important}
+.h3 #view-hub .hx-date{color:var(--sec,var(--acc))!important}
+.h3 #view-hub .hx-status{color:var(--t2)!important}

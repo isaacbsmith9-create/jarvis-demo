@@ -625,3 +625,8 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Game day (calendar game today with a time): a card under the section bar with a countdown and a pregame timeline counted back from tip (meal −3.5 h, feet up −2.5 h, snack + water −75 min, visualize −60, arrive −45, warm-up −20; checked in `day-<date>.gd.done`), plus any Pregame routine. After the event ends: stat entry + 1–10 rating + lesson → `aos-games.games` (`from: 'hub-gd'`, Athlete OS fields), editable.
 - The morning routine card gets a strip: readiness (+ sleep) or a "Log sleep" link, next item today, what's due today, and the game time.
 - Clean Today: visible cards other than the section bar, game card, routines, quick actions, Right now, nudges, hero, priorities, upcoming and night cards fold into `details.td-more` ("More for today"; open state in localStorage `td-more`). Re-applied after layout re-sorts.
+
+## Design system v5 + Mental Performance (hub32.js, directors3.js, look.css)
+- One token set at the end of look.css (`--bg0 --s1 --s2 --s3 --ln --t1 --t2 --t3 --acc --r --rs`, Sora headings / Inter body). Flat surfaces: no gradients, glows or heavy shadows in Hub views. Section and event colors are muted in place (VB_SEC, GP_TYPES, HB_PAL, H3_C, TK_CATS, VB_QA), not duplicated.
+- Desktop Today (≥1100 px): `.td-cols` = main (Right now, nudges, priorities) + side (quick actions, hero, schedule, game card). Phone keeps one column. The rest still folds into "More for today".
+- Mental Performance director: reads `aos-mind` check-ins (category `mind`), metrics confidence/focus/stress/night routine/game rating, 5 new JARVIS rules. Game Day card links to it (`Ecosystem.dir.ask(tpl, q)`).

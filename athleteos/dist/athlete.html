@@ -2696,6 +2696,121 @@ button.ev-app { cursor: pointer; text-decoration: underline; text-decoration-col
 .td-more>summary b{font:800 20px var(--fd);text-transform:uppercase;letter-spacing:.02em}.td-more>summary b::after{content:" ▾";color:var(--ink3)}.td-more[open]>summary b::after{content:" ▴"}.td-more>summary span{font-size:12.5px;color:var(--ink3)}
 .td-more-b{padding:0 10px 10px;display:grid;gap:12px}
 
+/* =====================================================================================================
+   DESIGN SYSTEM v5 — premium, restrained, consistent. Final layer: overrides every earlier pass.
+   Type: Sora (titles, headings, big numbers) + Inter (everything else). Scale 12 · 13 · 14.5 · 16 · 18 · 22 · 28 · 36.
+   Surfaces: charcoal. One muted accent per section (--sec). No gradients, glows or text shadows.
+   ===================================================================================================== */
+:root{--bg0:#0b0c0f;--s1:#131519;--s2:#191c21;--s3:#20242a;--ln:#252930;--ln2:#30353e;--t1:#e8e9ec;--t2:#a2a6b0;--t3:#6d7280;--acc:#8a93d6;--good:#7fb07a;--warn:#c9a25a;--bad:#c46a6f;--r:14px;--rs:10px;--fH:'Sora','Inter',system-ui,sans-serif;--fB:'Inter',system-ui,-apple-system,sans-serif}
+html body,.h3 body{background:var(--bg0)!important}
+.h3 #view-hub,.mode-hub #view-hub{background:var(--bg0)!important;background-image:none!important;color:var(--t1);font-family:var(--fB);font-size:14.5px}
+.h3 #view-hub *{text-shadow:none!important}
+/* ---------- type ---------- */
+.h3 #view-hub .hub-head h1,.h3 #view-hub h1{font-family:var(--fH)!important;font-weight:600!important;font-size:28px!important;line-height:1.15!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--t1)!important;background:none!important;-webkit-text-fill-color:currentColor}
+.h3 #view-hub .h5-kick,.h3 #view-hub .rt2-k,.h3 #view-hub .dc-a,.h3 #view-hub .gd-k,.h3 #view-hub .j-k{font:600 11px/1.2 var(--fB)!important;letter-spacing:.12em!important;text-transform:uppercase;color:color-mix(in srgb,var(--sec,var(--acc)) 75%,var(--t2))!important}
+.h3 #view-hub .hub-sum{font-size:14.5px;line-height:1.5;color:var(--t2);max-width:62ch}
+.h3 #view-hub :is(.card h3,.nw-h b,.rt-pin-h b,.td-more>summary b,.nv-ph b,.dc-h2,.lt-day h3,.hb-sum>div:last-child b,.rt2-link b,.xc-h2,.h3-ph b){font-family:var(--fH)!important;font-weight:600!important;font-size:16px!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--t1)!important}
+.h3 #view-hub :is(.dc-h2,.xc-h2){font-size:18px!important;margin:20px 0 10px}
+.h3 #view-hub :is(.card h4,.tk-g,.x-kp small,.hx-m small,.xc-dl dt,.gd-stats span){font:600 11px var(--fB)!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--t3)!important}
+.h3 #view-hub :is(small,.small,.sub,.muted){color:var(--t2)}
+.h3 #view-hub .tiny{color:var(--t3)}
+.h3 #view-hub :is(.x-kp b,.hx-m b,.r3-bed b,.gd-h b,.hb-ring b,.rt2-p b,.rt-pin-h em,.tk-wk b,.gd-line b,.pj-pct,.dp-tm b,.h4-lo b){font-family:var(--fH)!important;font-weight:600!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em!important;text-transform:none!important;font-style:normal}
+.h3 #view-hub :is(.x-kp b,.hx-m b){font-size:26px!important}
+.h3 #view-hub :is(.r3-bed b,.gd-h b,.h4-lo b){font-size:34px!important;line-height:1.05}
+.h3 #view-hub .rt-pin-h em,.h3 #view-hub .rt2-p b{font-size:16px!important;color:var(--t2)!important}
+/* ---------- surfaces ---------- */
+.h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.td-more,.hx-hero,.x-hero,.j-exec,.j-strip,.dt-empty,.dp-alert,.pw-strip,.xc-sync,.lr-status,.nv-panel,.cp-nudge,.h4-night,.r3-night,.hx-brief,.pw-warn,.dc-rev,.rt2-light,.lt-add,.cp-quick){background:var(--s1)!important;background-image:none!important;border:1px solid var(--ln)!important;border-radius:var(--r)!important;box-shadow:none!important}
+.h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.hx-hero,.td-more>summary){padding:16px!important}
+.h3 #view-hub :is(.nw-i,.nv-t,.vb-q,.h2-wd,.tk-wk>div,.dp-b,.gd-tl button,.rt-ck,.j-rec,.x-pr,.dc-o,.lt-day li,.rt2-s,.dt-r,.ns section,.cp-i,.j-dc,.eco-c,.j-pc,.pj-c,.x-card,.dx-card){background:var(--s2)!important;background-image:none!important;border:1px solid var(--ln)!important;border-radius:var(--rs)!important;box-shadow:none!important}
+.h3 #view-hub :is(.hx-hero,.x-hero)::before,.h3 #view-hub :is(.hx-hero,.x-hero)::after{display:none!important}
+.h3 #view-hub .hx-hero{border-left:3px solid var(--sec,var(--acc))!important}
+.h3 #view-hub .hx-hero :is(h1,h2,.hx-hi){font-size:24px!important}
+/* accent edges stay, but quiet */
+.h3 #view-hub :is(.rt-pin,.nw-i,.nv-t,.dp-b,.rt2,.dc-c,.hb-row,.j-rec,.vb-q){border-left-width:3px!important}
+.h3 #view-hub .vb-q{border-top-width:1px!important;border-left-color:var(--qc)!important}
+.h3 #view-hub .vb-q b{font:600 15px var(--fH)!important;text-transform:none!important;color:var(--t1)!important}
+.h3 #view-hub .vb-q span{font-size:20px!important}
+.h3 #view-hub .gd-card{border-left:3px solid var(--bad)!important}
+.h3 #view-hub .gd-tl li.next button{border-color:var(--bad)!important;box-shadow:none!important}
+.h3 #view-hub .gd-k{color:#d08a8f!important}
+.h3 #view-hub .r3-night{border-left:3px solid #8e86c4!important}
+.h3 #view-hub .nw{border-left:3px solid var(--warn)!important}
+.h3 #view-hub .nw-h span{background:var(--s3)!important;color:var(--t1)!important}
+/* ---------- controls ---------- */
+.h3 #view-hub .btn{min-height:36px!important;border-radius:var(--rs)!important;font:600 14px var(--fB)!important;box-shadow:none!important;background-image:none!important;transform:none}
+.h3 #view-hub .btn.sm{min-height:32px!important;font-size:13px!important;padding-inline:12px!important}
+.h3 #view-hub .btn:not(.primary):not(.ghost):not(.nw-b):not(.hb-do){background:var(--s2)!important;border:1px solid var(--ln2)!important;color:var(--t1)!important}
+.h3 #view-hub .btn:not(.primary):not(.ghost):hover{background:var(--s3)!important}
+.h3 .btn.primary,.h3 #view-hub .btn.primary{background:color-mix(in srgb,var(--sec,var(--acc)) 62%,#1a1c22)!important;border:1px solid color-mix(in srgb,var(--sec,var(--acc)) 70%,transparent)!important;color:#fff!important}
+.h3 #view-hub .btn.ghost{background:transparent!important;border-color:transparent!important;color:var(--t2)!important}
+.h3 #view-hub .btn.hb-do{background:color-mix(in srgb,var(--hc) 45%,var(--s2))!important;border:1px solid color-mix(in srgb,var(--hc) 60%,transparent)!important}
+.h3 #view-hub .nw-b{background:var(--s3)!important;border:1px solid var(--ln2)!important;color:var(--t1)!important;font:600 13px var(--fB)!important;border-radius:var(--rs)!important}
+.h3 #view-hub .nw-b.ghost{background:transparent!important;color:var(--t2)!important}
+.h3 #view-hub .chip,.h3 #view-hub .ns-chip{background:transparent!important;border:1px solid var(--ln2)!important;color:var(--t2)!important;font:500 13px var(--fB)!important;border-radius:999px!important}
+.h3 #view-hub :is(.chip.on,.ns-chip.on){background:color-mix(in srgb,var(--sec,var(--acc)) 18%,var(--s2))!important;border-color:color-mix(in srgb,var(--sec,var(--acc)) 55%,transparent)!important;color:var(--t1)!important}
+.h3 #view-hub .tag{background:var(--s3)!important;color:var(--t2)!important;font:600 11.5px var(--fB)!important;border-radius:999px!important}
+.h3 #view-hub :is(input,select,textarea){background:var(--s2)!important;border:1px solid var(--ln2)!important;border-radius:var(--rs)!important;color:var(--t1)!important}
+.h3 #view-hub .tk-views,.h3 #view-hub .j-lv{background:var(--s1)!important;border:1px solid var(--ln)!important}
+.h3 #view-hub .tk-views button.on,.h3 #view-hub .j-lv button.on{background:var(--s3)!important;color:var(--t1)!important;box-shadow:none!important}
+/* progress + checks */
+.h3 #view-hub :is(.x-bar,.rt2-bar,.pj-bar){background:var(--s3)!important}
+.h3 #view-hub :is(.x-bar i,.rt2-bar i,.pj-bar i,.hv-dp i){background:var(--xc,var(--sec,var(--acc)))!important;background-image:none!important;box-shadow:none!important}
+.h3 #view-hub .rt-ck.on{background:color-mix(in srgb,var(--rc) 10%,var(--s2))!important}
+.h3 #view-hub .rt-ck i{border-width:1.5px!important;border-radius:7px!important}
+.h3 #view-hub .rt-ck.on i{background:color-mix(in srgb,var(--rc) 70%,#111)!important}
+.h3 #view-hub .hab-full>li.hb-row .hab-grid span{background:var(--s3)!important;box-shadow:none!important}
+.h3 #view-hub .hab-full>li.hb-row .hab-grid span.on{background:color-mix(in srgb,var(--hc) 75%,#111)!important;box-shadow:none!important}
+.h3 #view-hub .hb-ring{background:radial-gradient(closest-side,var(--s1) 74%,transparent 76%),conic-gradient(var(--good) calc(var(--p)*1%),var(--s3) 0)!important}
+/* ---------- navigation ---------- */
+.nv-sec button{background:var(--s1)!important;border:1px solid var(--ln)!important;color:var(--t2)!important;font:600 14px var(--fB)!important;box-shadow:none!important;border-radius:999px!important;padding:9px 14px!important}
+.nv-sec button.cur{color:var(--t1)!important;border-color:color-mix(in srgb,var(--sc) 55%,var(--ln))!important;background:color-mix(in srgb,var(--sc) 9%,var(--s1))!important}
+.nv-sec button.open{color:var(--t1)!important;background:var(--s3)!important;border-color:var(--sc)!important}
+.nv-sec button i{background:color-mix(in srgb,var(--bad) 80%,#000)!important}
+.nv-sub{border-bottom:1px solid var(--ln)!important}.nv-sub button{color:var(--t3)!important;font:600 13.5px var(--fB)!important}.nv-sub button.on{color:var(--t1)!important;border-bottom:2px solid var(--sc,var(--acc))!important;background:none!important}
+.nv-t .h3-ic{color:var(--sc)!important;background:color-mix(in srgb,var(--sc) 12%,transparent)!important}
+.nv-t b{font:600 14.5px var(--fH)!important}
+.h3-tab{background:rgba(19,21,25,.94)!important;border:1px solid var(--ln)!important;box-shadow:none!important;backdrop-filter:blur(12px)}
+.h3-tab button.on{background:var(--s3)!important;color:var(--t1)!important;box-shadow:none!important}
+.h3-side{background:#0e1013!important;border-right:1px solid var(--ln)!important}
+.h3-side .h3-nv.on{background:var(--s2)!important;border:1px solid var(--ln2)!important;box-shadow:inset 3px 0 0 var(--sc,var(--acc))!important}
+.h3-side .h3-grp small{color:var(--t3)!important;font:600 10.5px var(--fB)!important;letter-spacing:.14em}
+.cp-top{background:var(--s2)!important;border:1px solid var(--ln2)!important;box-shadow:none!important}
+.cp-top i,.ac-bell i{background:color-mix(in srgb,var(--bad) 85%,#000)!important}
+/* ---------- calendar + charts ---------- */
+.h3 .hc-ev{background:color-mix(in srgb,var(--c) 20%,var(--s1))!important;border:0!important;border-left:3px solid var(--c)!important;color:var(--t1)!important;box-shadow:none!important;transform:none!important}
+.h3 .hc-ev b{font-weight:600!important}
+.h3 .hc-chip{background:color-mix(in srgb,var(--c) 18%,var(--s1))!important;color:var(--t1)!important;border-left:2px solid var(--c)!important;font-weight:500!important}
+.h3 #view-hub svg text{fill:var(--t3)}
+/* ---------- motion: calm ---------- */
+@keyframes dsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.h3 #view-hub #vbody.hx-enter > *{animation:dsIn .3s ease both!important}
+.h3 #view-hub #vbody.hx-enter .vb-q,.nv-panel .nv-t,.nw-i{animation:dsIn .25s ease both!important}
+.h3 #view-hub :is(.btn,.chip,.nv-t,.vb-q,.rt-ck):active{transform:scale(.98)!important}
+@media (hover:hover){.h3 #view-hub .btn:hover,.nv-t:hover{transform:none!important}}
+/* ---------- mobile ---------- */
+@media (max-width:699px){
+  .h3 #view-hub .hub-head h1,.h3 #view-hub h1{font-size:26px!important}
+  .h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.hx-hero){padding:14px!important}
+  .h3 #view-hub .vb-qa{gap:8px!important}.h3 #view-hub .vb-q{padding:12px!important}
+}
+/* ---------- desktop: room for data ---------- */
+@media (min-width:1100px){
+  .h3 #view-hub .hub-head h1,.h3 #view-hub h1{font-size:34px!important}
+  .h3 #view-hub :is(.card,.nw,.rt-pin,.gd-card,.hx-hero){padding:20px!important}
+  .h3 #vbody{max-width:1320px!important}
+  .h3 #vbody[data-sub="today"] .td-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:20px;align-items:start}
+  .h3 #vbody[data-sub="today"] .td-col{display:grid;gap:14px;min-width:0}.h3 #vbody[data-sub="today"] .td-col > *{margin:0!important}
+  .h3 #vbody[data-sub="today"] .td-col .vb-qa{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .h3 #vbody :is(.j-bg,.dp-g,.h4-rgrid){gap:16px!important}
+  .h3 #vbody[data-sub="insights"] .in-grid,.h3 #vbody[data-sub="graphs"] .h3-grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .h3 #vbody :is(.eco-g,.j-pg,.dx-grid){grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
+}
+/* v5: no glow behind the Today hero, flat progress */
+.h3 #view-hub .hx-glow{display:none!important}
+.h3 #view-hub .hx-hero h1{background:none!important;-webkit-text-fill-color:var(--t1)!important;color:var(--t1)!important}
+.h3 #view-hub .hx-date{color:var(--sec,var(--acc))!important}
+.h3 #view-hub .hx-status{color:var(--t2)!important}
+
 </style>
 <div class="wrap">
   <header class="topbar">
@@ -14300,6 +14415,32 @@ hubSafe(() => { const _k = h4KItems; h4KItems = function () { const L = _k(); L.
 setInterval(() => { if (document.hidden || !dbReady || state.view !== 'hub') return; const n = hubSafe(() => jMonitor(false, null, 'auto'), 0); if (n && ['jbrief', 'jrecs', 'directors', 'jdirs'].includes(subOf('hub')) && !document.querySelector('dialog[open]') && !document.activeElement?.matches?.('input,textarea,select')) refresh(); }, 60000);
 { const _m = HUB.meetings, _d = HUB.decisions; HUB.meetings = (el) => { _m(el); el.insertAdjacentHTML('afterbegin', jNav('meetings')); const p = mtgSel && jProjs().find((x) => (x.meetings || []).includes(mtgSel)); if (p) el.querySelector('.j-nav')?.insertAdjacentHTML('afterend', `<button type="button" class="btn sm" data-j="popen" data-id="${p.id}" style="margin-bottom:10px">‹ Back to ${esc(p.name)}</button>`); }; HUB.decisions = (el) => { _d(el); el.insertAdjacentHTML('afterbegin', jNav('decisions')); }; }
 window.Ecosystem = { ...(window.Ecosystem || {}), jprojects: { open(id, t) { jpSel = id; jpTab = t || 'overview'; sel = null; goto('jprojects'); }, form(pre) { jPForm(null, pre); }, current: () => jpSel, reset() { sel = null; mtgSel = null; jpSel = null; } } };
+// ===================== Mental Performance Director upgrade =====================
+// It existed but couldn't see its own domain. Now: a "mind" data permission (mind check-ins from Athlete OS: confidence,
+// focus, stress, motivation, energy; post-practice ratings + notes; game ratings + lessons; routine completion), five
+// measurable objectives, five more monitoring rules, and Game Day hooks (Ecosystem.dir.ask).
+CATS.push(['mind', 'Mind: check-ins, practice & game reflections, routines']);
+const mpChecks = (n) => { const C = doc('aos-mind')?.checks || {}, t = todayIso(); return Array.from({ length: n }, (_, i) => shiftIso(t, -i)).map((d) => ({ d, ...(C[d] || {}) })).filter((x) => x.at); };
+const mpAvg = (k, n) => { const v = mpChecks(n).map((x) => x[k]).filter((x) => x != null); return v.length ? r1(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+const mpNights = (n) => Array.from({ length: n }, (_, i) => shiftIso(todayIso(), -i - 1)).filter((d) => doc('gp-d-' + d)?.night?.completedAt).length;
+const mpGames = () => (doc('aos-games')?.games || []).filter((g) => g.rating != null).sort((a, b) => a.date.localeCompare(b.date));
+Object.assign(X_MET, {
+  confidence_avg: ['Confidence avg, 7 days (1–10)', () => mpAvg('confidence', 7), 0], focus_avg: ['Focus avg, 7 days (1–10)', () => mpAvg('focus', 7), 0], stress_avg: ['Stress avg, 7 days (1–10)', () => mpAvg('stress', 7), 1],
+  night_routine_week: ['Night routines completed, last 7', () => mpNights(7), 0], game_rating_avg: ['Game self-rating, last 5 (1–10)', () => { const G = mpGames().slice(-5); return G.length ? r1(G.reduce((a, g) => a + g.rating, 0) / G.length) : null; }, 0],
+});
+{ const _dx = dxData; dxData = function (cats) { const o = _dx(cats) || (cats.length ? {} : null); if (!o || !cats.includes('mind')) return o; const t = todayIso();
+  o.mind = hubSafe(() => ({ checkIns14: mpChecks(14).map(({ d, confidence, focus, stress, motivation, energy, ready, note }) => ({ d, confidence, focus, stress, motivation, energy, ready, note })), practiceRatings14: Array.from({ length: 14 }, (_, i) => shiftIso(t, -i)).flatMap((d) => Object.values(dayDoc(d)?.post || {}).map((p) => ({ d, event: p.title, rating: p.rating, note: p.note }))), games: mpGames().slice(-6).map((g) => ({ date: g.date, opp: g.opp, pts: g.pts, rating: g.rating, lesson: g.note || null })), nightRoutinesLast7: mpNights(7), nightStreak: hubSafe(() => rtNightStreak(), null) }), null); return o; }; }
+function mpMigrate() { const d = dirs().find((x) => x.tpl === 'mental'); if (d && !d.data.includes('mind')) { d.data = [...d.data, 'mind']; log(d.name, 'can now see mind check-ins, reflections and routines'); save(); } }
+X_AREA.push([/mind|confidence|stress|focus|nerves/i, ['mental']]);
+{ const _m = J_RULES.mental; J_RULES.mental = function (d) { const out = _m(d), t = todayIso(), C = mpChecks(10);
+  if (!C.length) out.push({ key: `mind:none:${jWk()}`, kind: 'opportunity', title: 'No mind check-ins this week', desc: 'Log a 30-second check-in (confidence, focus, stress) in Athlete OS a few times a week.', why: 'Mental trends can only be tracked if there’s data.', ev: ['0 check-ins in 10 days · Athlete OS'], pri: 'low', act: { type: 'open', sub: 'body' } });
+  const c3 = mpAvg('confidence', 3), c10 = mpAvg('confidence', 10); if (c3 != null && c10 != null && c10 - c3 >= 1.5) out.push({ key: `mind:conf:${jWk()}`, title: `Confidence dipped to ${c3} (normally ${c10})`, desc: 'Talk it through and set one small win for tomorrow.', why: 'A dip over 3 days is worth catching early.', ev: [`3-day avg ${c3} vs 10-day ${c10} · mind check-ins`], pri: 'medium', act: { type: 'ask', q: `My confidence dropped from about ${c10} to ${c3} the last few days. Help me figure out why and give me one small win to build it back.` } });
+  const st = C.slice(0, 3).filter((x) => x.stress >= 7); if (st.length >= 2) out.push({ key: `mind:stress:${t}`, title: `Stress at 7+ on ${st.length} of the last 3 check-ins`, desc: 'Plan one decompression block today.', why: 'Sustained stress hurts sleep, focus and performance.', ev: st.map((x) => `${fmtD(x.d)}: stress ${x.stress}`), pri: 'high', act: { type: 'ask', q: 'My stress has been 7+ the last few days. Give me a quick plan for today to bring it down.' } });
+  const G = mpGames(), last = G[G.length - 1]; if (last && last.rating <= 4 && daysBetween(last.date, t) <= 3) out.push({ key: `mind:game:${last.date}`, title: `Rough game${last.opp ? ` vs ${last.opp}` : ''} (${last.rating}/10)`, desc: 'Debrief it once, then let it go: one lesson, one focus.', why: 'Processing a bad game quickly protects confidence for the next one.', ev: [`${fmtD(last.date)} · ${last.pts ?? '?'} pts · self-rating ${last.rating}`], pri: 'medium', act: { type: 'ask', q: `Help me debrief my game${last.opp ? ` vs ${last.opp}` : ''}: I rated it ${last.rating}/10.${last.note ? ' Lesson: ' + last.note : ''}` } });
+  const g = hubSafe(() => bdGame(shiftIso(t, 1)), null) || hubSafe(() => bdGame(t), null); if (g && !(hubSafe(() => routines(), []) || []).some((r) => r.cat === 'pregame')) out.push({ key: 'mind:pregame-routine', kind: 'opportunity', title: 'Build a pregame routine', desc: 'A repeatable routine makes confidence less dependent on how you feel.', why: 'Game coming up and no pregame routine yet.', ev: [`Next game ${g.opp ? 'vs ' + g.opp : ''}`], pri: 'medium', act: { type: 'open', sub: 'routines' } });
+  return out; }; }
+{ const _h = HUB.directors; HUB.directors = (el) => { hubSafe(() => mpMigrate()); _h(el); }; }
+window.Ecosystem = { ...(window.Ecosystem || {}), dir: { ask(tpl, q) { const d = dirs().find((x) => x.tpl === tpl && x.status !== 'archived'); if (!d) return toast('That director isn’t set up'); hubSafe(() => mpMigrate()); sel = d.id; tab = 'conversation'; sessId = null; draft = q; goto('directors'); } } };
 
 // ---------- styles ----------
 const css = document.createElement('style'); css.textContent = `
@@ -17106,7 +17247,7 @@ document.addEventListener('click', (e) => {
   const s = `<div class="mb-strip">${rd != null ? `<span><b>${rd}</b> readiness${slept ? ` · ${slept} h sleep` : ''}</span>` : '<a href="recovery.html" data-ml class="mb-log">😴 Log sleep</a>'}${first ? `<span>Next: <b>${esc(first.title)}</b> ${tdClock(first.st)}</span>` : ''}<span>${due.length ? `Due today: <b>${due.slice(0, 2).map((x) => esc(x.title)).join(', ')}</b>${due.length > 2 ? ` +${due.length - 2}` : ''}` : 'Nothing due today'}</span>${g ? `<span>🏀 Game ${fmtClock(g.g.time)}</span>` : ''}</div>`;
   return h.replace(/(<section class="rt-pin[^"]*" style="--rc:#ffc23d">[\s\S]*?<\/div>)/, `$1${s}`) || h; }; }
 // ---------- clean Today ----------
-const TD_KEEP = /\b(nv|gd-card|rt-pin|vb-qa|nw|cp-nudge|dp-nudge|hx-hero|hx-prio|hx-up|h4-night|r3-night|hub-head|td-more)\b/;
+const TD_KEEP = /\b(td-cols|nv|gd-card|rt-pin|vb-qa|nw|cp-nudge|dp-nudge|hx-hero|hx-prio|hx-up|h3-sched|h4-night|r3-night|hub-head|td-more)\b/;
 let tdOpen = false; try { tdOpen = localStorage.getItem('td-more') === '1'; } catch {}
 { const _r = render; render = function () { _r(); hubSafe(() => {
   if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'today') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return;
@@ -17116,6 +17257,34 @@ let tdOpen = false; try { tdOpen = localStorage.getItem('td-more') === '1'; } ca
 function tdFold(vb) { if (!vb.isConnected || h3Active() !== 'today') return; const rest = [...vb.children].filter((x) => !TD_KEEP.test(x.className || '') && !x.classList.contains('h5-off') && getComputedStyle(x).display !== 'none'); let det = vb.querySelector(':scope > .td-more');
   if (!det) { if (rest.length < 2) return; det = document.createElement('details'); det.className = 'td-more'; det.open = tdOpen; det.innerHTML = '<summary><b>More for today</b><span></span></summary><div class="td-more-b"></div>'; det.addEventListener('toggle', () => { tdOpen = det.open; try { localStorage.setItem('td-more', tdOpen ? '1' : '0'); } catch {} }); }
   vb.appendChild(det); const box = det.querySelector('.td-more-b'); for (const x of rest) box.appendChild(x); det.querySelector('summary span').textContent = `${box.children.length} cards: briefing, habits, recovery, trends…`; }
+
+// ---- hub32.js ----
+// ===================== Design system v5: muted palette for every color the app sets in JS =====================
+// One restrained palette: charcoal surfaces (CSS), muted section accents, muted calendar / time-block / chart colors.
+// Mental Performance hooks on Game Day (pregame: ask; postgame low rating: debrief) open that director's chat with a draft.
+const DS_SEC = { today: '#c9a25a', life: '#6fae8f', plan: '#7393c9', habits: '#7fb07a', jarvis: '#9a8ccf', insights: '#b98aa2', more: '#8a8f9c' };
+Object.assign(VB_SEC, DS_SEC);
+const DS_EV = { practice: '#c98a52', game: '#c46a6f', shooting: '#5fa6b5', skill: '#9282c4', workout: '#9282c4', lift: '#7a83c4', conditioning: '#c4a35a', recovery: '#6fae8f', film: '#a18cc4', nutrition: '#93ad62', sleep: '#5f6675', personal: '#5fa69a', testing: '#c4b25a', routine: '#b98aa2', school: '#7393c9', social: '#b97fa0' };
+Object.assign(VB_EV, DS_EV); hubSafe(() => { for (const t of EV_TYPES) if (DS_EV[t[0]]) t[2] = DS_EV[t[0]]; });
+hubSafe(() => Object.entries({ school: '#7393c9', practice: '#c98a52', train: '#9282c4', focus: '#c4a35a', meal: '#6fae8f', work: '#5fa69a', life: '#b97fa0', free: '#5fa6b5' }).forEach(([k, c]) => { if (GP_TYPES[k]) GP_TYPES[k][1] = c; }));
+HB_PAL.splice(0, HB_PAL.length, '#7fb07a', '#7393c9', '#c9a25a', '#b97fa0', '#9a8ccf', '#5fa6b5', '#c46a6f', '#93ad62');
+Object.assign(H3_C, { purple: '#9a8ccf', blue: '#7393c9', cyan: '#5fa6b5', teal: '#5fa69a', pink: '#b98aa2', amber: '#c9a25a' });
+hubSafe(() => { for (const c of TK_CATS) c[2] = { school: '#7393c9', basketball: '#c98a52', health: '#6fae8f', project: '#9a8ccf', personal: '#8a8f9c' }[c[0]] || c[2]; });
+hubSafe(() => { for (const q of VB_QA) q[3] = { habits: '#7fb07a', capture: '#7393c9', planner: '#5fa6b5', jbrief: '#9a8ccf' }[q[0]] || q[3]; });
+// Game Day ↔ Mental Performance
+{ const _g = gdCard; gdCard = function () { let h = _g(); if (!h) return h; const G = gdToday(), saved = (doc('aos-games')?.games || []).find((x) => x.date === G?.t && x.from === 'hub-gd');
+  if (!/class="gd-card post"/.test(h)) return h.replace(/<\/section>$/, `<button type="button" class="btn sm" data-mp="pre">🧠 Pregame mindset</button></section>`);
+  if (saved) return h.replace(/<\/section>$/, `<button type="button" class="btn sm" data-mp="post">🧠 Debrief with Mental Performance</button></section>`); return h; }; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-mp]'); if (!b) return; const G = gdToday(), s = (doc('aos-games')?.games || []).find((x) => x.date === G?.t && x.from === 'hub-gd');
+  const q = b.dataset.mp === 'pre' ? `Game tonight ${G?.g.home === 'away' ? 'at' : 'vs'} ${G?.opp || ''} at ${G ? fmtClock(G.g.time) : ''}. Give me a short pregame mental routine: one focus cue, how to handle nerves, and what to do after a mistake.` : `Debrief my game ${s?.opp ? 'vs ' + s.opp : ''}: ${s?.pts ?? '?'} pts, ${s?.fgm ?? '?'}/${s?.fga ?? '?'} FG, ${s?.tov ?? '?'} TO, I rated it ${s?.rating ?? '?'}/10.${s?.note ? ' Lesson: ' + s.note : ''} What went well mentally, what to fix, and one focus for practice?`;
+  hubSafe(() => Ecosystem.dir.ask('mental', q)); });
+// Desktop Today: two columns (plan on the left, glance on the right); phones keep one column.
+const TD_SIDE = ['gd-card', 'vb-qa', 'hx-hero', 'hx-up', 'h3-sched'];
+{ const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'today') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb || !H3_DESK()) return;
+  const lay = () => { if (!vb.isConnected) return; vb.querySelectorAll('.h3-cols').forEach((c) => { c.querySelectorAll('.hx-prio, .hx-up, .h3-sched').forEach((x) => vb.appendChild(x)); if (!c.querySelector('section, .card')) c.remove(); }); const kids = [...vb.children].filter((x) => !/\b(nv|td-more|td-cols|hub-head|h5-off)\b/.test(x.className || '') && getComputedStyle(x).display !== 'none'); if (!kids.length) return;
+    let wrap = vb.querySelector(':scope > .td-cols'); if (!wrap) { wrap = document.createElement('div'); wrap.className = 'td-cols'; wrap.innerHTML = '<div class="td-col td-main"></div><div class="td-col td-side"></div>'; } const [m, s] = wrap.children;
+    for (const x of kids) (TD_SIDE.some((c) => x.classList.contains(c)) ? s : m).appendChild(x); const more = vb.querySelector(':scope > .td-more'); vb.insertBefore(wrap, more || null); };
+  lay(); setTimeout(lay, 160); }); }; }
 
 // ---- main.js ----
 // ===================== boot =====================
