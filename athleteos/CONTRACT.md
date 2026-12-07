@@ -527,3 +527,18 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - Workspace tabs: Overview (identity, philosophy, KPIs, objectives, plans, assignments, report), Conversation, Objectives, Plans, Assignments, Knowledge (typed, searchable), Performance (objectives reached, assignments done/on time, advice taken, before/after per objective), Profile, Deliverables (the original director-run assignments), History.
 - Council: 5 preset types (Weekly, Athletic Performance, Academic & Future, Business & Technology, Personal Strategy Review), ✦ Let JARVIS choose; question and selection survive refreshes. Cross-director: Hub signals mapped to owning directors → Convene (2+) or Ask (1).
 - HQ = JARVIS command center: ask JARVIS, KPIs, priorities, waiting for you, cross-director + conflicts, assignment deadlines, objective progress, recent councils, department cards with objectives/assignments/plans.
+
+## JARVIS 3.0 — autonomy, briefing, projects, personal intelligence (`src/directors3.js`, inserted into directors.js after directors2.js)
+
+**Scheduling (honest):** no background process exists. Director reviews run when a Hub page opens, every 30 min while one is open (60 s tick, skipped if nothing changed), immediately after a data change (signature of tasks, projects, sleep, pulse, tests, objectives, knowledge), and on "Run reviews now". `jrun.last/sig/trig` and `director.lastReview` are stored. Ready for real scheduling later: `jMonitor(force, dirId, trigger)` is the single entry point.
+
+**Doc `aos-directors` additions:** `recs[]`, `autoLog[]`, `briefs{date:{reviewed, ai}}`, `weeklyRev[{wk, at, text}]`, `strategy{at,text}`, `jrun{}`, `pdraft`; `director.autonomy` 1 Advisory | 2 Proactive (default) | 3 Managed; `objective.pri`.
+
+**Recommendation:** `{ id, dir, key, kind: data|opportunity|ai, title, desc, why, ev[], pri, act{type: task|ask|council|open|dirtab|project|ms}, obj, proj, at, status: new|reviewed|accepted|dismissed|completed, hist[{at,s,by,note}], task }`.
+- Dedupe: same key never re-posted while open/accepted or within 30 days; a dismissed title (numbers ignored) isn't re-posted by that director for 60 days. Declined/accepted titles go to every AI prompt as `alreadyDeclined/alreadyAccepted`.
+- Accepted recs with a task auto-complete when the task is done. Level 3 also closes its own data recs when the condition clears and ticks project milestones whose linked tasks are all done (logged). Nothing external, ever.
+- Rules (real data only): common (stalled objective 14 d, objective due ≤14 d under 70%, overdue director assignments, draft plans >7 d, lead projects at risk / milestone tasks done / milestone overdue) + per director (strength tests, basketball shooting trend + volume, recovery sleep/pulse/ACWR, nutrition protein/logging, academic exams/late/clusters, college deadlines, personal overdue/conflicts, financial setup, mental pre/post game, technology stale apps, business stale ideas). "✦ Deep review" adds AI-labeled recs.
+
+**Hub subs:** `jbrief` (8-section daily briefing + weekly intelligence review), `jdirs` (autonomy), `jprojects`, `jrecs`, `jintel`, `jactivity`; shared `.j-nav` also on directors/dxassign/meetings/decisions. Hash routes: `#jarvis #briefing #recommendations #jprojects #intel`.
+
+**Projects (still `hub-projects`, one system):** added `objective, priority, start, owner, dirs[{id, role Lead|Support|Advisor}], objId, log[], decisions[{at,text,src,mt}], meetings[ids], report{at, facts{ms,tasks,days,onTime,decisions,meetings}, text}, completedAt`; milestone `due, dir, doneAt`; task `ms`. Progress = `pjProg` (finished milestones + tasks only). AI planning (`TASK:project-plan`) is a draft until approved.
