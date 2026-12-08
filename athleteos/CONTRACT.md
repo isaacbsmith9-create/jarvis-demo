@@ -654,3 +654,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Energy curve (hub38.js)
 - Today card: predicted energy 0-100 every 10 min. Circadian shape from wake time (rl-sleep wake → morning routine start → 7:45), +/- sleep vs goal and readiness, up during planned/logged training & games, dip after hard sessions and big meals, smoothed. "How do you feel" slider saves {m,v,model} in hub-energy.days[date]; same-day pull 0.30+0.20*min(days,30)/30 with 2.5 h falloff, plus a 14-day residual offset. Shows now/label/tip, peak window, dip, wake/bed tags, plan blocks, scrub tooltip, "Why this curve".
+
+## Screenshot pack (hub39.js)
+- Life: Athlete OS plCard reused (.hp-card). Records: testing dashboard (8 key tests: ring vs target/PR, change vs last, log + target via ACTIONS), 365-day progress with PR/target lines, single-leg L/R (custom tests slv_l/slv_r added to aos.customTests on first log) with asymmetry. Body: recovery hero (readiness ring, 14-day trend, sleep/strain/goal/debt tiles, 7-night debt bars). Caffeine log hub-caffeine (teen ~100 mg guidance, 5 h half-life) feeds the energy curve. Today: LIVE ticker strip. Not built: meds/nicotine trackers.
