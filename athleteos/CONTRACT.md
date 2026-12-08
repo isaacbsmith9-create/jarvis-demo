@@ -641,3 +641,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Dashboard look (hub34.js, JARVIS map in directors3.js)
 - Today: 5 gradient stat tiles (makes, training min, sleep avg, habits %, tasks done; this week so far; trends compare completed days with the same days last week, none on Mondays) + week line chart (makes/training/sleep, last week dashed) + donut of today's planned time by type. Insights: glass grid (body radar, game points, makes 6 weeks, tasks 14 days, 4 numbers). Directors: JARVIS orb with animated lines to every active director; nodes show real open tasks / proposals / insights and open the director. Glow only on tiles, chart lines and the orb.
+
+## Performance visuals (hub35.js)
+- Upgrades only. Body: h7LoadCard → 4 speedometer gauges (readiness, last night sleep vs goal, strain vs target, h7Acwr load ratio with zones) + 28-day load bars. h7MapCard → muscle-region figure, same rl-body data and h7Sore tap cycle. Game: Athlete OS courtSvg/zoneAgg on aos-shots with 7D/30D/All; tapping a spot logs {spots:{zone:{m,a}}} as an aos-shots session (source hub-court).

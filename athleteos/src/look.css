@@ -2388,3 +2388,39 @@ polyline.st-glow{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.jm-p,.jm-orb,.jm-n.hot i{animation:none}}
 .st-gp .st-radar{max-width:230px;margin:0 auto}
 @media (max-width:760px){.st-row{gap:8px}.st-t{grid-template-columns:auto 1fr;column-gap:10px;row-gap:0;align-items:center;padding:10px 12px!important;border-radius:14px!important}.st-ic{grid-row:span 2;margin:0;width:34px;height:34px}.st-t small{font-size:10px}.st-t b{font-size:21px!important}.st-t em{grid-column:2;justify-self:start;margin-top:2px;font-size:11px}.st-row .st-t:first-child{grid-column:auto}.st-row .st-t:nth-child(5){grid-column:1/-1}}
+/* ===== PERFORMANCE VISUALS (hub35.js) — gauges, muscle map, court ===== */
+.pg-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 4px}
+@media (max-width:640px){.pg-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pg-g{display:grid;justify-items:center;text-align:center;padding:10px 6px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),#0b1222;border:1px solid var(--ln2);min-width:0}
+.pg-g svg{width:100%;max-width:150px;height:auto;overflow:visible}
+.pg-g svg path{filter:drop-shadow(0 0 4px rgba(0,0,0,.3))}
+.pg-nd{stroke:#fff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,255,255,.6))}
+.pg-hub{fill:#fff}
+.pg-g b{font:700 22px/1 var(--fH);color:#fff;margin-top:-6px;font-variant-numeric:tabular-nums}.pg-g b small{font:600 12px var(--fB);color:var(--t2);margin-left:2px}
+.pg-g span{font:600 11px var(--fB);letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin-top:4px}
+.pg-g em{font-style:normal;font-size:11.5px;color:var(--t3);margin-top:2px}
+.pg-load{margin-top:12px;padding:12px;border-radius:14px;background:#0b1222;border:1px solid var(--ln2)}
+.pg-lh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pg-lh b{font:600 13px var(--fB)}.pg-lh small{color:var(--t3);font-size:11.5px;display:flex;align-items:center;gap:5px}
+.pg-k{display:inline-block;width:9px;height:9px;border-radius:2px}.pg-k.gold{background:#e0b44c}.pg-k.blue{background:#5b8def}.pg-k.line{height:0;border-top:2px dashed #e86a92;width:12px;border-radius:0}
+.pg-bars{width:100%;height:auto;display:block}.pg-avg{stroke:#e86a92;stroke-width:1.5;stroke-dasharray:4 3}
+/* muscle map */
+.pg-figs{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;justify-items:center}
+.pg-fig{margin:0;display:grid;justify-items:center;gap:4px;width:100%;max-width:190px;padding:8px;border-radius:16px;background:radial-gradient(70% 60% at 50% 40%,rgba(91,141,239,.12),transparent 70%),#0b1222;border:1px solid var(--ln2)}
+.pg-fig svg{width:100%;height:auto}
+.pg-fig figcaption{font:600 11px var(--fB);letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.pg-m>*{fill:#1c2a45;stroke:#2b3b5e;stroke-width:1}
+.pg-a{cursor:pointer}.pg-a>*{fill:#22355a;stroke:#3a5288;transition:fill .2s,filter .2s}
+.pg-a:hover>*,.pg-a:focus-visible>*{fill:#2e4a7e;stroke:#e0b44c;outline:none}
+.pg-a.on>*{fill:var(--sc);stroke:color-mix(in srgb,var(--sc) 60%,#fff);filter:drop-shadow(0 0 5px var(--sc))}
+.pg-a.on{animation:pgThrob 2.2s ease-in-out infinite}
+@keyframes pgThrob{50%{opacity:.8}}
+.h7-leg i{box-shadow:0 0 6px currentColor}
+/* court */
+.pg-court .court{max-width:560px;margin:6px auto 0}
+.pg-court svg{border-radius:16px;box-shadow:0 18px 40px -24px rgba(91,141,239,.6);width:100%;height:auto}
+.pg-court .zone{cursor:pointer;transition:fill-opacity .15s}.pg-court .zone:hover{fill-opacity:1;stroke:#e0b44c;stroke-width:3}
+.pg-lg{display:flex;align-items:end;gap:10px}.pg-lg label{flex:1;display:grid;gap:4px;font-size:13px;color:var(--t2)}.pg-lg input{font-size:22px;text-align:center}.pg-lg span{padding-bottom:12px;color:var(--t3)}
+.pg-q{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.pg-a.on{animation:none}}
+.pg-bars{height:110px!important}
+.h3 #view-hub .pg-court svg text{fill:#fff!important}
