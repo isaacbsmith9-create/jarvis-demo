@@ -67,3 +67,9 @@ function pgLogSheet(zid) { const z = ZONES.find((x) => x.id === zid); if (!z) re
 document.addEventListener('click', (e) => { const r = e.target.closest('[data-pgr]'); if (r) { pgRange = r.dataset.pgr; try { localStorage.setItem('pg-r', pgRange); } catch {} const c = document.querySelector('.pg-shots'); if (c) c.outerHTML = pgShotCard(); return; }
   const z = e.target.closest('.pg-court [data-zone]'); if (z) { e.stopPropagation(); pgLogSheet(z.dataset.zone); } }, true);
 { const _g = HUB.game; HUB.game = (el) => { _g(el); hubSafe(() => { el.querySelector('.pg-shots')?.remove(); const c = pgShotCard(); if (!c) return; const a = el.querySelector('.h5-sum') || el.querySelector('.hub-head'); a ? a.insertAdjacentHTML('afterend', c) : el.insertAdjacentHTML('beforeend', c); }); }; }
+// ---------- Game Day timeline = the fuel plan (meal 4 h before, 2 Reds 2 h before, electrolytes 1 h before) ----------
+GD_STEPS.splice(0, GD_STEPS.length, ['meal', 240, '🍽️', 'Pregame meal', 'Lean steak or turkey + rice / bagel, grapes · low fat'], ['rest', 180, '🛋️', 'Feet up', 'Film or rest, no extra shots'],
+  ['reds', 120, '🍌', '2 Reds + fill water bottle', 'Banana, pretzels or ~1 oz dried mango'], ['drink', 60, '🧂', 'Electrolytes', '½ LMNT in 12–16 oz water'],
+  ['vis', 50, '🧠', 'Visualize 5 min', 'First 3 possessions'], ['arrive', 45, '🚗', 'Arrive + get dressed', ''], ['warm', 20, '🔥', 'Warm-up', 'Dynamic, then form shots']);
+{ const _gd = gdCard; gdCard = function () { const h = _gd(); if (!h || !/class="gd-card post"/.test(h)) return h;
+  return h.replace(/(<div class="gd-h">[\s\S]*?<\/div>)/, `$1<p class="small gd-fuel">🥛 Recover now: chocolate milk (your Blue) · real meal within about an hour. Sitting varsity? Eat your bench snack.</p>`); }; }
