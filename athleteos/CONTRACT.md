@@ -679,3 +679,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Workout engine phase 1 (hub45.js)
 - Log-a-workout sheet (multi-row type+min, effort, date, note) → dayDoc.exercise {type,mins,int,kcal,from}. Entry: ＋ menu, Today quick action "Log workout", Training mix "+ Log", Body "Logged today" card (remove). Right now prompt for ended/checked planner blocks whose title looks like a workout (wlGuess), until logged (from blk:<key>) or skipped.
+
+## Workout engine phase 2 (hub46.js)
+- Life → Workouts. hub-wlib {list (5 editable starter templates), run, stats}. Start = timer + drill checklist (persists; floating in-progress pill elsewhere); Finish logs via wlAdd (links a same-name planner block); + Planner adds a train block today/tomorrow; Log done; Edit/New (drills "name mins" per line). Right now no longer mounts on Home/section/app/log pages, and only on Today in Focused layout.
