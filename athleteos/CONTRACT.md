@@ -673,3 +673,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Apps inside the Hub (hub43.js)
 - HAPPS jarvis / fuel: open via artifact link #jarvis / #fuel (ecohub saves window.__startHash before rewriting) or Home → Apps. App mode (html.app-on[data-app]): app header + page tabs, sidebar = app pages + Back to Hub, own bottom bar; leaving to a non-app page exits. Same page and DB. Fuel app pages: fuel, fuelweek (14-day trends), fuelplan (next game fuel timeline from GD_STEPS + grocery checklist doc hub-grocery, prefilled suggestions).
+
+## Money app (hub44.js)
+- #money app + Money section (Overview/Income/Spending/Goals) + Home tile. Doc hub-money {tx,jobs,goals,budgets,split,goal}, starts empty. Booked window jobs with a time → gp-d-<date> block mj-<id>. Marking a job paid / logging money in adds tx and auto-splits the save % into the main goal. Budgets by category, Financial Director tip + ask. Goal ETA only after 3+ payments in 60 days.
