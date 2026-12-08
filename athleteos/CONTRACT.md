@@ -676,3 +676,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Money app (hub44.js)
 - #money app + Money section (Overview/Income/Spending/Goals) + Home tile. Doc hub-money {tx,jobs,goals,budgets,split,goal}, starts empty. Booked window jobs with a time → gp-d-<date> block mj-<id>. Marking a job paid / logging money in adds tx and auto-splits the save % into the main goal. Budgets by category, Financial Director tip + ask. Goal ETA only after 3+ payments in 60 days.
+
+## Workout engine phase 1 (hub45.js)
+- Log-a-workout sheet (multi-row type+min, effort, date, note) → dayDoc.exercise {type,mins,int,kcal,from}. Entry: ＋ menu, Today quick action "Log workout", Training mix "+ Log", Body "Logged today" card (remove). Right now prompt for ended/checked planner blocks whose title looks like a workout (wlGuess), until logged (from blk:<key>) or skipped.
