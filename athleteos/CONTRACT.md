@@ -638,3 +638,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Micro-interactions (hub33.js + end of look.css)
 - On existing controls only: askAI wrapper = spinner then check on the pressed button; Remove/Delete/Clear/Archive in Hub views need a 0.65 s hold (keyboard still works); "Done for the day" becomes slide-to-confirm (hidden original button is clicked); error toasts shake; check-offs pop with a burst; sheets grow from the tap point; clipboard copies show "Copied"; tapping a disabled button explains why; top-bar + opens Capture / Task / Event / +16 oz water / Day Planner; .r4-auto and .au-sw checkboxes are bouncy switches; liquid-glass top bar, bottom bar, menus, toast. Reduced-motion respected.
+
+## Dashboard look (hub34.js, JARVIS map in directors3.js)
+- Today: 5 gradient stat tiles (makes, training min, sleep avg, habits %, tasks done; this week so far; trends compare completed days with the same days last week, none on Mondays) + week line chart (makes/training/sleep, last week dashed) + donut of today's planned time by type. Insights: glass grid (body radar, game points, makes 6 weeks, tasks 14 days, 4 numbers). Directors: JARVIS orb with animated lines to every active director; nodes show real open tasks / proposals / insights and open the director. Glow only on tiles, chart lines and the orb.

@@ -437,3 +437,16 @@ X_AREA.push([/mind|confidence|stress|focus|nerves/i, ['mental']]);
   return out; }; }
 { const _h = HUB.directors; HUB.directors = (el) => { hubSafe(() => mpMigrate()); _h(el); }; }
 window.Ecosystem = { ...(window.Ecosystem || {}), dir: { ask(tpl, q) { const d = dirs().find((x) => x.tpl === tpl && x.status !== 'archived'); if (!d) return toast('That director isn’t set up'); hubSafe(() => mpMigrate()); sel = d.id; tab = 'conversation'; sessId = null; draft = q; goto('directors'); } } };
+// ---------- JARVIS node map (Command Center) ----------
+// JARVIS in the middle, a line to every live director, each node showing its real open work. Tap a node to open it.
+function jmNode(d) { const open = xTasks(d.id).filter((x) => !x.done).length, pr = D().proposals.filter((p) => p.dir === d.id && p.state === 'new').length, rc = D().recs.filter((r) => r.dir === d.id && jOpen(r)).length;
+  const O = xObjs(d.id).filter((o) => o.status === 'active'), avg = O.length ? Math.round(O.reduce((a, o) => a + (xPct(o) || 0), 0) / O.length) : null;
+  const st = !d.onboarded ? 'Not set up' : [open && `${open} open`, pr && `${pr} to approve`, rc && `${rc} insight${rc > 1 ? 's' : ''}`].filter(Boolean).join(' · ') || 'All clear';
+  const hot = pr + rc > 0; return `<button type="button" class="jm-n${d.onboarded ? '' : ' off'}${hot ? ' hot' : ''}" style="--h:${d.hue}" data-dx="open" data-id="${d.id}" data-tab="overview"><i></i><span><b>${esc(d.name.replace(' Director', ''))}</b><small>${esc(st)}</small></span>${avg != null ? `<em>${avg}%</em>` : ''}</button>`; }
+function jmHtml() { const L = live().filter((d) => d.status === 'active'); if (!L.length) return ''; const n = L.reduce((a, d) => a + xTasks(d.id).filter((x) => !x.done).length, 0), alerts = D().recs.filter((r) => jOpen(r)).length;
+  return `<section class="jm" aria-label="JARVIS director map"><div class="jm-core"><div class="jm-orb"><span class="jm-av"></span></div><b>JARVIS</b><small>${L.length} directors · ${n} open · ${alerts} insight${alerts === 1 ? '' : 's'}</small></div><svg class="jm-lines" aria-hidden="true"></svg><div class="jm-list">${L.map(jmNode).join('')}</div></section>`; }
+function jmDraw(m) { if (!m?.isConnected) return; const s = m.querySelector('.jm-lines'), o = m.querySelector('.jm-orb'), R = m.getBoundingClientRect(); if (!s || !o) return; const c = o.getBoundingClientRect(), x0 = c.right - R.left - 4, y0 = c.top + c.height / 2 - R.top;
+  s.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`); s.innerHTML = [...m.querySelectorAll('.jm-n')].map((n, i) => { const b = n.getBoundingClientRect(), x1 = b.left - R.left, y1 = b.top + b.height / 2 - R.top, mx = x0 + (x1 - x0) * 0.55, h = n.style.getPropertyValue('--h');
+    return `<path d="M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}" stroke="hsl(${h} 75% 62%)" class="jm-p${n.classList.contains('off') ? ' off' : ''}" style="--d:${i * 0.12}s"/><circle cx="${x1}" cy="${y1}" r="3" fill="hsl(${h} 75% 62%)"/>`; }).join(''); }
+{ const _hq = hq; hq = function (el) { _hq(el); hubSafe(() => { const h = el.querySelector('.x-hero'); if (!h) return; el.querySelector('.jm')?.remove(); h.insertAdjacentHTML('afterend', jmHtml()); const m = el.querySelector('.jm'); requestAnimationFrame(() => jmDraw(m)); setTimeout(() => jmDraw(m), 250); }); }; }
+addEventListener('resize', () => jmDraw(document.querySelector('.jm')));

@@ -2871,7 +2871,7 @@ html body,.h3 body{background:var(--bg0)!important}
    why-gray, plus menu, bouncy switch, liquid glass.
    ===================================================================================================== */
 /* 1 spinner → check */
-.h3 .mi-busy,.h3 .mi-ok{position:relative!important;color:transparent!important;pointer-events:none}
+.h3 .mi-busy,.h3 .mi-ok{position:relative;color:transparent!important;pointer-events:none}
 .h3 .mi-busy>*,.h3 .mi-ok>*{visibility:hidden}
 .h3 .mi-busy::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-color:#fff #fff4 #fff4 #fff4;animation:miSpin .7s linear infinite}
 .h3 .btn.primary.mi-busy::after{border-color:#1a1405 #1a140544 #1a140544 #1a140544}
@@ -2880,8 +2880,7 @@ html body,.h3 body{background:var(--bg0)!important}
 @keyframes miSpin{to{transform:rotate(360deg)}}
 @keyframes miPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 /* 2 hold to fill */
-.h3 #view-hub button{position:relative}
-.h3 #view-hub button.mi-holding{overflow:hidden;color:#fff!important}
+.h3 #view-hub button.mi-holding{position:relative;overflow:hidden;color:#fff!important}
 .h3 #view-hub button.mi-holding::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bad) 70%,transparent);transform-origin:left;animation:miFill .65s linear forwards;z-index:0;border-radius:inherit}
 .h3 #view-hub button.mi-holding>*{position:relative;z-index:1}
 @keyframes miFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -2941,6 +2940,77 @@ input.mi-sw:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .h3 .h3-tab button:active{transform:scale(.92)}
 #sheet .sheet-in{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
 @media (prefers-reduced-motion:reduce){.mi-shake,.sheet-in.mi-grow,.mi-plus,.mi-pi,.mi-slide .mi-sl-k{animation:none!important}input.mi-sw::after{transition:none}}
+/* =====================================================================================================
+   DASHBOARD LOOK (hub34.js + JARVIS map) — gradient stat tiles, glowing charts, glass grid. "Some glow":
+   only tiles, chart lines and the JARVIS orb glow; everything else stays navy + gold.
+   ===================================================================================================== */
+.st-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.st-t{position:relative;overflow:hidden;display:grid;gap:2px;justify-items:start;text-align:left;padding:14px 14px 12px!important;border-radius:16px!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;background:linear-gradient(140deg,var(--a),var(--b))!important;box-shadow:0 14px 30px -16px var(--a),inset 0 1px 0 rgba(255,255,255,.25)!important;cursor:pointer;min-width:0;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.st-t::after{content:"";position:absolute;right:-30%;top:-60%;width:90%;height:160%;background:radial-gradient(closest-side,rgba(255,255,255,.22),transparent);pointer-events:none}
+.st-t:hover{transform:translateY(-2px)}
+.st-ic{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.18);font-size:16px;margin-bottom:6px}
+.st-t small{font:600 11px var(--fB);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85)!important}
+.st-t b{font:700 26px/1.1 var(--fH)!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff!important}
+.st-t em{font:600 12px var(--fB);font-style:normal;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.22);color:#fff;margin-top:4px}
+.st-t em.up{background:rgba(16,80,40,.45)}.st-t em.dn{background:rgba(90,16,16,.4)}
+.st-note{grid-column:1/-1;margin:2px 2px 0;font-size:12px;color:var(--t3)}
+@media (max-width:760px){.st-row{grid-template-columns:repeat(2,minmax(0,1fr))}.st-row .st-t:first-child{grid-column:1/-1}.st-t b{font-size:24px!important}}
+/* week chart + donut */
+.st-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.st-ch small{color:var(--t3)}
+.st-seg{display:flex;gap:4px;padding:3px;border-radius:999px;background:#0b1222;border:1px solid var(--ln2)}
+.st-seg button{border:0;background:transparent;color:var(--t2);font:600 12.5px var(--fB);padding:6px 11px;border-radius:999px;cursor:pointer}
+.st-seg button.on{background:var(--gold);color:#1a1405}
+.st-cg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:640px){.st-cg{grid-template-columns:1fr}}
+.st-svg{width:100%;height:auto;display:block;overflow:visible}
+.st-gl{stroke:rgba(255,255,255,.07);stroke-width:1}
+.st-ax{fill:var(--t3);font:500 10px var(--fB,system-ui)}
+.st-glow{filter:drop-shadow(0 0 6px currentColor) drop-shadow(0 0 3px rgba(255,255,255,.15))}
+polyline.st-glow{color:var(--gold)}
+.st-cd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.st-donut{width:128px;height:128px;flex:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.4))}
+.st-dn{fill:var(--t1);font:700 15px var(--fH,system-ui)}
+.st-lg{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px;min-width:120px;flex:1}
+.st-lg li{display:flex;align-items:center;gap:7px;color:var(--t2)}.st-lg i{width:9px;height:9px;border-radius:3px;flex:none}.st-lg b{margin-left:auto;color:var(--t1);font-weight:600}
+/* insights glass grid */
+.st-glass{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.st-gp,.st-gn{position:relative;border-radius:18px;padding:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015)),rgba(14,22,42,.6);border:1px solid color-mix(in srgb,var(--c) 35%,rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.2),0 18px 40px -24px var(--c);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:0}
+.st-gp h4{margin:0 0 8px;font:600 11px var(--fB)!important;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 70%,#fff)!important}
+.st-gs{margin:6px 0 0;font-size:12.5px;color:var(--t2)}
+.st-gp .st-glow{color:var(--c)}
+.st-rg{fill:none;stroke:rgba(255,255,255,.09)}
+.st-rv{fill:color-mix(in srgb,#2bb7d9 30%,transparent);stroke:#2bb7d9;stroke-width:2;color:#2bb7d9}
+.st-gn{display:grid;gap:4px;padding:16px}
+.st-gn small{font:600 11px var(--fB);letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.st-gn b{font:700 28px var(--fH);color:#fff;text-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)!important}
+@media (max-width:1100px){.st-glass{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.st-glass{grid-template-columns:1fr 1fr}.st-gp{grid-column:1/-1}}
+/* JARVIS node map */
+.jm{position:relative;display:grid;grid-template-columns:minmax(120px,30%) 1fr;gap:0 46px;align-items:center;padding:20px;margin:0 0 16px;border-radius:20px;background:radial-gradient(60% 80% at 15% 50%,rgba(155,123,255,.14),transparent 70%),var(--s1);border:1px solid color-mix(in srgb,#9b7bff 30%,var(--ln));overflow:hidden}
+.jm-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jm-p{fill:none;stroke-width:1.4;opacity:.75;stroke-dasharray:5 6;animation:jmFlow 2.4s linear infinite;animation-delay:var(--d);filter:drop-shadow(0 0 3px currentColor)}
+.jm-p.off{opacity:.25;animation:none;stroke-dasharray:2 6}
+@keyframes jmFlow{to{stroke-dashoffset:-22}}
+.jm-core{display:grid;justify-items:center;gap:6px;text-align:center;position:relative;z-index:1}
+.jm-orb{width:min(130px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,rgba(180,160,255,.45),rgba(60,40,140,.35) 45%,rgba(10,14,30,.9) 70%);box-shadow:0 0 40px rgba(155,123,255,.45),0 0 90px rgba(155,123,255,.2),inset 0 0 30px rgba(155,123,255,.35);animation:jmPulse 3.2s ease-in-out infinite}
+.jm-av{width:58%;aspect-ratio:1;border-radius:50%;background:var(--jv-av) center/cover;border:1px solid rgba(255,255,255,.2)}
+@keyframes jmPulse{50%{box-shadow:0 0 55px rgba(155,123,255,.6),0 0 110px rgba(155,123,255,.25),inset 0 0 36px rgba(155,123,255,.45)}}
+.jm-core b{font:700 18px var(--fH);letter-spacing:.14em;color:#fff}
+.jm-core small{color:var(--t2);font-size:12.5px}
+.jm-list{display:grid;gap:7px;position:relative;z-index:1}
+.jm-n{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid hsl(var(--h) 60% 50% / .35);background:linear-gradient(90deg,hsl(var(--h) 70% 50% / .14),rgba(14,22,42,.7));color:var(--t1);text-align:left;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .2s;min-width:0}
+.jm-n:hover{transform:translateX(4px);border-color:hsl(var(--h) 75% 62%)}
+.jm-n i{width:9px;height:9px;border-radius:50%;flex:none;background:hsl(var(--h) 75% 62%);box-shadow:0 0 10px hsl(var(--h) 75% 62%)}
+.jm-n.off i{box-shadow:none;opacity:.5}.jm-n.off{opacity:.7}
+.jm-n.hot i{animation:jmBlink 1.4s ease-in-out infinite}
+@keyframes jmBlink{50%{box-shadow:0 0 18px 3px hsl(var(--h) 80% 65%)}}
+.jm-n span{display:grid;min-width:0}.jm-n b{font:600 14px var(--fH);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jm-n small{font-size:12px;color:var(--t2)}
+.jm-n em{margin-left:auto;font:600 12px var(--fB);font-style:normal;color:hsl(var(--h) 80% 75%)}
+@media (max-width:640px){.jm{grid-template-columns:96px 1fr;gap:0 26px;padding:14px}.jm-core small{display:none}.jm-core b{font-size:13px}.jm-n{padding:7px 10px}.jm-n b{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.jm-p,.jm-orb,.jm-n.hot i{animation:none}}
+.st-gp .st-radar{max-width:230px;margin:0 auto}
+@media (max-width:760px){.st-row{gap:8px}.st-t{grid-template-columns:auto 1fr;column-gap:10px;row-gap:0;align-items:center;padding:10px 12px!important;border-radius:14px!important}.st-ic{grid-row:span 2;margin:0;width:34px;height:34px}.st-t small{font-size:10px}.st-t b{font-size:21px!important}.st-t em{grid-column:2;justify-self:start;margin-top:2px;font-size:11px}.st-row .st-t:first-child{grid-column:auto}.st-row .st-t:nth-child(5){grid-column:1/-1}}
 
 </style>
 <div class="wrap">
@@ -14572,6 +14642,19 @@ X_AREA.push([/mind|confidence|stress|focus|nerves/i, ['mental']]);
   return out; }; }
 { const _h = HUB.directors; HUB.directors = (el) => { hubSafe(() => mpMigrate()); _h(el); }; }
 window.Ecosystem = { ...(window.Ecosystem || {}), dir: { ask(tpl, q) { const d = dirs().find((x) => x.tpl === tpl && x.status !== 'archived'); if (!d) return toast('That director isn’t set up'); hubSafe(() => mpMigrate()); sel = d.id; tab = 'conversation'; sessId = null; draft = q; goto('directors'); } } };
+// ---------- JARVIS node map (Command Center) ----------
+// JARVIS in the middle, a line to every live director, each node showing its real open work. Tap a node to open it.
+function jmNode(d) { const open = xTasks(d.id).filter((x) => !x.done).length, pr = D().proposals.filter((p) => p.dir === d.id && p.state === 'new').length, rc = D().recs.filter((r) => r.dir === d.id && jOpen(r)).length;
+  const O = xObjs(d.id).filter((o) => o.status === 'active'), avg = O.length ? Math.round(O.reduce((a, o) => a + (xPct(o) || 0), 0) / O.length) : null;
+  const st = !d.onboarded ? 'Not set up' : [open && `${open} open`, pr && `${pr} to approve`, rc && `${rc} insight${rc > 1 ? 's' : ''}`].filter(Boolean).join(' · ') || 'All clear';
+  const hot = pr + rc > 0; return `<button type="button" class="jm-n${d.onboarded ? '' : ' off'}${hot ? ' hot' : ''}" style="--h:${d.hue}" data-dx="open" data-id="${d.id}" data-tab="overview"><i></i><span><b>${esc(d.name.replace(' Director', ''))}</b><small>${esc(st)}</small></span>${avg != null ? `<em>${avg}%</em>` : ''}</button>`; }
+function jmHtml() { const L = live().filter((d) => d.status === 'active'); if (!L.length) return ''; const n = L.reduce((a, d) => a + xTasks(d.id).filter((x) => !x.done).length, 0), alerts = D().recs.filter((r) => jOpen(r)).length;
+  return `<section class="jm" aria-label="JARVIS director map"><div class="jm-core"><div class="jm-orb"><span class="jm-av"></span></div><b>JARVIS</b><small>${L.length} directors · ${n} open · ${alerts} insight${alerts === 1 ? '' : 's'}</small></div><svg class="jm-lines" aria-hidden="true"></svg><div class="jm-list">${L.map(jmNode).join('')}</div></section>`; }
+function jmDraw(m) { if (!m?.isConnected) return; const s = m.querySelector('.jm-lines'), o = m.querySelector('.jm-orb'), R = m.getBoundingClientRect(); if (!s || !o) return; const c = o.getBoundingClientRect(), x0 = c.right - R.left - 4, y0 = c.top + c.height / 2 - R.top;
+  s.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`); s.innerHTML = [...m.querySelectorAll('.jm-n')].map((n, i) => { const b = n.getBoundingClientRect(), x1 = b.left - R.left, y1 = b.top + b.height / 2 - R.top, mx = x0 + (x1 - x0) * 0.55, h = n.style.getPropertyValue('--h');
+    return `<path d="M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}" stroke="hsl(${h} 75% 62%)" class="jm-p${n.classList.contains('off') ? ' off' : ''}" style="--d:${i * 0.12}s"/><circle cx="${x1}" cy="${y1}" r="3" fill="hsl(${h} 75% 62%)"/>`; }).join(''); }
+{ const _hq = hq; hq = function (el) { _hq(el); hubSafe(() => { const h = el.querySelector('.x-hero'); if (!h) return; el.querySelector('.jm')?.remove(); h.insertAdjacentHTML('afterend', jmHtml()); const m = el.querySelector('.jm'); requestAnimationFrame(() => jmDraw(m)); setTimeout(() => jmDraw(m), 250); }); }; }
+addEventListener('resize', () => jmDraw(document.querySelector('.jm')));
 
 // ---------- styles ----------
 const css = document.createElement('style'); css.textContent = `
@@ -17378,7 +17461,7 @@ document.addEventListener('click', (e) => {
   const s = `<div class="mb-strip">${rd != null ? `<span><b>${rd}</b> readiness${slept ? ` · ${slept} h sleep` : ''}</span>` : '<a href="recovery.html" data-ml class="mb-log">😴 Log sleep</a>'}${first ? `<span>Next: <b>${esc(first.title)}</b> ${tdClock(first.st)}</span>` : ''}<span>${due.length ? `Due today: <b>${due.slice(0, 2).map((x) => esc(x.title)).join(', ')}</b>${due.length > 2 ? ` +${due.length - 2}` : ''}` : 'Nothing due today'}</span>${g ? `<span>🏀 Game ${fmtClock(g.g.time)}</span>` : ''}</div>`;
   return h.replace(/(<section class="rt-pin[^"]*" style="--rc:#ffc23d">[\s\S]*?<\/div>)/, `$1${s}`) || h; }; }
 // ---------- clean Today ----------
-const TD_KEEP = /\b(td-cols|nv|gd-card|rt-pin|vb-qa|nw|cp-nudge|dp-nudge|hx-hero|hx-prio|hx-up|h3-sched|h4-night|r3-night|hub-head|td-more)\b/;
+const TD_KEEP = /\b(td-cols|nv|gd-card|rt-pin|vb-qa|nw|cp-nudge|dp-nudge|hx-hero|hx-prio|hx-up|h3-sched|st-row|st-chart|h4-night|r3-night|hub-head|td-more)\b/;
 let tdOpen = false; try { tdOpen = localStorage.getItem('td-more') === '1'; } catch {}
 { const _r = render; render = function () { _r(); hubSafe(() => {
   if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'today') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return;
@@ -17518,6 +17601,88 @@ function miScan() { miQ = false; hubSafe(() => {
 }); }
 new MutationObserver(() => { if (!miQ) { miQ = true; requestAnimationFrame(miScan); } }).observe(document.documentElement, { childList: true, subtree: true });
 window.Ecosystem = { ...(window.Ecosystem || {}), ui: { bubble: miBubble, shake: miShake, plus: () => miPlusOpen(document.querySelector('.cp-top')) } };
+
+// ---- hub34.js ----
+// ===================== Dashboard look: stat tiles (Today) · glass chart grid (Insights) =====================
+// Every number is computed from saved data (h4Stats / wrStats / Day Planner items / games). No placeholder values:
+// a metric with no data shows "—" and no trend. The JARVIS node map lives in directors3.js (needs that closure).
+const ST_TILES = [
+  ['makes', '🏀', 'Makes', 'game', ['#f08a3c', '#b4462a']],
+  ['train', '⏱️', 'Training min', 'body', ['#6c7cff', '#3940b8']],
+  ['sleep', '😴', 'Sleep avg', 'body', ['#2bb7d9', '#1d6f9e']],
+  ['habits', '✅', 'Habits', 'habits', ['#4cc26e', '#1f7a45']],
+  ['tasks', '📚', 'Tasks done', 'tasks', ['#e0b44c', '#a8721c']],
+];
+const stAvg = (a) => { const v = a.filter((x) => x != null && x > 0); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10 : null; };
+function stRange(days) { const t = todayIso(), past = days.filter((d) => d <= t), S = hubSafe(() => h4Stats(past), { makes: 0, train: 0 }), N = doc('rl-sleep')?.nights || {};
+  const T = tkCore().tasks || [], lo = past[0], hi = past[past.length - 1], done = lo ? T.filter((x) => x.done && x.doneAt && isoDate(new Date(x.doneAt)) >= lo && isoDate(new Date(x.doneAt)) <= hi).length : 0;
+  const H = doc('hub-habits'), HL = (H?.list || []).filter((h) => !h.auto), poss = HL.length * past.length, hd = past.reduce((a, d) => a + HL.filter((h) => H?.log?.[d]?.[h.id]).length, 0);
+  return { makes: S.makes || 0, train: S.train || 0, sleep: stAvg(past.map((d) => N[d]?.asleepH)), habits: poss ? Math.round(hd / poss * 100) : null, tasks: done }; }
+function stWeeks() { const t = todayIso(), mon = mondayOf(t), n = daysBetween(mon, t) + 1, cur = Array.from({ length: n }, (_, i) => shiftIso(mon, i)), lmon = shiftIso(mon, -7), prev = Array.from({ length: n }, (_, i) => shiftIso(lmon, i));
+  return { now: stRange(cur), was: stRange(prev), n, tNow: n > 1 ? stRange(cur.slice(0, -1)) : null, tWas: n > 1 ? stRange(prev.slice(0, -1)) : null }; }
+function stTrend(k, a, b) { if (a == null || b == null) return ''; if (k === 'sleep') { const d = Math.round((a - b) * 10) / 10; return d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} h</em>` : '<em>= last wk</em>'; }
+  if (k === 'habits') { const d = a - b; return d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} pts</em>` : '<em>= last wk</em>'; }
+  if (!b) return a ? '<em class="up">▲ new</em>' : ''; const p = Math.round((a - b) / b * 100); return p ? `<em class="${p > 0 ? 'up' : 'dn'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</em>` : '<em>= last wk</em>'; }
+const stFmt = (k, v) => (v == null ? '—' : k === 'sleep' ? v + ' h' : k === 'habits' ? v + '%' : Number(v).toLocaleString());
+function stTilesHtml() { const W = stWeeks();
+  return `<section class="st-row" aria-label="This week so far">${ST_TILES.map(([k, ic, l, go, [a, b]]) => `<button type="button" class="st-t" style="--a:${a};--b:${b}" data-h3go="${go}"><span class="st-ic">${ic}</span><small>${l}</small><b>${stFmt(k, W.now[k])}</b>${W.tNow ? stTrend(k, W.tNow[k], W.tWas[k]) : ''}</button>`).join('')}<p class="st-note">${W.tNow ? `This week so far · trends compare Mon–${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][parseIso(shiftIso(todayIso(), -1)).getDay()]} with last week` : 'New week: trends start tomorrow'}</p></section>`; }
+
+// ---- charts (inline SVG) ----
+let stUid = 0;
+function stLine(series, labels, { h = 150, w = 520, fmt = (v) => v } = {}) { const id = 'stg' + ++stUid, all = series.flatMap((s) => s.v.filter((x) => x != null)), max = Math.max(1, ...all), px = (i, n) => 28 + i * (w - 44) / Math.max(1, n - 1), py = (v) => h - 22 - v / max * (h - 40);
+  const path = (v) => v.map((x, i) => (x == null ? null : `${px(i, v.length)},${py(x)}`)).filter(Boolean), grid = [0, 0.5, 1].map((f) => `<line x1="24" x2="${w - 12}" y1="${py(max * f)}" y2="${py(max * f)}" class="st-gl"/><text x="2" y="${py(max * f) + 4}" class="st-ax">${fmt(Math.round(max * f * 10) / 10)}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" class="st-svg" role="img" aria-label="${esc(series.map((s) => s.name).join(' vs '))}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${series[0].c}" stop-opacity=".35"/><stop offset="1" stop-color="${series[0].c}" stop-opacity="0"/></linearGradient></defs>${grid}
+    ${series.map((s, si) => { const p = path(s.v); if (!p.length) return ''; const area = si === 0 && p.length > 1 ? `<polygon points="${p[0].split(',')[0]},${h - 22} ${p.join(' ')} ${p[p.length - 1].split(',')[0]},${h - 22}" fill="url(#${id})"/>` : '';
+      return `${area}<polyline points="${p.join(' ')}" fill="none" stroke="${s.c}" stroke-width="${si ? 1.6 : 2.6}" ${si ? 'stroke-dasharray="4 4"' : 'class="st-glow"'} stroke-linecap="round" stroke-linejoin="round"/>${si ? '' : p.map((q) => `<circle cx="${q.split(',')[0]}" cy="${q.split(',')[1]}" r="3.2" fill="${s.c}"/>`).join('')}`; }).join('')}
+    ${labels.map((l, i) => `<text x="${px(i, labels.length)}" y="${h - 4}" text-anchor="middle" class="st-ax">${l}</text>`).join('')}</svg>`; }
+function stDonut(parts, center, sub) { const tot = parts.reduce((a, p) => a + p.v, 0); if (!tot) return ''; let a0 = -Math.PI / 2; const R = 52, r = 36, cx = 64, cy = 64;
+  const arcs = parts.map((p) => { const a1 = a0 + p.v / tot * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, P = (a, rr) => `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
+    const d = parts.length === 1 ? `M${cx},${cy - R}A${R},${R} 0 1 1 ${cx - 0.01},${cy - R}L${cx - 0.01},${cy - r}A${r},${r} 0 1 0 ${cx},${cy - r}Z` : `M${P(a0, R)}A${R},${R} 0 ${big} 1 ${P(a1, R)}L${P(a1, r)}A${r},${r} 0 ${big} 0 ${P(a0, r)}Z`; a0 = a1; return `<path d="${d}" fill="${p.c}"/>`; }).join('');
+  return `<svg viewBox="0 0 128 128" class="st-donut" role="img" aria-label="${esc(sub)}">${arcs}<text x="64" y="64" text-anchor="middle" class="st-dn">${esc(center)}</text><text x="64" y="80" text-anchor="middle" class="st-ax">${esc(sub)}</text></svg>`; }
+function stBars(vals, labels, c, fmt = (v) => v) { const max = Math.max(1, ...vals.map((x) => x || 0)), w = 260, h = 120, bw = (w - 20) / vals.length;
+  return `<svg viewBox="0 0 ${w} ${h}" class="st-svg">${vals.map((v, i) => { const bh = (v || 0) / max * (h - 34); return `<rect x="${10 + i * bw + bw * 0.18}" y="${h - 18 - bh}" width="${bw * 0.64}" height="${Math.max(2, bh)}" rx="4" fill="${c}" opacity="${0.55 + 0.45 * (i + 1) / vals.length}"/>${v ? `<text x="${10 + i * bw + bw / 2}" y="${h - 22 - bh}" text-anchor="middle" class="st-ax">${fmt(v)}</text>` : ''}<text x="${10 + i * bw + bw / 2}" y="${h - 4}" text-anchor="middle" class="st-ax">${esc(labels[i])}</text>`; }).join('')}</svg>`; }
+function stRadar(axes) { const n = axes.length, cx = 80, cy = 74, R = 56, P = (i, f) => `${cx + R * f * Math.sin(i / n * Math.PI * 2)},${cy - R * f * Math.cos(i / n * Math.PI * 2)}`;
+  return `<svg viewBox="-22 -4 204 162" class="st-svg st-radar">${[0.33, 0.66, 1].map((f) => `<polygon points="${axes.map((_, i) => P(i, f)).join(' ')}" class="st-rg"/>`).join('')}
+    <polygon points="${axes.map((a, i) => P(i, Math.max(0.04, Math.min(1, a.f || 0)))).join(' ')}" class="st-rv st-glow"/>${axes.map((a, i) => { const [x, y] = P(i, 1.22).split(','); return `<text x="${x}" y="${Number(y) + 3}" text-anchor="middle" class="st-ax">${esc(a.l)}</text>`; }).join('')}</svg>`; }
+
+// ---- Today: week chart + today's time donut ----
+let stMetric = 'makes'; try { stMetric = localStorage.getItem('st-m') || 'makes'; } catch {}
+const ST_M = { makes: ['Makes', '#f08a3c'], train: ['Training min', '#8b93ff'], sleep: ['Sleep (h)', '#2bb7d9'] };
+function stDay(d, k) { if (d > todayIso()) return null; if (k === 'sleep') return doc('rl-sleep')?.nights?.[d]?.asleepH ?? null; const S = hubSafe(() => h4Stats([d]), null); return S ? S[k] || 0 : null; }
+function stTypeColor(t) { return (typeof VB_EV !== 'undefined' && VB_EV[t]) || (typeof GP_TYPES !== 'undefined' && GP_TYPES[t]?.[1]) || '#8a97b0'; }
+function stChartHtml() { const t = todayIso(), mon = mondayOf(t), cur = Array.from({ length: 7 }, (_, i) => shiftIso(mon, i)), prev = cur.map((d) => shiftIso(d, -7)), [nm, c] = ST_M[stMetric] || ST_M.makes;
+  const line = stLine([{ name: 'This week', v: cur.map((d) => stDay(d, stMetric)), c }, { name: 'Last week', v: prev.map((d) => stDay(d, stMetric)), c: '#6f7d99' }], ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+  const by = {}; for (const x of hubSafe(() => dpItems(t), []) || []) by[x.type || 'other'] = (by[x.type || 'other'] || 0) + (x.mins || 0);
+  const parts = Object.entries(by).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ k, v, c: stTypeColor(k) })), tot = parts.reduce((a, p) => a + p.v, 0);
+  return `<section class="card st-chart"><div class="st-ch"><div><h3>This week</h3><small>${nm} · solid = this week, dashed = last week</small></div><div class="st-seg">${Object.entries(ST_M).map(([k, [l]]) => `<button type="button" data-stm="${k}" class="${k === stMetric ? 'on' : ''}">${l.replace(' (h)', '')}</button>`).join('')}</div></div>
+    <div class="st-cg"><div class="st-cl">${line}</div><div class="st-cd">${tot ? `${stDonut(parts, fmtDur(tot), 'planned today')}<ul class="st-lg">${parts.slice(0, 5).map((p) => `<li><i style="background:${p.c}"></i>${esc(p.k[0].toUpperCase() + p.k.slice(1))}<b>${fmtDur(p.v)}</b></li>`).join('')}</ul>` : '<p class="small muted">Nothing planned today yet. <button type="button" class="linkish" data-h3go="planner">Plan the day →</button></p>'}</div></div></section>`; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-stm]'); if (!b) return; stMetric = b.dataset.stm; try { localStorage.setItem('st-m', stMetric); } catch {} const c = document.querySelector('.st-chart'); if (c) c.outerHTML = stChartHtml(); });
+
+// ---- Insights: glass chart grid ----
+function stGlassHtml() { const t = todayIso(), W = hubSafe(() => wrStats(mondayOf(t)), null), N = doc('rl-sleep')?.nights || {}, last7 = Array.from({ length: 7 }, (_, i) => shiftIso(t, -6 + i));
+  const sl = stAvg(last7.map((d) => N[d]?.asleepH)), rd = stAvg(last7.map((d) => hubSafe(() => hpReady(d), null))), hp = W?.habPct ?? null, ck = W?.S?.checks ?? 0;
+  const games = (hubSafe(() => snReal(), []) || []).filter((g) => g.pts != null).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-6);
+  const wk = Array.from({ length: 6 }, (_, i) => shiftIso(mondayOf(t), -7 * (5 - i))), wm = wk.map((m) => hubSafe(() => h4Stats(Array.from({ length: 7 }, (_, j) => shiftIso(m, j)).filter((d) => d <= t)).makes, 0) || 0);
+  const T = tkCore().tasks || [], d14 = Array.from({ length: 14 }, (_, i) => shiftIso(t, -13 + i)), td = d14.map((d) => T.filter((x) => x.done && x.doneAt && isoDate(new Date(x.doneAt)) === d).length);
+  const ax = [{ l: 'Sleep', f: sl ? sl / 9 : 0 }, { l: 'Ready', f: rd ? rd / 100 : 0 }, { l: 'Habits', f: hp ? hp / 100 : 0 }, { l: 'Check-ins', f: ck / 7 }];
+  const num = (l, v, c) => `<div class="st-gn" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
+  return `<section class="st-glass" aria-label="At a glance">
+    <div class="st-gp" style="--c:#2bb7d9"><h4>Body · 7 days</h4>${stRadar(ax)}<p class="st-gs">${sl ? `${sl} h sleep` : 'No sleep logged'} · ${rd != null ? `readiness ${rd}` : 'no readiness'}</p></div>
+    <div class="st-gp" style="--c:#ef5a5a"><h4>Game · points</h4>${games.length ? stBars(games.map((g) => g.pts), games.map((g) => (g.opp || g.date.slice(5)).slice(0, 4)), '#ef5a5a') : '<p class="st-gs">No games with stats yet. Log one from the Game Day card.</p>'}</div>
+    <div class="st-gp" style="--c:#f08a3c"><h4>Makes · 6 weeks</h4>${stBars(wm, wk.map((m) => m.slice(5).replace('-', '/')), '#f08a3c')}</div>
+    <div class="st-gp" style="--c:#e0b44c"><h4>Tasks done · 14 days</h4>${stLine([{ name: 'Tasks done', v: td, c: '#e0b44c' }], d14.map((d, i) => (i % 3 === 0 ? d.slice(8) : '')), { h: 130, w: 300 })}</div>
+    ${num('Makes this week', (W?.S?.makes ?? 0).toLocaleString(), '#f08a3c')}${num('Sleep avg', sl ? sl + ' h' : '—', '#2bb7d9')}${num('Tasks this week', W?.done?.length ?? 0, '#e0b44c')}${num('Habits this week', hp != null ? hp + '%' : '—', '#4cc26e')}</section>`; }
+
+// ---- mount ----
+{ const _r = render; render = function () { _r(); hubSafe(() => {
+  if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return; const a = h3Active();
+  vb.querySelectorAll('.st-row, .st-chart, .st-glass').forEach((x) => x.remove());
+  if (a === 'today') { const main = vb.querySelector('.td-main'), nv = vb.querySelector(':scope > .nv');
+    if (main) main.insertAdjacentHTML('afterbegin', stTilesHtml()); else (nv ? nv.insertAdjacentHTML('afterend', stTilesHtml()) : vb.insertAdjacentHTML('afterbegin', stTilesHtml()));
+    const more = vb.querySelector(':scope > .td-more'); if (main) main.insertAdjacentHTML('beforeend', stChartHtml()); else if (more) more.insertAdjacentHTML('beforebegin', stChartHtml()); else vb.insertAdjacentHTML('beforeend', stChartHtml()); }
+  if (a === 'insights') { const h = vb.querySelector(':scope > .hub-head:not(.hv-headless)') || vb.querySelector(':scope > .nv'); h ? h.insertAdjacentHTML('afterend', stGlassHtml()) : vb.insertAdjacentHTML('afterbegin', stGlassHtml()); }
+}); }; }
+window.Ecosystem = { ...(window.Ecosystem || {}), dash: { week: stWeeks, tiles: stTilesHtml } };
 
 // ---- main.js ----
 // ===================== boot =====================
