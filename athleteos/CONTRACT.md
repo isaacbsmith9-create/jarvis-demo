@@ -651,3 +651,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Pulse off + routine skips (hub37.js)
 - Morning pulse prompts/card/quick action removed (data kept). Morning routine pin: per-step ✕ and "Didn't do it"; skips in day-<date>.rtSkip; done+skipped = handled (card closes, "Time for your routine" prompt hides).
+
+## Energy curve (hub38.js)
+- Today card: predicted energy 0-100 every 10 min. Circadian shape from wake time (rl-sleep wake → morning routine start → 7:45), +/- sleep vs goal and readiness, up during planned/logged training & games, dip after hard sessions and big meals, smoothed. "How do you feel" slider saves {m,v,model} in hub-energy.days[date]; same-day pull 0.30+0.20*min(days,30)/30 with 2.5 h falloff, plus a 14-day residual offset. Shows now/label/tip, peak window, dip, wake/bed tags, plan blocks, scrub tooltip, "Why this curve".
