@@ -3175,6 +3175,42 @@ polyline.st-glow{color:var(--gold)}
 @media (max-width:760px){.bn-grid{grid-auto-rows:104px}}
 /* section panel tiles (top nav) in the same style */
 .nv-t{background:radial-gradient(90% 120% at 70% 40%,color-mix(in srgb,var(--sc,#e0b44c) 22%,transparent),transparent 70%),linear-gradient(160deg,#10141d,#0a0d13)!important;border:1px solid rgba(255,255,255,.06)!important;border-left:1px solid rgba(255,255,255,.06)!important;border-radius:16px!important}
+/* ===== FUEL (hub41.js) ===== */
+.fu-k{font:600 10.5px var(--fB);letter-spacing:.14em;text-transform:uppercase;color:#9fe07a}
+.fu-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;margin-bottom:12px}
+@media (max-width:760px){.fu-hero{grid-template-columns:1fr}}
+.fu-cal,.fu-macros{padding:18px;border-radius:20px;background:radial-gradient(70% 90% at 30% 20%,rgba(140,207,77,.14),transparent 70%),linear-gradient(160deg,#10141d,#0a0d13);border:1px solid rgba(140,207,77,.22)}
+.fu-big{display:flex;align-items:baseline;gap:8px;margin:8px 0 12px}.fu-big b{font:700 56px/1 var(--fH);color:#fff;letter-spacing:-.03em}.fu-big small{font:600 11px var(--fB);letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+.fu-tr{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}.fu-tr.big{height:10px}
+.fu-tr i{display:block;height:100%;border-radius:999px;background:var(--c,#8ccf4d);box-shadow:0 0 12px var(--c,#8ccf4d);transition:width .6s cubic-bezier(.2,.9,.25,1)}
+.fu-cl{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--t3)}
+.fu-macros{display:grid;gap:12px;align-content:center}
+.fu-m{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.fu-mi{width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.fu-ml{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12.5px}.fu-ml b{font:600 11px var(--fB);letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}.fu-ml span{color:var(--t1);font-variant-numeric:tabular-nums}
+.fu-m em{font:italic 600 14px var(--fH);color:var(--c);min-width:38px;text-align:right}
+.fu-w{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--ln);font-size:13px;color:var(--t2)}.fu-w b{color:#fff}.fu-w div{display:flex;gap:6px}
+.fu-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fu-tabs button{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--ln2);background:var(--s2);color:var(--t2);font:600 13px var(--fB);cursor:pointer}
+.fu-tabs button small{font-size:11px;color:var(--t3)}.fu-tabs button.on{background:#8ccf4d;border-color:#8ccf4d;color:#0d1a05}.fu-tabs button.on small{color:#2b4012}
+.fu-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fu-items li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0b1222;border:1px solid var(--ln2)}
+.fu-items span{display:grid;min-width:0}.fu-items b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fu-items small{color:var(--t3);font-size:12px}
+.fu-x{border:0;background:none;color:var(--t3);cursor:pointer;font-size:14px;padding:6px}.fu-x:hover{color:#ff9a9a}
+.fu-empty{margin:4px 0;color:var(--t3);font-style:italic;font-size:13.5px}
+.fu-us{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fu-desc{display:flex;gap:8px;margin-top:12px}.fu-desc input{flex:1;min-width:0}
+.fu-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fu-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media (max-width:760px){.fu-row{grid-template-columns:1fr}}
+.fu-coach ul{margin:8px 0 0;padding-left:0;list-style:none;display:grid;gap:8px;font-size:14px;color:var(--t1)}
+.h3 #view-hub .fu-coach{background:radial-gradient(70% 100% at 0% 0%,rgba(155,123,255,.14),transparent 70%),var(--s1)!important}
+.fu-cols{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:130px;margin-top:10px}
+.fu-col{display:grid;grid-template-rows:1fr auto auto;justify-items:center;gap:2px}.fu-cb{position:relative;width:60%;height:100%;display:flex;align-items:flex-end}
+.fu-cb i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#8ccf4d,#3f6b1f);min-height:2px}
+.fu-cb u{position:absolute;left:50%;width:9px;height:9px;margin:0 0 -4px -4.5px;border-radius:50%;background:#3fd69b;box-shadow:0 0 8px #3fd69b;text-decoration:none}
+.fu-cb s{position:absolute;left:-20%;right:-20%;height:0;border-top:1px dashed rgba(255,255,255,.35);text-decoration:none}
+.fu-col small{font:600 10.5px var(--fB);color:var(--t2)}.fu-col em{font-style:normal;font-size:10px;color:var(--t3)}.fu-col.on .fu-cb i{box-shadow:0 0 12px #8ccf4d}
+.fu-mi{display:grid;place-items:center;font-size:16px}
 
 </style>
 <div class="wrap">
@@ -18195,6 +18231,54 @@ const BN_AT = { life: ['life', 'life'], plan: ['plan', 'plan'], insights: ['insi
 { const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const a = h3Active(), m = BN_AT[a]; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return; vb.querySelectorAll(':scope > .bn, .bn').forEach((x) => x.remove()); if (!m) return; vb.querySelectorAll(':scope > .nw').forEach((x) => x.remove());
   if (a === 'directors' && !vb.querySelector('.x-hero')) return;
   const at = vb.querySelector('.x-hero') || vb.querySelector(':scope > .hub-head:not(.hv-headless)') || vb.querySelector(':scope > .nv'); const h = bnGrid(m[0], m[1]); if (!h) return; at ? at.insertAdjacentHTML('afterend', h) : vb.insertAdjacentHTML('afterbegin', h); }); }; }
+
+// ---- hub41.js ----
+// ===================== Fuel: MacroLens inside the Hub =====================
+// Same data and math as MacroLens (day-<date> meals, targets(), core usuals/recents, water). Nothing new is stored:
+// logging writes the same entries MacroLens writes, so both apps stay in sync. MacroLens's own code is not changed.
+SUBS.hub.push(['fuel', 'Fuel']); hubSafe(() => { const L = NV_SEC.find((s) => s[0] === 'life'); if (L && !L[3].includes('fuel')) L[3].splice(2, 0, 'fuel'); H3_I.fuel = '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>'; BN_IC.fuel = ['🍽️', '#8ccf4d']; });
+hubSafe(() => { HM_T.splice(4, 0, ['fuel', '🍽️', 'Fuel', '', '#8ccf4d', () => { const T = totalsOf(todayIso()), G = targets(todayIso()); return `${Math.max(0, Math.round(G.calories - T.calories))} kcal left · ${Math.round(T.protein)}/${G.protein} g protein`; }]); });
+let fuMeal = null, fuBusy = false;
+const fuMealNow = () => fuMeal || hubSafe(() => usMeal(), 'snacks');
+function fuAdd(meal, items) { const t = todayIso(), d = dayDoc(t, true); d[meal] = [...(d[meal] || []), ...items.map((x, i) => { const s = Number(x.servings) || 1; return { id: 'fu' + Date.now().toString(36) + i, name: String(x.name).slice(0, 60), calories: Math.round((+x.calories || 0) * s), protein: Math.round((+x.protein || 0) * s), carbs: Math.round((+x.carbs || 0) * s), fat: Math.round((+x.fat || 0) * s), servings: 1, addedAt: Date.now(), source: 'hub' }; })]; persist('day-' + t); }
+const FU_IC = { Protein: '🥩', Carbs: '🍚', Fat: '🥑' };
+function fuBar(l, v, g, c) { const p = g ? Math.min(100, v / g * 100) : 0; return `<div class="fu-m" style="--c:${c}"><span class="fu-mi">${FU_IC[l] || ''}</span><div class="fu-mb"><div class="fu-ml"><b>${l}</b><span>${Math.round(v)} / ${g} g</span></div><div class="fu-tr"><i style="width:${p}%"></i></div></div><em>${Math.round(p)}%</em></div>`; }
+function fuCoach(t, T, G) { const n = nowM(), out = [], pl = G.protein - T.protein, w = dayDoc(t)?.water || 0, g = hubSafe(() => gdToday(), null);
+  if (g && n < g.tip) { const s = GD_STEPS.find(([k]) => k === 'meal'), r = GD_STEPS.find(([k]) => k === 'reds'); out.push(`🏀 Game at ${tdClock(g.tip)}: pregame meal ${s ? tdClock(g.tip - s[1]) : 'about 4 h before'} (carbs + lean protein, low fat)${r ? `, 2 Reds at ${tdClock(g.tip - r[1])}` : ''}.`); }
+  if (pl > 15) { const meals = n < 720 ? 3 : n < 1080 ? 2 : 1; out.push(`🥩 ${Math.round(pl)} g protein to go: about ${Math.round(pl / meals)} g at each of your next ${meals > 1 ? meals + ' meals' : 'meal'}.`); } else if (T.protein) out.push('🥩 Protein is on track today.');
+  const exp = Math.round(G.waterOz * Math.min(1, Math.max(0, (n - 420) / (1320 - 420)))); if (w < exp - 12) out.push(`💧 ${w} oz water so far; about ${exp} oz by now keeps you on pace for ${G.waterOz}.`);
+  if (!T.calories && n > 600) out.push('🍳 Nothing logged yet today. Tap a usual below or describe what you ate.');
+  const P = hubSafe(() => dpItems(t), []) || [], hard = P.find((x) => x.st > n && x.st - n < 180 && (/practice|game|lift/.test(x.type || '') || (x.type === 'train' && x.mins >= 30)) && !/yoga|stretch|mobility|walk|recovery/i.test(x.title || '')); if (hard) out.push(`⚡ ${hard.title} at ${tdClock(hard.st)}: a carb snack 60–90 min before (banana, pretzels, granola bar).`);
+  return out.slice(0, 4); }
+function fuHtml() { const t = todayIso(), T = totalsOf(t), G = targets(t), left = Math.round(G.calories - T.calories), d = dayDoc(t) || {}, meal = fuMealNow(), items = d[meal] || [], U = hubSafe(() => usList(), []) || [], w = d.water || 0;
+  const wk = Array.from({ length: 7 }, (_, i) => shiftIso(t, -6 + i)), cal = wk.map((x) => totalsOf(x).calories), pro = wk.map((x) => totalsOf(x).protein), mx = Math.max(G.calories, ...cal, 1);
+  const mlHref = document.querySelector('.fuel-link')?.getAttribute('href') || '';
+  return `<section class="fu"><div class="fu-hero">
+      <div class="fu-cal"><span class="fu-k">🔥 Calories</span><div class="fu-big"><b>${Math.abs(left).toLocaleString()}</b><small>kcal ${left >= 0 ? 'left' : 'over'}</small></div><div class="fu-tr big"><i style="width:${Math.min(100, T.calories / G.calories * 100)}%"></i></div><div class="fu-cl"><span>${T.calories.toLocaleString()} eaten</span><span>${G.calories.toLocaleString()} goal</span></div></div>
+      <div class="fu-macros">${fuBar('Protein', T.protein, G.protein, '#3fd69b')}${fuBar('Carbs', T.carbs, G.carbs, '#5b8def')}${fuBar('Fat', T.fat, G.fat, '#e0b44c')}
+        <div class="fu-w"><span>💧 Water <b>${w} / ${G.waterOz} oz</b></span><div>${[8, 16, 24].map((o) => `<button type="button" class="chip" data-fuw="${o}">+${o}</button>`).join('')}</div></div></div></div>
+    <div class="fu-log card"><div class="fu-tabs">${MEALS.map(([k, l]) => `<button type="button" class="${k === meal ? 'on' : ''}" data-fum="${k}">${l}<small>${(d[k] || []).length ? Math.round((d[k] || []).reduce((a, x) => a + (+x.calories || 0) * (+x.servings || 1), 0)) : ''}</small></button>`).join('')}</div>
+      ${items.length ? `<ul class="fu-items">${items.map((x, ix) => `<li><span><b>${esc(x.name)}</b><small>${Math.round((+x.calories || 0) * (+x.servings || 1))} kcal · ${Math.round((+x.protein || 0) * (+x.servings || 1))}P ${Math.round((+x.carbs || 0) * (+x.servings || 1))}C ${Math.round((+x.fat || 0) * (+x.servings || 1))}F</small></span><button type="button" class="fu-x" data-fudel="${ix}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul>` : `<p class="fu-empty">Nothing logged for ${MEALS.find(([k]) => k === meal)[1].toLowerCase()} yet.</p>`}
+      ${U.length ? `<div class="fu-k" style="margin-top:12px">Your usuals · tap to add to ${MEALS.find(([k]) => k === meal)[1].toLowerCase()}</div><div class="fu-us">${U.map((u, i) => `<button type="button" class="chip" data-fuu="${i}">${esc(hubSafe(() => usShort(u.name), u.name))}</button>`).join('')}</div>` : ''}
+      <div class="fu-desc"><input id="fu-food" placeholder="Describe it: 2 eggs, toast, banana…" autocomplete="off"><button type="button" class="btn primary" data-fu="est"${fuBusy ? ' disabled' : ''}>${fuBusy ? 'Estimating…' : '✨ Add'}</button></div>
+      <div class="fu-acts">${mlHref ? `<a class="btn sm" href="${esc(mlHref)}" target="_blank" rel="noopener">📷 Snap / scan in MacroLens</a>` : ''}<button type="button" class="btn sm ghost" data-fu="ask">Ask the Nutrition Director</button></div></div>
+    <div class="fu-row"><div class="card fu-coach"><span class="fu-k">Today’s fuel</span><ul>${(fuCoach(t, T, G).map((x) => `<li>${esc(x)}</li>`).join('')) || '<li>You’re on track. Keep it simple.</li>'}</ul></div>
+      <div class="card fu-wk"><span class="fu-k">Last 7 days · calories (bar) & protein (dot)</span><div class="fu-cols">${wk.map((x, i) => `<div class="fu-col${x === t ? ' on' : ''}"><div class="fu-cb"><i style="height:${cal[i] / mx * 100}%"></i><u style="bottom:${Math.min(100, pro[i] / G.protein * 100)}%" title="${Math.round(pro[i])} g protein"></u><s style="bottom:${G.calories / mx * 100}%"></s></div><small>${cal[i] ? (cal[i] / 1000).toFixed(1) + 'k' : '—'}</small><em>${DOW[parseIso(x).getDay()].slice(0, 2)}</em></div>`).join('')}</div><p class="tiny muted" style="margin:6px 0 0">Line = calorie goal · dot = protein vs ${G.protein} g goal (top = hit)</p></div></div></section>`; }
+HUB.fuel = (el) => { el.innerHTML = `<section class="hub-head"><p class="h5-kick">MacroLens</p><h1>Fuel</h1><p class="hub-sum">Same food log as MacroLens: log here or there and both update.</p></section>` + fuHtml(); };
+document.addEventListener('click', async (e) => {
+  const m = e.target.closest('[data-fum]'); if (m) { fuMeal = m.dataset.fum; return refresh(); }
+  const u = e.target.closest('[data-fuu]'); if (u) { const U = (hubSafe(() => usList(), []) || [])[Number(u.dataset.fuu)]; if (!U) return; fuAdd(fuMealNow(), U.items); toast(`Added ${hubSafe(() => usShort(U.name), U.name)}`); return refresh(); }
+  const x = e.target.closest('[data-fudel]'); if (x) { const t = todayIso(), d = dayDoc(t, true), k = fuMealNow(); const ix = Number(x.dataset.fudel); d[k] = (d[k] || []).filter((_, j) => j !== ix); persist('day-' + t); return refresh(); }
+  const w = e.target.closest('[data-fuw]'); if (w) { hubSafe(() => addWater(Number(w.dataset.fuw))); return refresh(); }
+  const b = e.target.closest('[data-fu]'); if (!b) return;
+  if (b.dataset.fu === 'ask') { const t = todayIso(), T = totalsOf(t), G = targets(t); return hubSafe(() => Ecosystem.dir.ask('nutrition', `So far today: ${T.calories} kcal, ${T.protein} g protein, ${T.carbs} g carbs, ${T.fat} g fat (goals ${G.calories} / ${G.protein} / ${G.carbs} / ${G.fat}). What should I eat for the rest of the day around my schedule?`)); }
+  if (b.dataset.fu === 'est') { const txt = document.getElementById('fu-food')?.value.trim(); if (!txt) return toast('Describe what you ate'); fuBusy = true; refresh();
+    try { const meal = fuMealNow(), r = await askAI(`Estimate nutrition for what a teenage athlete ate for ${meal}. Use these saved foods' exact macros if mentioned: ${hubSafe(() => sfTxt(), '') || 'none'}. Food: ${txt}\nReturn JSON: {"items": [{"name": string, "calories": number, "protein": number, "carbs": number, "fat": number}]}`, true);
+      const L = (r.items || []).filter((y) => y?.name).slice(0, 8); if (!L.length) throw new Error('none'); fuAdd(meal, L); toast(`Added ${L.length} item${L.length > 1 ? 's' : ''} to ${meal}`); }
+    catch (er) { toast(hubSafe(() => aiError(er), 'Couldn’t estimate. Try MacroLens.')); }
+    fuBusy = false; refresh(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'fu-food') document.querySelector('[data-fu="est"]')?.click(); });
+{ const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE === 'hub' && state.view === 'hub' && h3Active() === 'fuel') document.querySelectorAll('#view-hub #vbody > .nw').forEach((x) => x.remove()); }); }; }
 
 // ---- main.js ----
 // ===================== boot =====================
