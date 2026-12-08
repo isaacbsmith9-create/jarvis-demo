@@ -37,7 +37,7 @@
     return `<section class="card rlb"><div class="rlb-h"><b>Today</b><a href="index.html#body" class="rlb-link">Hub Body →</a></div>
       <div class="rlb-ds">${ring(rd ?? 0, rc, rd ?? '—', 'RECOVERY', P.today != null ? `pulse ${P.today}${P.diff >= 5 ? ' ⚠' : ''}` : 'readiness', 'data-go="readiness"')}${ring(s / 21 * 100, '#3b82f6', s.toFixed(1), 'STRAIN', `target ${tg[0]}–${tg[1]}`, 'data-go="load"')}${ring(sl > 0 ? Math.min(100, sl / g * 100) : 0, '#a78bfa', sl > 0 ? Math.round(Math.min(100, sl / g * 100)) + '%' : '—', 'SLEEP', sl > 0 ? `${r1(sl)} of ${g} h` : 'not logged', 'data-go="sleep"')}</div>
       <div class="rlb-row"><div><small>Sleep need tonight</small><b>${N.need} h</b><span>lights out ${fmtClock(N.bed)}${N.extra ? ` · +${N.extra} min for strain` : ''}${N.pay ? ` · +${N.pay} min debt` : ''}</span></div>
-        <div><small>Morning pulse</small><b>${P.today ?? '—'}${P.today != null ? ' <em>bpm</em>' : ''}</b><span>${P.today == null ? '<button class="rlb-btn" data-rlb="pulse">Take it · 30 s</button>' : P.base ? `normal ${P.base}${P.diff >= 5 ? ` · ${P.diff} above: go lighter` : ''}` : 'setting your normal'}</span></div>
+        
         <div><small>Training load</small><b>${A != null ? A.toFixed(2) : '—'}</b><span>${A == null ? 'needs ~3 weeks of training logs' : A > 1.5 ? 'Spike: cut extra jumping' : A > 1.3 ? 'Caution: building fast' : A >= 0.8 ? 'Sweet spot' : 'Lighter than usual'}</span></div></div></section>`;
   }
   let tm = null;

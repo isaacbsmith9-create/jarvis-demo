@@ -664,3 +664,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Fuel (hub41.js)
 - Life → Fuel page (also a Home tile): MacroLens data only (day-<date> meals, targets(), usList usuals, water). Calories left, macro bars, meal tabs with item list + remove, usuals → chosen meal, AI "describe it" estimate (same prompt as Right-now), water, MacroLens link, rule-based "Today's fuel" (game timeline, protein pacing, water pace, pre-practice carb snack), 7-day calories/protein chart, Ask Nutrition Director. MacroLens app code untouched.
+
+## Suite apps in Midnight + Gold
+- src/suite/hub-skin.css: v6 token/override block (navy surfaces, gold primary/chips/tabs, glass tab bar, gold FAB, leftover purple hero/badges) applied to MacroLens, Gameplan, Training Center, Recovery Lens, Student Lens copies at build (their code unchanged). Athlete OS (html.mode-aos) same look in look.css. Recovery Lens bridge card: morning pulse tile removed.
