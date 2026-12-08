@@ -657,3 +657,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Screenshot pack (hub39.js)
 - Life: Athlete OS plCard reused (.hp-card). Records: testing dashboard (8 key tests: ring vs target/PR, change vs last, log + target via ACTIONS), 365-day progress with PR/target lines, single-leg L/R (custom tests slv_l/slv_r added to aos.customTests on first log) with asymmetry. Body: recovery hero (readiness ring, 14-day trend, sleep/strain/goal/debt tiles, 7-night debt bars). Caffeine log hub-caffeine (teen ~100 mg guidance, 5 h half-life) feeds the energy curve. Today: LIVE ticker strip. Not built: meds/nicotine trackers.
+
+## Home bento (hub40.js)
+- Sub "home" (Today section, not default). Numbered glow tiles with emoji + live nvInfo status; bottom-bar More and sidebar logo open it; "All pages" opens the Everything sheet. Right-now/nudges hidden there; near-black background.
