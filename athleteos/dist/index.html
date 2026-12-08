@@ -3253,6 +3253,32 @@ html.hf .h3-side .h3-grp.open>small{color:#f3cd6e!important}html.hf .h3-side .h3
 .hf-sw{display:flex;gap:4px;padding:3px;border-radius:999px;background:#0b1222;border:1px solid var(--ln2)}
 .hf-sw button{border:0;background:transparent;color:var(--t2);font:600 12px var(--fB);padding:6px 11px;border-radius:999px;cursor:pointer}.hf-sw button.on{background:#e0b44c;color:#1a1405}
 .hm-h{flex-wrap:wrap}
+/* ===== Apps inside the Hub (hub43.js) ===== */
+.ap-h{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:0 0 16px;padding:14px;border-radius:20px;background:radial-gradient(80% 140% at 0% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%),linear-gradient(160deg,#10141d,#0a0d13);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.ap-back{border:1px solid var(--ln2);background:#0b1222;color:var(--t2);font:600 13px var(--fB);padding:8px 12px;border-radius:999px;cursor:pointer}
+.ap-id{display:flex;align-items:center;gap:10px}.ap-ic{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font-size:21px;background:color-mix(in srgb,var(--c) 20%,#0b1222);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 18px -4px var(--c)}
+.ap-id b{display:block;font:700 20px var(--fH);color:#fff}.ap-id small{font:600 10.5px var(--fB);letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.ap-tabs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.ap-tabs::-webkit-scrollbar{display:none}
+.ap-tabs button{flex:none;border:1px solid var(--ln2);background:#0b1222;color:var(--t2);font:600 13.5px var(--fB);padding:8px 14px;border-radius:999px;cursor:pointer}
+.ap-tabs button.on{background:var(--c);border-color:var(--c);color:#0b0f1a}
+html.app-on .h3-tab button.on{background:linear-gradient(180deg,#f3cd6e,#e0b44c)!important}
+html.app-on[data-app="jarvis"] #view-hub #vbody{--sec:#9b7bff}html.app-on[data-app="fuel"] #view-hub #vbody{--sec:#8ccf4d}
+.ap-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+@media (max-width:600px){.ap-row{grid-template-columns:1fr}}
+.ap-card{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:18px;cursor:pointer;color:var(--t1);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:radial-gradient(90% 140% at 0% 50%,color-mix(in srgb,var(--c) 24%,transparent),transparent 70%),linear-gradient(160deg,#10141d,#0a0d13);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ap-card:hover{transform:translateY(-2px)}.ap-card b{display:block;font:700 17px var(--fH);color:#fff}.ap-card small{color:var(--t3);font-size:12px}.ap-card i{margin-left:auto;font-style:normal;font-weight:700;color:color-mix(in srgb,var(--c) 75%,#fff);white-space:nowrap}
+.ap-links{margin-top:14px;word-break:break-all}.ap-links code{font-size:11px;color:var(--t2)}
+.fw-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media (max-width:640px){.fw-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fw-t{display:grid;gap:2px;padding:14px;border-radius:16px;background:radial-gradient(80% 100% at 80% 0%,color-mix(in srgb,var(--c) 18%,transparent),transparent 70%),#0f1628;border:1px solid color-mix(in srgb,var(--c) 30%,var(--ln))}
+.fw-t small{font:600 10.5px var(--fB);letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}.fw-t b{font:700 24px var(--fH);color:#fff}.fw-t b em{font:600 13px var(--fB);font-style:normal;color:var(--t2);margin-left:2px}.fw-t span{font-size:12px;color:var(--t3)}
+.fp-tl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}
+.fp-tl li{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:10px 0 10px 14px;border-left:3px solid var(--c);margin-left:4px;position:relative}
+.fp-tl li::before{content:"";position:absolute;left:-8px;top:15px;width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.fp-tl b{font:700 14px var(--fH);color:#fff}.fp-tl span{display:grid;font-size:14px}.fp-tl small{color:var(--t3);font-size:12px}
+.fp-cat{margin-top:12px}.fp-cat>b{display:block;font:600 12px var(--fB);letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin-bottom:6px}
+.fp-cat ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fp-cat li{display:flex;gap:6px}.fp-cat li>.rt-ck{flex:1;min-width:0}.fp-cat li.on .rt-ck span{text-decoration:line-through;opacity:.6}
+.fp-cat .rt-ck{--rc:var(--c)}
 
 </style>
 <div class="wrap">
@@ -9401,6 +9427,7 @@ const HUB = {};
 RENDER.hub = (el, sub) => (HUB[sub] || HUB.today)(el);
 if (window.APP_MODE === 'hub') {
   for (const v of VIEWS) v[3] = v[0] !== 'hub';
+  window.__startHash = location.hash;
   if (!location.hash.startsWith('#hub')) history.replaceState(null, '', '#hub');
   document.documentElement.classList.add('mode-hub');
 }
@@ -18355,6 +18382,67 @@ document.addEventListener('click', (e) => {
   const s = e.target.closest('[data-hf]'); if (s) hfSet(s.dataset.hf === '1'); });
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-hfg]')) { e.preventDefault(); e.target.click(); } });
 window.Ecosystem = { ...(window.Ecosystem || {}), layout: { focused: () => hfOn, set: hfSet } };
+
+// ---- hub43.js ----
+// ===================== Apps inside the Hub: JARVIS and Fuel run as their own apps (same data) =====================
+// Open with the artifact link + #jarvis or #fuel, or from Home → Apps. In an app: its own header, page tabs, sidebar list
+// and bottom bar; the rest of the Hub is out of sight. "← Hub" (or going to a page outside the app) returns to the Hub.
+// Same page, same database: nothing is copied, so every app sees everything.
+SUBS.hub.push(['fuelweek', 'Trends'], ['fuelplan', 'Game fuel']); hubSafe(() => { BN_IC.fuelweek = ['📈', '#8ccf4d']; BN_IC.fuelplan = ['🏀', '#f08a3c']; });
+const HAPPS = {
+  jarvis: { name: 'JARVIS', sub: 'Directors', ic: '🧠', c: '#9b7bff', home: 'directors', tabs: ['directors', 'jbrief', 'jrecs', 'dxassign', 'meetings'], pages: () => (hubSafe(() => nvTree(), []).find((s) => s[0] === 'jarvis') || [, , , []])[3] },
+  fuel: { name: 'Fuel', sub: 'Nutrition', ic: '🍽️', c: '#8ccf4d', home: 'fuel', tabs: ['fuel', 'fuelweek', 'fuelplan'], pages: () => ['fuel', 'fuelweek', 'fuelplan'] },
+};
+const HAPP_LBL = { directors: 'Command', jbrief: 'Briefing', jrecs: 'Ideas', dxassign: 'Tasks', meetings: 'Meetings', fuel: 'Today', fuelweek: 'Trends', fuelplan: 'Game fuel' };
+let happOn = null;
+hubSafe(() => { const h = (window.__startHash || '').replace('#', ''); if (HAPPS[h]) { happOn = h; state.sub.hub = HAPPS[h].home; } });
+function happOpen(k) { happOn = k; go('hub', HAPPS[k].home); }
+function happExit(to = 'home') { happOn = null; document.documentElement.classList.remove('app-on'); go('hub', to); }
+{ const _r = render; render = function () { _r(); hubSafe(() => { const A = happOn && HAPPS[happOn], R = document.documentElement; R.classList.toggle('app-on', !!A); if (A) R.dataset.app = happOn; else delete R.dataset.app;
+  if (!A || window.APP_MODE !== 'hub' || state.view !== 'hub') return; const cur = h3Active(), P = A.pages(), vb = document.querySelector('#view-hub #vbody'); if (!vb) return;
+  vb.querySelector(':scope > .nv')?.remove(); vb.querySelector(':scope > .ap-h')?.remove(); vb.querySelectorAll(':scope > .nw').forEach((x) => x.remove());
+  vb.insertAdjacentHTML('afterbegin', `<header class="ap-h" style="--c:${A.c}"><button type="button" class="ap-back" data-app-exit>← Hub</button><div class="ap-id"><span class="ap-ic">${A.ic}</span><span><b>${A.name}</b><small>${A.sub}</small></span></div><nav class="ap-tabs" aria-label="${A.name} pages">${P.map((p) => `<button type="button" class="${p === cur ? 'on' : ''}" data-h3go="${p}">${esc(HAPP_LBL[p] || nvLbl(p))}</button>`).join('')}</nav></header>`);
+  const side = document.querySelector('.h3-side nav'); if (side) side.innerHTML = `<div class="h3-grp open ap-grp"><small>${A.ic} ${A.name}</small>${P.map((p) => `<button type="button" class="h3-nv${p === cur ? ' on' : ''}" data-h3go="${p}">${h3Ico(p)}<span>${esc(nvLbl(p))}</span></button>`).join('')}</div><div class="h3-grp open"><small>Hub</small><button type="button" class="h3-nv" data-app-exit>${h3Ico('home')}<span>Back to the Hub</span></button></div>`;
+  const brand = document.querySelector('.h3-brand b'); if (brand) brand.textContent = A.name;
+  const tab = document.querySelector('.h3-tab'); if (tab) tab.innerHTML = A.tabs.map((p) => `<button type="button" class="${p === cur ? 'on' : ''}" data-h3go="${p}">${h3Ico(p)}<span>${esc(HAPP_LBL[p] || nvLbl(p))}</span></button>`).join('') + `<button type="button" data-app-exit>${h3Ico('home')}<span>Hub</span></button>`;
+}); }; }
+document.addEventListener('click', (e) => { if (e.target.closest('[data-app-exit]')) { e.preventDefault(); e.stopImmediatePropagation(); return happExit(); }
+  const o = e.target.closest('[data-app-open]'); if (o) { e.preventDefault(); return happOpen(o.dataset.appOpen); }
+  const g = e.target.closest('[data-h3go]'); if (g && happOn && !HAPPS[happOn].pages().includes(g.dataset.h3go)) happOn = null; }, true);
+// Home → Apps row
+{ const _h = HUB.home; HUB.home = (el) => { _h(el); hubSafe(() => { const base = 'https://claude.ai/artifact/S1Zf6WYeUUPLCyMZc4Hf62';
+  el.querySelector('.hm-grid')?.insertAdjacentHTML('beforebegin', `<div class="ap-row">${Object.entries(HAPPS).map(([k, A]) => `<button type="button" class="ap-card" style="--c:${A.c}" data-app-open="${k}"><span class="ap-ic">${A.ic}</span><span><b>${A.name} app</b><small>${A.sub} · own link: …#${k}</small></span><i>Open →</i></button>`).join('')}</div>`);
+  el.querySelector('.hm')?.insertAdjacentHTML('beforeend', `<p class="tiny muted ap-links">App links to bookmark or add to your home screen: ${Object.keys(HAPPS).map((k) => `<code>${base}#${k}</code>`).join(' · ')}</p>`); }); }; }
+
+// ---------- Fuel app pages ----------
+function fwHtml() { const t = todayIso(), G = targets(t), d14 = Array.from({ length: 14 }, (_, i) => shiftIso(t, -13 + i)), T = d14.map((d) => totalsOf(d)), W = d14.map((d) => dayDoc(d)?.water || 0), logged = T.filter((x) => x.calories > 0);
+  const av = (k) => (logged.length ? Math.round(logged.reduce((a, x) => a + x[k], 0) / logged.length) : null), hit = logged.filter((x) => x.protein >= G.protein * 0.9).length, lbl = d14.map((d, i) => (i % 3 === 0 ? d.slice(8) : ''));
+  const tile = (l, v, g, u, c) => `<div class="fw-t" style="--c:${c}"><small>${l}</small><b>${v ?? '—'}${v != null ? `<em>${u}</em>` : ''}</b><span>${g}</span></div>`;
+  return `<section class="hub-head"><p class="h5-kick">Fuel · Trends</p><h1>Last 14 days</h1><p class="hub-sum">${logged.length} of 14 days logged. Averages count logged days only.</p></section>
+    <div class="fw-tiles">${tile('Calories avg', av('calories')?.toLocaleString(), `goal ${G.calories.toLocaleString()}`, '', '#8ccf4d')}${tile('Protein avg', av('protein'), `goal ${G.protein} g`, ' g', '#3fd69b')}${tile('Protein days', `${hit}/${logged.length || 0}`, 'hit 90%+ of goal', '', '#e0b44c')}${tile('Water avg', W.some(Boolean) ? Math.round(W.filter(Boolean).reduce((a, b) => a + b, 0) / W.filter(Boolean).length) : null, `goal ${G.waterOz} oz`, ' oz', '#2bb7d9')}</div>
+    <section class="card"><h3>Calories</h3>${stLine([{ name: 'Calories', v: T.map((x) => x.calories || null), c: '#8ccf4d' }, { name: 'Goal', v: d14.map(() => G.calories), c: '#6f7d99' }], lbl, { h: 170, w: 700 })}</section>
+    <section class="card"><h3>Protein · carbs · fat (g)</h3>${stLine([{ name: 'Protein', v: T.map((x) => x.protein || null), c: '#3fd69b' }, { name: 'Carbs', v: T.map((x) => x.carbs || null), c: '#5b8def' }, { name: 'Fat', v: T.map((x) => x.fat || null), c: '#e0b44c' }], lbl, { h: 170, w: 700 })}<p class="tiny muted">Solid green = protein · blue = carbs · gold = fat</p></section>
+    <section class="card"><h3>Water (oz)</h3>${stBars(W, d14.map((d) => d.slice(8)), '#2bb7d9')}</section>`; }
+const FP_DEF = [['red', 'Small bananas'], ['red', 'Mini pretzels'], ['red', 'Nutri-Grain bars'], ['red', 'Applesauce cups'], ['red', 'Dried mango'], ['yellow', 'Gatorade / BodyArmor'], ['yellow', 'HARIBO Goldbears'], ['yellow', 'Clementines'], ['blue', 'Chocolate milk (12 oz)'], ['blue', 'Mini bagels + Babybel'], ['meal', 'Lean steak or turkey'], ['meal', 'Rice'], ['meal', 'Grapes'], ['other', 'LMNT']];
+const FP_CAT = { meal: ['🍽️', 'Pregame meal', '#8a97b0'], red: ['🔴', 'Reds · fuel up', '#ef5a5a'], yellow: ['🟡', 'Yellows · during play', '#f2b33d'], blue: ['🔵', 'Blues · recovery', '#5b8def'], other: ['🧂', 'Other', '#8a97b0'] };
+const fpDoc = () => doc('hub-grocery') || (cache['hub-grocery'] = { items: FP_DEF.map(([cat, t], i) => ({ id: 'g' + i, cat, t, done: false, suggested: true })) });
+function fpHtml() { const t = todayIso(); let G = null; for (let i = 0; i < 14 && !G; i++) { const d = shiftIso(t, i), g = hubSafe(() => bdGame(d), null); if (g?.time) G = { d, g, tip: toMinT(g.time) }; }
+  const steps = G ? [...GD_STEPS].sort((a, b) => b[1] - a[1]).map(([k, off, ic, l, s]) => `<li style="--c:${/reds|snack/.test(k) ? '#ef5a5a' : /drink/.test(k) ? '#2bb7d9' : /meal/.test(k) ? '#8ccf4d' : '#8a97b0'}"><b>${tdClock(G.tip - off)}</b><span>${ic} ${esc(l)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`).join('') + `<li style="--c:#e0b44c"><b>${tdClock(G.tip)}</b><span>🏀 Tip · water every break, a Yellow at halftime</span></li><li style="--c:#5b8def"><b>Right after</b><span>🥛 Blue: chocolate milk, then a real meal within ~1 h</span></li>` : '';
+  const D = fpDoc(), cats = Object.keys(FP_CAT);
+  return `<section class="hub-head"><p class="h5-kick">Fuel · Game day</p><h1>Game fuel</h1><p class="hub-sum">${G ? `${fmtDL(G.d)} · ${G.g.home === 'away' ? '@' : 'vs'} ${esc(G.g.opp || 'game')} · tip ${tdClock(G.tip)}` : 'No game with a time in the next 2 weeks.'}</p></section>
+    ${G ? `<section class="card"><h3>Fuel timeline</h3><ol class="fp-tl">${steps}</ol><p class="tiny muted">Same steps as the Game Day card (meal 4 h, Reds 2 h, electrolytes 1 h before tip).</p></section>` : ''}
+    <section class="card"><div class="st-ch"><div><h3>🛒 Grocery list</h3><small>For Mom · tap to check off · ${D.items.filter((x) => !x.done).length} left</small></div><button type="button" class="btn sm ghost" data-fp="reset">Uncheck all</button></div>
+      ${cats.map((c) => { const L = D.items.filter((x) => x.cat === c); return L.length ? `<div class="fp-cat" style="--c:${FP_CAT[c][2]}"><b>${FP_CAT[c][0]} ${FP_CAT[c][1]}</b><ul>${L.map((x) => `<li class="${x.done ? 'on' : ''}"><button type="button" class="rt-ck${x.done ? ' on' : ''}" data-fpi="${x.id}"><i>${x.done ? '✓' : ''}</i><span>${esc(x.t)}</span></button><button type="button" class="rs-x" data-fpdel="${x.id}" aria-label="Remove ${esc(x.t)}">✕</button></li>`).join('')}</ul></div>` : ''; }).join('')}
+      <div class="fu-desc"><select id="fp-c">${cats.map((c) => `<option value="${c}">${FP_CAT[c][1]}</option>`).join('')}</select><input id="fp-t" placeholder="Add an item"><button type="button" class="btn primary" data-fp="add">Add</button></div></section>`; }
+HUB.fuelweek = (el) => { el.innerHTML = fwHtml(); };
+HUB.fuelplan = (el) => { el.innerHTML = fpHtml(); };
+document.addEventListener('click', (e) => { const i = e.target.closest('[data-fpi]'); if (i) { const x = fpDoc().items.find((y) => y.id === i.dataset.fpi); if (x) { x.done = !x.done; persist('hub-grocery'); refresh(); } return; }
+  const dl = e.target.closest('[data-fpdel]'); if (dl) { const D = fpDoc(); D.items = D.items.filter((y) => y.id !== dl.dataset.fpdel); persist('hub-grocery'); return refresh(); }
+  const b = e.target.closest('[data-fp]'); if (!b) return; const D = fpDoc();
+  if (b.dataset.fp === 'reset') { D.items.forEach((x) => { x.done = false; }); persist('hub-grocery'); return refresh(); }
+  if (b.dataset.fp === 'add') { const tx = document.getElementById('fp-t')?.value.trim(); if (!tx) return toast('Type an item'); D.items.push({ id: uid('g'), cat: document.getElementById('fp-c').value, t: tx.slice(0, 60), done: false }); persist('hub-grocery'); refresh(); } });
+// Fuel's own page gets the app tabs too when opened from the Hub (Trends / Game fuel reachable without the app)
+hubSafe(() => { const L = NV_SEC.find((s) => s[0] === 'life'); if (L) for (const p of ['fuelweek', 'fuelplan']) if (!L[3].includes(p)) L[3].splice(L[3].indexOf('fuel') + 1, 0, p); });
 
 // ---- main.js ----
 // ===================== boot =====================

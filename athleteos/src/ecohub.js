@@ -8,6 +8,7 @@ const HUB = {};
 RENDER.hub = (el, sub) => (HUB[sub] || HUB.today)(el);
 if (window.APP_MODE === 'hub') {
   for (const v of VIEWS) v[3] = v[0] !== 'hub';
+  window.__startHash = location.hash;
   if (!location.hash.startsWith('#hub')) history.replaceState(null, '', '#hub');
   document.documentElement.classList.add('mode-hub');
 }

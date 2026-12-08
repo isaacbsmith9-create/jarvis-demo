@@ -670,3 +670,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Focused layout (hub42.js) — switchable
 - html.hf (localStorage hub-layout: focused default | classic). Sidebar accordion (current section open, tap headers). Today tabs Now / Stats / More (data-tdt on #vbody hides the other groups via CSS). Right-now prompts only on Today. Home header switch Focused | Classic restores the previous layout.
+
+## Apps inside the Hub (hub43.js)
+- HAPPS jarvis / fuel: open via artifact link #jarvis / #fuel (ecohub saves window.__startHash before rewriting) or Home → Apps. App mode (html.app-on[data-app]): app header + page tabs, sidebar = app pages + Back to Hub, own bottom bar; leaving to a non-app page exits. Same page and DB. Fuel app pages: fuel, fuelweek (14-day trends), fuelplan (next game fuel timeline from GD_STEPS + grocery checklist doc hub-grocery, prefilled suggestions).
