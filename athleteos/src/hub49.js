@@ -47,3 +47,10 @@ function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(to
   const a = vb.querySelector('.st-row'); a ? a.insertAdjacentHTML('afterend', h) : (vb.querySelector('.td-main') || vb).insertAdjacentHTML('afterbegin', h); }); }; }
 // Workouts page: rings-style summary lives in the targets card; add heatmap + 8-week chart + history link at the bottom
 { const _w = wbPage; wbPage = function () { return _w() + trProg() + trHeat() + `<button type="button" class="btn" data-h3go="whistory" style="width:100%;margin-top:12px">📜 Full workout history</button>`; }; }
+// ---------- easy to find: Training app (#training) + Home tile ----------
+hubSafe(() => {
+  HM_T.splice(1, 0, ['workouts', '🏋️', 'Training', 'wide', '#3fd69b', () => { const T = weT(), by = hubSafe(() => tmWeek(mondayOf(todayIso())).by, {}) || {}, R = wbDoc().run, W = R && wbGet(R.id);
+    if (W) return `▶ ${W.name} in progress`; if (!T) return 'Workouts, targets, history: set your weekly targets'; const ks = Object.keys(T), pct = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100); return `${pct}% of this week’s targets · ${trMins(todayIso(), true)} min today`; }]);
+  HAPPS.training = { name: 'Training', sub: 'Workouts · targets · history', ic: '🏋️', c: '#3fd69b', home: 'workouts', tabs: ['workouts', 'whistory', 'body'], pages: () => ['workouts', 'whistory', 'body'] };
+  Object.assign(HAPP_LBL, { workouts: 'Workouts', whistory: 'History', body: 'Body' });
+  const h = (window.__startHash || '').replace('#', ''); if (h === 'training') { happOn = 'training'; state.sub.hub = 'workouts'; } });

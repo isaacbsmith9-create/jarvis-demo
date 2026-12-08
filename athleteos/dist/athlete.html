@@ -3373,6 +3373,8 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .tp-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:var(--t2)}.tp-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
 .tr-rest{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(63,214,155,.08);border:1px solid rgba(63,214,155,.35);font-size:13px;line-height:1.45}
 .th-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ap-card[data-app-open="training"]{order:-1}
+@media (max-width:600px){.ap-row{grid-template-columns:1fr 1fr!important;gap:8px}.ap-card{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.ap-card small,.ap-card i{display:none}.ap-card b{font-size:15px}.ap-card .ap-ic{width:34px;height:34px;font-size:18px}}
 
 </style>
 <div class="wrap">
@@ -18908,6 +18910,13 @@ function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(to
   const a = vb.querySelector('.st-row'); a ? a.insertAdjacentHTML('afterend', h) : (vb.querySelector('.td-main') || vb).insertAdjacentHTML('afterbegin', h); }); }; }
 // Workouts page: rings-style summary lives in the targets card; add heatmap + 8-week chart + history link at the bottom
 { const _w = wbPage; wbPage = function () { return _w() + trProg() + trHeat() + `<button type="button" class="btn" data-h3go="whistory" style="width:100%;margin-top:12px">📜 Full workout history</button>`; }; }
+// ---------- easy to find: Training app (#training) + Home tile ----------
+hubSafe(() => {
+  HM_T.splice(1, 0, ['workouts', '🏋️', 'Training', 'wide', '#3fd69b', () => { const T = weT(), by = hubSafe(() => tmWeek(mondayOf(todayIso())).by, {}) || {}, R = wbDoc().run, W = R && wbGet(R.id);
+    if (W) return `▶ ${W.name} in progress`; if (!T) return 'Workouts, targets, history: set your weekly targets'; const ks = Object.keys(T), pct = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100); return `${pct}% of this week’s targets · ${trMins(todayIso(), true)} min today`; }]);
+  HAPPS.training = { name: 'Training', sub: 'Workouts · targets · history', ic: '🏋️', c: '#3fd69b', home: 'workouts', tabs: ['workouts', 'whistory', 'body'], pages: () => ['workouts', 'whistory', 'body'] };
+  Object.assign(HAPP_LBL, { workouts: 'Workouts', whistory: 'History', body: 'Body' });
+  const h = (window.__startHash || '').replace('#', ''); if (h === 'training') { happOn = 'training'; state.sub.hub = 'workouts'; } });
 
 // ---- main.js ----
 // ===================== boot =====================

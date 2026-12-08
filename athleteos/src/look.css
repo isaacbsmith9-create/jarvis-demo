@@ -2750,3 +2750,5 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .tp-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:var(--t2)}.tp-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
 .tr-rest{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(63,214,155,.08);border:1px solid rgba(63,214,155,.35);font-size:13px;line-height:1.45}
 .th-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ap-card[data-app-open="training"]{order:-1}
+@media (max-width:600px){.ap-row{grid-template-columns:1fr 1fr!important;gap:8px}.ap-card{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.ap-card small,.ap-card i{display:none}.ap-card b{font-size:15px}.ap-card .ap-ic{width:34px;height:34px;font-size:18px}}

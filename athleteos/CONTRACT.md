@@ -691,3 +691,4 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Workout extras (hub49.js)
 - Training rings (Today, Stats tab) per target type; Workouts page: 8-week stacked minutes vs target line, 12-week heatmap with streak, link to Life → History (whistory: 4 months by month, type filters). Rest-day logic trRest (load ratio >1.3, very sore / 3+ sore areas, readiness <45): banner on targets card; wePropose drops hard types today (and tomorrow if load >1.5), caps sessions at 20 min, adds mobility.
+- Training app (#training: Workouts · History · Body) + Home Training tile (#02) + compact 2×2 app cards on phone, Training first.
