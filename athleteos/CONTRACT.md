@@ -685,3 +685,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Workout engine phase 3 (hub47.js)
 - hub-wlib.targets {type: min/week} (suggested defaults, user saves). Card on Workouts + Body: logged (tmWeek) vs planned (open blocks this week, wb type or wlGuess) per type. Plan my week: proposal into dpGaps of dpBounds (after school weekdays) skipping busy items; game day only shooting/mobility ≤20 min and none within 3 h of tip; day before game no lift/plyos; ≤2 a day; no hard types back-to-back. Adds train blocks {wb, eng:true}; Remove clears unfinished eng blocks.
+
+## Workout engine phase 4 (hub48.js + directors3 rule)
+- Weekly check-in card on Workouts (last week vs targets, days trained, practice notes, games; suggestions only after targets exist 2 weeks, tap Apply). "Review with Basketball Director" sends facts to its chat; Done/ask marks hub-wlib.reviews[mon]. Right now nudge Mon–Wed. J_RULES.basketball adds a weekly rec (risk if any type < 80%).
