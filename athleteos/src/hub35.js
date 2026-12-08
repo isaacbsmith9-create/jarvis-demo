@@ -73,3 +73,7 @@ GD_STEPS.splice(0, GD_STEPS.length, ['meal', 240, '🍽️', 'Pregame meal', 'Le
   ['vis', 50, '🧠', 'Visualize 5 min', 'First 3 possessions'], ['arrive', 45, '🚗', 'Arrive + get dressed', ''], ['warm', 20, '🔥', 'Warm-up', 'Dynamic, then form shots']);
 { const _gd = gdCard; gdCard = function () { const h = _gd(); if (!h || !/class="gd-card post"/.test(h)) return h;
   return h.replace(/(<div class="gd-h">[\s\S]*?<\/div>)/, `$1<p class="small gd-fuel">🥛 Recover now: chocolate milk (your Blue) · real meal within about an hour. Sitting varsity? Eat your bench snack.</p>`); }; }
+// Arrive step follows the day's planner: a block titled "Arrive…" sets the arrive time for that game.
+{ const _gd2 = gdCard; gdCard = function () { const G = gdToday(), b = G && (doc('gp-d-' + G.t)?.blocks || []).find((x) => /^arriv/i.test(x.title || '') && x.start), saved = GD_STEPS.map((s) => [...s]);
+  if (b) { const off = G.tip - toMinT(b.start), a = GD_STEPS.find((s) => s[0] === 'arrive'); if (a && off > 0) { a[1] = off; GD_STEPS.sort((x, y) => y[1] - x[1]); } }
+  try { return _gd2(); } finally { GD_STEPS.splice(0, GD_STEPS.length, ...saved); } }; }

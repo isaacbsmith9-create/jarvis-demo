@@ -644,3 +644,7 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Performance visuals (hub35.js)
 - Upgrades only. Body: h7LoadCard → 4 speedometer gauges (readiness, last night sleep vs goal, strain vs target, h7Acwr load ratio with zones) + 28-day load bars. h7MapCard → muscle-region figure, same rl-body data and h7Sore tap cycle. Game: Athlete OS courtSvg/zoneAgg on aos-shots with 7D/30D/All; tapping a spot logs {spots:{zone:{m,a}}} as an aos-shots session (source hub-court).
+
+## Training mix (hub36.js) + planner-driven arrive
+- Weekly minutes per logged workout type (dayDoc exercise), category totals, +/- vs same days last week, white tick = full prior week, 8-week stacked history; on Body (after gauges) and Insights; week picker.
+- Game Day arrive step uses a planner block titled "Arrive..." for that day when present.
