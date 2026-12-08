@@ -3072,6 +3072,14 @@ polyline.st-glow{color:var(--gold)}
 .tm-col small{font:600 10.5px var(--fB);color:var(--t2)}.tm-col em{font-style:normal;font-size:10px;color:var(--t3)}
 .tm-col.on .tm-stk{outline:2px solid var(--gold);outline-offset:2px}
 .tm-vs{font-size:11px;color:var(--t3)}
+/* ===== didn't-do on routines (hub37.js) ===== */
+.rt-pin li{display:flex;align-items:stretch;gap:6px}.rt-pin li>.rt-ck{flex:1;min-width:0}
+.rs-x{flex:none;min-width:44px;border-radius:12px;border:1px solid var(--ln2);background:var(--s2);color:var(--t3);font:600 14px var(--fB);cursor:pointer;padding:0 10px}
+.rs-x:hover{color:#ff9a9a;border-color:rgba(239,90,90,.5)}
+.rs-x.on{color:#ffb4b4;background:rgba(239,90,90,.14);border-color:rgba(239,90,90,.45);font-size:12px}
+.rs-skip .rt-ck{opacity:.55}.rs-skip .rt-ck span{text-decoration:line-through;text-decoration-color:rgba(239,90,90,.7)}
+.rt-pin-h .rs-all{margin-left:6px;color:#ff9a9a!important;border:1px solid rgba(239,90,90,.35)!important}
+.rt-pin-h{flex-wrap:wrap}.rt-pin-h .rs-all{white-space:nowrap}
 
 </style>
 <div class="wrap">
@@ -17854,6 +17862,37 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-tm
 { const _b = HUB.body; HUB.body = (el) => { _b(el); hubSafe(() => { el.querySelector('.tm-card')?.remove(); const a = el.querySelector('.pg-card') || el.querySelector('.h5-sum'); a ? a.insertAdjacentHTML('afterend', tmCard()) : el.insertAdjacentHTML('beforeend', tmCard()); }); }; }
 { const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'insights') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb || vb.querySelector('.tm-card')) return; vb.querySelector('.st-glass')?.insertAdjacentHTML('afterend', tmCard()); }); }; }
 window.Ecosystem = { ...(window.Ecosystem || {}), training: { week: tmWeek } };
+
+// ---- hub37.js ----
+// ===================== Morning pulse off · "Didn't do" on the morning routine =====================
+// Pulse: no more prompts or card (Right now, Body, quick actions). Old pulse data stays saved and unused.
+// Morning routine (pinned on Today): each open step gets ✕ "didn't do"; the header gets "Didn't do it" (skips every open
+// step). Skips live in day-<date>.rtSkip { "<routineId>|<stepIndex>": true }; done + skipped = handled, so the card closes.
+hubSafe(() => { h6PulseCard = () => ''; });
+hubSafe(() => { if (typeof RC_SC !== 'undefined') delete RC_SC.pulse; });
+{ const _k = h4KItems; h4KItems = function () { return _k().filter((x) => !/pulse/i.test(x.t || '')); }; }
+{ const _n = nwList; nwList = function (...a) { return (_n.apply(this, a) || []).filter((x) => x.id !== 'pulse' && !(String(x.id).startsWith('rt:') && rsHandled(String(x.id).slice(3)))); }; hubSafe(() => { if (window.Ecosystem?.now) Ecosystem.now.list = nwList; }); }
+
+function rsHandled(rid, t = todayIso()) { const r = (hubSafe(() => routines(), []) || []).find((x) => x.id === rid), D = hubSafe(() => routineState(t, rid)?.done, []) || [], S = dayDoc(t)?.rtSkip || {}; return !!r && r.steps.every((_, i) => D[i] || S[`${rid}|${i}`]); }
+const rsSkips = (t = todayIso()) => dayDoc(t)?.rtSkip || {};
+function rsSet(t, key, on) { const d = dayDoc(t, true); d.rtSkip = d.rtSkip || {}; if (on) d.rtSkip[key] = true; else delete d.rtSkip[key]; persist('day-' + t); }
+{ const _p = rtPinHtml; rtPinHtml = function () { const h = _p(); return hubSafe(() => { const t = todayIso(), S = rsSkips(t);
+  return h.split(/(?=<section class="rt-pin)/).map((sec) => { const m = sec.match(/data-rtp="m\|([^|"]+)\|/); if (!m) return sec; const rid = m[1], D = hubSafe(() => routineState(t, rid)?.done, []) || [];
+    const n = (sec.match(/data-rtp="m\|/g) || []).length, done = Array.from({ length: n }, (_, i) => !!D[i]), sk = done.map((d, i) => !d && !!S[`${rid}|${i}`]), k = done.filter(Boolean).length, s = sk.filter(Boolean).length, handled = k + s === n;
+    let out = sec.replace(/<li><button type="button" class="rt-ck([^"]*)" data-rtp="m\|[^|"]+\|(\d+)"([\s\S]*?)<\/button><\/li>/g, (all, cls, i, rest) => { i = Number(i); const isS = sk[i];
+      return `<li class="${isS ? 'rs-skip' : ''}"><button type="button" class="rt-ck${cls}" data-rtp="m|${rid}|${i}"${rest}</button>${done[i] ? '' : `<button type="button" class="rs-x${isS ? ' on' : ''}" data-rsx="${rid}|${i}" aria-pressed="${isS}" aria-label="${isS ? 'Undo didn’t do' : 'Didn’t do'}">${isS ? 'Skipped · undo' : '✕'}</button>`}</li>`; });
+    if (handled && s) out = out.replace('<section class="rt-pin', '<section class="rt-pin done').replace(/<em>[^<]*<\/em>/, `<em>✓ ${k} done · ${s} skipped</em>`).replace(/<button type="button" class="btn sm" data-act="run-routine"[^>]*>▶ Run<\/button>/, '');
+    else if (s) out = out.replace(/<em>([^<]*)<\/em>/, `<em>$1 · ${s} skipped</em>`);
+    if (!handled) out = out.replace(/(<div class="rt-pin-h">[\s\S]*?)(<\/div>)/, `$1<button type="button" class="btn sm ghost rs-all" data-rsx="${rid}|all">Didn’t do it</button>$2`);
+    else if (s) out = out.replace(/(<div class="rt-pin-h">[\s\S]*?)(<\/div>)/, `$1<button type="button" class="btn sm ghost" data-rsx="${rid}|undo">Undo</button>$2`);
+    return out; }).join(''); }, h); }; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-rsx]'); if (!b) return; e.stopPropagation(); const [rid, w] = b.dataset.rsx.split('|'), t = todayIso(), D = hubSafe(() => routineState(t, rid)?.done, []) || [], r = (hubSafe(() => routines(), []) || []).find((x) => x.id === rid), n = r?.steps?.length || 0;
+  if (w === 'all') { for (let i = 0; i < n; i++) if (!D[i]) rsSet(t, `${rid}|${i}`, true); toast('Marked as not done today'); }
+  else if (w === 'undo') { for (let i = 0; i < n; i++) rsSet(t, `${rid}|${i}`, false); }
+  else rsSet(t, `${rid}|${w}`, !rsSkips(t)[`${rid}|${w}`]);
+  refresh(); }, true);
+// checking a skipped step clears its skip
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-rtp^="m|"]'); if (!b) return; const [, rid, i] = b.dataset.rtp.split('|'); if (rsSkips()[`${rid}|${i}`]) rsSet(todayIso(), `${rid}|${i}`, false); }, true);
 
 // ---- main.js ----
 // ===================== boot =====================

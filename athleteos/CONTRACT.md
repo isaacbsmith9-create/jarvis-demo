@@ -648,3 +648,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## Training mix (hub36.js) + planner-driven arrive
 - Weekly minutes per logged workout type (dayDoc exercise), category totals, +/- vs same days last week, white tick = full prior week, 8-week stacked history; on Body (after gauges) and Insights; week picker.
 - Game Day arrive step uses a planner block titled "Arrive..." for that day when present.
+
+## Pulse off + routine skips (hub37.js)
+- Morning pulse prompts/card/quick action removed (data kept). Morning routine pin: per-step ✕ and "Didn't do it"; skips in day-<date>.rtSkip; done+skipped = handled (card closes, "Time for your routine" prompt hides).
