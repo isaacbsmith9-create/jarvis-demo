@@ -667,3 +667,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Suite apps in Midnight + Gold
 - src/suite/hub-skin.css: v6 token/override block (navy surfaces, gold primary/chips/tabs, glass tab bar, gold FAB, leftover purple hero/badges) applied to MacroLens, Gameplan, Training Center, Recovery Lens, Student Lens copies at build (their code unchanged). Athlete OS (html.mode-aos) same look in look.css. Recovery Lens bridge card: morning pulse tile removed.
+
+## Focused layout (hub42.js) — switchable
+- html.hf (localStorage hub-layout: focused default | classic). Sidebar accordion (current section open, tap headers). Today tabs Now / Stats / More (data-tdt on #vbody hides the other groups via CSS). Right-now prompts only on Today. Home header switch Focused | Classic restores the previous layout.
