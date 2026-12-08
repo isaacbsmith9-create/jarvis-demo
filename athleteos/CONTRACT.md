@@ -682,3 +682,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Workout engine phase 2 (hub46.js)
 - Life → Workouts. hub-wlib {list (5 editable starter templates), run, stats}. Start = timer + drill checklist (persists; floating in-progress pill elsewhere); Finish logs via wlAdd (links a same-name planner block); + Planner adds a train block today/tomorrow; Log done; Edit/New (drills "name mins" per line). Right now no longer mounts on Home/section/app/log pages, and only on Today in Focused layout.
+
+## Workout engine phase 3 (hub47.js)
+- hub-wlib.targets {type: min/week} (suggested defaults, user saves). Card on Workouts + Body: logged (tmWeek) vs planned (open blocks this week, wb type or wlGuess) per type. Plan my week: proposal into dpGaps of dpBounds (after school weekdays) skipping busy items; game day only shooting/mobility ≤20 min and none within 3 h of tip; day before game no lift/plyos; ≤2 a day; no hard types back-to-back. Adds train blocks {wb, eng:true}; Remove clears unfinished eng blocks.
