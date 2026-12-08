@@ -2548,3 +2548,7 @@ polyline.st-glow{color:var(--gold)}
 .h3 .h3-brand b{cursor:pointer}
 .h3 #vbody[data-sub="home"],.h3 #view-hub:has(#vbody[data-sub="home"]){background:#05070b!important}
 .hm-b small{letter-spacing:0!important;font-family:var(--fB)!important;font-weight:500!important}
+.bn{margin:0 0 16px}.bn-grid{grid-auto-rows:118px}
+@media (max-width:760px){.bn-grid{grid-auto-rows:104px}}
+/* section panel tiles (top nav) in the same style */
+.nv-t{background:radial-gradient(90% 120% at 70% 40%,color-mix(in srgb,var(--sc,#e0b44c) 22%,transparent),transparent 70%),linear-gradient(160deg,#10141d,#0a0d13)!important;border:1px solid rgba(255,255,255,.06)!important;border-left:1px solid rgba(255,255,255,.06)!important;border-radius:16px!important}

@@ -660,3 +660,4 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Home bento (hub40.js)
 - Sub "home" (Today section, not default). Numbered glow tiles with emoji + live nvInfo status; bottom-bar More and sidebar logo open it; "All pages" opens the Everything sheet. Right-now/nudges hidden there; near-black background.
+- Home is the first screen (state.sub.hub defaults to home). Section landing pages (Life overview, Plan space, Insights overview, Directors command center) show the same numbered glow tiles for that section's pages (from nvTree + nvInfo); Right-now prompts hidden there (still on Today). Top-nav panel tiles restyled to match.

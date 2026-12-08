@@ -3171,6 +3171,10 @@ polyline.st-glow{color:var(--gold)}
 .h3 .h3-brand b{cursor:pointer}
 .h3 #vbody[data-sub="home"],.h3 #view-hub:has(#vbody[data-sub="home"]){background:#05070b!important}
 .hm-b small{letter-spacing:0!important;font-family:var(--fB)!important;font-weight:500!important}
+.bn{margin:0 0 16px}.bn-grid{grid-auto-rows:118px}
+@media (max-width:760px){.bn-grid{grid-auto-rows:104px}}
+/* section panel tiles (top nav) in the same style */
+.nv-t{background:radial-gradient(90% 120% at 70% 40%,color-mix(in srgb,var(--sc,#e0b44c) 22%,transparent),transparent 70%),linear-gradient(160deg,#10141d,#0a0d13)!important;border:1px solid rgba(255,255,255,.06)!important;border-left:1px solid rgba(255,255,255,.06)!important;border-radius:16px!important}
 
 </style>
 <div class="wrap">
@@ -18177,6 +18181,19 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-hm="all"
   const b = e.target.closest('.h3-brand b'); if (b && window.APP_MODE === 'hub') go('hub', 'home'); });
 { const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'home') return; document.querySelectorAll('#view-hub #vbody > .nw, #view-hub #vbody > .cp-nudge, #view-hub #vbody > .dp-nudge').forEach((x) => x.remove());
   document.querySelectorAll('.h3-tab [data-h3go]').forEach((b) => b.classList.remove('on')); document.querySelector('.h3-tab [data-h3="more"]')?.classList.add('on'); }); }; }
+// ---------- Home is the first screen ----------
+hubSafe(() => { if (window.APP_MODE === 'hub' && !state.sub.hub) state.sub.hub = 'home'; });
+// ---------- section pages get the same tiles for their pages ----------
+const BN_IC = { body: ['💪', '#2bb7d9'], game: ['🏀', '#f08a3c'], season: ['🏆', '#e0b44c'], records: ['📏', '#3fd69b'], planner: ['🗓️', '#5b8def'], tasks: ['📚', '#e86a92'], weekplan: ['🧭', '#6c7cff'], calendar: ['📅', '#2bb7d9'], week: ['🎯', '#e0b44c'],
+  command: ['⏰', '#ef5a5a'], projects: ['🧱', '#9b7bff'], notes: ['📝', '#8a97b0'], goals: ['🏁', '#4cc26e'], inbox: ['📥', '#5b8def'], decide: ['⚖️', '#b98aa2'], review: ['🔁', '#6c7cff'], graphs: ['📈', '#3fd69b'], report: ['🗞️', '#e0b44c'], timeline: ['🕰️', '#9b7bff'],
+  history: ['📜', '#8a97b0'], ecosystem: ['🔗', '#2bb7d9'], ask: ['💬', '#e86a92'], lifeline: ['🌱', '#4cc26e'], jbrief: ['🗞️', '#e0b44c'], jrecs: ['💡', '#f2b33d'], dxassign: ['📋', '#5b8def'], jprojects: ['🧱', '#9b7bff'], meetings: ['🤝', '#2bb7d9'], decisions: ['⚖️', '#b98aa2'],
+  jintel: ['🛰️', '#6c7cff'], jactivity: ['📡', '#3fd69b'], jdirs: ['👥', '#e86a92'], create: ['➕', '#8a97b0'], habits: ['✅', '#4cc26e'], routines: ['▶️', '#b98aa2'], activity: ['🔔', '#e0b44c'], home: ['🏠', '#e0b44c'], today: ['☀️', '#e0b44c'] };
+function bnGrid(sec, skip) { const S = hubSafe(() => nvTree(), []).find((s) => s[0] === sec); if (!S) return ''; const ps = S[3].filter((p) => p !== skip);
+  return `<section class="hm bn" aria-label="${esc(S[1])} pages"><div class="hm-grid bn-grid">${ps.map((p, i) => { const [ic, c] = BN_IC[p] || ['•', '#8a97b0']; return `<button type="button" class="hm-t${i === 0 && ps.length > 4 ? ' wide' : ''}" style="--c:${c}" data-h3go="${p}"><span class="hm-n">· ${String(i + 1).padStart(2, '0')}</span><span class="hm-e">${ic}</span><span class="hm-b"><b>${esc(nvLbl(p))}</b><small>${esc(hubSafe(() => nvInfo(p), '') || '')}</small></span><i class="hm-a">→</i></button>`; }).join('')}</div></section>`; }
+const BN_AT = { life: ['life', 'life'], plan: ['plan', 'plan'], insights: ['insights', 'insights'], directors: ['jarvis', 'directors'] };
+{ const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const a = h3Active(), m = BN_AT[a]; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return; vb.querySelectorAll(':scope > .bn, .bn').forEach((x) => x.remove()); if (!m) return; vb.querySelectorAll(':scope > .nw').forEach((x) => x.remove());
+  if (a === 'directors' && !vb.querySelector('.x-hero')) return;
+  const at = vb.querySelector('.x-hero') || vb.querySelector(':scope > .hub-head:not(.hv-headless)') || vb.querySelector(':scope > .nv'); const h = bnGrid(m[0], m[1]); if (!h) return; at ? at.insertAdjacentHTML('afterend', h) : vb.insertAdjacentHTML('afterbegin', h); }); }; }
 
 // ---- main.js ----
 // ===================== boot =====================
