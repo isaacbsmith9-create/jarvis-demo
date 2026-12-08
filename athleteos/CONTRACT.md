@@ -688,3 +688,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Workout engine phase 4 (hub48.js + directors3 rule)
 - Weekly check-in card on Workouts (last week vs targets, days trained, practice notes, games; suggestions only after targets exist 2 weeks, tap Apply). "Review with Basketball Director" sends facts to its chat; Done/ask marks hub-wlib.reviews[mon]. Right now nudge Mon–Wed. J_RULES.basketball adds a weekly rec (risk if any type < 80%).
+
+## Workout extras (hub49.js)
+- Training rings (Today, Stats tab) per target type; Workouts page: 8-week stacked minutes vs target line, 12-week heatmap with streak, link to Life → History (whistory: 4 months by month, type filters). Rest-day logic trRest (load ratio >1.3, very sore / 3+ sore areas, readiness <45): banner on targets card; wePropose drops hard types today (and tomorrow if load >1.5), caps sessions at 20 min, adds mobility.
