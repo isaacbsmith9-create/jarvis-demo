@@ -9,10 +9,10 @@ function trHeat() { const t = todayIso(), start = shiftIso(mondayOf(t), -7 * 11)
     <div class="th-wrap"><div class="th-dows">${['M', '', 'W', '', 'F', '', 'S'].map((x) => `<span>${x}</span>`).join('')}</div><div class="th-grid">${days.map((d, i) => `<i class="l${lvl(M[i])}${d === t ? ' now' : ''}" title="${fmtD(d)}: ${M[i] ?? 0} min"></i>`).join('')}</div></div>
     <div class="th-leg"><span>Less</span>${[0, 1, 2, 3, 4].map((l) => `<i class="l${l}"></i>`).join('')}<span>More</span><span class="th-max">darkest = ${mx}+ min</span></div></section>`; }
 // ---------- 2 · 8-week progress: minutes per type, stacked, vs total target ----------
-function trProg() { const T = weT(); if (!T) return ''; const ks = Object.keys(T).filter((k) => T[k] > 0), tot = ks.reduce((a, k) => a + T[k], 0), mon = mondayOf(todayIso()), wk = Array.from({ length: 8 }, (_, i) => shiftIso(mon, -7 * (7 - i))), W = wk.map((m) => hubSafe(() => tmWeek(m).by, {}) || {});
+function trProg() { const T = weT(); if (!T) return ''; const ks = Object.keys(T).filter((k) => T[k] > 0), tot = ks.reduce((a, k) => a + T[k], 0), mon = mondayOf(todayIso()), wk = Array.from({ length: 8 }, (_, i) => shiftIso(mon, -7 * (7 - i))), W = wk.map((m) => weBy(m));
   const sums = W.map((by) => ks.reduce((a, k) => a + (by[k] || 0), 0)), mx = Math.max(tot, ...sums, 1);
-  return `<section class="card tr-prog"><div class="st-ch"><div><h3>📈 8 weeks vs targets</h3><small>Target types only · dashed line = weekly target (${tot} min)</small></div></div>
-    <div class="tp-chart"><s style="bottom:calc(31px + (100% - 31px) * ${(tot / mx).toFixed(3)})"></s>${wk.map((m, i) => `<div class="tp-col${m === mon ? ' on' : ''}" title="${fmtD(m)}: ${sums[i]} min"><div class="tp-stk" style="height:${sums[i] / mx * 100}%">${ks.map((k) => (W[i][k] ? `<i style="flex:${W[i][k]};background:${trTypeC(k)}"></i>` : '')).join('')}</div><small>${sums[i] ? sums[i] : '—'}</small><em>${m.slice(5).replace('-', '/')}</em></div>`).join('')}</div>
+  return `<section class="card tr-prog"><div class="st-ch"><div><h3>📈 8 weeks vs targets</h3><small>Target types only · dashed line = weekly target (${weU(tot)})</small></div></div>
+    <div class="tp-chart"><s style="bottom:calc(31px + (100% - 31px) * ${(tot / mx).toFixed(3)})"></s>${wk.map((m, i) => `<div class="tp-col${m === mon ? ' on' : ''}" title="${fmtD(m)}: ${weU(sums[i])}"><div class="tp-stk" style="height:${sums[i] / mx * 100}%">${ks.map((k) => (W[i][k] ? `<i style="flex:${W[i][k]};background:${trTypeC(k)}"></i>` : '')).join('')}</div><small>${sums[i] ? sums[i] : '—'}</small><em>${m.slice(5).replace('-', '/')}</em></div>`).join('')}</div>
     <div class="tp-leg">${ks.map((k) => `<span><i style="background:${trTypeC(k)}"></i>${esc(wlLbl(k))}</span>`).join('')}</div></section>`; }
 // ---------- 3 · history page ----------
 let trF = 'all';
@@ -39,7 +39,7 @@ function trRest(d = todayIso()) { const why = []; const A = hubSafe(() => h7Acwr
   P.rest = { why, dropped: dropped.length }; return P; }; }
 { const _c = weCard; weCard = function () { const h = _c(), why = trRest(); return why.length && weT() ? h.replace('<ul class="we-rows">', `<div class="tr-rest">🧘 <b>Recovery day suggested</b>: ${esc(why.join(' · '))}. Plan my week keeps today light (mobility, easy shooting) and skips lifting, plyos and conditioning.</div><ul class="we-rows">`) : h; }; }
 // ---------- 5 · training rings on Today ----------
-function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(todayIso()), by = hubSafe(() => tmWeek(mon).by, {}) || {}, ks = Object.keys(T).filter((k) => T[k] > 0); if (!ks.length) return '';
+function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(todayIso()), by = weBy(mon), ks = Object.keys(T).filter((k) => T[k] > 0); if (!ks.length) return '';
   const all = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100), rest = trRest();
   return `<section class="card tr-rings"><div class="st-ch"><div><h3>🎯 Training rings</h3><small>This week · ${all}% of targets${rest.length ? ' · 🧘 recovery day suggested' : ''}</small></div><button type="button" class="btn sm" data-h3go="workouts">Workouts</button></div>
     <div class="tr-row">${ks.map((k) => { const p = Math.min(100, Math.round((by[k] || 0) / T[k] * 100)); return `<button type="button" class="tr-r" data-h3go="workouts" style="--c:${trTypeC(k)};--p:${p}"><span class="tr-ring"><b>${wbIc(k)}</b></span><small>${esc(wlLbl(k).replace(' / mobility', '').replace(' / speed', ''))}</small><em>${by[k] || 0}/${T[k]}</em></button>`; }).join('')}</div></section>`; }
@@ -47,10 +47,10 @@ function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(to
   const a = vb.querySelector('.st-row'); a ? a.insertAdjacentHTML('afterend', h) : (vb.querySelector('.td-main') || vb).insertAdjacentHTML('afterbegin', h); }); }; }
 // Workouts page: rings-style summary lives in the targets card; add heatmap + 8-week chart + history link at the bottom
 { const _w = wbPage; wbPage = function () { return _w() + trProg() + trHeat() + `<button type="button" class="btn" data-h3go="whistory" style="width:100%;margin-top:12px">📜 Full workout history</button>`; }; }
-// ---------- easy to find: Training app (#training) + Home tile ----------
+// ---------- easy to find: Training app (#train; #training is the old Training Center) + Home tile ----------
 hubSafe(() => {
-  HM_T.splice(1, 0, ['workouts', '🏋️', 'Training', 'wide', '#3fd69b', () => { const T = weT(), by = hubSafe(() => tmWeek(mondayOf(todayIso())).by, {}) || {}, R = wbDoc().run, W = R && wbGet(R.id);
+  HM_T.splice(1, 0, ['workouts', '🏋️', 'Training', 'wide', '#3fd69b', () => { const T = weT(), by = weBy(mondayOf(todayIso())), R = wbDoc().run, W = R && wbGet(R.id);
     if (W) return `▶ ${W.name} in progress`; if (!T) return 'Workouts, targets, history: set your weekly targets'; const ks = Object.keys(T), pct = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100); return `${pct}% of this week’s targets · ${trMins(todayIso(), true)} min today`; }]);
-  HAPPS.training = { name: 'Training', sub: 'Workouts · targets · history', ic: '🏋️', c: '#3fd69b', home: 'workouts', tabs: ['workouts', 'whistory', 'body'], pages: () => ['workouts', 'whistory', 'body'] };
+  HAPPS.train = { name: 'Training', sub: 'Workouts · targets · history', ic: '🏋️', c: '#3fd69b', home: 'workouts', tabs: ['workouts', 'whistory', 'body'], pages: () => ['workouts', 'whistory', 'body'] };
   Object.assign(HAPP_LBL, { workouts: 'Workouts', whistory: 'History', body: 'Body' });
-  const h = (window.__startHash || '').replace('#', ''); if (h === 'training') { happOn = 'training'; state.sub.hub = 'workouts'; } });
+  const h = (window.__startHash || '').replace('#', ''); if (h === 'train') { happOn = 'train'; state.sub.hub = 'workouts'; } });

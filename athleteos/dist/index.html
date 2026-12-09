@@ -18661,7 +18661,7 @@ window.Ecosystem = { ...(window.Ecosystem || {}), money: { doc: moDoc, balance: 
 //  · Planner blocks that look like workouts ("Shots #1", "Ball handling", "Plyos", "Lift"…) ask "log it?" in Right now
 //    once they end, until logged or skipped; checking one off in the planner asks too. Each entry keeps the block key
 //    (from: 'blk:<key>') so a block is never logged twice.
-const WL_TYPES = [['handles', '🏀', 'Ball handling'], ['finishing', '🔥', 'Finishing'], ['shooting', '🎯', 'Shooting'], ['skill', '🧠', 'Skill workout'], ['speed', '⚡', 'Plyos / speed'], ['lift', '🏋️', 'Lift'], ['conditioning', '🫁', 'Conditioning'], ['recovery', '🧘', 'Yoga / mobility'], ['practice', '👥', 'Practice'], ['game', '🏆', 'Game'], ['other', '➕', 'Other']];
+const WL_TYPES = [['handles', '🏀', 'Ball handling'], ['finishing', '🔥', 'Finishing'], ['shooting', '🎯', 'Shooting'], ['skill', '🧠', 'Skill workout'], ['micro', '🧩', 'Micro skill session'], ['speed', '⚡', 'Plyos / speed'], ['lift', '🏋️', 'Lift'], ['conditioning', '🫁', 'Conditioning'], ['recovery', '🧘', 'Yoga / mobility'], ['practice', '👥', 'Practice'], ['game', '🏆', 'Game'], ['other', '➕', 'Other']];
 const WL_RX = [[/handl|dribbl|ball ?work/i, 'handles'], [/finish|layup|rim/i, 'finishing'], [/shoot|shots|shot |form shoot|3s\b|threes|free throw/i, 'shooting'], [/plyo|jump|sprint|speed|agility/i, 'speed'], [/lift|weights|squat|bench|gym/i, 'lift'], [/yoga|stretch|mobil|foam/i, 'recovery'], [/condition|run\b|running|bike/i, 'conditioning'], [/skill|workout|drill/i, 'skill']];
 const wlGuess = (title) => (WL_RX.find(([r]) => r.test(title || '')) || [])[1] || null;
 const wlLbl = (k) => (WL_TYPES.find((x) => x[0] === k) || [k, '•', k])[2];
@@ -18783,41 +18783,51 @@ hubSafe(() => { const L = NV_SEC.find((s) => s[0] === 'life'); if (L && !L[3].in
 const WE_DEF = { handles: 90, finishing: 60, shooting: 120, speed: 50, lift: 90, recovery: 60 };
 const WE_HARD = new Set(['speed', 'lift', 'conditioning']);
 const weT = () => wbDoc().targets || null;
+// Targets can be minutes or sessions per week (hub-wlib.tUnit 'n'). Sessions: any logged entry counts, however short.
+// 'micro' target groups ball handling + finishing + skill sessions unless those have their own target.
+const WE_DEF_N = { shooting: 5, speed: 5, lift: 4, micro: 7 };
+const WE_GRP = { micro: ['handles', 'finishing', 'skill', 'micro'] };
+const weN = () => wbDoc().tUnit === 'n';
+const weU = (v) => (weN() ? `${v} session${v === 1 ? '' : 's'}` : `${v} min`);
+const weKey = (ty) => { const T = weT() || {}; if (T[ty] != null) return ty; for (const [g, L] of Object.entries(WE_GRP)) if (L.includes(ty) && T[g] != null) return g; return ty; };
+function weBy(mon, upto = 7) { const t = todayIso(), n = weN(), by = {}; for (let i = 0; i < upto; i++) { const d = shiftIso(mon, i); if (d > t) break; for (const x of exList(d)) { if (/practice|game/.test(x.type || '')) continue; const k = weKey(x.type || 'other'); by[k] = (by[k] || 0) + (n ? 1 : (+x.mins || 0)); } } return by; }
 function wePlanned(mon) { const t = todayIso(), n = nowM(), by = {}; for (let i = 0; i < 7; i++) { const d = shiftIso(mon, i); if (d < t) continue;
-  for (const b of doc('gp-d-' + d)?.blocks || []) { if (b.done) continue; const st = toMinT(b.start || '00:00'); if (d === t && st + (+b.mins || 0) <= n) continue; const ty = b.wb ? wbGet(b.wb)?.type : hubSafe(() => wlGuess(b.title), null); if (ty) by[ty] = (by[ty] || 0) + (+b.mins || 0); } } return by; }
+  for (const b of doc('gp-d-' + d)?.blocks || []) { if (b.done) continue; const st = toMinT(b.start || '00:00'); if (d === t && st + (+b.mins || 0) <= n) continue; const ty = b.ty || (b.wb ? wbGet(b.wb)?.type : hubSafe(() => wlGuess(b.title), null)); if (ty) { const k = weKey(ty); by[k] = (by[k] || 0) + (weN() ? 1 : (+b.mins || 0)); } } } return by; }
 function weGame(d) { const g = hubSafe(() => bdGame(d), null); return g ? (g.time ? toMinT(g.time) : 19 * 60) : null; }
-function weTpl(type) { const L = wbDoc().list.filter((w) => w.type === type); return L.sort((a, b) => (wbDoc().stats?.[b.id]?.n || 0) - (wbDoc().stats?.[a.id]?.n || 0))[0] || null; }
-function wePropose() { const T = weT() || {}, mon = mondayOf(todayIso()), t = todayIso(), done = hubSafe(() => tmWeek(mon).by, {}) || {}, plan = wePlanned(mon), need = {};
-  for (const [k, v] of Object.entries(T)) { const left = v - (done[k] || 0) - (plan[k] || 0); if (left >= 10) need[k] = left; }
-  const out = [], hardOn = {}, perDay = {};
+function weTpl(type) { const G = WE_GRP[type] || [type], L = wbDoc().list.filter((w) => G.includes(w.type)); return L.sort((a, b) => (wbDoc().stats?.[b.id]?.n || 0) - (wbDoc().stats?.[a.id]?.n || 0))[0] || null; }
+function wePropose() { const T = weT() || {}, N = weN(), th = N ? 1 : 10, mon = mondayOf(todayIso()), t = todayIso(), done = weBy(mon), plan = wePlanned(mon), need = {};
+  for (const [k, v] of Object.entries(T)) { const left = v - (done[k] || 0) - (plan[k] || 0); if (left >= th) need[k] = left; }
+  const out = [], hardOn = {}, perDay = {}, tDay = {};
   for (let i = 0; i < 7; i++) { const d = shiftIso(mon, i); if (d < t) continue; const gp = weGame(d), gNext = weGame(shiftIso(d, 1)), B = dpBounds(d), busy = (hubSafe(() => dpItems(d), []) || []).map((x) => [x.st, x.end]);
     let from = d === t ? Math.max(B.start, Math.ceil((nowM() + 20) / 15) * 15) : B.start, to = B.end; if (gp != null) to = Math.min(to, gp - 180);
     const gaps = hubSafe(() => dpGaps(busy, from, to, 20), []) || [];
     const order = Object.keys(need).sort((a, b) => need[b] - need[a]);
-    for (const ty of order) { if ((perDay[d] || 0) >= 2 || need[ty] < 10) continue;
-      if (gp != null && !/shooting|recovery/.test(ty)) continue; if (gNext != null && /lift|speed/.test(ty)) continue;
-      if (WE_HARD.has(ty) && (hardOn[shiftIso(d, -1)] || hardOn[d])) continue;
-      const W = weTpl(ty), base = W ? wbMins(W) : ({ lift: 45, speed: 25, conditioning: 20, recovery: 20, skill: 30 }[ty] || 20), mins = Math.max(10, Math.min(gp != null ? 20 : base, need[ty] + 5)), st = hubSafe(() => dpPlace(gaps, mins, 15), null); if (st == null) continue;
-      out.push({ d, st, mins, type: ty, name: W ? W.name : wlLbl(ty), wb: W?.id || null, why: gp != null ? 'game day: light' : gNext != null ? 'day before a game' : '' });
-      need[ty] -= mins; perDay[d] = (perDay[d] || 0) + 1; if (WE_HARD.has(ty)) hardOn[d] = true; } }
-  return { out, short: Object.entries(need).filter(([, v]) => v >= 10) }; }
+    for (const ty of order) { if ((perDay[d] || 0) >= (N ? 3 : 2) || need[ty] < th || tDay[d + ty]) continue;
+      if (gp != null && !/shooting|recovery|micro/.test(ty)) continue; if (gNext != null && /lift|speed/.test(ty)) continue;
+      if (!N && WE_HARD.has(ty) && (hardOn[shiftIso(d, -1)] || hardOn[d])) continue;
+      const W = weTpl(ty), base = W ? wbMins(W) : ({ lift: 45, speed: 25, conditioning: 20, recovery: 20, skill: 30, micro: 15 }[ty] || 20), mins = N ? Math.min(base, gp != null || ty === 'micro' ? 20 : 999) : Math.max(10, Math.min(gp != null ? 20 : base, need[ty] + 5)), st = hubSafe(() => dpPlace(gaps, mins, 15), null); if (st == null) continue;
+      out.push({ d, st, mins, type: W ? W.type : (WE_GRP[ty] ? 'micro' : ty), name: W ? W.name : wlLbl(ty), wb: W?.id || null, why: gp != null ? 'game day: light' : gNext != null ? 'day before a game' : '' });
+      need[ty] -= N ? 1 : mins; tDay[d + ty] = 1; perDay[d] = (perDay[d] || 0) + 1; if (WE_HARD.has(ty)) hardOn[d] = true; } }
+  return { out, short: Object.entries(need).filter(([, v]) => v >= th) }; }
 function weCard() { const T = weT(), mon = mondayOf(todayIso());
-  if (!T) return `<section class="card we-card"><div class="st-ch"><div><h3>🎯 Weekly targets</h3><small>Set minutes per week for each type and the engine fills your planner around games.</small></div><button type="button" class="btn sm primary" data-we="targets">Set targets</button></div></section>`;
-  const done = hubSafe(() => tmWeek(mon).by, {}) || {}, plan = wePlanned(mon), rows = Object.entries(T).filter(([, v]) => v > 0);
+  if (!T) return `<section class="card we-card"><div class="st-ch"><div><h3>🎯 Weekly targets</h3><small>Set minutes or sessions per week for each type and the engine fills your planner around games.</small></div><button type="button" class="btn sm primary" data-we="targets">Set targets</button></div></section>`;
+  const done = weBy(mon), plan = wePlanned(mon), rows = Object.entries(T).filter(([, v]) => v > 0);
   const tot = rows.reduce((a, [, v]) => a + v, 0), got = rows.reduce((a, [k, v]) => a + Math.min(v, done[k] || 0), 0);
-  return `<section class="card we-card"><div class="st-ch"><div><h3>🎯 This week’s targets</h3><small>${got} of ${tot} min done · Mon–Sun</small></div><div class="mo-acts sm"><button type="button" class="btn sm" data-we="targets">Edit</button><button type="button" class="btn sm primary" data-we="plan">⚡ Plan my week</button></div></div>
+  return `<section class="card we-card"><div class="st-ch"><div><h3>🎯 This week’s targets</h3><small>${got} of ${weU(tot)} done · Mon–Sun</small></div><div class="mo-acts sm"><button type="button" class="btn sm" data-we="targets">Edit</button><button type="button" class="btn sm primary" data-we="plan">⚡ Plan my week</button></div></div>
     <ul class="we-rows">${rows.map(([k, v]) => { const dn = done[k] || 0, pl = plan[k] || 0, c = (WB_SEED.find((s) => s.type === k) || {}).c || tmTypeC(k); return `<li style="--c:${c}"><span class="we-l">${wbIc(k)} ${esc(wlLbl(k))}</span><span class="we-b"><i style="width:${Math.min(100, dn / v * 100)}%"></i><u style="left:${Math.min(100, dn / v * 100)}%;width:${Math.max(0, Math.min(100 - dn / v * 100, pl / v * 100))}%"></u></span><b>${dn}<small>/${v}</small></b>${dn >= v ? '<em class="up">✓</em>' : pl ? `<em>+${pl} planned</em>` : '<em></em>'}</li>`; }).join('')}</ul>
     <p class="tiny muted" style="margin:6px 0 0">Solid = logged · striped = planned · <button type="button" class="linkish" data-we="clear">Remove engine-planned sessions</button></p></section>`; }
-function weTargets() { const T = weT() || WE_DEF;
-  openSheet('🎯 Weekly targets (minutes)', `<p class="small muted" style="margin:0 0 10px">Minutes per week for each type. Practices and games don’t count toward these. Leave a box empty to skip that type. Starting numbers are suggestions; set what you and your coach want.</p>
-    <div class="fields">${WL_TYPES.filter(([k]) => !/practice|game|other/.test(k)).map(([k, ic, l]) => `<label>${ic} ${l}<input type="number" min="0" step="5" inputmode="numeric" data-wet="${k}" value="${T[k] ?? ''}"></label>`).join('')}</div>
-    <button type="button" class="btn primary" id="we-go" style="width:100%">Save targets</button>`, (d) => d.querySelector('#we-go').addEventListener('click', () => { const o = {}; d.querySelectorAll('[data-wet]').forEach((i) => { if (+i.value > 0) o[i.dataset.wet] = +i.value; }); if (!Object.keys(o).length) return toast('Set at least one'); wbDoc().targets = o; if (!wbDoc().targetsAt) wbDoc().targetsAt = todayIso(); wbSave(); closeSheet(); toast('Targets saved'); refresh(); })); }
+function weTargets(unit) { const N = unit ? unit === 'n' : weN(), T = (N === weN() && weT()) || (N ? WE_DEF_N : WE_DEF);
+  openSheet('🎯 Weekly targets', `<div class="mo-acts sm" style="margin:0 0 10px"><button type="button" class="btn sm${N ? '' : ' primary'}" data-weu="min">Minutes / week</button><button type="button" class="btn sm${N ? ' primary' : ''}" data-weu="n">Sessions / week</button></div>
+    <p class="small muted" style="margin:0 0 10px">${N ? 'Sessions per week for each type. Every logged session counts, however short (an at-school microdose counts as a lift). 🧩 Micro skill counts ball handling, finishing and skill sessions unless you give those their own number.' : 'Minutes per week for each type.'} Practices and games don’t count. Leave a box empty to skip that type.</p>
+    <div class="fields">${WL_TYPES.filter(([k]) => !/practice|game|other/.test(k)).map(([k, ic, l]) => `<label>${ic} ${l}<input type="number" min="0" step="${N ? 1 : 5}" inputmode="numeric" data-wet="${k}" value="${T[k] ?? ''}"></label>`).join('')}</div>
+    <button type="button" class="btn primary" id="we-go" style="width:100%">Save targets</button>`, (d) => { d.querySelectorAll('[data-weu]').forEach((b) => b.addEventListener('click', () => { if ((b.dataset.weu === 'n') === N) return; closeSheet(); setTimeout(() => weTargets(b.dataset.weu), 60); }));
+    d.querySelector('#we-go').addEventListener('click', () => { const o = {}; d.querySelectorAll('[data-wet]').forEach((i) => { if (+i.value > 0) o[i.dataset.wet] = +i.value; }); if (!Object.keys(o).length) return toast('Set at least one'); const D = wbDoc(); if (N !== weN()) D.targetsAt = todayIso(); D.tUnit = N ? 'n' : 'min'; D.targets = o; if (!D.targetsAt) D.targetsAt = todayIso(); wbSave(); closeSheet(); toast('Targets saved'); refresh(); }); }); }
 function wePlanSheet() { const P = wePropose(), byD = {}; for (const x of P.out) (byD[x.d] = byD[x.d] || []).push(x);
   openSheet('⚡ Plan my week', P.out.length ? `<p class="small muted" style="margin:0 0 10px">Fits into open time after school, around your calendar, with game rules. Untick anything you don’t want.</p>
     ${Object.entries(byD).map(([d, L]) => `<div class="we-day"><b>${d === todayIso() ? 'Today' : fmtDL(d)}${weGame(d) != null ? ' · 🏀 game' : weGame(shiftIso(d, 1)) != null ? ' · game tomorrow' : ''}</b>${L.map((x) => `<label class="we-p"><input type="checkbox" checked data-wep="${P.out.indexOf(x)}"><span>${tdClock(x.st)} · <b>${esc(x.name)}</b> · ${x.mins} min${x.why ? ` <em>${x.why}</em>` : ''}</span></label>`).join('')}</div>`).join('')}
-    ${P.short.length ? `<p class="small" style="color:#f2b33d">Not enough open time for: ${P.short.map(([k, v]) => `${wlLbl(k)} (${Math.round(v)} min)`).join(', ')}.</p>` : ''}
+    ${P.short.length ? `<p class="small" style="color:#f2b33d">Not enough open time for: ${P.short.map(([k, v]) => `${wlLbl(k)} (${weU(Math.round(v))})`).join(', ')}.</p>` : ''}
     <button type="button" class="btn primary" id="wep-go" style="width:100%">Add to planner</button>` : `<p>${weT() ? 'You’re covered: logged plus planned already meets your targets this week, or there’s no open time left.' : 'Set your weekly targets first.'}</p>`, (d) => d.querySelector('#wep-go')?.addEventListener('click', () => { let n = 0;
-    d.querySelectorAll('[data-wep]').forEach((c) => { if (!c.checked) return; const x = P.out[+c.dataset.wep], k = 'gp-d-' + x.d, D = doc(k) || (cache[k] = { blocks: [] }); D.blocks = [...(D.blocks || []), { id: uid('we'), title: x.name, start: `${String(Math.floor(x.st / 60)).padStart(2, '0')}:${String(x.st % 60).padStart(2, '0')}`, mins: x.mins, type: 'train', done: false, wb: x.wb, eng: true }]; persist(k); n++; });
+    d.querySelectorAll('[data-wep]').forEach((c) => { if (!c.checked) return; const x = P.out[+c.dataset.wep], k = 'gp-d-' + x.d, D = doc(k) || (cache[k] = { blocks: [] }); D.blocks = [...(D.blocks || []), { id: uid('we'), title: x.name, start: `${String(Math.floor(x.st / 60)).padStart(2, '0')}:${String(x.st % 60).padStart(2, '0')}`, mins: x.mins, type: 'train', done: false, wb: x.wb, ty: x.type, eng: true }]; persist(k); n++; });
     closeSheet(); toast(n ? `Added ${n} session${n > 1 ? 's' : ''} to your planner` : 'Nothing added'); refresh(); })); }
 function weClear() { const t = todayIso(); let n = 0; for (let i = 0; i < 8; i++) { const k = 'gp-d-' + shiftIso(t, i), D = doc(k); if (!D?.blocks) continue; const L = D.blocks.filter((b) => !(b.eng && !b.done)); if (L.length !== D.blocks.length) { n += D.blocks.length - L.length; D.blocks = L; persist(k); } } toast(n ? `Removed ${n} planned session${n > 1 ? 's' : ''}` : 'No engine sessions to remove'); refresh(); }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-we]'); if (!b) return; const k = b.dataset.we; if (k === 'targets') return weTargets(); if (k === 'plan') return wePlanSheet(); if (k === 'clear') return weClear(); });
@@ -18831,27 +18841,27 @@ window.Ecosystem = { ...(window.Ecosystem || {}), workoutEngine: { propose: wePr
 // Rule-based read: hit / short per type, and target suggestions you apply with a tap (never automatic).
 // "Review with Basketball Director" sends the facts to that director's chat. "Done" marks the week reviewed
 // (hub-wlib.reviews[mon]); the card then waits for the next week. The director also gets a JARVIS rule (directors3.js).
-function wcWeek(mon) { const T = weT() || {}, W = hubSafe(() => tmWeek(mon), { by: {}, tot: 0, n: 0 }), days = Array.from({ length: 7 }, (_, i) => shiftIso(mon, i));
+function wcWeek(mon) { const T = weT() || {}, W = hubSafe(() => tmWeek(mon), { by: {}, tot: 0, n: 0 }), BY = weBy(mon), days = Array.from({ length: 7 }, (_, i) => shiftIso(mon, i));
   const trained = days.filter((d) => (dayDoc(d)?.exercise || []).some((x) => !/practice|game/.test(x.type || ''))).length;
   const notes = days.flatMap((d) => Object.values(dayDoc(d)?.post || {}).map((p) => ({ d, ...p }))).filter((p) => p.note || p.rating);
   const games = (doc('aos-games')?.games || []).filter((g) => g.date >= mon && g.date <= shiftIso(mon, 6));
-  const rows = Object.entries(T).filter(([, v]) => v > 0).map(([k, v]) => ({ k, v, got: W.by[k] || 0, pct: Math.round((W.by[k] || 0) / v * 100) }));
+  const rows = Object.entries(T).filter(([, v]) => v > 0).map(([k, v]) => ({ k, v, got: BY[k] || 0, pct: Math.round((BY[k] || 0) / v * 100) }));
   return { mon, T, W, trained, notes, games, rows }; }
 function wcSuggest(cur, prev) { const S = []; for (const r of cur.rows) { const p = prev.rows.find((x) => x.k === r.k);
-    if (r.pct >= 110 && p && p.pct >= 110) S.push({ k: r.k, to: Math.round(r.v * 1.15 / 5) * 5, why: `Beat it two weeks in a row (${p.pct}%, ${r.pct}%)` });
-    else if (r.pct < 50 && p && p.pct < 50) S.push({ k: r.k, to: Math.max(15, Math.round((r.got + p.got) / 2 * 1.2 / 5) * 5), why: `Under half two weeks in a row: set a target you’ll actually hit, then build` }); }
+    if (r.pct >= 110 && p && p.pct >= 110) S.push({ k: r.k, to: weN() ? r.v + 1 : Math.round(r.v * 1.15 / 5) * 5, why: `Beat it two weeks in a row (${p.pct}%, ${r.pct}%)` });
+    else if (r.pct < 50 && p && p.pct < 50) S.push({ k: r.k, to: weN() ? Math.max(1, Math.round((r.got + p.got) / 2) + 1) : Math.max(15, Math.round((r.got + p.got) / 2 * 1.2 / 5) * 5), why: `Under half two weeks in a row: set a target you’ll actually hit, then build` }); }
   return S; }
 function wcCard() { const T = weT(); if (!T) return ''; const mon = shiftIso(mondayOf(todayIso()), -7), D = wbDoc(); if (D.reviews?.[mon]) return '';
   const C = wcWeek(mon), P = wcWeek(shiftIso(mon, -7)); if (!C.W.tot && !C.notes.length) return ''; const S = D.targetsAt && D.targetsAt <= shiftIso(mon, -7) ? wcSuggest(C, P) : [], hit = C.rows.filter((r) => r.pct >= 100), short = C.rows.filter((r) => r.pct < 80);
   return `<section class="card wc-card"><div class="st-ch"><div><span class="mo-k">Weekly check-in</span><h3>Week of ${fmtD(mon)}</h3><small>${C.W.tot} min total incl. practice · ${C.W.n} sessions · trained ${C.trained} of 7 days</small></div><button type="button" class="btn sm ghost" data-wc="done:${mon}">Done</button></div>
     <div class="wc-grid">${C.rows.map((r) => `<div class="wc-t ${r.pct >= 100 ? 'ok' : r.pct >= 80 ? 'mid' : 'low'}"><span>${wbIc(r.k)} ${esc(wlLbl(r.k))}</span><b>${r.got}<small>/${r.v}</small></b><em>${r.pct}%</em></div>`).join('')}</div>
-    <ul class="wc-pts">${hit.length ? `<li>✅ Hit: ${hit.map((r) => wlLbl(r.k)).join(', ')}</li>` : ''}${short.length ? `<li>⚠️ Short: ${short.map((r) => `${wlLbl(r.k)} (${r.v - r.got} min)`).join(', ')}</li>` : ''}${C.games.length ? `<li>🏀 ${C.games.map((g) => `${g.opp ? 'vs ' + esc(g.opp) + ': ' : ''}${g.pts ?? '?'} pts${g.rating ? `, rated ${g.rating}/10` : ''}`).join(' · ')}</li>` : ''}${C.notes.slice(-3).map((n) => `<li>📝 ${esc(n.title || 'Practice')} ${fmtD(n.d)}${n.rating ? ` (${n.rating}/5)` : ''}${n.note ? `: “${esc(n.note)}”` : ''}</li>`).join('')}</ul>
-    ${S.length ? `<div class="wc-sug"><b>Suggested target changes</b>${S.map((s) => `<div class="wc-s"><span>${wbIc(s.k)} ${esc(wlLbl(s.k))}: ${T[s.k]} → <b>${s.to}</b> min<small>${esc(s.why)}</small></span><button type="button" class="btn sm" data-wc="apply:${s.k}:${s.to}">Apply</button></div>`).join('')}</div>` : ''}
+    <ul class="wc-pts">${hit.length ? `<li>✅ Hit: ${hit.map((r) => wlLbl(r.k)).join(', ')}</li>` : ''}${short.length ? `<li>⚠️ Short: ${short.map((r) => `${wlLbl(r.k)} (${weU(r.v - r.got)} short)`).join(', ')}</li>` : ''}${C.games.length ? `<li>🏀 ${C.games.map((g) => `${g.opp ? 'vs ' + esc(g.opp) + ': ' : ''}${g.pts ?? '?'} pts${g.rating ? `, rated ${g.rating}/10` : ''}`).join(' · ')}</li>` : ''}${C.notes.slice(-3).map((n) => `<li>📝 ${esc(n.title || 'Practice')} ${fmtD(n.d)}${n.rating ? ` (${n.rating}/5)` : ''}${n.note ? `: “${esc(n.note)}”` : ''}</li>`).join('')}</ul>
+    ${S.length ? `<div class="wc-sug"><b>Suggested target changes</b>${S.map((s) => `<div class="wc-s"><span>${wbIc(s.k)} ${esc(wlLbl(s.k))}: ${T[s.k]} → <b>${weU(s.to)}</b><small>${esc(s.why)}</small></span><button type="button" class="btn sm" data-wc="apply:${s.k}:${s.to}">Apply</button></div>`).join('')}</div>` : ''}
     <div class="mo-acts" style="margin:12px 0 0"><button type="button" class="btn primary" data-wc="ask:${mon}">🏀 Review with Basketball Director</button><button type="button" class="btn" data-we="plan">⚡ Plan this week</button></div></section>`; }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-wc]'); if (!b) return; const [k, a, v] = b.dataset.wc.split(':'), D = wbDoc();
   if (k === 'done') { D.reviews = { ...(D.reviews || {}), [a]: { at: Date.now() } }; wbSave(); toast('Week reviewed'); return refresh(); }
-  if (k === 'apply') { D.targets = { ...(D.targets || {}), [a]: +v }; wbSave(); toast(`${wlLbl(a)} target → ${v} min`); return refresh(); }
-  if (k === 'ask') { const C = wcWeek(a); const q = `Weekly training check-in for the week of ${a}. Targets vs logged (minutes): ${C.rows.map((r) => `${wlLbl(r.k)} ${r.got}/${r.v}`).join(', ')}. Trained ${C.trained} of 7 days (${C.W.n} sessions, ${C.W.tot} min, practices not counted).${C.games.length ? ` Games: ${C.games.map((g) => `${g.opp || 'game'} ${g.pts ?? '?'} pts`).join('; ')}.` : ''}${C.notes.length ? ` My practice notes: ${C.notes.map((n) => n.note).filter(Boolean).join(' | ')}.` : ''} I'm a JV guard. Give me: 1) what went well, 2) the one thing to fix this week, 3) any target changes, 4) which drills to focus on in ball handling, finishing and shooting. Keep it short.`;
+  if (k === 'apply') { D.targets = { ...(D.targets || {}), [a]: +v }; wbSave(); toast(`${wlLbl(a)} target → ${weU(+v)}`); return refresh(); }
+  if (k === 'ask') { const C = wcWeek(a); const q = `Weekly training check-in for the week of ${a}. Targets vs logged (${weN() ? 'sessions' : 'minutes'}): ${C.rows.map((r) => `${wlLbl(r.k)} ${r.got}/${r.v}`).join(', ')}. Trained ${C.trained} of 7 days (${C.W.n} sessions, ${C.W.tot} min, practices not counted).${C.games.length ? ` Games: ${C.games.map((g) => `${g.opp || 'game'} ${g.pts ?? '?'} pts`).join('; ')}.` : ''}${C.notes.length ? ` My practice notes: ${C.notes.map((n) => n.note).filter(Boolean).join(' | ')}.` : ''} I'm a JV guard. Give me: 1) what went well, 2) the one thing to fix this week, 3) any target changes, 4) which drills to focus on in ball handling, finishing and shooting. Keep it short.`;
     D.reviews = { ...(D.reviews || {}), [a]: { at: Date.now(), asked: true } }; wbSave(); return hubSafe(() => Ecosystem.dir.ask('basketball', q)); } });
 { const _w = wbPage; wbPage = function () { const h = _w(), c = wcCard(); return c ? h.replace('<section class="card we-card">', c + '<section class="card we-card">') : h; }; }
 // Today (Monday–Wednesday) gets a nudge in Right now while last week is unreviewed
@@ -18873,10 +18883,10 @@ function trHeat() { const t = todayIso(), start = shiftIso(mondayOf(t), -7 * 11)
     <div class="th-wrap"><div class="th-dows">${['M', '', 'W', '', 'F', '', 'S'].map((x) => `<span>${x}</span>`).join('')}</div><div class="th-grid">${days.map((d, i) => `<i class="l${lvl(M[i])}${d === t ? ' now' : ''}" title="${fmtD(d)}: ${M[i] ?? 0} min"></i>`).join('')}</div></div>
     <div class="th-leg"><span>Less</span>${[0, 1, 2, 3, 4].map((l) => `<i class="l${l}"></i>`).join('')}<span>More</span><span class="th-max">darkest = ${mx}+ min</span></div></section>`; }
 // ---------- 2 · 8-week progress: minutes per type, stacked, vs total target ----------
-function trProg() { const T = weT(); if (!T) return ''; const ks = Object.keys(T).filter((k) => T[k] > 0), tot = ks.reduce((a, k) => a + T[k], 0), mon = mondayOf(todayIso()), wk = Array.from({ length: 8 }, (_, i) => shiftIso(mon, -7 * (7 - i))), W = wk.map((m) => hubSafe(() => tmWeek(m).by, {}) || {});
+function trProg() { const T = weT(); if (!T) return ''; const ks = Object.keys(T).filter((k) => T[k] > 0), tot = ks.reduce((a, k) => a + T[k], 0), mon = mondayOf(todayIso()), wk = Array.from({ length: 8 }, (_, i) => shiftIso(mon, -7 * (7 - i))), W = wk.map((m) => weBy(m));
   const sums = W.map((by) => ks.reduce((a, k) => a + (by[k] || 0), 0)), mx = Math.max(tot, ...sums, 1);
-  return `<section class="card tr-prog"><div class="st-ch"><div><h3>📈 8 weeks vs targets</h3><small>Target types only · dashed line = weekly target (${tot} min)</small></div></div>
-    <div class="tp-chart"><s style="bottom:calc(31px + (100% - 31px) * ${(tot / mx).toFixed(3)})"></s>${wk.map((m, i) => `<div class="tp-col${m === mon ? ' on' : ''}" title="${fmtD(m)}: ${sums[i]} min"><div class="tp-stk" style="height:${sums[i] / mx * 100}%">${ks.map((k) => (W[i][k] ? `<i style="flex:${W[i][k]};background:${trTypeC(k)}"></i>` : '')).join('')}</div><small>${sums[i] ? sums[i] : '—'}</small><em>${m.slice(5).replace('-', '/')}</em></div>`).join('')}</div>
+  return `<section class="card tr-prog"><div class="st-ch"><div><h3>📈 8 weeks vs targets</h3><small>Target types only · dashed line = weekly target (${weU(tot)})</small></div></div>
+    <div class="tp-chart"><s style="bottom:calc(31px + (100% - 31px) * ${(tot / mx).toFixed(3)})"></s>${wk.map((m, i) => `<div class="tp-col${m === mon ? ' on' : ''}" title="${fmtD(m)}: ${weU(sums[i])}"><div class="tp-stk" style="height:${sums[i] / mx * 100}%">${ks.map((k) => (W[i][k] ? `<i style="flex:${W[i][k]};background:${trTypeC(k)}"></i>` : '')).join('')}</div><small>${sums[i] ? sums[i] : '—'}</small><em>${m.slice(5).replace('-', '/')}</em></div>`).join('')}</div>
     <div class="tp-leg">${ks.map((k) => `<span><i style="background:${trTypeC(k)}"></i>${esc(wlLbl(k))}</span>`).join('')}</div></section>`; }
 // ---------- 3 · history page ----------
 let trF = 'all';
@@ -18903,7 +18913,7 @@ function trRest(d = todayIso()) { const why = []; const A = hubSafe(() => h7Acwr
   P.rest = { why, dropped: dropped.length }; return P; }; }
 { const _c = weCard; weCard = function () { const h = _c(), why = trRest(); return why.length && weT() ? h.replace('<ul class="we-rows">', `<div class="tr-rest">🧘 <b>Recovery day suggested</b>: ${esc(why.join(' · '))}. Plan my week keeps today light (mobility, easy shooting) and skips lifting, plyos and conditioning.</div><ul class="we-rows">`) : h; }; }
 // ---------- 5 · training rings on Today ----------
-function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(todayIso()), by = hubSafe(() => tmWeek(mon).by, {}) || {}, ks = Object.keys(T).filter((k) => T[k] > 0); if (!ks.length) return '';
+function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(todayIso()), by = weBy(mon), ks = Object.keys(T).filter((k) => T[k] > 0); if (!ks.length) return '';
   const all = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100), rest = trRest();
   return `<section class="card tr-rings"><div class="st-ch"><div><h3>🎯 Training rings</h3><small>This week · ${all}% of targets${rest.length ? ' · 🧘 recovery day suggested' : ''}</small></div><button type="button" class="btn sm" data-h3go="workouts">Workouts</button></div>
     <div class="tr-row">${ks.map((k) => { const p = Math.min(100, Math.round((by[k] || 0) / T[k] * 100)); return `<button type="button" class="tr-r" data-h3go="workouts" style="--c:${trTypeC(k)};--p:${p}"><span class="tr-ring"><b>${wbIc(k)}</b></span><small>${esc(wlLbl(k).replace(' / mobility', '').replace(' / speed', ''))}</small><em>${by[k] || 0}/${T[k]}</em></button>`; }).join('')}</div></section>`; }
@@ -18911,13 +18921,13 @@ function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(to
   const a = vb.querySelector('.st-row'); a ? a.insertAdjacentHTML('afterend', h) : (vb.querySelector('.td-main') || vb).insertAdjacentHTML('afterbegin', h); }); }; }
 // Workouts page: rings-style summary lives in the targets card; add heatmap + 8-week chart + history link at the bottom
 { const _w = wbPage; wbPage = function () { return _w() + trProg() + trHeat() + `<button type="button" class="btn" data-h3go="whistory" style="width:100%;margin-top:12px">📜 Full workout history</button>`; }; }
-// ---------- easy to find: Training app (#training) + Home tile ----------
+// ---------- easy to find: Training app (#train; #training is the old Training Center) + Home tile ----------
 hubSafe(() => {
-  HM_T.splice(1, 0, ['workouts', '🏋️', 'Training', 'wide', '#3fd69b', () => { const T = weT(), by = hubSafe(() => tmWeek(mondayOf(todayIso())).by, {}) || {}, R = wbDoc().run, W = R && wbGet(R.id);
+  HM_T.splice(1, 0, ['workouts', '🏋️', 'Training', 'wide', '#3fd69b', () => { const T = weT(), by = weBy(mondayOf(todayIso())), R = wbDoc().run, W = R && wbGet(R.id);
     if (W) return `▶ ${W.name} in progress`; if (!T) return 'Workouts, targets, history: set your weekly targets'; const ks = Object.keys(T), pct = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100); return `${pct}% of this week’s targets · ${trMins(todayIso(), true)} min today`; }]);
-  HAPPS.training = { name: 'Training', sub: 'Workouts · targets · history', ic: '🏋️', c: '#3fd69b', home: 'workouts', tabs: ['workouts', 'whistory', 'body'], pages: () => ['workouts', 'whistory', 'body'] };
+  HAPPS.train = { name: 'Training', sub: 'Workouts · targets · history', ic: '🏋️', c: '#3fd69b', home: 'workouts', tabs: ['workouts', 'whistory', 'body'], pages: () => ['workouts', 'whistory', 'body'] };
   Object.assign(HAPP_LBL, { workouts: 'Workouts', whistory: 'History', body: 'Body' });
-  const h = (window.__startHash || '').replace('#', ''); if (h === 'training') { happOn = 'training'; state.sub.hub = 'workouts'; } });
+  const h = (window.__startHash || '').replace('#', ''); if (h === 'train') { happOn = 'train'; state.sub.hub = 'workouts'; } });
 
 // ---- main.js ----
 // ===================== boot =====================

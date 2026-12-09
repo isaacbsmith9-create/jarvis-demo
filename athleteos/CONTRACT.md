@@ -692,3 +692,10 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## Workout extras (hub49.js)
 - Training rings (Today, Stats tab) per target type; Workouts page: 8-week stacked minutes vs target line, 12-week heatmap with streak, link to Life → History (whistory: 4 months by month, type filters). Rest-day logic trRest (load ratio >1.3, very sore / 3+ sore areas, readiness <45): banner on targets card; wePropose drops hard types today (and tomorrow if load >1.5), caps sessions at 20 min, adds mobility.
 - Training app (#training: Workouts · History · Body) + Home Training tile (#02) + compact 2×2 app cards on phone, Training first.
+
+## Session targets (hub47–49)
+- `hub-wlib.tUnit` 'n' = targets are sessions per week (any logged entry counts, however short); default/absent = minutes.
+- `micro` type (Micro skill session) and target group: handles + finishing + skill + micro count toward `micro` unless they have their own target (`weKey`).
+- `weBy(mon)` = logged per target key (sessions or minutes, practices/games excluded); used by targets card, rings, 8-week chart, check-in, Home tile.
+- Engine in session mode: up to 3 per day, one per type per day, no back-to-back hard-day rule; game-day rules unchanged. Planner blocks carry `ty`.
+- Training app hash is `#train` (`#training` belongs to the old Training Center tab).

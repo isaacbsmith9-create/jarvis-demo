@@ -5,7 +5,7 @@
 //  · Planner blocks that look like workouts ("Shots #1", "Ball handling", "Plyos", "Lift"…) ask "log it?" in Right now
 //    once they end, until logged or skipped; checking one off in the planner asks too. Each entry keeps the block key
 //    (from: 'blk:<key>') so a block is never logged twice.
-const WL_TYPES = [['handles', '🏀', 'Ball handling'], ['finishing', '🔥', 'Finishing'], ['shooting', '🎯', 'Shooting'], ['skill', '🧠', 'Skill workout'], ['speed', '⚡', 'Plyos / speed'], ['lift', '🏋️', 'Lift'], ['conditioning', '🫁', 'Conditioning'], ['recovery', '🧘', 'Yoga / mobility'], ['practice', '👥', 'Practice'], ['game', '🏆', 'Game'], ['other', '➕', 'Other']];
+const WL_TYPES = [['handles', '🏀', 'Ball handling'], ['finishing', '🔥', 'Finishing'], ['shooting', '🎯', 'Shooting'], ['skill', '🧠', 'Skill workout'], ['micro', '🧩', 'Micro skill session'], ['speed', '⚡', 'Plyos / speed'], ['lift', '🏋️', 'Lift'], ['conditioning', '🫁', 'Conditioning'], ['recovery', '🧘', 'Yoga / mobility'], ['practice', '👥', 'Practice'], ['game', '🏆', 'Game'], ['other', '➕', 'Other']];
 const WL_RX = [[/handl|dribbl|ball ?work/i, 'handles'], [/finish|layup|rim/i, 'finishing'], [/shoot|shots|shot |form shoot|3s\b|threes|free throw/i, 'shooting'], [/plyo|jump|sprint|speed|agility/i, 'speed'], [/lift|weights|squat|bench|gym/i, 'lift'], [/yoga|stretch|mobil|foam/i, 'recovery'], [/condition|run\b|running|bike/i, 'conditioning'], [/skill|workout|drill/i, 'skill']];
 const wlGuess = (title) => (WL_RX.find(([r]) => r.test(title || '')) || [])[1] || null;
 const wlLbl = (k) => (WL_TYPES.find((x) => x[0] === k) || [k, '•', k])[2];
