@@ -708,3 +708,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## 2-meal rule (data.js)
 - `mealCount(d)` = filled meal slots (breakfast, lunch, dinner, snacks). `hasFood(d)` is true only with 2+ (today: 1+), so 1-meal days are left out of every food average, protein-day count, chart and streak. Fuel Trends uses 2+ for today too.
+
+## Activity: Already done (hub15)
+- Assignment suggestions get "✓ Already done": finds the task (`tkey`, or the "Work on: <title>" text), marks it done with `tkToggle`, clears all suggestions for it. Suggestions are hidden from Needs you (and the bell) once the task is done or the suggested day has passed (`acStale`).

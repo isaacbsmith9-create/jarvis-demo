@@ -16352,18 +16352,18 @@ function acAdd(o) {
   const it = { id: uid('ac'), at: Date.now(), status: 'new', kind: o.kind || 'info', title: o.title, body: o.body || '', src: o.src || 'Hub', action: o.action || null, key: o.key || null }; D.items.push(it);
   D.items = D.items.filter((x) => x.status === 'saved' || x.at > Date.now() - 30 * 864e5).slice(-200); persist('hub-activity'); return it;
 }
-const acUnread = () => (acDoc().items || []).filter((x) => x.status === 'new').length;
+const acUnread = () => (acDoc().items || []).filter((x) => x.status === 'new' && !acStale(x)).length;
 SUBS.hub.push(['activity', 'Activity'], ['automations', 'Automations']);
 Object.assign(H3_I, { activity: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', automations: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>' });
 { const g = H3_GROUPS.find((x) => x[0] === 'More'); if (g) g[1].splice(1, 0, 'activity', 'automations'); }
 hubSafe(() => AD_INTEL.push(['activity', 'Activity', 'Reminders, approvals, automation results'], ['automations', 'Automations', 'Rules that organize things for you'], ['ecosystem', 'Ecosystem', 'What each app shares with the Hub']));
 let acF = 'new';
 HUB.activity = (el) => {
-  const L = [...(acDoc().items || [])].reverse(), f = { new: (x) => x.status === 'new' || (x.action && x.status !== 'done' && x.status !== 'dismissed'), saved: (x) => x.status === 'saved', all: (x) => x.status !== 'dismissed' }[acF], rows = L.filter(f);
+  const L = [...(acDoc().items || [])].reverse(), f = { new: (x) => !acStale(x) && (x.status === 'new' || (x.action && x.status !== 'done' && x.status !== 'dismissed')), saved: (x) => x.status === 'saved', all: (x) => x.status !== 'dismissed' }[acF], rows = L.filter(f);
   el.innerHTML = `<section class="hub-head h5-head"><p class="h5-kick">⌘ MORE</p><h1>Activity</h1><p class="hub-sum">Reminders, approvals and what your automations did. Nothing here changes your data until you approve it.</p></section>
     <div class="tk-top"><nav class="tk-views">${[['new', 'Needs you'], ['saved', 'Saved'], ['all', 'All']].map(([k, l]) => `<button type="button" class="${acF === k ? 'on' : ''}" data-acf="${k}">${l}${k === 'new' && rows.length && acF === 'new' ? ` <i>${rows.length}</i>` : ''}</button>`).join('')}</nav>${L.some((x) => x.status === 'new') ? '<button type="button" class="btn sm" data-ac="readall">Mark all read</button>' : ''}</div>
     <section class="card">${rows.length ? `<ul class="ac-l">${rows.map((x) => `<li class="ac-i s-${x.status} k-${x.kind}"><span class="ac-ic">${{ approval: '✋', reminder: '⏰', automation: '⚙️', deadline: '📅', report: '📊', info: '💬' }[x.kind] || '💬'}</span><div class="ac-m"><b>${esc(x.title)}</b>${x.body ? `<p>${esc(x.body)}</p>` : ''}<small>${esc(x.src)} · ${hubSafe(() => hxAgo(x.at), '')}${x.status === 'done' ? ' · done ✓' : ''}</small>
-      ${x.action && x.status !== 'done' && x.status !== 'dismissed' ? `<div class="ac-a"><button type="button" class="btn sm primary" data-ac="ok" data-id="${x.id}">${esc(auActLabel(x.action))}</button><button type="button" class="btn sm" data-ac="no" data-id="${x.id}">Not now</button></div>` : ''}</div>
+      ${x.action && x.status !== 'done' && x.status !== 'dismissed' ? `<div class="ac-a"><button type="button" class="btn sm primary" data-ac="ok" data-id="${x.id}">${esc(auActLabel(x.action))}</button>${acTask(x) ? `<button type="button" class="btn sm" data-ac="did" data-id="${x.id}">✓ Already done</button>` : ''}<button type="button" class="btn sm" data-ac="no" data-id="${x.id}">Not now</button></div>` : ''}</div>
       <div class="ac-b"><button type="button" title="${x.status === 'saved' ? 'Unsave' : 'Save'}" data-ac="save" data-id="${x.id}">${x.status === 'saved' ? '★' : '☆'}</button><button type="button" title="Dismiss" data-ac="dis" data-id="${x.id}">✕</button></div></li>`).join('')}</ul>` : `<div class="hx-empty"><b>${acF === 'new' ? 'You’re all caught up' : 'Nothing here'}</b><span>Automations and reminders show up here.</span></div>`}</section>`;
 };
 function acBell() {
@@ -16445,7 +16445,7 @@ function auRun(force) {
         else if (a.type === 'highlight') { const txt = { 'game.tomorrow': `🏀 Game tomorrow ${auFill('vs {opp} {time}', e.vars)}. Bed by ${fmtClock(hubSafe(() => h6Need(t).bed, '22:00'))}, protein ${hubSafe(() => targets(t).protein, '')} g, hydrate all day.`, 'deadline.soon': `📅 ${e.vars.title} due ${e.vars.days === 0 ? 'today' : e.vars.days === 1 ? 'tomorrow' : fmtDL(e.vars.due)}`, 'task.overdue': `⏰ Overdue high priority: ${e.vars.title}` }[e.type] || `⚙️ ${r.name}: ${label}`; D.hl[t] = [...new Set([...(D.hl[t] || []), txt])]; done.push('highlighted in briefing'); }
         else if (a.type === 'briefing') { hubSafe(() => saveBrief()); done.push('briefing refreshed'); }
         else if (a.type === 'report') { const W = wrStats(mondayOf(t)); acAdd({ kind: 'report', title: 'Your weekly review is ready', body: `${W.done.length} tasks done, ${W.missed.length} missed · ${fmtDur(W.S.train)} training · ${W.S.makes} makes · sleep ${W.S.sleepAvg != null ? r1(W.S.sleepAvg) + ' h' : '—'}. Unfinished: ${tkAll().filter((x) => !x.done && x.pri === 'high').slice(0, 3).map((x) => x.title).join(', ') || 'none high priority'}.`, src: `Automation · ${r.name}`, action: { type: 'open', sub: 'review' }, key: 'r|' + fk }); done.push('weekly report posted'); }
-        else { if (asks >= 2) { done.push(`${AU_ACT[a.type]?.[0] || a.type}: skipped (2 suggestions per run max)`); continue; } const act = auPlan(r, a, e); if (act) { asks++; acAdd({ kind: 'approval', title: `${r.name}: ${auActLabel(act)}`, body: act.title || e.vars.title || '', src: `Automation · ${r.name}`, action: act, key: 'a|' + fk + '|' + a.type }); done.push(`${AU_ACT[a.type]?.[0] || a.type} (waiting for you)`); } else done.push(`${AU_ACT[a.type]?.[0] || a.type}: no free time found`); }
+        else { if (asks >= 2) { done.push(`${AU_ACT[a.type]?.[0] || a.type}: skipped (2 suggestions per run max)`); continue; } const act = auPlan(r, a, e); if (act) { asks++; acAdd({ kind: 'approval', title: `${r.name}: ${auActLabel(act)}`, body: act.title || e.vars.title || '', src: `Automation · ${r.name}`, action: act, tkey: e.vars.key || null, key: 'a|' + fk + '|' + a.type }); done.push(`${AU_ACT[a.type]?.[0] || a.type} (waiting for you)`); } else done.push(`${AU_ACT[a.type]?.[0] || a.type}: no free time found`); }
       }
       D.log.push({ id: uid('lg'), at: Date.now(), rule: r.name, ruleId: r.id, event: e.type, what: auFill(e.vars.title || e.vars.opp || '', e.vars), did: done }); r.lastAt = Date.now();
     } }
@@ -16491,7 +16491,7 @@ document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-acf]'); if (f) { acF = f.dataset.acf; return refresh(); }
   const a = e.target.closest('[data-ac]'); if (a) { const D = acDoc(), x = (D.items || []).find((y) => y.id === a.dataset.id), k = a.dataset.ac;
     if (k === 'readall') { for (const y of D.items) if (y.status === 'new' && !y.action) y.status = 'read'; }
-    else if (!x) return; else if (k === 'ok') { if (auExec(x.action)) x.status = 'done'; } else if (k === 'no' || k === 'dis') x.status = 'dismissed'; else if (k === 'save') x.status = x.status === 'saved' ? 'read' : 'saved';
+    else if (!x) return; else if (k === 'ok') { if (auExec(x.action)) x.status = 'done'; } else if (k === 'did') { const tk = acTask(x); if (tk && !tk.done) hubSafe(() => tkToggle(tk.key)); for (const y of D.items) if (y.status !== 'done' && acTask(y)?.key === tk?.key) y.status = 'dismissed'; toast(`Nice. “${tk?.title || 'Task'}” marked done`); } else if (k === 'no' || k === 'dis') x.status = 'dismissed'; else if (k === 'save') x.status = x.status === 'saved' ? 'read' : 'saved';
     persist('hub-activity'); return refresh(); }
   const u = e.target.closest('[data-au]'); if (u) { const k = u.dataset.au, D = auDoc();
     if (k === 'new') return auForm(null); if (k === 'edit') return auForm(D.rules.find((r) => r.id === u.dataset.id)); if (k === 'save') return auSave(u.dataset.id);
@@ -16581,6 +16581,12 @@ document.addEventListener('click', (e) => {
   if (v.dataset.vx === 'mic') { v.classList.toggle('on', !vxOn); vxListen((txt, fin) => { const i = document.getElementById('h4-kq'); if (!i) return; i.value = txt; h4KQ = txt; h4KSel = 0; h4KDraw(); }, () => document.querySelector('.vx-mic')?.classList.remove('on')); }
 });
 window.Ecosystem = { ...(window.Ecosystem || {}), voice: { listen: vxListen, speak: vxSpeak, can: vxCan }, automations: { run: auRun, doc: auDoc }, activity: { add: acAdd }, command: { parse: nlParse, date: nlDate } };
+
+// ---------- "Already done" on assignment suggestions: finds the task (tkey, or the "Work on: <title>" text), marks it done,
+// clears every suggestion for it. Suggestions go stale (hidden from Needs you) once the task is done or the suggested day has passed.
+function acTask(x) { if (!x?.action) return null; const L = hubSafe(() => tkAll(), []) || []; if (x.tkey) { const t = L.find((y) => y.key === x.tkey); if (t) return t; }
+  const m = /^(?:Work on|Catch up): (.+)$/.exec(x.action.title || ''); return m ? L.find((y) => y.title === m[1] && !y.done) || L.find((y) => y.title === m[1]) || null : null; }
+function acStale(x) { if (!x?.action || x.status === 'done' || x.status === 'dismissed') return false; if (x.action.type === 'block' && x.action.date && x.action.date < todayIso()) return true; const t = acTask(x); return !!(t && t.done); }
 
 // ---- hub16.js ----
 // ===================== Hub 3.0 — personalization (Today layouts) + personal history =====================
