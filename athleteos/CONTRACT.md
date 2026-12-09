@@ -699,3 +699,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - `weBy(mon)` = logged per target key (sessions or minutes, practices/games excluded); used by targets card, rings, 8-week chart, check-in, Home tile.
 - Engine in session mode: up to 3 per day, one per type per day, no back-to-back hard-day rule; game-day rules unchanged. Planner blocks carry `ty`.
 - Training app hash is `#train` (`#training` belongs to the old Training Center tab).
+
+## Check-off counts (hub45)
+- Checking off a workout-looking planner block or calendar event (last 8 days) logs it to `day-<date>.exercise` (`from: blk:<key>`, `auto: true`); unchecking removes that auto entry. Per-day snapshot after first render so old checks are never backfilled.

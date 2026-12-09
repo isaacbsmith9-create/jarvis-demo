@@ -18690,10 +18690,19 @@ function wlDue(t = todayIso()) { const n = nowM(); return (hubSafe(() => dpItems
 function wlFromBlock(key, ask) { const t = todayIso(), it = (hubSafe(() => dpItems(t), []) || []).find((x) => (x.key || x.id) === key); if (!it) return; const type = wlGuess(it.title) || 'skill', pre = { type, mins: it.mins, time: dpHM ? hubSafe(() => dpHM(it.st), null) : null, from: 'blk:' + key, name: it.title };
   if (ask) return wlSheet(pre); wlAdd(t, [{ type, mins: it.mins, time: pre.time, name: it.title }], pre.from); hubSafe(() => nwMark('wl:' + key)); toast(`Logged ${it.mins} min ${wlLbl(type).toLowerCase()}`); refresh(); }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-nw^="wlog:"], [data-nw^="wlmore:"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); const [k, ...r] = b.dataset.nw.split(':'); wlFromBlock(r.join(':'), k === 'wlmore'); }, true);
-// checking off a workout-looking block anywhere (planner, Right now "Done") offers to log it
-{ const _p = persist; persist = function (key, ...a) { const r = _p.call(this, key, ...a); hubSafe(() => { if (!/^gp-d-/.test(key) || key !== 'gp-d-' + todayIso()) return; const B = doc(key)?.blocks || [], seen = (persist.__wlSeen = persist.__wlSeen || new Set());
-    for (const b of B) { const k = b.id; if (!b.done || seen.has(k)) continue; seen.add(k); const it = (hubSafe(() => dpItems(todayIso()), []) || []).find((x) => x.id === b.id); const key2 = it ? (it.key || it.id) : k; if (wlGuess(b.title) && !wlLogged(todayIso(), key2) && !b.id.startsWith('mj-')) setTimeout(() => hubSafe(() => { toast(`Nice. Log “${b.title}” as a workout? It’s in Right now.`); }), 400); } }); return r; }; }
-hubSafe(() => { for (const b of doc('gp-d-' + todayIso())?.blocks || []) if (b.done) (persist.__wlSeen = persist.__wlSeen || new Set()).add(b.id); });
+// checking off a workout anywhere (planner block, calendar event, Right now "Done") counts it: it's logged as done
+// (from 'blk:<key>', auto). Unchecking removes that auto entry. Only items whose check changed are touched (snapshot per day).
+const wlSnap = {}; let wlSnapOk = false;
+function wlDoneItems(d) { const B = doc('gp-d-' + d)?.blocks || []; return (hubSafe(() => dpItems(d), []) || []).filter((x) => x.done && !/practice|game|school/.test(x.type || '') && !String(x.id || x.key || '').startsWith('mj-')).map((x) => { const b = B.find((y) => y.id === x.id), type = b?.ty || (b?.wb && hubSafe(() => wbGet(b.wb)?.type, null)) || wlGuess(x.title); return type ? { key: x.key || x.id, type, mins: x.mins || 30, st: x.st, title: x.title } : null; }).filter(Boolean); }
+function wlSnapDay(d) { wlSnap[d] = new Set(wlDoneItems(d).map((x) => x.key)); }
+function wlSync() { if (!wlSnapOk) return; const t = todayIso(); let added = [], removed = 0; for (let i = 0; i < 8; i++) { const d = shiftIso(t, -i); if (!wlSnap[d]) { wlSnapDay(d); continue; }
+    const now = wlDoneItems(d), was = wlSnap[d], keys = new Set(now.map((x) => x.key));
+    for (const x of now) if (!was.has(x.key) && !wlLogged(d, x.key)) { wlAdd(d, [{ type: x.type, mins: x.mins, time: hubSafe(() => dpHM(x.st), null), name: x.title }], 'blk:' + x.key); const dd = dayDoc(d); dd.exercise[dd.exercise.length - 1].auto = true; hubSafe(() => nwMark('wl:' + x.key)); added.push(x); }
+    for (const k of was) if (!keys.has(k)) { const dd = dayDoc(d); const L = (dd?.exercise || []).filter((e) => !(e.auto && e.from === 'blk:' + k)); if (dd && L.length !== dd.exercise.length) { dd.exercise = L; persist('day-' + d); removed++; } }
+    wlSnap[d] = keys; }
+  if (added.length) setTimeout(() => toast(`✓ Counted: ${added.map((x) => `${x.title} · ${x.mins} min`).join(', ')}`), 300); else if (removed) setTimeout(() => toast('Unchecked: removed from your log'), 300); }
+{ const _p = persist; persist = function (key, ...a) { const r = _p.call(this, key, ...a); if (/^gp-d-|^aos-plan$/.test(key) && !persist.__wlIn) { persist.__wlIn = true; hubSafe(wlSync); persist.__wlIn = false; } return r; }; }
+{ const _r = render; render = function () { _r(); if (!wlSnapOk && doc('aos-plan')) hubSafe(() => { const t = todayIso(); for (let i = 0; i < 8; i++) wlSnapDay(shiftIso(t, -i)); wlSnapOk = true; }); }; }
 // ---------- entry points ----------
 hubSafe(() => { if (!MI_PLUS.some((x) => /Workout/.test(x[1]))) MI_PLUS.splice(1, 0, ['🏋️', 'Workout', 'data-wl="open"']); });
 hubSafe(() => { if (!VB_QA.some((q) => q[0] === 'workout')) VB_QA.splice(1, 0, ['workout', '🏋️', 'Log workout', '#3fd69b', null]); });
