@@ -3382,6 +3382,29 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .mk-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
 .mk-c i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#f5c95a,#e0962e)}
 .mk-c small{font-size:.72rem;opacity:.8}.mk-c em{font-style:normal;font-size:.72rem;opacity:.6}.mk-c.on em{opacity:1;color:var(--gold,#e9b949);font-weight:700}
+/* JARVIS brief */
+.jb{position:relative;margin:0 0 14px;padding:16px 16px 14px;border-radius:22px;background:radial-gradient(120% 140% at 0 0,rgba(233,185,73,.16),transparent 55%),linear-gradient(160deg,#131b2c,#0c1220);border:1px solid rgba(233,185,73,.28);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.jb-h{display:flex;gap:12px;align-items:center}.jb-av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--jv-av,#e9b949) center/cover;box-shadow:0 0 0 2px rgba(233,185,73,.5),0 0 18px rgba(233,185,73,.35)}
+.jb-k{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#e9b949;font-weight:700}.jb-today{margin:2px 0 0;font-size:.98rem}
+.jb-one{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:rgba(233,185,73,.1);border-left:3px solid #e9b949}.jb-one small{display:block;font-size:.62rem;letter-spacing:.14em;color:#e9b949;font-weight:800}.jb-one b{font-size:1.05rem;line-height:1.35}
+.jb-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.jb-row>small{font-size:.7rem;opacity:.6;margin-right:2px}
+.jb-c{font-size:.78rem;padding:5px 10px;border-radius:999px;background:rgba(239,90,90,.12);border:1px solid rgba(239,90,90,.3)}.jb-c.t{background:rgba(91,141,239,.12);border-color:rgba(91,141,239,.35)}
+.jb-next{margin:10px 0 0;font-size:.85rem;opacity:.85}.jb-night{margin-top:12px;padding:12px;border-radius:14px;background:rgba(91,141,239,.1);display:grid;gap:6px}.jb-night span{font-size:.85rem;opacity:.85}
+/* Season dashboard */
+.sn-hero{padding:20px 18px;border-radius:24px;margin-bottom:12px;background:linear-gradient(135deg,#1a1405 0%,#0d1322 55%,#0a0f1b 100%);border:1px solid rgba(233,185,73,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 40px rgba(0,0,0,.4)}
+.sn-top{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.sn-live{color:#ef5a5a;font-weight:800;opacity:1}
+.sn-hero h1{margin:8px 0 14px;font-size:1.7rem;letter-spacing:-.01em}
+.sn-bigs,.sn-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.sn-strip{margin-bottom:12px}
+@media (max-width:640px){.sn-bigs,.sn-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sn-b{padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-top:3px solid var(--c)}
+.sn-b b{display:block;font-size:1.9rem;line-height:1.05;color:var(--c);font-variant-numeric:tabular-nums}.sn-b b em{font-style:normal;font-size:1rem;opacity:.55;color:inherit}.sn-b small{font-size:.72rem;opacity:.7}
+.sn-strip .sn-b b{font-size:1.4rem}
+.sn-bars{display:flex;gap:6px;height:140px;align-items:flex-end;margin-top:10px}.sn-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.sn-c i{display:block;width:100%;max-width:30px;min-height:3px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#5ee0ad,#2a9d74)}.sn-bars.gold .sn-c i{background:linear-gradient(180deg,#f5c95a,#e0962e)}
+.sn-c small{font-size:.66rem;opacity:.8}.sn-c em{font-style:normal;font-size:.62rem;opacity:.55}.sn-c.on em{opacity:1;color:#e9b949;font-weight:700}
+.sn-mix{display:flex;height:16px;border-radius:999px;overflow:hidden;gap:2px;margin:10px 0 8px}
+.sn-g{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.sn-g li{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.03);border-left:3px solid #5b6478}
+.sn-g li.p{border-left-color:#3fd69b;opacity:.8}.sn-g li.now{border-left-color:#e9b949;background:rgba(233,185,73,.1)}.sn-d{font-size:.75rem;opacity:.7}.sn-g b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sn-g em{font-style:normal;font-size:.78rem;opacity:.75}
 
 </style>
 <div class="wrap">
@@ -18970,6 +18993,49 @@ function mkCard() { const t = todayIso(), mon = mondayOf(t), days = Array.from({
   const own = days.reduce((a, d) => a + (exList(d) || []).filter((x) => x.type === 'shooting').reduce((s, x) => s + (+x.made || 0), 0), 0);
   return `<section class="card mk-card"><div class="st-ch"><div><h3>🎯 Makes this week</h3><small>${tot ? `${tot} makes · ${own} on your own, ${tot - own} at practice/other${last ? ` · last week ${last}` : ''}` : 'No makes logged yet. Log a shooting session and it asks.'}</small></div><b class="mk-tot">${tot}</b></div>
     <div class="mk-bars">${days.map((d, i) => `<div class="mk-c${d === t ? ' on' : ''}" title="${fmtD(d)}: ${M[i]} makes"><small>${M[i] || ''}</small><i style="height:${M[i] / mx * 100}%"></i><em>${'MTWTFSS'[i]}</em></div>`).join('')}</div></section>`; }
+
+// ---- hub50.js ----
+// ===================== JARVIS daily brief (Home) + Season dashboard (#train → Season) =====================
+// Brief: rule-based from real data only (calendar/planner via dpItems, tasks via tkAll, weekly targets via weBy, food via mealCount).
+// Season: JV season from aos-plan game/practice events; totals from day exercise logs (minutes, makes, sessions).
+const jbHM = (m) => hubSafe(() => tdClock(m), '');
+function jbBrief() { const t = todayIso(), n = nowM(), h = new Date().getHours(), its = (hubSafe(() => dpItems(t), []) || []).sort((a, b) => a.st - b.st);
+  const games = its.filter((x) => /game/.test(x.type || '') && !/sit varsity/i.test(x.title)), prac = its.find((x) => /practice/.test(x.type || '') && !/leave|arrive|warm|visual/i.test(x.title)), arrive = its.find((x) => /^arrive/i.test(x.title));
+  const next = its.find((x) => !x.done && x.st >= n - 5), tasks = (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done && x.due && x.due <= shiftIso(t, 2)).sort((a, b) => a.due.localeCompare(b.due));
+  const T = weT() || {}, by = weBy(mondayOf(t)), dayI = daysBetween(mondayOf(t), t) + 1, behind = Object.entries(T).map(([k, v]) => ({ k, v, got: by[k] || 0, pace: v * dayI / 7 })).filter((x) => x.got < Math.floor(x.pace)).sort((a, b) => a.got / a.v - b.got / b.v);
+  const today = games.length ? `🏀 <b>Game day</b>: ${esc(games[0].title)} at ${jbHM(games[0].st)}${arrive ? ` · arrive ${jbHM(arrive.st)}` : ''}` : prac ? `👥 ${esc(prac.title)} at ${jbHM(prac.st)}` : its.length ? `${its.length} things on your schedule` : 'Open day: nothing on the calendar';
+  const due = (x) => (x.due < t ? 'overdue' : x.due === t ? 'due today' : x.due === shiftIso(t, 1) ? 'due tomorrow' : 'due ' + fmtD(x.due));
+  const one = games.length ? `Follow the game-day plan${next ? `. Next: ${esc(next.title)} at ${jbHM(next.st)}` : ''}.` : tasks[0] ? `Finish “${esc(tasks[0].title)}” (${due(tasks[0])}).` : behind[0] ? `Get a ${esc(wlLbl(behind[0].k).toLowerCase())} session in (${behind[0].got}/${behind[0].v} this week).` : next ? `${esc(next.title)} at ${jbHM(next.st)}.` : 'You’re on track. Keep it rolling.';
+  const chips = [...tasks.slice(0, 2).map((x) => `<span class="jb-c t">📚 ${esc(x.title)} · ${due(x)}</span>`), ...behind.slice(0, 3).map((x) => `<span class="jb-c">${wbIc(x.k)} ${esc(wlLbl(x.k).replace(' / speed', '').replace(' session', ''))} ${weN() ? `${x.got}/${x.v}` : `${x.got}/${x.v} min`}</span>`)];
+  let night = ''; if (h >= 20) { const ex = (exList(t) || []).filter((x) => !/practice|game/.test(x.type || '')), mk = mkDay(t), meals = mealCount(t);
+    night = `<div class="jb-night"><b>🌙 Tonight’s recap</b><span>${ex.length ? `🏋️ ${ex.length} workout${ex.length > 1 ? 's' : ''} · ${ex.reduce((a, x) => a + (+x.mins || 0), 0)} min` : '🏋️ No workout logged'} · ${mk ? `🎯 ${mk} makes · ` : ''}🍽️ ${meals} meal${meals === 1 ? '' : 's'} logged</span><div class="mo-acts sm"><button type="button" class="btn sm" data-wl="open">+ Log workout</button><button type="button" class="btn sm" data-h3go="plan">Plan tomorrow</button></div></div>`; }
+  return `<section class="jb"><div class="jb-h"><span class="jb-av"></span><div><span class="jb-k">JARVIS · today in 10 seconds</span><p class="jb-today">${today}</p></div></div>
+    <div class="jb-one"><small>THE ONE THING</small><b>${one}</b></div>
+    ${chips.length ? `<div class="jb-row"><small>Behind on</small>${chips.join('')}</div>` : ''}${next && !games.length ? `<p class="jb-next">⏭️ Next up: <b>${esc(next.title)}</b> at ${jbHM(next.st)}</p>` : ''}${night}</section>`; }
+{ const _h = hmHtml; hmHtml = function () { const s = _h(); return s.replace('<div class="hm-grid">', (hubSafe(jbBrief, '') || '') + '<div class="hm-grid">'); }; }
+
+// ---------- Season dashboard ----------
+function snSeason() { const P = doc('aos-plan')?.events || [], t = todayIso(), ev = P.filter((e) => e.date >= '2026-11-01' && e.date <= '2027-03-31');
+  const games = ev.filter((e) => e.type === 'game' && !/sit varsity/i.test(e.title)).sort((a, b) => a.date.localeCompare(b.date)), start = [...ev.filter((e) => /practice|game/.test(e.type)).map((e) => e.date)].sort()[0] || '2026-11-01';
+  const days = []; for (let d = start; d <= t; d = shiftIso(d, 1)) days.push(d);
+  const own = (d) => (exList(d) || []).filter((x) => !/practice|game/.test(x.type || '')), mins = days.map((d) => (exList(d) || []).reduce((a, x) => a + (+x.mins || 0), 0));
+  const weeks = []; for (let m = mondayOf(start); m <= t; m = shiftIso(m, 7)) { const ds = Array.from({ length: 7 }, (_, i) => shiftIso(m, i)).filter((d) => d >= start && d <= t); weeks.push({ m, mins: ds.reduce((a, d) => a + mins[days.indexOf(d)], 0), mk: ds.reduce((a, d) => a + mkDay(d), 0), n: ds.reduce((a, d) => a + own(d).length, 0) }); }
+  let st = 0, best = 0; for (const m of mins) { st = m > 0 ? st + 1 : 0; best = Math.max(best, st); } let cur = 0; for (let i = days.length - 1; i >= 0; i--) { if (mins[i] > 0) cur++; else if (days[i] !== t) break; }
+  const byT = {}; for (const d of days) for (const x of own(d)) byT[x.type] = (byT[x.type] || 0) + (+x.mins || 0);
+  return { start, t, games, played: games.filter((g) => g.date < t || (g.date === t && g.end && toMinT(g.end) <= nowM())), mins: mins.reduce((a, b) => a + b, 0), makes: days.reduce((a, d) => a + mkDay(d), 0), active: mins.filter(Boolean).length, days: days.length, sess: days.reduce((a, d) => a + own(d).length, 0), weeks, best, cur, byT, bestW: [...weeks].sort((a, b) => b.mins - a.mins)[0] }; }
+function snHtml() { const S = snSeason(), G = doc('aos-games')?.games || [], hrs = (m) => (m / 60).toFixed(m >= 600 ? 0 : 1), mxW = Math.max(60, ...S.weeks.map((w) => w.mins)), mxM = Math.max(50, ...S.weeks.map((w) => w.mk)), tot = Object.values(S.byT).reduce((a, b) => a + b, 0) || 1;
+  const big = (v, l, c) => `<div class="sn-b" style="--c:${c}"><b>${v}</b><small>${l}</small></div>`;
+  return `<section class="sn-hero"><div class="sn-top"><span class="sn-live">● SEASON</span><span>JV 2026–27 · since ${fmtD(S.start)}</span></div><h1>Your season so far</h1>
+      <div class="sn-bigs">${big(`${S.played.length}<em>/${S.games.length}</em>`, 'Games played', '#e9b949')}${big(hrs(S.mins), 'Hours trained', '#3fd69b')}${big(S.makes.toLocaleString(), 'Makes logged', '#f5c95a')}${big(`${S.active}<em>/${S.days}</em>`, 'Active days', '#5b8def')}</div></section>
+    <div class="sn-strip">${big(S.sess, 'Own sessions', '#3fd69b')}${big(`${S.cur}🔥`, 'Current streak', '#f08a3c')}${big(S.best, 'Best streak (days)', '#e0b44c')}${big(S.bestW?.mins ? hrs(S.bestW.mins) + 'h' : '—', S.bestW?.mins ? 'Best week · ' + fmtD(S.bestW.m) : 'Best week', '#b98aa2')}</div>
+    <section class="card"><div class="st-ch"><div><h3>⏱️ Hours per week</h3><small>Everything logged, practices included</small></div></div><div class="sn-bars">${S.weeks.map((w) => `<div class="sn-c${w.m === mondayOf(S.t) ? ' on' : ''}" title="Week of ${fmtD(w.m)}: ${hrs(w.mins)} h"><small>${w.mins ? hrs(w.mins) : ''}</small><i style="height:${w.mins / mxW * 100}%"></i><em>${w.m.slice(5).replace('-', '/')}</em></div>`).join('')}</div></section>
+    <section class="card"><div class="st-ch"><div><h3>🎯 Makes per week</h3><small>${S.makes ? `${S.makes} total` : 'Log makes after shooting and they show up here'}</small></div></div><div class="sn-bars gold">${S.weeks.map((w) => `<div class="sn-c${w.m === mondayOf(S.t) ? ' on' : ''}"><small>${w.mk || ''}</small><i style="height:${w.mk / mxM * 100}%"></i><em>${w.m.slice(5).replace('-', '/')}</em></div>`).join('')}</div></section>
+    ${Object.keys(S.byT).length ? `<section class="card"><h3>🧩 Where your own time went</h3><div class="sn-mix">${Object.entries(S.byT).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<i style="flex:${v};background:${trTypeC(k)}" title="${esc(wlLbl(k))}: ${hrs(v)} h"></i>`).join('')}</div><div class="tp-leg">${Object.entries(S.byT).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span><i style="background:${trTypeC(k)}"></i>${esc(wlLbl(k))} ${Math.round(v / tot * 100)}%</span>`).join('')}</div></section>` : ''}
+    <section class="card"><h3>🏀 Schedule</h3><ul class="sn-g">${S.games.map((g) => { const done = S.played.includes(g), r = G.find((x) => x.date === g.date); return `<li class="${done ? 'p' : g.date === S.t ? 'now' : ''}"><span class="sn-d">${fmtD(g.date)}</span><b>${esc(g.title.replace(/^JV( \+ sit varsity)?:\s*/i, ''))}</b><em>${r ? `${r.pts ?? '?'} pts${r.rating ? ` · ${r.rating}/10` : ''}` : done ? 'played' : g.start ? jbHM(toMinT(g.start)) : 'TBD'}</em></li>`; }).join('')}</ul></section>`; }
+SUBS.hub.push(['season', 'Season']); HUB.season = (el) => { el.innerHTML = snHtml(); };
+hubSafe(() => { const L = NV_SEC.find((s) => s[0] === 'life'); if (L && !L[3].includes('season')) L[3].splice(L[3].indexOf('whistory') + 1, 0, 'season'); BN_IC.season = ['🏆', '#e9b949']; H3_I.season = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>';
+  HAPPS.train.tabs.splice(1, 0, 'season'); HAPPS.train.pages = () => HAPPS.train.tabs.slice(); HAPP_LBL.season = 'Season';
+  HM_T.splice(2, 0, ['season', '🏆', 'Season', 'wide', '#e9b949', () => { const S = snSeason(); return `${S.played.length}/${S.games.length} games · ${(S.mins / 60).toFixed(0)} h trained · ${S.makes} makes`; }]); });
 
 // ---- main.js ----
 // ===================== boot =====================

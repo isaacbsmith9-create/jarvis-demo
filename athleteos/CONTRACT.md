@@ -711,3 +711,7 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Activity: Already done (hub15)
 - Assignment suggestions get "✓ Already done": finds the task (`tkey`, or the "Work on: <title>" text), marks it done with `tkToggle`, clears all suggestions for it. Suggestions are hidden from Needs you (and the bell) once the task is done or the suggested day has passed (`acStale`).
+
+## JARVIS brief + Season (hub50)
+- Home: `jbBrief()` card above the bento (today line, THE ONE THING: game plan > due-soon task > furthest-behind target > next item; Behind-on chips; Next up; after 8 pm a night recap with Log workout / Plan tomorrow). Rule-based, real data only.
+- Season page `season` (Training app tab, Life section, Home tile): games played/total from aos-plan JV game events (Nov–Mar), hours trained, makes, active days, sessions, streaks, best week, weekly hours + makes bars, own-time mix, schedule with results from aos-games.
