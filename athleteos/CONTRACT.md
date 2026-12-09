@@ -702,3 +702,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Check-off counts (hub45)
 - Checking off a workout-looking planner block or calendar event (last 8 days) logs it to `day-<date>.exercise` (`from: blk:<key>`, `auto: true`); unchecking removes that auto entry. Per-day snapshot after first render so old checks are never backfilled.
+
+## Makes (hub45)
+- Every new shooting entry (wlAdd: sheet, run finish, check-off, Right now) opens "How many makes?" → `made` (+ optional `att`) on the exercise entry. "add makes" link on Logged today; shown in history.
