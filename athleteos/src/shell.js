@@ -36,7 +36,7 @@ function render() {
   try { RENDER[state.view]($('#vbody', el), subOf(state.view)); } catch (err) { console.error(err); $('#vbody', el).innerHTML = `<div class="card"><b>Something went wrong drawing this screen.</b><p class="muted small">${esc(err.message)}</p></div>`; }
   animateRings(el);
   $$('.heat', el).forEach((h) => { h.scrollLeft = h.scrollWidth; }); // newest weeks in view first
-  $('.subnav .on', el)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  { const s = $('.subnav .on', el), k = state.view + '|' + subOf(state.view); if (s && el.__subK !== k) { el.__subK = k; const n = s.parentElement; n.scrollLeft = s.offsetLeft - (n.clientWidth - s.offsetWidth) / 2; } }
 }
 // Re-render only the active screen body (keeps scroll position).
 function refresh() { const y = window.scrollY; render(); window.scrollTo(0, y); }

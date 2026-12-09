@@ -3405,6 +3405,10 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .sn-mix{display:flex;height:16px;border-radius:999px;overflow:hidden;gap:2px;margin:10px 0 8px}
 .sn-g{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.sn-g li{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.03);border-left:3px solid #5b6478}
 .sn-g li.p{border-left-color:#3fd69b;opacity:.8}.sn-g li.now{border-left-color:#e9b949;background:rgba(233,185,73,.1)}.sn-d{font-size:.75rem;opacity:.7}.sn-g b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sn-g em{font-style:normal;font-size:.78rem;opacity:.75}
+.qk-h{margin:12px 0 6px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.qk-r{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;margin:0 0 6px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:inherit}
+.qk-r i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(233,185,73,.7);transition:all .2s}.qk-r span{display:grid;min-width:0}.qk-r small{opacity:.65;font-size:.75rem}
+.qk-r.ok{opacity:.55}.qk-r.ok i{background:#3fd69b;border-color:#3fd69b;box-shadow:inset 0 0 0 4px #0c1220}.qk-r.ok b{text-decoration:line-through}
 
 </style>
 <div class="wrap">
@@ -3746,7 +3750,8 @@ const fmtHrs = (m) => r1(m / 60) + ' h';
 const pctTxt = (x) => (x == null ? '—' : Math.round(x * 100) + '%');
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const sum = (a) => a.reduce((x, y) => x + (Number(y) || 0), 0);
-const allDayKeys = () => [...new Set([...Object.keys(cache), ...lsKeys()].filter((k) => k.startsWith('day-')))].map((k) => k.slice(4)).sort();
+// memoized for the current tick (it scans localStorage; many cards call it during one render). Callers get a copy.
+let _adk = null; const allDayKeys = () => { if (!_adk) { _adk = [...new Set([...Object.keys(cache), ...lsKeys()].filter((k) => k.startsWith('day-')))].map((k) => k.slice(4)).sort(); setTimeout(() => { _adk = null; }, 0); } return _adk.slice(); };
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2600);
@@ -4061,7 +4066,8 @@ function smoothPath(P) {
   }
   return d;
 }
-const widthOf = (el) => Math.max(260, Math.round(el.clientWidth || el.parentElement?.clientWidth || 320));
+// width reads force a layout; charts in one render share a measured width per container class for the current tick
+const _wOf = new Map(); const widthOf = (el) => { const k = (el.id || el.className || '') + '|' + (el.parentElement?.className || ''); if (_wOf.has(k)) return _wOf.get(k); const w = Math.max(260, Math.round(el.clientWidth || el.parentElement?.clientWidth || 320)); if (!_wOf.size) setTimeout(() => _wOf.clear(), 0); _wOf.set(k, w); return w; };
 function emptyState(title, text, icon = 'chart', action = '') {
   const ic = ICONS[icon] || ICONS.chart;
   return `<div class="empty"><div class="ico">${ic}</div><b>${esc(title)}</b><p>${esc(text)}</p>${action}</div>`;
@@ -4388,7 +4394,7 @@ function render() {
   try { RENDER[state.view]($('#vbody', el), subOf(state.view)); } catch (err) { console.error(err); $('#vbody', el).innerHTML = `<div class="card"><b>Something went wrong drawing this screen.</b><p class="muted small">${esc(err.message)}</p></div>`; }
   animateRings(el);
   $$('.heat', el).forEach((h) => { h.scrollLeft = h.scrollWidth; }); // newest weeks in view first
-  $('.subnav .on', el)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  { const s = $('.subnav .on', el), k = state.view + '|' + subOf(state.view); if (s && el.__subK !== k) { el.__subK = k; const n = s.parentElement; n.scrollLeft = s.offsetLeft - (n.clientWidth - s.offsetWidth) / 2; } }
 }
 // Re-render only the active screen body (keeps scroll position).
 function refresh() { const y = window.scrollY; render(); window.scrollTo(0, y); }
@@ -17398,7 +17404,7 @@ function nvMount() {
   if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return;
   vb.querySelector(':scope > .nv')?.remove(); vb.insertAdjacentHTML('afterbegin', nvBar());
   vb.querySelectorAll('.h5-crumb').forEach((x) => x.remove()); const act = h3Active(); document.querySelectorAll('.h3-side .h3-nv.in, .h3-side .h3-nv.on').forEach((x) => { if (x.dataset.h3go !== act) x.classList.remove('on', 'in'); });
-  const sub = vb.querySelector('.nv-sub .on'); if (sub) sub.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  const sub = vb.querySelector('.nv-sub .on'); if (sub && nvMount.__last !== act) { nvMount.__last = act; const n = sub.parentElement; n.scrollLeft = sub.offsetLeft - (n.clientWidth - sub.offsetWidth) / 2; } // center the active tab only when the page changes (no forced layout every render)
   const cur = nvSecOf(h3Active()); document.querySelectorAll('.h3-tab [data-h3go]').forEach((b) => b.classList.toggle('on', nvSecOf(b.dataset.h3go) === cur && cur !== 'more'));
   document.querySelectorAll('.h3-tab [data-h3go]').forEach((b) => { const sp = b.querySelector('span'); if (sp && NV_TAB[b.dataset.h3go]) sp.textContent = NV_TAB[b.dataset.h3go]; });
   const mb = document.querySelector('.h3-tab [data-h3="more"]'); if (mb) mb.classList.toggle('on', !['today', 'plan', 'habits', 'jarvis'].includes(cur));
@@ -19037,6 +19043,26 @@ SUBS.hub.push(['season', 'Season']); HUB.season = (el) => { el.innerHTML = snHtm
 hubSafe(() => { const L = NV_SEC.find((s) => s[0] === 'life'); if (L && !L[3].includes('season')) L[3].splice(L[3].indexOf('whistory') + 1, 0, 'season'); BN_IC.season = ['🏆', '#e9b949']; H3_I.season = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>';
   HAPPS.train.tabs.splice(1, 0, 'season'); HAPPS.train.pages = () => HAPPS.train.tabs.slice(); HAPP_LBL.season = 'Season';
   HM_T.splice(2, 0, ['season', '🏆', 'Season', 'wide', '#e9b949', () => { const S = snSeason(); return `${S.played.length}/${S.games.length} games · ${(S.mins / 60).toFixed(0)} h trained · ${S.makes} makes`; }]); });
+// ---------- speed: data version + memo for heavy pure computations (recomputed only after a save, or each new minute) ----------
+let hubDV = 0; { const _p = persist; persist = function (...a) { hubDV++; return _p.apply(this, a); }; }
+const hubMemo = (fn) => { let k = null, v; return function (...a) { const key = hubDV + '|' + todayIso() + '|' + nowM() + '|' + JSON.stringify(a); if (key !== k) { v = fn.apply(this, a); k = key; } return v; }; };
+engInsights = hubMemo(engInsights);
+// ---------- quicker logging: ＋ menu leads with Workout · Add makes · Log meal · Check off ----------
+function qkCheckSheet() { const t = todayIso(), its = (hubSafe(() => dpItems(t), []) || []).filter((x) => !x.done && (x.kind === 'cal' || x.kind === 'gp') && !/school|sleep/.test(x.type || '') && !/^(school|sleep)$/i.test(x.title)).sort((a, b) => a.st - b.st);
+  const tasks = (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done && x.due && x.due <= shiftIso(t, 1)).slice(0, 8);
+  openSheet('✓ Check off', its.length || tasks.length ? `${its.length ? `<p class="qk-h">Today’s schedule</p>${its.map((x) => `<button type="button" class="qk-r" data-qkc="${x.kind}|${esc(x.kind === 'cal' ? x.key : x.id)}"><i></i><span><b>${esc(x.title)}</b><small>${jbHM(x.st)}</small></span></button>`).join('')}` : ''}
+    ${tasks.length ? `<p class="qk-h">Assignments & tasks</p>${tasks.map((x) => `<button type="button" class="qk-r" data-qkc="task|${esc(x.key)}"><i></i><span><b>${esc(x.title)}</b><small>${x.due < t ? 'overdue' : x.due === t ? 'due today' : 'due tomorrow'}</small></span></button>`).join('')}` : ''}
+    <p class="tiny muted" style="margin:10px 0 0">Workouts you check off count toward your weekly targets automatically.</p>` : '<p>Nothing left to check off today. 🎉</p>', (s) => s.addEventListener('click', (e) => { const b = e.target.closest('[data-qkc]'); if (!b || b.classList.contains('ok')) return; const [k, ...r] = b.dataset.qkc.split('|'), id = r.join('|');
+      if (k === 'cal') setChecked(t, id, true); else if (k === 'gp') { const K = 'gp-d-' + t, bb = (doc(K)?.blocks || []).find((x) => x.id === id); if (!bb) return toast('Open the Day Planner to check this one off'); bb.done = true; persist(K); } else hubSafe(() => tkToggle(id));
+      b.classList.add('ok'); hubSafe(() => refresh()); }));
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-qk]'); if (!b) return; const k = b.dataset.qk; hubSafe(() => document.querySelector('.mi-pmenu, .mi-plus-menu')?.remove());
+  if (k === 'check') return qkCheckSheet();
+  if (k === 'makes') { const t = todayIso(), x = [...(exList(t) || [])].reverse().find((y) => y.type === 'shooting'); return x ? wlMakes(t, x.id) : wlSheet({ type: 'shooting', mins: 30 }); }
+  if (k === 'meal') { go('hub', 'fuel'); setTimeout(() => { const i = document.getElementById('fu-food'); i?.focus(); }, 250); } });
+hubSafe(() => { const add = [['🎯', 'Add makes', 'data-qk="makes"'], ['🍽️', 'Log meal', 'data-qk="meal"'], ['✓', 'Check off', 'data-qk="check"']]; const wi = MI_PLUS.findIndex((x) => /Workout/.test(x[1]));
+  for (const a of add.reverse()) if (!MI_PLUS.some((x) => x[1] === a[1])) MI_PLUS.splice(wi + 1, 0, a);
+  const ord = ['Workout', 'Add makes', 'Log meal', 'Check off', '+16 oz water']; MI_PLUS.sort((a, b) => ((ord.indexOf(a[1]) + 1) || 99) - ((ord.indexOf(b[1]) + 1) || 99)); });
 
 // ---- main.js ----
 // ===================== boot =====================

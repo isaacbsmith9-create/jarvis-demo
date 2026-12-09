@@ -715,3 +715,7 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## JARVIS brief + Season (hub50)
 - Home: `jbBrief()` card above the bento (today line, THE ONE THING: game plan > due-soon task > furthest-behind target > next item; Behind-on chips; Next up; after 8 pm a night recap with Log workout / Plan tomorrow). Rule-based, real data only.
 - Season page `season` (Training app tab, Life section, Home tile): games played/total from aos-plan JV game events (Nov–Mar), hours trained, makes, active days, sessions, streaks, best week, weekly hours + makes bars, own-time mix, schedule with results from aos-games.
+
+## Speed + quick log (hub50, store, charts, hub23, shell)
+- No per-render scrollIntoView (tab centering only when the page changes); allDayKeys and chart widths memoized per tick; engInsights memoized by data version (persist bumps hubDV) + minute. Today render ~165 → ~115 ms.
+- ＋ menu order: Workout, Add makes, Log meal, Check off, water, then the rest. Check off sheet ticks calendar events, planner blocks (counts workouts) and tasks due by tomorrow.

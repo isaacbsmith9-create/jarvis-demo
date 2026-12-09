@@ -135,7 +135,8 @@ const fmtHrs = (m) => r1(m / 60) + ' h';
 const pctTxt = (x) => (x == null ? '—' : Math.round(x * 100) + '%');
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const sum = (a) => a.reduce((x, y) => x + (Number(y) || 0), 0);
-const allDayKeys = () => [...new Set([...Object.keys(cache), ...lsKeys()].filter((k) => k.startsWith('day-')))].map((k) => k.slice(4)).sort();
+// memoized for the current tick (it scans localStorage; many cards call it during one render). Callers get a copy.
+let _adk = null; const allDayKeys = () => { if (!_adk) { _adk = [...new Set([...Object.keys(cache), ...lsKeys()].filter((k) => k.startsWith('day-')))].map((k) => k.slice(4)).sort(); setTimeout(() => { _adk = null; }, 0); } return _adk.slice(); };
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2600);

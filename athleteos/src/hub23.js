@@ -48,7 +48,7 @@ function nvMount() {
   if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return;
   vb.querySelector(':scope > .nv')?.remove(); vb.insertAdjacentHTML('afterbegin', nvBar());
   vb.querySelectorAll('.h5-crumb').forEach((x) => x.remove()); const act = h3Active(); document.querySelectorAll('.h3-side .h3-nv.in, .h3-side .h3-nv.on').forEach((x) => { if (x.dataset.h3go !== act) x.classList.remove('on', 'in'); });
-  const sub = vb.querySelector('.nv-sub .on'); if (sub) sub.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  const sub = vb.querySelector('.nv-sub .on'); if (sub && nvMount.__last !== act) { nvMount.__last = act; const n = sub.parentElement; n.scrollLeft = sub.offsetLeft - (n.clientWidth - sub.offsetWidth) / 2; } // center the active tab only when the page changes (no forced layout every render)
   const cur = nvSecOf(h3Active()); document.querySelectorAll('.h3-tab [data-h3go]').forEach((b) => b.classList.toggle('on', nvSecOf(b.dataset.h3go) === cur && cur !== 'more'));
   document.querySelectorAll('.h3-tab [data-h3go]').forEach((b) => { const sp = b.querySelector('span'); if (sp && NV_TAB[b.dataset.h3go]) sp.textContent = NV_TAB[b.dataset.h3go]; });
   const mb = document.querySelector('.h3-tab [data-h3="more"]'); if (mb) mb.classList.toggle('on', !['today', 'plan', 'habits', 'jarvis'].includes(cur));

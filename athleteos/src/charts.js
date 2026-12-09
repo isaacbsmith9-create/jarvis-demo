@@ -27,7 +27,8 @@ function smoothPath(P) {
   }
   return d;
 }
-const widthOf = (el) => Math.max(260, Math.round(el.clientWidth || el.parentElement?.clientWidth || 320));
+// width reads force a layout; charts in one render share a measured width per container class for the current tick
+const _wOf = new Map(); const widthOf = (el) => { const k = (el.id || el.className || '') + '|' + (el.parentElement?.className || ''); if (_wOf.has(k)) return _wOf.get(k); const w = Math.max(260, Math.round(el.clientWidth || el.parentElement?.clientWidth || 320)); if (!_wOf.size) setTimeout(() => _wOf.clear(), 0); _wOf.set(k, w); return w; };
 function emptyState(title, text, icon = 'chart', action = '') {
   const ic = ICONS[icon] || ICONS.chart;
   return `<div class="empty"><div class="ico">${ic}</div><b>${esc(title)}</b><p>${esc(text)}</p>${action}</div>`;

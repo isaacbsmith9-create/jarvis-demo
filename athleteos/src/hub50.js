@@ -39,3 +39,23 @@ SUBS.hub.push(['season', 'Season']); HUB.season = (el) => { el.innerHTML = snHtm
 hubSafe(() => { const L = NV_SEC.find((s) => s[0] === 'life'); if (L && !L[3].includes('season')) L[3].splice(L[3].indexOf('whistory') + 1, 0, 'season'); BN_IC.season = ['🏆', '#e9b949']; H3_I.season = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>';
   HAPPS.train.tabs.splice(1, 0, 'season'); HAPPS.train.pages = () => HAPPS.train.tabs.slice(); HAPP_LBL.season = 'Season';
   HM_T.splice(2, 0, ['season', '🏆', 'Season', 'wide', '#e9b949', () => { const S = snSeason(); return `${S.played.length}/${S.games.length} games · ${(S.mins / 60).toFixed(0)} h trained · ${S.makes} makes`; }]); });
+// ---------- speed: data version + memo for heavy pure computations (recomputed only after a save, or each new minute) ----------
+let hubDV = 0; { const _p = persist; persist = function (...a) { hubDV++; return _p.apply(this, a); }; }
+const hubMemo = (fn) => { let k = null, v; return function (...a) { const key = hubDV + '|' + todayIso() + '|' + nowM() + '|' + JSON.stringify(a); if (key !== k) { v = fn.apply(this, a); k = key; } return v; }; };
+engInsights = hubMemo(engInsights);
+// ---------- quicker logging: ＋ menu leads with Workout · Add makes · Log meal · Check off ----------
+function qkCheckSheet() { const t = todayIso(), its = (hubSafe(() => dpItems(t), []) || []).filter((x) => !x.done && (x.kind === 'cal' || x.kind === 'gp') && !/school|sleep/.test(x.type || '') && !/^(school|sleep)$/i.test(x.title)).sort((a, b) => a.st - b.st);
+  const tasks = (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done && x.due && x.due <= shiftIso(t, 1)).slice(0, 8);
+  openSheet('✓ Check off', its.length || tasks.length ? `${its.length ? `<p class="qk-h">Today’s schedule</p>${its.map((x) => `<button type="button" class="qk-r" data-qkc="${x.kind}|${esc(x.kind === 'cal' ? x.key : x.id)}"><i></i><span><b>${esc(x.title)}</b><small>${jbHM(x.st)}</small></span></button>`).join('')}` : ''}
+    ${tasks.length ? `<p class="qk-h">Assignments & tasks</p>${tasks.map((x) => `<button type="button" class="qk-r" data-qkc="task|${esc(x.key)}"><i></i><span><b>${esc(x.title)}</b><small>${x.due < t ? 'overdue' : x.due === t ? 'due today' : 'due tomorrow'}</small></span></button>`).join('')}` : ''}
+    <p class="tiny muted" style="margin:10px 0 0">Workouts you check off count toward your weekly targets automatically.</p>` : '<p>Nothing left to check off today. 🎉</p>', (s) => s.addEventListener('click', (e) => { const b = e.target.closest('[data-qkc]'); if (!b || b.classList.contains('ok')) return; const [k, ...r] = b.dataset.qkc.split('|'), id = r.join('|');
+      if (k === 'cal') setChecked(t, id, true); else if (k === 'gp') { const K = 'gp-d-' + t, bb = (doc(K)?.blocks || []).find((x) => x.id === id); if (!bb) return toast('Open the Day Planner to check this one off'); bb.done = true; persist(K); } else hubSafe(() => tkToggle(id));
+      b.classList.add('ok'); hubSafe(() => refresh()); }));
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-qk]'); if (!b) return; const k = b.dataset.qk; hubSafe(() => document.querySelector('.mi-pmenu, .mi-plus-menu')?.remove());
+  if (k === 'check') return qkCheckSheet();
+  if (k === 'makes') { const t = todayIso(), x = [...(exList(t) || [])].reverse().find((y) => y.type === 'shooting'); return x ? wlMakes(t, x.id) : wlSheet({ type: 'shooting', mins: 30 }); }
+  if (k === 'meal') { go('hub', 'fuel'); setTimeout(() => { const i = document.getElementById('fu-food'); i?.focus(); }, 250); } });
+hubSafe(() => { const add = [['🎯', 'Add makes', 'data-qk="makes"'], ['🍽️', 'Log meal', 'data-qk="meal"'], ['✓', 'Check off', 'data-qk="check"']]; const wi = MI_PLUS.findIndex((x) => /Workout/.test(x[1]));
+  for (const a of add.reverse()) if (!MI_PLUS.some((x) => x[1] === a[1])) MI_PLUS.splice(wi + 1, 0, a);
+  const ord = ['Workout', 'Add makes', 'Log meal', 'Check off', '+16 oz water']; MI_PLUS.sort((a, b) => ((ord.indexOf(a[1]) + 1) || 99) - ((ord.indexOf(b[1]) + 1) || 99)); });
