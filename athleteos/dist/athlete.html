@@ -3764,7 +3764,10 @@ function targets(date) {
   if (dd?.type === 'rest') { const cut = Math.round(t.carbs * 0.3); return { ...t, carbs: t.carbs - cut, calories: t.calories - cut * 4 }; }
   return t;
 }
-const hasFood = (date) => entriesOf(date).length > 0;
+// A day's food only counts (averages, protein days, charts, streaks) when 2+ meals are logged (breakfast, lunch, dinner, snacks
+// each count once). Today counts with 1+ so today's own screens still work while the day is in progress.
+const mealCount = (date) => { const d = dayDoc(date); return d ? MEALS.filter(([k]) => (d[k] || []).length).length : 0; };
+const hasFood = (date) => { const n = mealCount(date); return date === todayIso() ? n > 0 : n >= 2; };
 const waterOf = (date) => Number(dayDoc(date)?.water) || 0;
 function addWater(oz) {
   const iso = todayIso(), d = dayDoc(iso, true);
@@ -18521,10 +18524,10 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-app-exit
   el.querySelector('.hm')?.insertAdjacentHTML('beforeend', `<p class="tiny muted ap-links">App links to bookmark or add to your home screen: ${Object.keys(HAPPS).map((k) => `<code>${base}#${k}</code>`).join(' · ')}</p>`); }); }; }
 
 // ---------- Fuel app pages ----------
-function fwHtml() { const t = todayIso(), G = targets(t), d14 = Array.from({ length: 14 }, (_, i) => shiftIso(t, -13 + i)), T = d14.map((d) => totalsOf(d)), W = d14.map((d) => dayDoc(d)?.water || 0), logged = T.filter((x) => x.calories > 0);
+function fwHtml() { const t = todayIso(), G = targets(t), d14 = Array.from({ length: 14 }, (_, i) => shiftIso(t, -13 + i)), Z = { calories: 0, protein: 0, carbs: 0, fat: 0 }, T = d14.map((d) => (mealCount(d) >= 2 ? totalsOf(d) : Z)), W = d14.map((d) => dayDoc(d)?.water || 0), logged = T.filter((x) => x.calories > 0);
   const av = (k) => (logged.length ? Math.round(logged.reduce((a, x) => a + x[k], 0) / logged.length) : null), hit = logged.filter((x) => x.protein >= G.protein * 0.9).length, lbl = d14.map((d, i) => (i % 3 === 0 ? d.slice(8) : ''));
   const tile = (l, v, g, u, c) => `<div class="fw-t" style="--c:${c}"><small>${l}</small><b>${v ?? '—'}${v != null ? `<em>${u}</em>` : ''}</b><span>${g}</span></div>`;
-  return `<section class="hub-head"><p class="h5-kick">Fuel · Trends</p><h1>Last 14 days</h1><p class="hub-sum">${logged.length} of 14 days logged. Averages count logged days only.</p></section>
+  return `<section class="hub-head"><p class="h5-kick">Fuel · Trends</p><h1>Last 14 days</h1><p class="hub-sum">${logged.length} of 14 days count. A day only counts when 2+ meals are logged.</p></section>
     <div class="fw-tiles">${tile('Calories avg', av('calories')?.toLocaleString(), `goal ${G.calories.toLocaleString()}`, '', '#8ccf4d')}${tile('Protein avg', av('protein'), `goal ${G.protein} g`, ' g', '#3fd69b')}${tile('Protein days', `${hit}/${logged.length || 0}`, 'hit 90%+ of goal', '', '#e0b44c')}${tile('Water avg', W.some(Boolean) ? Math.round(W.filter(Boolean).reduce((a, b) => a + b, 0) / W.filter(Boolean).length) : null, `goal ${G.waterOz} oz`, ' oz', '#2bb7d9')}</div>
     <section class="card"><h3>Calories</h3>${stLine([{ name: 'Calories', v: T.map((x) => x.calories || null), c: '#8ccf4d' }, { name: 'Goal', v: d14.map(() => G.calories), c: '#6f7d99' }], lbl, { h: 170, w: 700 })}</section>
     <section class="card"><h3>Protein · carbs · fat (g)</h3>${stLine([{ name: 'Protein', v: T.map((x) => x.protein || null), c: '#3fd69b' }, { name: 'Carbs', v: T.map((x) => x.carbs || null), c: '#5b8def' }, { name: 'Fat', v: T.map((x) => x.fat || null), c: '#e0b44c' }], lbl, { h: 170, w: 700 })}<p class="tiny muted">Solid green = protein · blue = carbs · gold = fat</p></section>

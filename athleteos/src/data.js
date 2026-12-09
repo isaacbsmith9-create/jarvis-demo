@@ -33,7 +33,10 @@ function targets(date) {
   if (dd?.type === 'rest') { const cut = Math.round(t.carbs * 0.3); return { ...t, carbs: t.carbs - cut, calories: t.calories - cut * 4 }; }
   return t;
 }
-const hasFood = (date) => entriesOf(date).length > 0;
+// A day's food only counts (averages, protein days, charts, streaks) when 2+ meals are logged (breakfast, lunch, dinner, snacks
+// each count once). Today counts with 1+ so today's own screens still work while the day is in progress.
+const mealCount = (date) => { const d = dayDoc(date); return d ? MEALS.filter(([k]) => (d[k] || []).length).length : 0; };
+const hasFood = (date) => { const n = mealCount(date); return date === todayIso() ? n > 0 : n >= 2; };
 const waterOf = (date) => Number(dayDoc(date)?.water) || 0;
 function addWater(oz) {
   const iso = todayIso(), d = dayDoc(iso, true);

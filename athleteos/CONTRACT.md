@@ -705,3 +705,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Makes (hub45)
 - Every new shooting entry (wlAdd: sheet, run finish, check-off, Right now) opens "How many makes?" → `made` (+ optional `att`) on the exercise entry. "add makes" link on Logged today; shown in history.
+
+## 2-meal rule (data.js)
+- `mealCount(d)` = filled meal slots (breakfast, lunch, dinner, snacks). `hasFood(d)` is true only with 2+ (today: 1+), so 1-meal days are left out of every food average, protein-day count, chart and streak. Fuel Trends uses 2+ for today too.
