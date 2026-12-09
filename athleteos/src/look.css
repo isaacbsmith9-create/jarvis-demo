@@ -2752,3 +2752,10 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .th-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .ap-card[data-app-open="training"]{order:-1}
 @media (max-width:600px){.ap-row{grid-template-columns:1fr 1fr!important;gap:8px}.ap-card{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.ap-card small,.ap-card i{display:none}.ap-card b{font-size:15px}.ap-card .ap-ic{width:34px;height:34px;font-size:18px}}
+
+/* makes card */
+.mk-card .mk-tot{font-size:1.9rem;color:var(--gold,#e9b949);line-height:1}
+.mk-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:120px;align-items:end;margin-top:10px}
+.mk-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.mk-c i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#f5c95a,#e0962e)}
+.mk-c small{font-size:.72rem;opacity:.8}.mk-c em{font-style:normal;font-size:.72rem;opacity:.6}.mk-c.on em{opacity:1;color:var(--gold,#e9b949);font-weight:700}

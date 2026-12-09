@@ -3376,6 +3376,13 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .ap-card[data-app-open="training"]{order:-1}
 @media (max-width:600px){.ap-row{grid-template-columns:1fr 1fr!important;gap:8px}.ap-card{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.ap-card small,.ap-card i{display:none}.ap-card b{font-size:15px}.ap-card .ap-ic{width:34px;height:34px;font-size:18px}}
 
+/* makes card */
+.mk-card .mk-tot{font-size:1.9rem;color:var(--gold,#e9b949);line-height:1}
+.mk-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:120px;align-items:end;margin-top:10px}
+.mk-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.mk-c i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#f5c95a,#e0962e)}
+.mk-c small{font-size:.72rem;opacity:.8}.mk-c em{font-style:normal;font-size:.72rem;opacity:.6}.mk-c.on em{opacity:1;color:var(--gold,#e9b949);font-weight:700}
+
 </style>
 <div class="wrap">
   <header class="topbar">
@@ -18934,19 +18941,27 @@ function trRest(d = todayIso()) { const why = []; const A = hubSafe(() => h7Acwr
 // ---------- 5 · training rings on Today ----------
 function trRings() { const T = weT(); if (!T) return ''; const mon = mondayOf(todayIso()), by = weBy(mon), ks = Object.keys(T).filter((k) => T[k] > 0); if (!ks.length) return '';
   const all = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100), rest = trRest();
-  return `<section class="card tr-rings"><div class="st-ch"><div><h3>🎯 Training rings</h3><small>This week · ${all}% of targets${rest.length ? ' · 🧘 recovery day suggested' : ''}</small></div><button type="button" class="btn sm" data-h3go="workouts">Workouts</button></div>
+  return `<section class="card tr-rings"><div class="st-ch"><div><h3>🎯 Training rings</h3><small>This week · ${all}% of targets${mkSum(mon) ? ` · 🎯 ${mkSum(mon)} makes` : ''}${rest.length ? ' · 🧘 recovery day suggested' : ''}</small></div><button type="button" class="btn sm" data-h3go="workouts">Workouts</button></div>
     <div class="tr-row">${ks.map((k) => { const p = Math.min(100, Math.round((by[k] || 0) / T[k] * 100)); return `<button type="button" class="tr-r" data-h3go="workouts" style="--c:${trTypeC(k)};--p:${p}"><span class="tr-ring"><b>${wbIc(k)}</b></span><small>${esc(wlLbl(k).replace(' / mobility', '').replace(' / speed', ''))}</small><em>${by[k] || 0}/${T[k]}</em></button>`; }).join('')}</div></section>`; }
 { const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'today') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb) return; vb.querySelectorAll('.tr-rings').forEach((x) => x.remove()); const h = trRings(); if (!h) return;
   const a = vb.querySelector('.st-row'); a ? a.insertAdjacentHTML('afterend', h) : (vb.querySelector('.td-main') || vb).insertAdjacentHTML('afterbegin', h); }); }; }
 // Workouts page: rings-style summary lives in the targets card; add heatmap + 8-week chart + history link at the bottom
-{ const _w = wbPage; wbPage = function () { return _w() + trProg() + trHeat() + `<button type="button" class="btn" data-h3go="whistory" style="width:100%;margin-top:12px">📜 Full workout history</button>`; }; }
+{ const _w = wbPage; wbPage = function () { return _w() + mkCard() + trProg() + trHeat() + `<button type="button" class="btn" data-h3go="whistory" style="width:100%;margin-top:12px">📜 Full workout history</button>`; }; }
 // ---------- easy to find: Training app (#train; #training is the old Training Center) + Home tile ----------
 hubSafe(() => {
   HM_T.splice(1, 0, ['workouts', '🏋️', 'Training', 'wide', '#3fd69b', () => { const T = weT(), by = weBy(mondayOf(todayIso())), R = wbDoc().run, W = R && wbGet(R.id);
-    if (W) return `▶ ${W.name} in progress`; if (!T) return 'Workouts, targets, history: set your weekly targets'; const ks = Object.keys(T), pct = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100); return `${pct}% of this week’s targets · ${trMins(todayIso(), true)} min today`; }]);
+    if (W) return `▶ ${W.name} in progress`; if (!T) return 'Workouts, targets, history: set your weekly targets'; const ks = Object.keys(T), pct = Math.round(ks.reduce((a, k) => a + Math.min(1, (by[k] || 0) / T[k]), 0) / ks.length * 100); const mk = mkSum(mondayOf(todayIso())); return `${pct}% of this week’s targets${mk ? ` · 🎯 ${mk} makes` : ''} · ${trMins(todayIso(), true)} min today`; }]);
   HAPPS.train = { name: 'Training', sub: 'Workouts · targets · history', ic: '🏋️', c: '#3fd69b', home: 'workouts', tabs: ['workouts', 'whistory', 'body'], pages: () => ['workouts', 'whistory', 'body'] };
   Object.assign(HAPP_LBL, { workouts: 'Workouts', whistory: 'History', body: 'Body' });
   const h = (window.__startHash || '').replace('#', ''); if (h === 'train') { happOn = 'train'; state.sub.hub = 'workouts'; } });
+
+// ---------- makes: per day this week (any logged entry with made: shooting sessions and practices) ----------
+const mkDay = (d) => (exList(d) || []).reduce((a, x) => a + (+x.made || 0), 0);
+const mkSum = (mon) => Array.from({ length: 7 }, (_, i) => mkDay(shiftIso(mon, i))).reduce((a, b) => a + b, 0);
+function mkCard() { const t = todayIso(), mon = mondayOf(t), days = Array.from({ length: 7 }, (_, i) => shiftIso(mon, i)), M = days.map(mkDay), tot = M.reduce((a, b) => a + b, 0), last = mkSum(shiftIso(mon, -7)), mx = Math.max(50, ...M);
+  const own = days.reduce((a, d) => a + (exList(d) || []).filter((x) => x.type === 'shooting').reduce((s, x) => s + (+x.made || 0), 0), 0);
+  return `<section class="card mk-card"><div class="st-ch"><div><h3>🎯 Makes this week</h3><small>${tot ? `${tot} makes · ${own} on your own, ${tot - own} at practice/other${last ? ` · last week ${last}` : ''}` : 'No makes logged yet. Log a shooting session and it asks.'}</small></div><b class="mk-tot">${tot}</b></div>
+    <div class="mk-bars">${days.map((d, i) => `<div class="mk-c${d === t ? ' on' : ''}" title="${fmtD(d)}: ${M[i]} makes"><small>${M[i] || ''}</small><i style="height:${M[i] / mx * 100}%"></i><em>${'MTWTFSS'[i]}</em></div>`).join('')}</div></section>`; }
 
 // ---- main.js ----
 // ===================== boot =====================
