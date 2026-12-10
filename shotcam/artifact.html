@@ -6,23 +6,29 @@
 <!-- HOME -->
 <section id="home" class="screen">
   <div class="wrap">
-    <header class="top"><h1>Shot<b>Cam</b></h1><button class="ghost" data-go="help">How to set up</button></header>
-    <div class="hero">
-      <div class="big3"><div><b id="h-pct">–</b><small>All-time FG%</small></div><div><b id="h-made">0</b><small>Makes</small></div><div><b id="h-best">0</b><small>Best streak</small></div></div>
-      <button class="go xl" id="start">▶ Start shooting</button>
-      <button class="ghost" id="upload" style="width:100%;margin:-4px 0 12px">🎞 Analyze a recorded video</button>
-      <div class="opts">
-        <label>Mode <select id="mode"><option value="free">Free shooting</option><option value="spots">Spot rotation</option><option value="timed">Timed</option><option value="goal">Make goal</option><option value="ft">Free throws</option></select></label>
-        <label id="o-spots">Spot rotation <select id="spots-set"><option value="three">3s</option><option value="mid">Mid 15 ft</option></select><select id="spots-n" aria-label="Shots per spot"><option value="5">5 / spot</option><option value="10" selected>10 / spot</option><option value="15">15 / spot</option><option value="20">20 / spot</option></select></label>
-        <label id="o-timed">Minutes <select id="timed-min"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select></label>
-        <label id="o-goal">Makes goal <select id="goal-n"><option>25</option><option selected>50</option><option>100</option><option>150</option><option>200</option><option>250</option></select></label>
-        <label>Court <select id="court"><option value="hs">High school</option><option value="college">College</option><option value="nba">NBA / pro</option></select></label>
-        <label>Save clips <select id="clips"><option value="makes">Makes only</option><option value="all">Every shot</option><option value="off">Off</option></select></label>
-        <label class="tog"><input type="checkbox" id="fullvid"> Record the whole session (video, no sound)</label>
-        <label>Sound <select id="sound"><option value="beep">Beeps (keeps podcasts playing)</option><option value="voice">Voice callouts</option><option value="off">Silent</option></select></label>
-        <label class="tog"><input type="checkbox" id="debug"> Show tracking (debug)</label>
-      </div>
+    <header class="top"><h1>Shot<b>Cam</b></h1><button class="ghost" data-go="help">Setup guide</button></header>
+    <div class="hc">
+      <div id="h-court" class="court-box hc-court"></div>
+      <div class="hc-stats"><div><b id="h-pct">–</b><small>All-time FG%</small></div><div><b id="h-made">0</b><small>Makes</small></div><div><b id="h-best">0</b><small>Best streak</small></div></div>
     </div>
+    <div class="modes" id="modes" role="tablist" aria-label="Mode"><button data-m="free">Free</button><button data-m="spots">Spot rotation</button><button data-m="timed">Timed</button><button data-m="goal">Make goal</button><button data-m="ft">Free throws</button></div>
+    <select id="mode" hidden><option value="free">Free shooting</option><option value="spots">Spot rotation</option><option value="timed">Timed</option><option value="goal">Make goal</option><option value="ft">Free throws</option></select>
+    <div class="opts mode-opts">
+      <p class="mode-desc" id="mode-desc"></p>
+      <label id="o-spots">Spot rotation <span class="pair"><select id="spots-set"><option value="three">3s</option><option value="mid">Mid 15 ft</option></select><select id="spots-n" aria-label="Shots per spot"><option value="5">5 / spot</option><option value="10" selected>10 / spot</option><option value="15">15 / spot</option><option value="20">20 / spot</option></select></span></label>
+      <label id="o-timed">Minutes <select id="timed-min"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select></label>
+      <label id="o-goal">Makes goal <select id="goal-n"><option>25</option><option selected>50</option><option>100</option><option>150</option><option>200</option><option>250</option></select></label>
+    </div>
+    <button class="go xl" id="start"><span class="rec"></span>Start shooting</button>
+    <button class="ghost wide" id="upload">🎞 Analyze a recorded video</button>
+    <details class="settings"><summary>Settings</summary><div class="opts">
+      <label>Court <select id="court"><option value="hs">High school</option><option value="college">College</option><option value="nba">NBA / pro</option></select></label>
+      <label>Sound <select id="sound"><option value="beep">Beeps (keeps podcasts playing)</option><option value="voice">Voice callouts</option><option value="off">Silent</option></select></label>
+      <label>Save clips <select id="clips"><option value="makes">Makes only</option><option value="all">Every shot</option><option value="off">Off</option></select></label>
+      <label class="tog"><input type="checkbox" id="fullvid"> Record the whole session (video, no sound)</label>
+      <label class="tog"><input type="checkbox" id="hasnet" checked> Hoop has a net (more accurate makes)</label>
+      <label class="tog"><input type="checkbox" id="debug"> Show tracking (debug)</label>
+    </div></details>
     <h2>Progress</h2>
     <div class="card" id="progress"></div>
     <h2>Sessions</h2>
@@ -61,6 +67,7 @@
   </div>
   <div id="drill" class="drill" hidden></div>
   <div id="setup" class="setup"><p id="setup-msg">Starting camera…</p><div class="row" id="setup-btns"></div></div>
+  <div id="flash" class="flash" hidden></div>
   <div id="banner" class="banner" hidden><span id="b-text"></span><button id="b-flip">Flip</button><button id="b-del">Delete</button></div>
   <div class="bar">
     <button id="m-make" class="mk">+ Make</button><button id="m-miss" class="ms">+ Miss</button>
@@ -75,7 +82,7 @@
     <header class="top"><h1 id="s-title">Session</h1><button class="ghost" data-go="home">Done</button></header>
     <div class="big3"><div><b id="s-pct">–</b><small>FG%</small></div><div><b id="s-ma">0/0</b><small>Makes / shots</small></div><div><b id="s-best">0</b><small>Best streak</small></div></div>
     <div class="sumgrid">
-      <div class="card"><h2>Shot chart</h2><div id="s-chart" class="court-box"></div><p class="fine"><span class="dot g"></span> make <span class="dot r"></span> miss</p></div>
+      <div class="card"><div class="ch-h"><h2>Shot chart</h2><div class="seg"><button data-cv="dots" class="on">Shots</button><button data-cv="heat">Heat</button></div></div><div id="s-chart" class="court-box"></div><p class="fine"><span class="dot g"></span> make <span class="dot r"></span> miss</p></div>
       <div class="card"><h2>By zone</h2><div id="s-zones"></div><h2 style="margin-top:16px">By distance</h2><div id="s-dist"></div>
         <p class="fine" id="s-extra"></p></div>
     </div>

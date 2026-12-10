@@ -16,11 +16,15 @@
   function courtSvg(shots, court, opts = {}) {
     const C = SC.COURTS[court], R = C.r3 * 10, cx = C.cx * 10, yc = (SC.RIM_Y_FT + Math.sqrt(Math.max(0, C.r3 * C.r3 - C.cx * C.cx))) * 10, lw = C.lane * 5;
     const sweep = `M${-cx} 0V${yc.toFixed(1)}A${R} ${R} 0 0 0 ${cx} ${yc.toFixed(1)}V0`;
-    const dots = (shots || []).filter((s) => s.x != null).map((s) => `<circle cx="${(s.x * 10).toFixed(1)}" cy="${(s.y * 10).toFixed(1)}" r="${opts.big ? 9 : 7}" fill="${s.made ? '#3ee08a' : 'none'}" stroke="${s.made ? '#0e0c0b' : '#ff4b4b'}" stroke-width="${s.made ? 2 : 3.5}"/>`).join('');
+    let heat = ''; if (opts.heat) { const Z = opts.heat; for (let y = 0; y < 34; y++) for (let x = -25; x < 25; x++) { const z = SC.zoneOf(x + 0.5, y + 0.5, court), v = Z[z]; if (!v || !v[1]) continue; const p = v[0] / v[1]; heat += `<rect shape-rendering="crispEdges" x="${x * 10}" y="${y * 10}" width="10" height="10" fill="${heatCol(p)}" opacity="${Math.min(0.85, 0.35 + v[1] / 40)}"/>`; }
+      heat += Object.entries(Z).filter(([k, v]) => k !== 'unknown' && v[1]).map(([k, [m, a]]) => { const c = ZC[k]; return c ? `<text x="${c[0] * 10}" y="${c[1] * 10}" class="hz">${Math.round(m / a * 100)}%</text><text x="${c[0] * 10}" y="${c[1] * 10 + 22}" class="hz2">${m}/${a}</text>` : ''; }).join(''); }
+    const dots = (opts.heat ? [] : shots || []).filter((s) => s.x != null).map((s) => `<circle cx="${(s.x * 10).toFixed(1)}" cy="${(s.y * 10).toFixed(1)}" r="${opts.big ? 9 : 7}" fill="${s.made ? '#3ee08a' : 'none'}" stroke="${s.made ? '#0e0c0b' : '#ff4b4b'}" stroke-width="${s.made ? 2 : 3.5}"/>`).join('');
     const spot = opts.spot ? `<circle cx="${opts.spot.x * 10}" cy="${opts.spot.y * 10}" r="12" fill="#ff6a1a" stroke="#fff" stroke-width="3"/>` : '';
-    return `<svg viewBox="-255 -12 510 ${Math.max(300, R + 90)}" ${opts.id ? `id="${opts.id}"` : ''}><rect x="-255" y="-12" width="510" height="${Math.max(300, R + 90) + 12}" fill="#2b2119"/>
+    return `<svg viewBox="-255 -12 510 ${Math.max(300, R + 90)}" ${opts.id ? `id="${opts.id}"` : ''}><rect x="-255" y="-12" width="510" height="${Math.max(300, R + 90) + 12}" fill="#2b2119"/>${heat}
       <g fill="none" stroke="#efe2cb" stroke-width="3"><line x1="-250" y1="0" x2="250" y2="0"/><rect x="${-lw}" y="0" width="${lw * 2}" height="190"/><circle cx="0" cy="190" r="60"/><path d="${sweep}"/><line x1="-30" y1="40" x2="30" y2="40"/></g>
       <circle cx="0" cy="52.5" r="9" fill="none" stroke="#ff6a1a" stroke-width="3"/>${dots}${spot}</svg>`; }
+  const ZC = { paint: [0, 11], midl: [-14, 12], midc: [0, 21.5], midr: [14, 12], c3l: [-22.5, 5], c3r: [22.5, 5], w3l: [-19, 23], w3r: [19, 23], t3: [0, 29] };
+  function heatCol(p) { const a = [63, 106, 168], m = [140, 110, 95], b = [255, 106, 26], t = Math.max(0, Math.min(1, (p - 0.25) / 0.4)), [c1, c2, u] = t < 0.5 ? [a, m, t * 2] : [m, b, (t - 0.5) * 2]; return `rgb(${c1.map((v, i) => Math.round(v + (c2[i] - v) * u)).join(',')})`; }
   function svgToFeet(svg, ev) { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return { x: Math.max(-25, Math.min(25, p.x / 10)), y: Math.max(0, Math.min(40, p.y / 10)) }; }
 
   // ---------- home ----------
@@ -29,10 +33,14 @@
     const st = SC.stats(allShots()); $('h-pct').textContent = st.pct == null ? '–' : st.pct + '%'; $('h-made').textContent = st.made; $('h-best').textContent = Math.max(0, ...store.sessions.map((s) => SC.stats(s.shots).best));
     for (const [id, k] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN'], ['timed-min', 'timedMin'], ['goal-n', 'goalN']]) { const el = $(id), v = String(store.settings[k]); if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; } modeOpts(); renderProgress();
     $('court').value = store.settings.court; $('sound').value = store.settings.sound; $('fullvid').checked = !!store.settings.fullVideo; $('hasnet').checked = store.settings.net !== false; $('debug').checked = store.settings.debug;
+    const all = allShots(); $('h-court').innerHTML = courtSvg([], store.settings.court, all.some((s) => s.x != null) ? { heat: st.zones } : {}) + (all.length ? '' : '<p class="hc-empty">Your hot and cold zones show up here</p>');
+    document.querySelectorAll('#modes [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === store.settings.mode));
     const L = [...store.sessions].reverse();
     $('sessions').innerHTML = L.length ? L.map((s) => { const t = SC.stats(s.shots), d = new Date(s.start); return `<li data-sid="${esc(s.id)}"><span><b>${t.made}/${t.att}</b> <small>${t.pct ?? 0}% · best streak ${t.best}</small><br><small>${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min</small></span><span>›</span></li>`; }).join('') : '<li class="empty">No sessions yet. Set your phone up and tap Start.</li>'; }
   $('court').onchange = (e) => { store.settings.court = e.target.value; saveStore(); };
-  function modeOpts() { const m = store.settings.mode; $('o-spots').hidden = m !== 'spots'; $('o-timed').hidden = m !== 'timed'; $('o-goal').hidden = m !== 'goal'; }
+  const MODE_D = { free: 'Shoot however you want. Every shot is tracked.', spots: 'Five spots around the arc. It tells you when to move.', timed: 'How many can you make before the clock runs out?', goal: 'Keep shooting until you hit your number.', ft: 'Free throws: spot set to the line.' };
+  $('modes').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; store.settings.mode = b.dataset.m; $('mode').value = b.dataset.m; saveStore(); modeOpts(); document.querySelectorAll('#modes [data-m]').forEach((x) => x.classList.toggle('on', x === b)); };
+  function modeOpts() { const m = store.settings.mode; $('mode-desc').textContent = MODE_D[m] || ''; $('o-spots').hidden = m !== 'spots'; $('o-timed').hidden = m !== 'timed'; $('o-goal').hidden = m !== 'goal'; }
   for (const [id, k, num] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN', 1], ['timed-min', 'timedMin', 1], ['goal-n', 'goalN', 1]]) $(id).onchange = (e) => { store.settings[k] = num ? +e.target.value : e.target.value; saveStore(); modeOpts(); };
   function renderProgress() { const S = store.sessions.filter((s) => s.shots.length).slice(-10), all = allShots(), t = SC.stats(all);
     if (!S.length) { $('progress').innerHTML = '<p class="fine" style="margin:0">Your FG% per session, best zones and shot arc show up here after your first session.</p>'; return; }
@@ -58,12 +66,13 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = 'shotcam-shots.csv'; a.click(); };
 
   // ---------- summary ----------
-  let sumId = null;
+  let sumId = null, sumView = 'dots';
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-cv]'); if (!b) return; const s = store.sessions.find((x) => x.id === sumId); if (!s) return; sumView = b.dataset.cv; document.querySelectorAll('[data-cv]').forEach((x) => x.classList.toggle('on', x === b)); $('s-chart').innerHTML = courtSvg(s.shots, s.court, sumView === 'heat' ? { heat: SC.stats(s.shots).zones } : { big: true }); });
   function zoneRows(obj, names) { const e = Object.entries(obj).filter(([, v]) => v[1]); if (!e.length) return '<p class="fine">No shots with a spot yet.</p>';
     return e.sort((a, b) => b[1][1] - a[1][1]).map(([k, [m, a]]) => `<div class="zr"><span>${esc(names ? names[k] || k : k)}</span><span class="b"><i style="width:${Math.round(m / a * 100)}%"></i></span><em>${m}/${a} · ${Math.round(m / a * 100)}%</em></div>`).join(''); }
   function openSummary(id) { const s = store.sessions.find((x) => x.id === id); if (!s) return; sumId = id; const t = SC.stats(s.shots), d = new Date(s.start);
     $('s-title').textContent = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); $('s-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('s-ma').textContent = `${t.made}/${t.att}`; $('s-best').textContent = t.best;
-    $('s-chart').innerHTML = courtSvg(s.shots, s.court, { big: true }); $('s-zones').innerHTML = zoneRows(t.zones, SC.ZONE_NAMES); $('s-dist').innerHTML = zoneRows(t.dist);
+    sumView = 'dots'; document.querySelectorAll('[data-cv]').forEach((b) => b.classList.toggle('on', b.dataset.cv === 'dots')); $('s-chart').innerHTML = courtSvg(s.shots, s.court, { big: true }); $('s-zones').innerHTML = zoneRows(t.zones, SC.ZONE_NAMES); $('s-dist').innerHTML = zoneRows(t.dist);
     $('s-extra').textContent = [t.longest != null ? `Longest make ${t.longest.toFixed(0)} ft` : '', t.avgDist != null ? `average shot ${t.avgDist.toFixed(0)} ft` : '', `${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min`, `${s.shots.filter((x) => !x.auto).length} added by hand`, t.arcMake != null ? `arc on makes ${t.arcMake.toFixed(1)} ft above rim${t.arcMiss != null ? `, misses ${t.arcMiss.toFixed(1)} ft` : ''}` : '', t.side.left + t.side.right ? `misses: ${t.side.left} left, ${t.side.right} right, ${t.side.center} short/long` : ''].filter(Boolean).join(' · ');
     $('s-delete').textContent = 'Delete session'; show('sum'); renderClips(s); }
   let clipUrls = [];
@@ -216,7 +225,8 @@
   function say(msg) { if (store.settings.sound === 'beep') return beep(true, 3); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
   function addShot(made, loc, auto, why, ev) { const s = { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), made, auto, why: why || '', x: loc ? +loc.x.toFixed(2) : null, y: loc ? +loc.y.toFixed(2) : null }; s.dist = loc ? +Math.hypot(loc.x, loc.y - SC.RIM_Y_FT).toFixed(1) : null; s.zone = SC.zoneOf(s.x, s.y, sess.court);
     if (ev && ev.apexY != null && ev.rimW) s.arc = +Math.max(0, Math.min(25, (rimPx.y - ev.apexY) / (ev.rimW / 1.5))).toFixed(1); if (ev && ev.off != null) s.off = ev.off; if (drill && drill.mode !== 'free') s.drill = drill.mode;
-    sess.shots.push(s); lastShot = s; if (auto) recMark(s); saveSess(); banner(); hud(); speak(s); drillAfterShot(); }
+    flash(s); sess.shots.push(s); lastShot = s; if (auto) recMark(s); saveSess(); banner(); hud(); speak(s); drillAfterShot(); }
+  function flash(s) { const f = $('flash'); f.hidden = false; f.className = 'flash ' + (s.made ? 'mk' : 'ms'); f.textContent = s.made ? 'MAKE' : 'MISS'; void f.offsetWidth; f.classList.add('go'); clearTimeout(flash._t); flash._t = setTimeout(() => { f.hidden = true; }, 900); }
   function onShot(ev) { addShot(ev.made, locate(ev), true, ev.why, ev); }
   function saveSess() { const i = store.sessions.findIndex((x) => x.id === sess.id); if (i >= 0) store.sessions[i] = sess; else store.sessions.push(sess); saveStore(); }
   function banner() { const s = lastShot, b = $('banner'); if (!s) { b.hidden = true; return; } b.hidden = false; b.classList.toggle('miss', !s.made);
