@@ -91,7 +91,7 @@ function auExec(a) { // runs only from an approval tap (or for auto low-impact t
   if (a.type === 'ai_review') { go('hub', 'review'); setTimeout(() => wrWrite(a.mon), 50); return true; }
   hxDo(a); return true;
 }
-const auActLabel = (a) => (a.type === 'priority' ? 'Make High priority' : a.type === 'milestone' ? 'Add milestone' : a.type === 'ai_review' ? 'Write review with Claude' : hxActLabel(a));
+let auActLabel = (a) => (a.type === 'priority' ? 'Make High priority' : a.type === 'milestone' ? 'Add milestone' : a.type === 'ai_review' ? 'Write review with Claude' : hxActLabel(a));
 let auRunning = false, auLast = 0;
 function auRun(force) {
   if (window.APP_MODE !== 'hub' || auRunning || (!force && Date.now() - auLast < 50000)) return; if (typeof dbReady !== 'undefined' && !dbReady && window.claude?.use) return;
