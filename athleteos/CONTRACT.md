@@ -741,3 +741,7 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## AI Coach phase 1 (hub52)
 - Page `aicoach` (Training app first tab, Life section, Home tile, JARVIS brief button). cchCtx() bundles 14 days training, targets/done, lift bests, ShotCam, games, food 7d, sleep/energy, next 8 days schedule, school due, director memory, load warnings (~5 KB). askAI(messages, false) streams the reply; history in hub-coach.msgs (last 40). Uses Claude only when a question is sent.
+
+## AI Coach phase 2 + 3 (hub53)
+- Weekly game plan card on the Coach page (and a Sunday 3 pm+ Right now prompt): askAI JSON {grade, summary, wins, fix, sessions[{d,start,mins,type,title,why}]} with free windows (dpGaps) and game rules in the prompt; weekend plans next week. hub-coach.plans[mon]. Sessions are re-checked (inside dpBounds, no overlap) before ticking; "Add ticked to planner" writes gp-d blocks {type train, ty, eng, coach}.
+- Game-day card: "Get my 3 focus points" before/during (day.gd.focus); after the box score is saved, "Coach review of this game" (day.gd.review {good, fix, drill}).

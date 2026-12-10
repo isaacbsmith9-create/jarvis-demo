@@ -3430,6 +3430,10 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .cm.c>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:4px}.cm .cb{display:block;padding-left:4px}
 .cch-q{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.cch-q .chip{flex:none;white-space:nowrap}
 .cch-f{display:flex;gap:8px}.cch-f input{flex:1;min-width:0}
+.cp-grade{font-size:2rem;font-weight:900;color:#e9b949;line-height:1}
+.cp-w{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px;font-size:.9rem}.cp-fix{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(233,185,73,.1);border-left:3px solid #e9b949;font-size:.92rem}
+.we-p.off{opacity:.5}
+.gc-box{padding:10px 12px;border-radius:12px;background:rgba(233,185,73,.08);border:1px solid rgba(233,185,73,.25);font-size:.9rem}.gc-box ol{margin:6px 0 0;padding-left:18px}.gc-box p{margin:4px 0}
 
 </style>
 <div class="wrap">
@@ -19264,6 +19268,57 @@ hubSafe(() => { const L = NV_SEC.find((s) => s[0] === 'life'); if (L && !L[3].in
   HAPPS.train.tabs.unshift('aicoach'); HAPP_LBL.aicoach = 'Coach'; HM_T.splice(1, 0, ['aicoach', '🧠', 'Ask the Coach', 'wide', '#e9b949', () => { const M = cchDoc().msgs || [], last = [...M].reverse().find((m) => m.r === 'u'); return last ? `Last: “${last.t.slice(0, 50)}”` : 'Your coach sees all your data. Ask anything.'; }]); });
 // JARVIS brief gets an "Ask Coach" shortcut
 { const _b = jbBrief; jbBrief = function () { return _b().replace('</section>', '<button type="button" class="btn sm" data-h3go="aicoach" style="margin-top:10px">🧠 Ask the Coach</button></section>'); }; }
+
+// ---- hub53.js ----
+// ===================== AI Coach · phase 2: weekly game plan · phase 3: pre-game focus + post-game review =====================
+// Phase 2: the Coach grades the week and proposes sessions inside your real free time (dpGaps); you tick what to keep → planner blocks.
+// Stored in hub-coach.plans[mon]. Phase 3: day.gd.focus (before tip) and day.gd.review (after the box score is saved).
+const cchFree = (mon) => Array.from({ length: 7 }, (_, i) => shiftIso(mon, i)).filter((d) => d >= todayIso()).map((d) => { const B = dpBounds(d), busy = (hubSafe(() => dpItems(d), []) || []).map((x) => [x.st, x.end]);
+  const from = d === todayIso() ? Math.max(B.start, Math.ceil((nowM() + 20) / 15) * 15) : B.start, g = hubSafe(() => weGame(d), null);
+  return { d, game: g != null ? tdClock(g) : null, gameTomorrow: hubSafe(() => weGame(shiftIso(d, 1)), null) != null, free: (hubSafe(() => dpGaps(busy, from, B.end, 20), []) || []).map(([a, b]) => `${hubSafe(() => dpHM(a), '')}-${hubSafe(() => dpHM(b), '')}`) }; });
+function cpTargetMon() { const t = todayIso(), wd = parseIso(t).getDay(); return wd === 0 || wd === 6 ? shiftIso(mondayOf(t), 7) : mondayOf(t); } // weekend → plan next week
+async function cpMake() { const mon = cpTargetMon(), D = cchDoc(); D.plans = D.plans || {}; cpBusy = true; refresh();
+  const prompt = `You are THE HUB's basketball coach for a 16-year-old JV guard. Using their real data, grade the past 7 days and plan the week of ${mon}.
+Rules: sessions ONLY inside the free windows given; nothing heavy (lift, plyo/speed, conditioning, live 5v5) on a game day or the day before; game days get at most light shooting or mobility; at most 3 sessions a day; meet their weekly targets where possible; keep each session 15-60 min.
+Return JSON only: {"grade":"A-F","summary":"2 sentences with their numbers","wins":["..",".."],"fix":"the one thing to fix this week","sessions":[{"d":"YYYY-MM-DD","start":"HH:MM","mins":30,"type":"shooting|micro|speed|lift|recovery|live2|conditioning","title":"short","why":"short"}]}
+DATA: ${JSON.stringify({ ...cchCtx(), planWeek: mon, freeWindows: cchFree(mon) }).slice(0, 16000)}`;
+  try { const r = await askAI(prompt, true); const S = (Array.isArray(r?.sessions) ? r.sessions : []).filter((s) => /^\d{4}-\d\d-\d\d$/.test(s.d || '') && /^\d\d:\d\d$/.test(s.start || '') && s.d >= todayIso()).slice(0, 21).map((s) => ({ d: s.d, start: s.start, mins: Math.max(10, Math.min(90, +s.mins || 30)), type: String(s.type || 'skill').slice(0, 12), title: String(s.title || 'Session').slice(0, 50), why: String(s.why || '').slice(0, 90) }));
+    D.plans[mon] = { at: Date.now(), grade: String(r?.grade || '').slice(0, 2), summary: String(r?.summary || '').slice(0, 400), wins: (r?.wins || []).slice(0, 3).map((x) => String(x).slice(0, 140)), fix: String(r?.fix || '').slice(0, 200), sessions: S }; persist('hub-coach'); }
+  catch (e) { toast(hubSafe(() => aiError(e), null) || 'Coach couldn’t make the plan. Try again.'); }
+  cpBusy = false; refresh(); }
+let cpBusy = false;
+function cpFits(s) { const st = toMinT(s.start), en = st + s.mins, B = dpBounds(s.d); if (st < B.start || en > B.end) return false; return !(hubSafe(() => dpItems(s.d), []) || []).some((x) => st < x.end && x.st < en); }
+function cpCard() { const mon = cpTargetMon(), P = cchDoc().plans?.[mon], next = mon !== mondayOf(todayIso());
+  if (!P) return `<section class="card cp-card"><div class="st-ch"><div><h3>📋 Weekly game plan</h3><small>${next ? 'Next week' : 'This week'}: a report card on the last 7 days, the one thing to fix, and sessions placed in your free time. You approve each one.</small></div><button type="button" class="btn sm primary" data-cp="make" ${cpBusy ? 'disabled' : ''}>${cpBusy ? 'Thinking…' : 'Make my plan'}</button></div></section>`;
+  const byD = {}; for (const [i, s] of P.sessions.entries()) (byD[s.d] = byD[s.d] || []).push([i, s]);
+  return `<section class="card cp-card"><div class="st-ch"><div><h3>📋 Weekly game plan · ${next ? 'next week' : 'this week'}</h3><small>Made ${fmtD(isoDate(new Date(P.at)))}</small></div><span class="cp-grade">${esc(P.grade || '–')}</span></div>
+    <p class="small" style="margin:6px 0">${esc(P.summary)}</p>${P.wins.length ? `<ul class="cp-w">${P.wins.map((w) => `<li>✅ ${esc(w)}</li>`).join('')}</ul>` : ''}${P.fix ? `<p class="cp-fix">🎯 <b>Fix this week:</b> ${esc(P.fix)}</p>` : ''}
+    ${P.sessions.length ? `<div class="cp-s">${Object.entries(byD).map(([d, L]) => `<div class="we-day"><b>${d === todayIso() ? 'Today' : fmtDL(d)}</b>${L.map(([i, s]) => { const ok = cpFits(s), added = s.added; return `<label class="we-p${ok || added ? '' : ' off'}"><input type="checkbox" data-cpi="${i}" ${added ? 'checked disabled' : ok ? 'checked' : 'disabled'}><span>${tdClock(toMinT(s.start))} · <b>${esc(s.title)}</b> · ${s.mins} min${s.why ? ` <em>${esc(s.why)}</em>` : ''}${added ? ' <em>added ✓</em>' : ok ? '' : ' <em>clashes with your schedule</em>'}</span></label>`; }).join('')}</div>`).join('')}</div>
+      <div class="mo-acts" style="margin-top:10px"><button type="button" class="btn primary" data-cp="add">Add ticked to planner</button><button type="button" class="btn ghost" data-cp="make">Remake</button></div>` : '<p class="small muted">No sessions proposed.</p>'}</section>`; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-cp]'); if (!b) return; if (b.dataset.cp === 'make') return cpMake();
+  if (b.dataset.cp === 'add') { const mon = cpTargetMon(), P = cchDoc().plans?.[mon]; if (!P) return; let n = 0;
+    document.querySelectorAll('[data-cpi]').forEach((c) => { const s = P.sessions[+c.dataset.cpi]; if (!c.checked || c.disabled || !s || s.added || !cpFits(s)) return; const k = 'gp-d-' + s.d, D = doc(k) || (cache[k] = { blocks: [] });
+      D.blocks = [...(D.blocks || []), { id: uid('cp'), title: s.title, start: s.start, mins: s.mins, type: 'train', done: false, ty: s.type, eng: true, coach: true }]; persist(k); s.added = true; n++; });
+    persist('hub-coach'); toast(n ? `Added ${n} session${n > 1 ? 's' : ''} to your planner` : 'Nothing new to add'); refresh(); } });
+{ const _h = cchHtml; cchHtml = function () { return _h().replace('<section class="card cch">', cpCard() + '<section class="card cch">'); }; }
+{ const _n = nwList; nwList = function (...a) { const L = _n.apply(this, a) || []; hubSafe(() => { const wd = parseIso(todayIso()).getDay(), mon = cpTargetMon(), id = 'cpw:' + mon; if (wd !== 0 || nowM() < 15 * 60 || cchDoc().plans?.[mon] || nwDone(id)) return;
+    L.push({ id, c: '#e9b949', ic: '📋', t: 'Weekly game plan with your Coach', s: 'Report card + next week’s sessions', a: [['Open', 'cpopen'], ['Later', 'skip']] }); }); return L; }; hubSafe(() => { if (window.Ecosystem?.now) Ecosystem.now.list = nwList; }); }
+document.addEventListener('click', (e) => { if (e.target.closest('[data-nw="cpopen"]')) { e.preventDefault(); e.stopImmediatePropagation(); hubSafe(() => nwMark('cpw:' + cpTargetMon())); go('hub', 'aicoach'); } }, true);
+
+// ---------- phase 3: pre-game focus + post-game review on the game-day card ----------
+let gcBusy = null;
+async function gcAsk(kind) { const G = gdToday(); if (!G) return; const d = dayDoc(G.t, true); d.gd = d.gd || { done: {} }; gcBusy = kind; refresh();
+  const games = (doc('aos-games')?.games || []).slice().sort((a, b) => b.date.localeCompare(a.date)), cur = games.find((g) => g.date === G.t);
+  const prompt = kind === 'focus' ? `You are the basketball coach of a 16-year-old JV guard. Game today vs ${G.opp} at ${tdClock(G.tip)}. From their recent games, notes, shooting and the coach's feedback, give exactly 3 short focus points for this game (max 14 words each, concrete and actionable). JSON only: {"points":["","",""]}. DATA: ${JSON.stringify({ recentGames: games.slice(0, 5), shotcam: hubSafe(() => scRecent().slice(0, 4).map((x) => ({ d: x.d, made: x.made, att: x.att, zones: x.sc?.z })), []), memory: cchCtx().directorMemory })}`
+    : `You are the basketball coach of a 16-year-old JV guard. Review today's game honestly and kindly. JSON only: {"good":"one sentence","fix":"one sentence","drill":"one drill for this week with reps"}. Use their numbers. GAME: ${JSON.stringify(cur)} PREVIOUS: ${JSON.stringify(games.filter((g) => g.date < G.t).slice(0, 5))}`;
+  try { const r = await askAI(prompt, true); if (kind === 'focus') d.gd.focus = (r?.points || []).slice(0, 3).map((x) => String(x).slice(0, 120)); else d.gd.review = { good: String(r?.good || '').slice(0, 200), fix: String(r?.fix || '').slice(0, 200), drill: String(r?.drill || '').slice(0, 200) }; persist('day-' + G.t); }
+  catch (e) { toast(hubSafe(() => aiError(e), null) || 'Coach couldn’t answer. Try again.'); }
+  gcBusy = null; refresh(); }
+{ const _g = gdCard; gdCard = function () { const h = _g(); if (!h) return h; const G = gdToday(); if (!G) return h; const gd = dayDoc(G.t)?.gd || {}, post = h.includes('gd-card post'), saved = (doc('aos-games')?.games || []).some((x) => x.date === G.t);
+  let add = ''; if (!post) add = gd.focus?.length ? `<div class="gc-box"><b>🧠 Coach’s focus</b><ol>${gd.focus.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>` : `<button type="button" class="btn sm" data-gc="focus" ${gcBusy ? 'disabled' : ''}>${gcBusy === 'focus' ? 'Thinking…' : '🧠 Get my 3 focus points'}</button>`;
+  else if (saved) add = gd.review ? `<div class="gc-box"><b>🧠 Coach’s review</b><p>✅ ${esc(gd.review.good)}</p><p>🎯 ${esc(gd.review.fix)}</p><p>🏀 ${esc(gd.review.drill)}</p></div>` : `<button type="button" class="btn sm" data-gc="review" ${gcBusy ? 'disabled' : ''}>${gcBusy === 'review' ? 'Thinking…' : '🧠 Coach review of this game'}</button>`;
+  const i = h.lastIndexOf('</section>'); return i > 0 && add ? h.slice(0, i) + `<div style="margin-top:10px">${add}</div>` + h.slice(i) : h; }; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-gc]'); if (b) gcAsk(b.dataset.gc); });
 
 // ---- main.js ----
 // ===================== boot =====================
