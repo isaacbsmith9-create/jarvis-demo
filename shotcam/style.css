@@ -72,3 +72,12 @@ select{background:#100d0b;color:var(--ink);border:1px solid var(--line);border-r
 /* setup panel never blocks the tap target: taps pass through it, and it moves away from where you need to tap */
 .setup{pointer-events:none;background:#000b}.setup button{pointer-events:auto}
 .setup.up{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}
+
+/* drills, progress */
+#o-spots select{max-width:34%}
+.drill{position:absolute;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#000c;border:2px solid var(--sky);border-radius:14px;padding:6px 14px;font-weight:900;font-size:18px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+.trend{display:flex;align-items:flex-end;gap:6px;height:130px;margin:6px 0 4px}
+.trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:12px;color:var(--mute)}
+.trend i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--ball);min-height:3px}
+.trend b{color:var(--ink);font-size:13px}
+.ins{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}.ins li{font-size:15px}

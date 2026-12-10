@@ -63,7 +63,7 @@
     const w = rim.r - rim.l, cx = (rim.l + rim.r) / 2, ballR = w * 0.27;
     const S = { state: 'idle', track: [], lastSeen: 0, attempt: null, cooldownUntil: 0, events: [] };
     const above = (y) => y < rim.y - w * 0.35;
-    function result(t, made, why) { const a = S.attempt; S.attempt = null; S.state = 'cool'; S.cooldownUntil = t + (opt.cooldown || 0.9); return { type: 'shot', made, why, t, origin: a ? a.origin : null, low: a ? a.low : null, startT: a ? a.t : t, apexY: a ? a.apexY : null }; }
+    function result(t, made, why) { const a = S.attempt; S.attempt = null; S.state = 'cool'; S.cooldownUntil = t + (opt.cooldown || 0.9); return { type: 'shot', made, why, t, origin: a ? a.origin : null, low: a ? a.low : null, off: a && a.close ? +a.close.off.toFixed(2) : null, rimW: w, startT: a ? a.t : t, apexY: a ? a.apexY : null }; }
     function update(t, ball) {
       const out = [];
       if (ball) { const last = S.track[S.track.length - 1]; S.track.push({ t, x: ball.x, y: ball.y, r: ball.r }); S.lastSeen = t; while (S.track.length && t - S.track[0].t > 2.5) S.track.shift(); }
@@ -74,7 +74,7 @@
           let low = o; for (let j = k; j > 0; j--) { const a = tr[j - 1], b = tr[j]; if (b.t - a.t > 0.25 || o.t - a.t > 1.5 || Math.hypot(b.x - a.x, b.y - a.y) > w * 2.5) break; if (a.y > low.y) low = a; } // lowest point of the same continuous motion before release (dribble bounce)
           S.attempt = { t, origin: { x: o.x, y: o.y, t: o.t }, low: low ? { x: low.x, y: low.y + (low.r || 0), t: low.t, approx: low.y < o.y + ballR * 2 } : null, apexY: p.y, crossed: null, nearRim: false }; S.state = 'flight'; out.push({ type: 'attempt', t }); } }
       if (S.state === 'flight') { const A = S.attempt;
-        if (ball) { if (p.y < A.apexY) A.apexY = p.y; if (Math.abs(p.x - cx) < w * 1.2 && Math.abs(p.y - rim.y) < w * 1.2) A.nearRim = true;
+        if (ball) { if (p.y < A.apexY) A.apexY = p.y; if (Math.abs(p.x - cx) < w * 1.2 && Math.abs(p.y - rim.y) < w * 1.2) A.nearRim = true; { const dd = Math.hypot(p.x - cx, (p.y - rim.y) * 1.5); if (!A.close || dd < A.close.d) A.close = { d: dd, off: (p.x - cx) / w }; }
           if (q && q.y < rim.y && p.y >= rim.y) { const f = (rim.y - q.y) / Math.max(1e-6, p.y - q.y), xc = q.x + (p.x - q.x) * f, inside = xc > rim.l + w * 0.08 && xc < rim.r - w * 0.08, sizeOk = !p.r || p.r < ballR * 2.2;
             if (inside && sizeOk && !A.crossed) A.crossed = { t, x: xc }; else if (!inside && !A.crossed) A.outside = true; }
           if (A.crossed) { const dy = p.y - rim.y; if (dy > w * 0.45) { const inX = p.x > rim.l - w * 0.15 && p.x < rim.r + w * 0.15; out.push(result(t, inX, inX ? 'through rim' : 'crossed then kicked out')); return out; }
@@ -100,7 +100,9 @@
     for (const s of shots) { if (s.made) { m++; cur++; curMiss = 0; if (cur > best) best = cur; if (s.dist != null && (!longest || s.dist > longest)) longest = s.dist; } else { cur = 0; curMiss++; }
       const z = zones[s.zone] = zones[s.zone] || [0, 0]; z[1]++; if (s.made) z[0]++;
       if (s.dist != null) { const k = s.dist < 5 ? '0–5 ft' : s.dist < 10 ? '5–10 ft' : s.dist < 15 ? '10–15 ft' : s.dist < 20 ? '15–20 ft' : '20+ ft'; dist[k][1]++; if (s.made) dist[k][0]++; } }
-    const d = shots.filter((s) => s.dist != null); return { made: m, att: shots.length, pct: shots.length ? Math.round(m / shots.length * 100) : null, streak: cur, best, missStreak: curMiss, longest, zones, dist, avgDist: d.length ? d.reduce((a, s) => a + s.dist, 0) / d.length : null }; }
+    const arcM = shots.filter((s) => s.made && s.arc != null), arcX = shots.filter((s) => !s.made && s.arc != null), mo = shots.filter((s) => !s.made && s.off != null);
+    const avg = (L, k) => (L.length ? L.reduce((a, s) => a + s[k], 0) / L.length : null), side = { left: mo.filter((s) => s.off < -0.35).length, right: mo.filter((s) => s.off > 0.35).length, center: mo.filter((s) => Math.abs(s.off) <= 0.35).length };
+    const d = shots.filter((s) => s.dist != null); return { arcMake: avg(arcM, 'arc'), arcMiss: avg(arcX, 'arc'), side, made: m, att: shots.length, pct: shots.length ? Math.round(m / shots.length * 100) : null, streak: cur, best, missStreak: curMiss, longest, zones, dist, avgDist: d.length ? d.reduce((a, s) => a + s.dist, 0) / d.length : null }; }
 
   root.ShotCam = { COURTS, RIM_Y_FT, FT_LINE, DEFAULT_COLOR, rgb2hsv, colorFromSample, findBlobs, homography, applyH, invertH, laneCorners, isThree, zoneOf, ZONE_NAMES, ShotDetector, pickBall, stats };
 })(typeof window !== 'undefined' ? window : globalThis);

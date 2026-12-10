@@ -5,7 +5,7 @@
   const KEY = 'shotcam.v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // ---------- storage ----------
-  let store = { sessions: [], calib: null, settings: { court: 'hs', voice: true, debug: false } };
+  let store = { sessions: [], calib: null, settings: { court: 'hs', voice: true, debug: false, mode: 'free', spotsSet: 'three', spotsN: 10, timedMin: 2, goalN: 50 } };
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) store = { ...store, ...s, settings: { ...store.settings, ...(s.settings || {}) } }; } catch (e) {}
   const saveStore = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast('Storage full: export and delete old sessions'); } };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2000); }
@@ -27,10 +27,21 @@
   function allShots() { return store.sessions.flatMap((s) => s.shots); }
   function renderHome() {
     const st = SC.stats(allShots()); $('h-pct').textContent = st.pct == null ? '–' : st.pct + '%'; $('h-made').textContent = st.made; $('h-best').textContent = Math.max(0, ...store.sessions.map((s) => SC.stats(s.shots).best));
+    for (const [id, k] of [['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN'], ['timed-min', 'timedMin'], ['goal-n', 'goalN']]) { const el = $(id), v = String(store.settings[k]); if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; } modeOpts(); renderProgress();
     $('court').value = store.settings.court; $('voice').checked = store.settings.voice; $('debug').checked = store.settings.debug;
     const L = [...store.sessions].reverse();
     $('sessions').innerHTML = L.length ? L.map((s) => { const t = SC.stats(s.shots), d = new Date(s.start); return `<li data-sid="${esc(s.id)}"><span><b>${t.made}/${t.att}</b> <small>${t.pct ?? 0}% · best streak ${t.best}</small><br><small>${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min</small></span><span>›</span></li>`; }).join('') : '<li class="empty">No sessions yet. Set your phone up and tap Start.</li>'; }
   $('court').onchange = (e) => { store.settings.court = e.target.value; saveStore(); };
+  function modeOpts() { const m = store.settings.mode; $('o-spots').hidden = m !== 'spots'; $('o-timed').hidden = m !== 'timed'; $('o-goal').hidden = m !== 'goal'; }
+  for (const [id, k, num] of [['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN', 1], ['timed-min', 'timedMin', 1], ['goal-n', 'goalN', 1]]) $(id).onchange = (e) => { store.settings[k] = num ? +e.target.value : e.target.value; saveStore(); modeOpts(); };
+  function renderProgress() { const S = store.sessions.filter((s) => s.shots.length).slice(-10), all = allShots(), t = SC.stats(all);
+    if (!S.length) { $('progress').innerHTML = '<p class="fine" style="margin:0">Your FG% per session, best zones and shot arc show up here after your first session.</p>'; return; }
+    const ins = [], z = Object.entries(t.zones).filter(([k, v]) => k !== 'unknown' && v[1] >= 8).map(([k, [m, a]]) => [k, Math.round(m / a * 100), a]).sort((a, b) => b[1] - a[1]);
+    if (z.length >= 2) ins.push(`Best zone: <b>${SC.ZONE_NAMES[z[0][0]]}</b> ${z[0][1]}% · weakest: <b>${SC.ZONE_NAMES[z.at(-1)[0]]}</b> ${z.at(-1)[1]}%`);
+    if (t.arcMake != null && t.arcMiss != null) ins.push(`Arc: makes peak about <b>${t.arcMake.toFixed(1)} ft</b> above the rim, misses <b>${t.arcMiss.toFixed(1)} ft</b>${t.arcMiss < t.arcMake - 0.5 ? '. Your misses are flatter: get more lift' : ''}`);
+    const sd = t.side; if (sd.left + sd.right >= 6) ins.push(sd.left > sd.right * 1.5 ? `Misses lean <b>left</b> (${sd.left} left, ${sd.right} right, as the camera sees it)` : sd.right > sd.left * 1.5 ? `Misses lean <b>right</b> (${sd.right} right, ${sd.left} left, as the camera sees it)` : `Misses are balanced left/right (${sd.left}/${sd.right})`);
+    ins.push(`All-time: ${t.made}/${t.att} (${t.pct}%) over ${store.sessions.length} session${store.sessions.length === 1 ? '' : 's'}`);
+    $('progress').innerHTML = `<div class="trend">${S.map((s) => { const p = SC.stats(s.shots).pct || 0; return `<div title="${new Date(s.start).toLocaleDateString()}"><b>${p}%</b><i style="height:${p}%"></i><span>${new Date(s.start).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</span></div>`; }).join('')}</div><p class="fine" style="margin:0">FG% per session (last ${S.length})</p><ul class="ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul>`; }
   $('voice').onchange = (e) => { store.settings.voice = e.target.checked; saveStore(); };
   $('debug').onchange = (e) => { store.settings.debug = e.target.checked; saveStore(); };
   $('sessions').onclick = (e) => { const li = e.target.closest('[data-sid]'); if (li) openSummary(li.dataset.sid); };
@@ -44,7 +55,7 @@
   function openSummary(id) { const s = store.sessions.find((x) => x.id === id); if (!s) return; sumId = id; const t = SC.stats(s.shots), d = new Date(s.start);
     $('s-title').textContent = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); $('s-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('s-ma').textContent = `${t.made}/${t.att}`; $('s-best').textContent = t.best;
     $('s-chart').innerHTML = courtSvg(s.shots, s.court, { big: true }); $('s-zones').innerHTML = zoneRows(t.zones, SC.ZONE_NAMES); $('s-dist').innerHTML = zoneRows(t.dist);
-    $('s-extra').textContent = [t.longest != null ? `Longest make ${t.longest.toFixed(0)} ft` : '', t.avgDist != null ? `average shot ${t.avgDist.toFixed(0)} ft` : '', `${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min`, `${s.shots.filter((x) => !x.auto).length} added by hand`].filter(Boolean).join(' · ');
+    $('s-extra').textContent = [t.longest != null ? `Longest make ${t.longest.toFixed(0)} ft` : '', t.avgDist != null ? `average shot ${t.avgDist.toFixed(0)} ft` : '', `${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min`, `${s.shots.filter((x) => !x.auto).length} added by hand`, t.arcMake != null ? `arc on makes ${t.arcMake.toFixed(1)} ft above rim${t.arcMiss != null ? `, misses ${t.arcMiss.toFixed(1)} ft` : ''}` : '', t.side.left + t.side.right ? `misses: ${t.side.left} left, ${t.side.right} right, ${t.side.center} short/long` : ''].filter(Boolean).join(' · ');
     $('s-delete').textContent = 'Delete session'; show('sum'); }
   $('s-copy').onclick = async () => { const s = store.sessions.find((x) => x.id === sumId); if (!s) return; const t = SC.stats(s.shots);
     const txt = `ShotCam ${new Date(s.start).toLocaleDateString()}: ${t.made}/${t.att} (${t.pct ?? 0}%), best streak ${t.best}${t.longest != null ? `, longest make ${t.longest.toFixed(0)} ft` : ''}. Zones: ${Object.entries(t.zones).map(([k, [m, a]]) => `${SC.ZONE_NAMES[k]} ${m}/${a}`).join(', ')}.`;
@@ -53,7 +64,7 @@
 
   // ---------- camera session ----------
   const V = $('video'), OV = $('ov'), octx = OV.getContext('2d'), proc = document.createElement('canvas'), pctx = proc.getContext('2d', { willReadFrequently: true });
-  let detLast = 0, detGap = 0.5, stream = null, PH = 225, lum = null, stat = null, prevLum = null, det = null, rimPx = null, H = null, Hinv = null, color = SC.DEFAULT_COLOR;
+  let drill = null, detLast = 0, detGap = 0.5, stream = null, PH = 225, lum = null, stat = null, prevLum = null, det = null, rimPx = null, H = null, Hinv = null, color = SC.DEFAULT_COLOR;
   let sess = null, step = 'idle', taps = [], live = false, loopOn = false, model = null, detBusy = false, persons = [], cocoBalls = [], spotLock = null, lastFeet = null, lastShot = null, blobsDbg = [], tStart = 0, wake = null;
   const now = () => performance.now() / 1000; const dbg = { frames: 0, seen: 0, log: null };
   async function loadModel() { if (model || !window.cocoSsd || /noai/.test(location.search)) return; try { model = await cocoSsd.load({ base: 'lite_mobilenet_v2', modelUrl: 'vendor/model/model.json' }); } catch (e) { console.warn('detector off', e); } }
@@ -68,7 +79,7 @@
     sess = { id: 's' + Date.now().toString(36), start: Date.now(), end: null, court: store.settings.court, shots: [] }; spotLock = null; lastFeet = null; lastShot = null; $('banner').hidden = true; $('spot').classList.remove('on');
     try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
     try { if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-    loadModel(); hud(); if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
+    startDrill(); loadModel(); hud(); if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
     if (store.calib?.rim) setupMsg('Use your last setup? Check the orange lines still sit on the rim and lane.', [['reuse', 'Use last setup', true], ['redo', 'Set up again']]); else beginRim(); }
   function beginRim() { live = false; taps = []; step = 'rim'; store.calib = store.calib || {}; setupMsg('Tap the <b>left edge</b> of the rim (front).', [['exit', 'Cancel']]); }
   function beginLane() { taps = []; step = 'lane'; setupMsg(laneMsg(), [['undo', 'Undo'], ['skiplane', 'Skip (no lines)']]); }
@@ -101,7 +112,7 @@
       for (const ev of det.update(t, ball)) if (ev.type === 'shot') onShot(ev, true);
       dbg.frames++; if (ball) dbg.seen++; if (dbg.log) dbg.log.push([+t.toFixed(3), ball ? +ball.x.toFixed(1) : null, ball ? +ball.y.toFixed(1) : null, det.S.state]);
       if (model && !detBusy && det.S.state !== 'flight' && t - detLast > detGap) runDetector(t); }
-    draw(t); if (live && Math.floor(t) !== loop._s) { loop._s = Math.floor(t); hud(); } }
+    draw(t); if (live && Math.floor(t) !== loop._s) { loop._s = Math.floor(t); hud(); drillHud(); if (drill?.mode === 'timed' && t - tStart >= drill.secs) { say('Time'); toast('Time!'); endSession(); } } }
   // the person detector is the heavy part: run it on a small frame, never while the ball is in the air, and back off on slow phones
   const dcan = document.createElement('canvas'), dctx = dcan.getContext('2d');
   async function runDetector(t) { detBusy = true; detLast = t; const t1 = performance.now(); try { const DW = 320, DH = Math.round(DW * V.videoHeight / V.videoWidth); if (dcan.width !== DW) { dcan.width = DW; dcan.height = DH; } dctx.drawImage(V, 0, 0, DW, DH); const r = await model.detect(dcan, 10, 0.3), s = PW / DW; const P = [], B = [];
@@ -113,12 +124,32 @@
     if (ev && ev.origin) { let bd = 1e9, bl = null; for (const p of persons) { const d = Math.abs(p.t - ev.origin.t); if (d < bd && p.list.length) { bd = d; bl = p.list; } } if (bl && bd < 0.9) f = feetOf(bl, ev.origin); }
     if (!f && ev && ev.low) f = ev.low; // lowest point of the dribble before the shot ≈ the floor at your feet
     if (!f && lastFeet && now() - lastFeet.t < 3) f = lastFeet; if (dbg.log) dbg.locs = (dbg.locs || []).concat([{ f, o: ev?.origin }]); if (!f) return null; const [x, y] = SC.applyH(H, f.x, f.y); if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 30 || y < -3 || y > 50) return null; return { x, y: Math.max(0, y), src: 'auto' }; }
-  function addShot(made, loc, auto, why) { const s = { t: Date.now(), made, auto, why: why || '', x: loc ? +loc.x.toFixed(2) : null, y: loc ? +loc.y.toFixed(2) : null }; s.dist = loc ? +Math.hypot(loc.x, loc.y - SC.RIM_Y_FT).toFixed(1) : null; s.zone = SC.zoneOf(s.x, s.y, sess.court);
-    sess.shots.push(s); lastShot = s; saveSess(); banner(); hud(); speak(s); }
-  function onShot(ev) { addShot(ev.made, locate(ev), true, ev.why); }
+  function spotList() { const C = SC.COURTS[sess.court], three = store.settings.spotsSet === 'three', r = three ? C.r3 + 1 : 15, R = SC.RIM_Y_FT;
+    const at = (deg) => ({ x: +(r * Math.sin(deg * Math.PI / 180)).toFixed(1), y: +(R + r * Math.cos(deg * Math.PI / 180)).toFixed(1) });
+    const corner = (sgn) => (three ? { x: sgn * (C.cx + 1), y: 3 } : at(sgn * 80));
+    return [['Left corner', corner(-1)], ['Left wing', at(-45)], ['Top of the key', at(0)], ['Right wing', at(45)], ['Right corner', corner(1)]]; }
+  function startDrill() { const m = store.settings.mode; drill = { mode: m, i: 0, n: 0 };
+    if (m === 'ft') { spotLock = { x: 0, y: SC.FT_LINE }; drill.label = 'Free throws'; }
+    if (m === 'spots') { drill.spots = spotList(); drill.per = store.settings.spotsN; spotLock = { ...drill.spots[0][1] }; }
+    if (m === 'timed') drill.secs = store.settings.timedMin * 60; if (m === 'goal') drill.goal = store.settings.goalN;
+    $('spot').classList.toggle('on', !!spotLock); $('spot').textContent = spotLock ? 'Spot set' : 'Lock spot'; drillHud(); }
+  function drillHud() { const e = $('drill'); if (!drill || drill.mode === 'free' || !live) { e.hidden = true; return; } e.hidden = false; const t = SC.stats(sess.shots), el = now() - tStart;
+    if (drill.mode === 'spots') e.textContent = `Spot ${drill.i + 1}/5 · ${drill.spots[drill.i][0]} · ${drill.n}/${drill.per}`;
+    else if (drill.mode === 'timed') { const l = Math.max(0, Math.ceil(drill.secs - el)); e.textContent = `⏱ ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} left · ${t.made} makes`; }
+    else if (drill.mode === 'goal') e.textContent = `🎯 ${Math.max(0, drill.goal - t.made)} makes to go`;
+    else if (drill.mode === 'ft') e.textContent = `Free throws · ${t.made}/${t.att}`; }
+  function drillAfterShot() { if (!drill) return; const t = SC.stats(sess.shots);
+    if (drill.mode === 'spots') { drill.n++; if (drill.n >= drill.per) { drill.i++; drill.n = 0; if (drill.i >= drill.spots.length) { say('Rotation done'); toast('Rotation complete!'); return setTimeout(() => endSession(), 900); } spotLock = { ...drill.spots[drill.i][1] }; say(`Move to ${drill.spots[drill.i][0]}`); toast(`Move to ${drill.spots[drill.i][0]}`); } }
+    if (drill.mode === 'goal' && t.made >= drill.goal) { const el = Math.round(now() - tStart); say('Goal reached'); toast(`Goal! ${drill.goal} makes in ${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`); return setTimeout(() => endSession(), 1200); }
+    drillHud(); }
+  function say(msg) { if (!store.settings.voice || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+  function addShot(made, loc, auto, why, ev) { const s = { t: Date.now(), made, auto, why: why || '', x: loc ? +loc.x.toFixed(2) : null, y: loc ? +loc.y.toFixed(2) : null }; s.dist = loc ? +Math.hypot(loc.x, loc.y - SC.RIM_Y_FT).toFixed(1) : null; s.zone = SC.zoneOf(s.x, s.y, sess.court);
+    if (ev && ev.apexY != null && ev.rimW) s.arc = +Math.max(0, Math.min(25, (rimPx.y - ev.apexY) / (ev.rimW / 1.5))).toFixed(1); if (ev && ev.off != null) s.off = ev.off; if (drill && drill.mode !== 'free') s.drill = drill.mode;
+    sess.shots.push(s); lastShot = s; saveSess(); banner(); hud(); speak(s); drillAfterShot(); }
+  function onShot(ev) { addShot(ev.made, locate(ev), true, ev.why, ev); }
   function saveSess() { const i = store.sessions.findIndex((x) => x.id === sess.id); if (i >= 0) store.sessions[i] = sess; else store.sessions.push(sess); saveStore(); }
   function banner() { const s = lastShot, b = $('banner'); if (!s) { b.hidden = true; return; } b.hidden = false; b.classList.toggle('miss', !s.made);
-    $('b-text').textContent = `${s.made ? 'MAKE' : 'MISS'}${s.dist != null ? ` · ${Math.round(s.dist)} ft` : ''} · ${SC.ZONE_NAMES[s.zone]}`; clearTimeout(banner._t); banner._t = setTimeout(() => { b.hidden = true; }, 6000); }
+    $('b-text').textContent = `${s.made ? 'MAKE' : 'MISS'}${s.dist != null ? ` · ${Math.round(s.dist)} ft` : ''} · ${SC.ZONE_NAMES[s.zone]}${s.arc != null ? ` · arc ${s.arc} ft` : ''}${!s.made && s.off != null && Math.abs(s.off) > 0.35 ? (s.off < 0 ? ' · left' : ' · right') : ''}`; clearTimeout(banner._t); banner._t = setTimeout(() => { b.hidden = true; }, 6000); }
   $('b-flip').onclick = () => { if (!lastShot) return; lastShot.made = !lastShot.made; lastShot.auto = false; saveSess(); banner(); hud(); };
   $('b-del').onclick = () => { if (!lastShot) return; sess.shots = sess.shots.filter((x) => x !== lastShot); lastShot = null; saveSess(); banner(); hud(); toast('Shot deleted'); };
   $('m-make').onclick = () => { if (sess) addShot(true, locate(null), false, 'added by hand'); };
@@ -126,10 +157,10 @@
   $('recolor').onclick = () => { if (!live) return; step = 'recolor'; setupMsg('Tap the ball to re-learn its colour.', [['cancelcolor', 'Cancel']]); };
   $('spot').onclick = () => { if (!sess) return; $('spotpick').hidden = false; $('spot-svg').innerHTML = courtSvg([], sess.court, { spot: spotLock, id: 'spot-court' }); };
   $('spot-svg').onclick = (e) => { const svg = $('spot-court'); if (!svg) return; spotLock = svgToFeet(svg, e); $('spot').classList.add('on'); $('spot').textContent = `Spot ${Math.round(Math.hypot(spotLock.x, spotLock.y - SC.RIM_Y_FT))} ft`; $('spotpick').hidden = true; };
-  $('spot-auto').onclick = () => { spotLock = null; $('spot').classList.remove('on'); $('spot').textContent = 'Lock spot'; $('spotpick').hidden = true; if (!H) toast('No lane set: shots will log without a spot'); };
+  $('spot-auto').onclick = () => { if (drill && (drill.mode === 'spots' || drill.mode === 'ft')) drill.mode = 'free'; spotLock = null; $('spot').classList.remove('on'); $('spot').textContent = 'Lock spot'; $('spotpick').hidden = true; if (!H) toast('No lane set: shots will log without a spot'); };
   $('spot-close').onclick = () => { $('spotpick').hidden = true; };
   $('end').onclick = (e) => { const b = e.currentTarget; if (sess && sess.shots.length && !b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Tap to end'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'End'; }, 2500); return; } delete b.dataset.armed; b.textContent = 'End'; endSession(); };
-  function endSession(cancel) { live = false; loopOn = false; step = 'idle'; try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
+  function endSession(cancel) { if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
     if (sess) { sess.end = Date.now(); if (sess.shots.length) { saveSess(); const id = sess.id; sess = null; return openSummary(id); } store.sessions = store.sessions.filter((x) => x.id !== sess.id); saveStore(); sess = null; } show('home'); }
   function hud() { if (!sess) return; const t = SC.stats(sess.shots); $('l-made').textContent = t.made; $('l-att').textContent = t.att; $('l-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('l-streak').textContent = t.streak ? t.streak + '🔥' : t.missStreak >= 3 ? `−${t.missStreak}` : '0';
     const el = live ? Math.round(now() - tStart) : 0; $('l-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; $('l-status').textContent = !live ? 'Setting up' : spotLock ? 'Spot locked' : H ? (model ? 'Auto spot' : 'Loading AI…') : 'No lane'; }
