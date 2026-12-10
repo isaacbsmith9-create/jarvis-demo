@@ -11,7 +11,7 @@ const weT = () => wbDoc().targets || null;
 // Targets can be minutes or sessions per week (hub-wlib.tUnit 'n'). Sessions: any logged entry counts, however short.
 // 'micro' target groups ball handling + finishing + skill sessions unless those have their own target.
 const WE_DEF_N = { shooting: 5, speed: 5, lift: 4, micro: 7 };
-const WE_GRP = { micro: ['handles', 'finishing', 'skill', 'micro'] };
+const WE_GRP = { micro: ['handles', 'finishing', 'skill', 'micro'], live: ['live1', 'live2', 'live3', 'live5', 'livest'] };
 const weN = () => wbDoc().tUnit === 'n';
 const weU = (v) => (weN() ? `${v} session${v === 1 ? '' : 's'}` : `${v} min`);
 const weKey = (ty) => { const T = weT() || {}; if (T[ty] != null) return ty; for (const [g, L] of Object.entries(WE_GRP)) if (L.includes(ty) && T[g] != null) return g; return ty; };
@@ -44,7 +44,7 @@ function weCard() { const T = weT(), mon = mondayOf(todayIso());
 function weTargets(unit) { const N = unit ? unit === 'n' : weN(), T = (N === weN() && weT()) || (N ? WE_DEF_N : WE_DEF);
   openSheet('🎯 Weekly targets', `<div class="mo-acts sm" style="margin:0 0 10px"><button type="button" class="btn sm${N ? '' : ' primary'}" data-weu="min">Minutes / week</button><button type="button" class="btn sm${N ? ' primary' : ''}" data-weu="n">Sessions / week</button></div>
     <p class="small muted" style="margin:0 0 10px">${N ? 'Sessions per week for each type. Every logged session counts, however short (an at-school microdose counts as a lift). 🧩 Micro skill counts ball handling, finishing and skill sessions unless you give those their own number.' : 'Minutes per week for each type.'} Practices and games don’t count. Leave a box empty to skip that type.</p>
-    <div class="fields">${WL_TYPES.filter(([k]) => !/practice|game|other/.test(k)).map(([k, ic, l]) => `<label>${ic} ${l}<input type="number" min="0" step="${N ? 1 : 5}" inputmode="numeric" data-wet="${k}" value="${T[k] ?? ''}"></label>`).join('')}</div>
+    <div class="fields">${[...WL_TYPES.filter(([k]) => !/practice|game|other|^live/.test(k)), ['live', '🤼', 'Live play (1v1–5v5, structured)']].map(([k, ic, l]) => `<label>${ic} ${l}<input type="number" min="0" step="${N ? 1 : 5}" inputmode="numeric" data-wet="${k}" value="${T[k] ?? ''}"></label>`).join('')}</div>
     <button type="button" class="btn primary" id="we-go" style="width:100%">Save targets</button>`, (d) => { d.querySelectorAll('[data-weu]').forEach((b) => b.addEventListener('click', () => { if ((b.dataset.weu === 'n') === N) return; closeSheet(); setTimeout(() => weTargets(b.dataset.weu), 60); }));
     d.querySelector('#we-go').addEventListener('click', () => { const o = {}; d.querySelectorAll('[data-wet]').forEach((i) => { if (+i.value > 0) o[i.dataset.wet] = +i.value; }); if (!Object.keys(o).length) return toast('Set at least one'); const D = wbDoc(); if (N !== weN()) D.targetsAt = todayIso(); D.tUnit = N ? 'n' : 'min'; D.targets = o; if (!D.targetsAt) D.targetsAt = todayIso(); wbSave(); closeSheet(); toast('Targets saved'); refresh(); }); }); }
 function wePlanSheet() { const P = wePropose(), byD = {}; for (const x of P.out) (byD[x.d] = byD[x.d] || []).push(x);

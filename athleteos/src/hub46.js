@@ -14,7 +14,7 @@ const wbDoc = () => { let D = doc('hub-wlib'); if (!D) { D = cache['hub-wlib'] =
 const wbSave = () => persist('hub-wlib');
 const wbMins = (w) => w.drills.reduce((a, d) => a + (+d.mins || 0), 0);
 const wbGet = (id) => wbDoc().list.find((w) => w.id === id);
-const wbIc = (t) => (WL_TYPES.find((x) => x[0] === t) || [0, '🏋️'])[1];
+const wbIc = (t) => (t === 'live' ? '🤼' : (WL_TYPES.find((x) => x[0] === t) || [0, '🏋️'])[1]);
 const wbClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function wbRunHtml() { const D = wbDoc(), R = D.run, W = R && wbGet(R.id); if (!W) return ''; const done = R.done || [];
   return `<section class="wb-run" style="--c:${W.c}"><div class="wb-rh"><div><span class="mo-k">In progress</span><b>${wbIc(W.type)} ${esc(W.name)}</b></div><div class="wb-t" data-wbt="${R.at}">${wbClock(Date.now() - R.at)}</div></div>

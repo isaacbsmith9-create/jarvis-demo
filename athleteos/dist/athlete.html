@@ -18705,10 +18705,12 @@ window.Ecosystem = { ...(window.Ecosystem || {}), money: { doc: moDoc, balance: 
 //  · Planner blocks that look like workouts ("Shots #1", "Ball handling", "Plyos", "Lift"…) ask "log it?" in Right now
 //    once they end, until logged or skipped; checking one off in the planner asks too. Each entry keeps the block key
 //    (from: 'blk:<key>') so a block is never logged twice.
-const WL_TYPES = [['handles', '🏀', 'Ball handling'], ['finishing', '🔥', 'Finishing'], ['shooting', '🎯', 'Shooting'], ['skill', '🧠', 'Skill workout'], ['micro', '🧩', 'Micro skill session'], ['speed', '⚡', 'Plyos / speed'], ['lift', '🏋️', 'Lift'], ['conditioning', '🫁', 'Conditioning'], ['recovery', '🧘', 'Yoga / mobility'], ['practice', '👥', 'Practice'], ['game', '🏆', 'Game'], ['other', '➕', 'Other']];
-const WL_RX = [[/handl|dribbl|ball ?work/i, 'handles'], [/finish|layup|rim/i, 'finishing'], [/shoot|shots|shot |form shoot|3s\b|threes|free throw/i, 'shooting'], [/plyo|jump|sprint|speed|agility/i, 'speed'], [/lift|weights|squat|bench|gym/i, 'lift'], [/yoga|stretch|mobil|foam/i, 'recovery'], [/condition|run\b|running|bike/i, 'conditioning'], [/skill|workout|drill/i, 'skill']];
+const WL_TYPES = [['handles', '🏀', 'Ball handling'], ['finishing', '🔥', 'Finishing'], ['shooting', '🎯', 'Shooting'], ['skill', '🧠', 'Skill workout'], ['micro', '🧩', 'Micro skill session'], ['live1', '🤼', '1v1'], ['live2', '🤼', '2v2'], ['live3', '🤼', '3v3'], ['live5', '🤼', '5v5'], ['livest', '🧠', 'Structured live play'], ['speed', '⚡', 'Plyos / speed'], ['lift', '🏋️', 'Lift'], ['conditioning', '🫁', 'Conditioning'], ['recovery', '🧘', 'Yoga / mobility'], ['practice', '👥', 'Practice'], ['game', '🏆', 'Game'], ['other', '➕', 'Other']];
+// live play: 1v1 / 2v2 / 3v3 / 5v5 / structured (count as hoops time; 'live' target groups them all)
+hubSafe(() => { for (const [k, l] of [['live1', '1v1'], ['live2', '2v2'], ['live3', '3v3'], ['live5', '5v5'], ['livest', 'Structured live play']]) if (!EX_TYPES.some((x) => x[0] === k)) EX_TYPES.push([k, l, 8, 'hoops']); });
+const WL_RX = [[/\b1\s?(v|on|-on-)\s?1\b|king of the court|one on one/i, 'live1'], [/\b2\s?(v|on|-on-)\s?2\b|two on two/i, 'live2'], [/\b3\s?(v|on|-on-)\s?3\b|three on three/i, 'live3'], [/\b5\s?(v|on|-on-)\s?5\b|pickup|full court|five on five/i, 'live5'], [/live play|scrimmage|advantage|disadvantage|competitive drill/i, 'livest'], [/handl|dribbl|ball ?work/i, 'handles'], [/finish|layup|rim/i, 'finishing'], [/shoot|shots|shot |form shoot|3s\b|threes|free throw/i, 'shooting'], [/plyo|jump|sprint|speed|agility/i, 'speed'], [/lift|weights|squat|bench|gym/i, 'lift'], [/yoga|stretch|mobil|foam/i, 'recovery'], [/condition|run\b|running|bike/i, 'conditioning'], [/skill|workout|drill/i, 'skill']];
 const wlGuess = (title) => (WL_RX.find(([r]) => r.test(title || '')) || [])[1] || null;
-const wlLbl = (k) => (WL_TYPES.find((x) => x[0] === k) || [k, '•', k])[2];
+const wlLbl = (k) => (k === 'live' ? 'Live play' : (WL_TYPES.find((x) => x[0] === k) || [k, '•', k])[2]);
 function wlKcal(type, mins, int) { const met = (EX_TYPES.find((x) => x[0] === type) || [0, 0, 5])[2], lb = Number(hubSafe(() => (core()?.profile || {}).weightLb, 0)) || 145; return Math.round(met * (lb * 0.4536) * mins / 60 * ({ light: 0.85, hard: 1.15 }[int] || 1)); }
 function wlAdd(date, rows, from) { const d = dayDoc(date, true); d.exercise = [...(d.exercise || []), ...rows.map((r, i) => ({ id: 'wl' + Date.now().toString(36) + i, name: r.name || wlLbl(r.type), type: r.type, mins: Math.round(r.mins), int: r.int || 'moderate', kcal: wlKcal(r.type, r.mins, r.int), time: r.time || null, note: r.note || '', source: 'hub', from: from || null, addedAt: Date.now() }))]; persist('day-' + date); }
 const wlLogged = (date, key) => (dayDoc(date)?.exercise || []).some((x) => x.from === 'blk:' + key);
@@ -18768,6 +18770,7 @@ function wlMakes(date, id) { const d = dayDoc(date), x = (d?.exercise || []).fin
       x.made = Math.round(m); if (a) x.att = Math.round(a); else delete x.att; persist('day-' + date); closeSheet(); toast(`${x.made} makes saved${a ? ` (${Math.round(m / a * 100)}%)` : ''}`); refresh(); }); }); }
 { const _a = wlAdd; wlAdd = function (date, rows, from) { const n0 = (dayDoc(date)?.exercise || []).length; _a(date, rows, from); hubSafe(() => { const L = dayDoc(date)?.exercise || [], x = L.slice(n0).find((e) => e.type === 'shooting' && e.made == null); if (x) setTimeout(() => wlMakes(date, x.id), 700); }); }; }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-wlmk]'); if (!b) return; const [d, id] = b.dataset.wlmk.split('|'); wlMakes(d, id); });
+hubSafe(() => { Object.assign(VB_EV, { live1: '#f97316', live2: '#fb923c', live3: '#f59e0b', live5: '#ea580c', livest: '#d97706', live: '#f97316' }); });
 
 // ---- hub46.js ----
 // ===================== Workout engine · Phase 2: library + run mode =====================
@@ -18786,7 +18789,7 @@ const wbDoc = () => { let D = doc('hub-wlib'); if (!D) { D = cache['hub-wlib'] =
 const wbSave = () => persist('hub-wlib');
 const wbMins = (w) => w.drills.reduce((a, d) => a + (+d.mins || 0), 0);
 const wbGet = (id) => wbDoc().list.find((w) => w.id === id);
-const wbIc = (t) => (WL_TYPES.find((x) => x[0] === t) || [0, '🏋️'])[1];
+const wbIc = (t) => (t === 'live' ? '🤼' : (WL_TYPES.find((x) => x[0] === t) || [0, '🏋️'])[1]);
 const wbClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function wbRunHtml() { const D = wbDoc(), R = D.run, W = R && wbGet(R.id); if (!W) return ''; const done = R.done || [];
   return `<section class="wb-run" style="--c:${W.c}"><div class="wb-rh"><div><span class="mo-k">In progress</span><b>${wbIc(W.type)} ${esc(W.name)}</b></div><div class="wb-t" data-wbt="${R.at}">${wbClock(Date.now() - R.at)}</div></div>
@@ -18849,7 +18852,7 @@ const weT = () => wbDoc().targets || null;
 // Targets can be minutes or sessions per week (hub-wlib.tUnit 'n'). Sessions: any logged entry counts, however short.
 // 'micro' target groups ball handling + finishing + skill sessions unless those have their own target.
 const WE_DEF_N = { shooting: 5, speed: 5, lift: 4, micro: 7 };
-const WE_GRP = { micro: ['handles', 'finishing', 'skill', 'micro'] };
+const WE_GRP = { micro: ['handles', 'finishing', 'skill', 'micro'], live: ['live1', 'live2', 'live3', 'live5', 'livest'] };
 const weN = () => wbDoc().tUnit === 'n';
 const weU = (v) => (weN() ? `${v} session${v === 1 ? '' : 's'}` : `${v} min`);
 const weKey = (ty) => { const T = weT() || {}; if (T[ty] != null) return ty; for (const [g, L] of Object.entries(WE_GRP)) if (L.includes(ty) && T[g] != null) return g; return ty; };
@@ -18882,7 +18885,7 @@ function weCard() { const T = weT(), mon = mondayOf(todayIso());
 function weTargets(unit) { const N = unit ? unit === 'n' : weN(), T = (N === weN() && weT()) || (N ? WE_DEF_N : WE_DEF);
   openSheet('🎯 Weekly targets', `<div class="mo-acts sm" style="margin:0 0 10px"><button type="button" class="btn sm${N ? '' : ' primary'}" data-weu="min">Minutes / week</button><button type="button" class="btn sm${N ? ' primary' : ''}" data-weu="n">Sessions / week</button></div>
     <p class="small muted" style="margin:0 0 10px">${N ? 'Sessions per week for each type. Every logged session counts, however short (an at-school microdose counts as a lift). 🧩 Micro skill counts ball handling, finishing and skill sessions unless you give those their own number.' : 'Minutes per week for each type.'} Practices and games don’t count. Leave a box empty to skip that type.</p>
-    <div class="fields">${WL_TYPES.filter(([k]) => !/practice|game|other/.test(k)).map(([k, ic, l]) => `<label>${ic} ${l}<input type="number" min="0" step="${N ? 1 : 5}" inputmode="numeric" data-wet="${k}" value="${T[k] ?? ''}"></label>`).join('')}</div>
+    <div class="fields">${[...WL_TYPES.filter(([k]) => !/practice|game|other|^live/.test(k)), ['live', '🤼', 'Live play (1v1–5v5, structured)']].map(([k, ic, l]) => `<label>${ic} ${l}<input type="number" min="0" step="${N ? 1 : 5}" inputmode="numeric" data-wet="${k}" value="${T[k] ?? ''}"></label>`).join('')}</div>
     <button type="button" class="btn primary" id="we-go" style="width:100%">Save targets</button>`, (d) => { d.querySelectorAll('[data-weu]').forEach((b) => b.addEventListener('click', () => { if ((b.dataset.weu === 'n') === N) return; closeSheet(); setTimeout(() => weTargets(b.dataset.weu), 60); }));
     d.querySelector('#we-go').addEventListener('click', () => { const o = {}; d.querySelectorAll('[data-wet]').forEach((i) => { if (+i.value > 0) o[i.dataset.wet] = +i.value; }); if (!Object.keys(o).length) return toast('Set at least one'); const D = wbDoc(); if (N !== weN()) D.targetsAt = todayIso(); D.tUnit = N ? 'n' : 'min'; D.targets = o; if (!D.targetsAt) D.targetsAt = todayIso(); wbSave(); closeSheet(); toast('Targets saved'); refresh(); }); }); }
 function wePlanSheet() { const P = wePropose(), byD = {}; for (const x of P.out) (byD[x.d] = byD[x.d] || []).push(x);

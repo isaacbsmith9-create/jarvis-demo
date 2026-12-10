@@ -719,3 +719,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## Speed + quick log (hub50, store, charts, hub23, shell)
 - No per-render scrollIntoView (tab centering only when the page changes); allDayKeys and chart widths memoized per tick; engInsights memoized by data version (persist bumps hubDV) + minute. Today render ~165 → ~115 ms.
 - ＋ menu order: Workout, Add makes, Log meal, Check off, water, then the rest. Check off sheet ticks calendar events, planner blocks (counts workouts) and tasks due by tomorrow.
+
+## Live play types (hub45/47)
+- live1 1v1, live2 2v2, live3 3v3, live5 5v5, livest Structured live play: in WL_TYPES and EX_TYPES (hoops), guessed from titles (1v1, king of the court, pickup, scrimmage…). Targets sheet shows one "Live play" row (`live` group = all five).
