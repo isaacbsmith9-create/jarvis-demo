@@ -5,7 +5,7 @@
   const KEY = 'shotcam.v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // ---------- storage ----------
-  let store = { sessions: [], calib: null, settings: { weeklyGoal: 500, fullVideo: false, clips: 'makes', court: 'hs', sound: 'beep', debug: false, mode: 'free', spotsSet: 'three', spotsN: 10, timedMin: 2, goalN: 50 } };
+  let store = { sessions: [], calib: null, settings: { weeklyGoal: 500, fullVideo: false, clips: 'makes', court: 'hs', sound: 'beep', cam: 'environment', debug: false, mode: 'free', spotsSet: 'three', spotsN: 10, timedMin: 2, goalN: 50 } };
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) store = { ...store, ...s, settings: { ...store.settings, ...(s.settings || {}) } }; } catch (e) {}
   const saveStore = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast('Storage full: export and delete old sessions'); } };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2000); }
@@ -139,7 +139,7 @@
     if (!REC.keep && det && det.S.state === 'idle' && t - REC.at > 6) { recStop(null); recStart(); } }
   // whole-session video: one continuous recording, video only (the stream has no audio track)
   const SREC = { mr: null, chunks: [], sid: null };
-  function srecStart() { if (!store.settings.fullVideo || !stream || !window.MediaRecorder || SREC.mr) return; try { const ty = recType(), mr = new MediaRecorder(stream, ty ? { mimeType: ty, videoBitsPerSecond: 1800000 } : { videoBitsPerSecond: 1800000 }); SREC.chunks = []; SREC.sid = sess.id;
+  function srecStart() { if (!store.settings.fullVideo || !stream || !window.MediaRecorder || SREC.mr || SREC.sid === sess.id) return; try { const ty = recType(), mr = new MediaRecorder(stream, ty ? { mimeType: ty, videoBitsPerSecond: 1800000 } : { videoBitsPerSecond: 1800000 }); SREC.chunks = []; SREC.sid = sess.id;
       mr.ondataavailable = (e) => { if (e.data && e.data.size) SREC.chunks.push(e.data); }; mr.onstop = () => { const sid = mr._sid, ch = mr._chunks; if (!ch.length) return; const blob = new Blob(ch, { type: mr.mimeType || ty || 'video/webm' });
         sessBlobs[sid] = blob; clipPut('v:' + sid, blob).then(() => { const s = store.sessions.find((x) => x.id === sid); if (s) { s.video = 1; saveStore(); } if (sumId === sid) renderClips(s || { id: sid, shots: [] }); }); };
       mr.start(1000); SREC.mr = mr; toast('● Recording'); } catch (e) { toast('This phone can’t record here'); } }
@@ -157,9 +157,22 @@
   async function loadModel() { if (model || !window.cocoSsd || /noai/.test(location.search)) return; try { model = await cocoSsd.load({ base: 'lite_mobilenet_v2', modelUrl: 'vendor/model/model.json' }); } catch (e) { console.warn('detector off', e); } }
   function setupMsg(msg, btns = []) { $('setup').hidden = false; $('setup').classList.toggle('up', step === 'lane' && taps.length >= 2); $('setup-msg').innerHTML = msg; $('setup-btns').innerHTML = btns.map(([id, l, go]) => `<button data-sb="${id}" class="${go ? 'go' : ''}">${l}</button>`).join(''); }
   $('setup-btns').onclick = (e) => { const b = e.target.closest('[data-sb]'); if (b) setupAction(b.dataset.sb); };
+  const openCam = (facing) => navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing === 'user' ? 'user' : 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }, audio: false });
+  // front/back camera: each camera keeps its own setup (store.calib is the current camera's, store.calibAlt the other's)
+  let flipping = false;
+  async function flipCam() { if (fileMode || !stream || flipping) return; flipping = true; const was = store.settings.cam === 'user' ? 'user' : 'environment', to = was === 'user' ? 'environment' : 'user';
+    if (REC.mr) recStop(null); live = false; let ns = null, fell = false;
+    try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    try { ns = await openCam(to); } catch (e) { fell = true; try { ns = await openCam(was); } catch (e2) {} toast(ns ? 'This phone has only one camera here' : 'Camera stopped. End and start again'); if (!ns) { flipping = false; return; } }
+    const got = ns.getVideoTracks()[0]?.getSettings?.().facingMode, switched = !fell && (got ? got !== was : true);
+    stream = ns; V.srcObject = ns; await V.play().catch(() => {}); await new Promise((r) => (V.videoWidth ? r() : V.addEventListener('loadedmetadata', r, { once: true })));
+    PH = Math.round(PW * V.videoHeight / V.videoWidth); proc.width = PW; proc.height = PH; lum = new Uint8Array(PW * PH); stat = new Uint8Array(PW * PH); prevLum = null;
+    if (switched) { store.settings.cam = to; const c = store.calib; store.calib = store.calibAlt || null; store.calibAlt = c; saveStore(); }
+    flipping = false; toast(store.settings.cam === 'user' ? 'Front camera: the screen faces you' : 'Back camera');
+    if (store.calib?.rim) setupMsg('Use the last setup for this camera? Check the orange lines still sit on the rim and lane.', [['reuse', 'Use last setup', true], ['redo', 'Set up again'], ['flip', 'Flip camera']]); else beginRim(); }
   async function startSession() {
-    fileMode = false; V.removeAttribute('src'); show('cam'); setupMsg('Starting camera…');
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }, audio: false }); }
+    fileMode = false; $('flipcam').hidden = false; V.removeAttribute('src'); show('cam'); setupMsg('Starting camera…');
+    try { stream = await openCam(store.settings.cam); }
     catch (e) { setupMsg('Camera isn’t available here. Record your shooting with the phone’s camera app, then analyze the video.', [['upload', 'Analyze a video', true], ['exit', 'Back']]); return; }
     V.srcObject = stream; await V.play().catch(() => {}); await new Promise((r) => (V.videoWidth ? r() : V.addEventListener('loadedmetadata', r, { once: true })));
     PH = Math.round(PW * V.videoHeight / V.videoWidth); proc.width = PW; proc.height = PH; lum = new Uint8Array(PW * PH); stat = new Uint8Array(PW * PH); prevLum = null;
@@ -167,9 +180,9 @@
     try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
     try { if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
     startDrill(); loadModel(); hud(); if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
-    if (store.calib?.rim) setupMsg('Use your last setup? Check the orange lines still sit on the rim and lane.', [['reuse', 'Use last setup', true], ['redo', 'Set up again']]); else beginRim(); }
+    if (store.calib?.rim) setupMsg('Use your last setup? Check the orange lines still sit on the rim and lane.', [['reuse', 'Use last setup', true], ['redo', 'Set up again'], ['flip', 'Flip camera']]); else beginRim(); }
   // ---------- analyze a recorded video (works anywhere, including inside Claude) ----------
-  async function startFile(file) { if (!file) return; fileMode = true; show('cam'); setupMsg('Loading video…'); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; V.srcObject = null;
+  async function startFile(file) { if (!file) return; fileMode = true; $('flipcam').hidden = true; show('cam'); setupMsg('Loading video…'); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; V.srcObject = null;
     if (fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = URL.createObjectURL(file); V.src = fileUrl; V.muted = true; V.loop = false;
     await new Promise((r, j) => { V.onloadeddata = r; V.onerror = j; }).catch(() => null); if (!V.videoWidth) { setupMsg('Couldn’t open that video. Try an .mp4 or .mov from your camera.', [['exit', 'Back']]); return; }
     V.pause(); V.currentTime = Math.min(0.2, V.duration || 0);
@@ -180,7 +193,7 @@
     if (store.calib?.rim) setupMsg('Video paused on the first frame. Same camera spot as your last setup?', [['reuse', 'Use last setup', true], ['redo', 'Set up on this video']]); else beginRim(); }
   const fileIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'video/*' }); fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; startFile(f); };
   let rimManual = false;
-  function beginRim() { live = false; taps = []; step = 'rim'; store.calib = store.calib || {}; setupMsg(rimManual ? 'Tap the <b>left edge</b> of the rim (front).' : 'Tap <b>the rim</b>. I’ll find its edges.', rimManual ? [['exit', 'Cancel']] : [['manualrim', 'Tap edges myself'], ['exit', 'Cancel']]); }
+  function beginRim() { live = false; taps = []; step = 'rim'; store.calib = store.calib || {}; setupMsg(rimManual ? 'Tap the <b>left edge</b> of the rim (front).' : 'Tap <b>the rim</b>. I’ll find its edges.', rimManual ? [['exit', 'Cancel']] : [['manualrim', 'Tap edges myself'], ...(fileMode ? [] : [['flip', 'Flip camera']]), ['exit', 'Cancel']]); }
   // one-tap rim: from the tap, follow the rim's red/orange line left and right along the row (±3 rows) and take its ends
   function snapRim(px, py) { pctx.drawImage(V, 0, 0, PW, PH); const y0 = Math.max(0, Math.round(py) - 8), hh = Math.min(PH - y0, 17), d = pctx.getImageData(0, y0, PW, hh).data;
     const rimish = (x, y) => { const i = ((y - y0) * PW + x) * 4, [h, s, v] = SC.rgb2hsv(d[i], d[i + 1], d[i + 2]); return s > 0.45 && v > 0.3 && (h < 32 || h > 340); };
@@ -200,6 +213,7 @@
     if (k === 'upload') { endSession(true); return fileIn.click(); }
     if (k === 'manualrim') { rimManual = true; return beginRim(); }
     if (k === 'exit') return endSession(true);
+    if (k === 'flip') return flipCam();
     if (k === 'reuse') { if (!store.calib?.rim) return beginRim(); return goLive(); }
     if (k === 'redo') return beginRim();
     if (k === 'undo') { if (step === 'lane' && taps.length) { taps.pop(); return setupMsg(laneMsg(), [['undo', 'Undo'], ['skiplane', 'Skip (no lines)']]); } if (step === 'ball') return beginLane(); return beginRim(); }
@@ -277,6 +291,7 @@
   $('b-del').onclick = () => { if (!lastShot) return; if (lastShot.id) clipDel([lastShot.id]); sess.shots = sess.shots.filter((x) => x !== lastShot); lastShot = null; saveSess(); banner(); hud(); toast('Shot deleted'); };
   $('m-make').onclick = () => { if (sess) addShot(true, locate(null), false, 'added by hand'); };
   $('m-miss').onclick = () => { if (sess) addShot(false, locate(null), false, 'added by hand'); };
+  $('flipcam').onclick = flipCam;
   $('recolor').onclick = () => { if (!live) return; step = 'recolor'; setupMsg('Tap the ball to re-learn its colour.', [['cancelcolor', 'Cancel']]); };
   $('pause').onclick = () => { if (!live) return; paused = !paused; if (paused) { pausedAt = now(); if (fileMode) V.pause(); $('pause').textContent = 'Resume'; $('pause').classList.add('on'); toast('Paused'); }
     else { pausedTot += now() - pausedAt; prevLum = null; netPrev = null; det.S.track.length = 0; if (fileMode) V.play().catch(() => {}); $('pause').textContent = 'Pause'; $('pause').classList.remove('on'); toast('Tracking again'); } hud(); };
