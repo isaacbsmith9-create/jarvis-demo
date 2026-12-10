@@ -30,7 +30,8 @@
         <label id="o-goal">Makes goal <select id="goal-n"><option>25</option><option selected>50</option><option>100</option><option>150</option><option>200</option><option>250</option></select></label>
         <label>Court <select id="court"><option value="hs">High school</option><option value="college">College</option><option value="nba">NBA / pro</option></select></label>
         <label>Save clips <select id="clips"><option value="makes">Makes only</option><option value="all">Every shot</option><option value="off">Off</option></select></label>
-        <label class="tog"><input type="checkbox" id="voice" checked> Call out makes</label>
+        <label class="tog"><input type="checkbox" id="fullvid"> Record the whole session (video, no sound)</label>
+        <label>Sound <select id="sound"><option value="beep">Beeps (keeps podcasts playing)</option><option value="voice">Voice callouts</option><option value="off">Silent</option></select></label>
         <label class="tog"><input type="checkbox" id="debug"> Show tracking (debug)</label>
       </div>
     </div>
@@ -54,6 +55,7 @@
       <li><b>Tap the rim:</b> left edge, then right edge of the front of the rim.</li>
       <li><b>Tap the lane corners</b> (for shot spots and distance): baseline-left, baseline-right, free-throw-right, free-throw-left. On a court with no lines, tap Skip and use <b>Lock spot</b> instead.</li>
       <li><b>Tap the ball</b> so it learns your ball’s colour in this light. If clouds roll in or the sun gets low, tap <b>Ball colour</b> again.</li>
+      <li><b>Podcasts and shows:</b> start Apple Podcasts or Spotify first, then open ShotCam. It never uses your mic and its <b>Beeps</b> sound mixes with your audio. For Hulu or YouTube, start the video, swipe up to go home so it shrinks to picture-in-picture, then open ShotCam. Keep ShotCam on screen: the camera stops if you switch apps.</li>
       <li><b>Shoot.</b> Each shot is called automatically. If it calls one wrong, tap <b>Flip</b> on the banner. Use <b>+ Make</b> / <b>+ Miss</b> for anything it missed.</li>
     </ol>
     <p class="fine">Works best with an orange ball, one shooter in view, and the ball clearly visible against the sky or backboard. Expect a few wrong calls in v1; Flip fixes them and your stats update.</p>

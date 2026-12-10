@@ -5,7 +5,7 @@
   const KEY = 'shotcam.v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // ---------- storage ----------
-  let store = { sessions: [], calib: null, settings: { clips: 'makes', court: 'hs', voice: true, debug: false, mode: 'free', spotsSet: 'three', spotsN: 10, timedMin: 2, goalN: 50 } };
+  let store = { sessions: [], calib: null, settings: { fullVideo: false, clips: 'makes', court: 'hs', sound: 'beep', debug: false, mode: 'free', spotsSet: 'three', spotsN: 10, timedMin: 2, goalN: 50 } };
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) store = { ...store, ...s, settings: { ...store.settings, ...(s.settings || {}) } }; } catch (e) {}
   const saveStore = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast('Storage full: export and delete old sessions'); } };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2000); }
@@ -28,7 +28,7 @@
   function renderHome() {
     const st = SC.stats(allShots()); $('h-pct').textContent = st.pct == null ? '–' : st.pct + '%'; $('h-made').textContent = st.made; $('h-best').textContent = Math.max(0, ...store.sessions.map((s) => SC.stats(s.shots).best));
     for (const [id, k] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN'], ['timed-min', 'timedMin'], ['goal-n', 'goalN']]) { const el = $(id), v = String(store.settings[k]); if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; } modeOpts(); renderProgress();
-    $('court').value = store.settings.court; $('voice').checked = store.settings.voice; $('debug').checked = store.settings.debug;
+    $('court').value = store.settings.court; $('sound').value = store.settings.sound; $('fullvid').checked = !!store.settings.fullVideo; $('debug').checked = store.settings.debug;
     const L = [...store.sessions].reverse();
     $('sessions').innerHTML = L.length ? L.map((s) => { const t = SC.stats(s.shots), d = new Date(s.start); return `<li data-sid="${esc(s.id)}"><span><b>${t.made}/${t.att}</b> <small>${t.pct ?? 0}% · best streak ${t.best}</small><br><small>${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min</small></span><span>›</span></li>`; }).join('') : '<li class="empty">No sessions yet. Set your phone up and tap Start.</li>'; }
   $('court').onchange = (e) => { store.settings.court = e.target.value; saveStore(); };
@@ -42,7 +42,15 @@
     const sd = t.side; if (sd.left + sd.right >= 6) ins.push(sd.left > sd.right * 1.5 ? `Misses lean <b>left</b> (${sd.left} left, ${sd.right} right, as the camera sees it)` : sd.right > sd.left * 1.5 ? `Misses lean <b>right</b> (${sd.right} right, ${sd.left} left, as the camera sees it)` : `Misses are balanced left/right (${sd.left}/${sd.right})`);
     ins.push(`All-time: ${t.made}/${t.att} (${t.pct}%) over ${store.sessions.length} session${store.sessions.length === 1 ? '' : 's'}`);
     $('progress').innerHTML = `<div class="trend">${S.map((s) => { const p = SC.stats(s.shots).pct || 0; return `<div title="${new Date(s.start).toLocaleDateString()}"><b>${p}%</b><i style="height:${p}%"></i><span>${new Date(s.start).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</span></div>`; }).join('')}</div><p class="fine" style="margin:0">FG% per session (last ${S.length})</p><ul class="ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul>`; }
-  $('voice').onchange = (e) => { store.settings.voice = e.target.checked; saveStore(); };
+  $('fullvid').onchange = (e) => { store.settings.fullVideo = e.target.checked; saveStore(); if (e.target.checked) toast('Records video only, never your mic, so your podcast keeps playing'); };
+  $('sound').onchange = (e) => { store.settings.sound = e.target.value; saveStore(); if (e.target.value === 'voice') toast('Heads up: voice can pause your podcast on iPhone. Beeps won’t.'); };
+  if (store.settings.voice === false && !store.settings._snd) { store.settings.sound = 'off'; } store.settings._snd = 1; delete store.settings.voice;
+  // ---------- sound that mixes with other apps (podcasts, Hulu in picture-in-picture) instead of stopping them ----------
+  let actx = null;
+  function audioPrep() { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {} // iOS 16.4+: mix with other audio, never interrupt it
+    if (store.settings.sound === 'beep' && !actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } try { actx?.resume(); } catch (e) {} }
+  function beep(made, streak) { if (!actx) return; try { const t0 = actx.currentTime, tones = made ? (streak >= 3 ? [880, 1175, 1568] : [880, 1320]) : [330];
+      tones.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; const s = t0 + i * 0.09; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.25, s + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s + (made ? 0.12 : 0.28)); o.connect(g).connect(actx.destination); o.start(s); o.stop(s + 0.3); }); } catch (e) {} }
   $('debug').onchange = (e) => { store.settings.debug = e.target.checked; saveStore(); };
   $('sessions').onclick = (e) => { const li = e.target.closest('[data-sid]'); if (li) openSummary(li.dataset.sid); };
   $('export').onclick = () => { const rows = [['session', 'time', 'made', 'x_ft', 'y_ft', 'distance_ft', 'zone', 'auto', 'court']]; for (const s of store.sessions) for (const h of s.shots) rows.push([s.id, new Date(h.t).toISOString(), h.made ? 1 : 0, h.x?.toFixed(1) ?? '', h.y?.toFixed(1) ?? '', h.dist?.toFixed(1) ?? '', SC.ZONE_NAMES[h.zone] || h.zone, h.auto ? 1 : 0, s.court]);
@@ -58,9 +66,11 @@
     $('s-extra').textContent = [t.longest != null ? `Longest make ${t.longest.toFixed(0)} ft` : '', t.avgDist != null ? `average shot ${t.avgDist.toFixed(0)} ft` : '', `${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min`, `${s.shots.filter((x) => !x.auto).length} added by hand`, t.arcMake != null ? `arc on makes ${t.arcMake.toFixed(1)} ft above rim${t.arcMiss != null ? `, misses ${t.arcMiss.toFixed(1)} ft` : ''}` : '', t.side.left + t.side.right ? `misses: ${t.side.left} left, ${t.side.right} right, ${t.side.center} short/long` : ''].filter(Boolean).join(' · ');
     $('s-delete').textContent = 'Delete session'; show('sum'); renderClips(s); }
   let clipUrls = [];
-  async function renderClips(s) { clipUrls.forEach((u) => URL.revokeObjectURL(u)); clipUrls = []; const L = s.shots.filter((x) => x.clip && x.id), box = $('s-clips'); $('s-clips-card').hidden = !L.length; if (!L.length) return; box.innerHTML = '';
+  async function renderClips(s) { clipUrls.forEach((u) => URL.revokeObjectURL(u)); clipUrls = []; const L = s.shots.filter((x) => x.clip && x.id), box = $('s-clips'), sv = sessBlobs[s.id] || (s.video ? await clipGet('v:' + s.id) : null); $('s-clips-card').hidden = !L.length && !sv; box.innerHTML = '';
+    if (sv) { const u = URL.createObjectURL(sv); clipUrls.push(u); const d = document.createElement('div'); d.className = 'clip full'; d.innerHTML = `<video src="${u}" playsinline controls preload="metadata"></video><div><span>Whole session</span><button class="linkbtn" data-sv>Save</button></div>`; d.querySelector('[data-sv]').onclick = () => saveVideo(sv, `shotcam-session.${/mp4/.test(sv.type) ? 'mp4' : 'webm'}`); box.appendChild(d); }
+    if (!L.length) return;
     for (const [i, x] of L.entries()) { const b = await clipGet(x.id); if (!b) continue; const u = URL.createObjectURL(b); clipUrls.push(u); const ext = /mp4/.test(b.type) ? 'mp4' : 'webm', d = document.createElement('div'); d.className = 'clip ' + (x.made ? 'mk' : 'ms');
-      d.innerHTML = `<video src="${u}" playsinline controls preload="metadata"></video><div><span>${x.made ? 'Make' : 'Miss'}${x.dist != null ? ' · ' + Math.round(x.dist) + ' ft' : ''}</span><a href="${u}" download="shotcam-${i + 1}.${ext}">Save</a></div>`; box.appendChild(d); } }
+      d.innerHTML = `<video src="${u}" playsinline controls preload="metadata"></video><div><span>${x.made ? 'Make' : 'Miss'}${x.dist != null ? ' · ' + Math.round(x.dist) + ' ft' : ''}</span><button class="linkbtn">Save</button></div>`; d.querySelector('button').onclick = () => saveVideo(b, `shotcam-${i + 1}.${ext}`); box.appendChild(d); } }
   $('s-card').onclick = () => { const s = store.sessions.find((x) => x.id === sumId); if (!s) return; const t = SC.stats(s.shots), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const c = cv.getContext('2d');
     c.fillStyle = '#0e0c0b'; c.fillRect(0, 0, 1080, 1350); c.fillStyle = '#fbf3e6'; c.font = '900 84px system-ui,sans-serif'; c.fillText('Shot', 70, 150); c.fillStyle = '#ff6a1a'; c.fillText('Cam', 70 + c.measureText('Shot').width, 150);
     c.fillStyle = '#b8aa98'; c.font = '600 40px system-ui,sans-serif'; c.fillText(new Date(s.start).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }), 70, 215);
@@ -74,7 +84,7 @@
   $('s-copy').onclick = async () => { const s = store.sessions.find((x) => x.id === sumId); if (!s) return; const t = SC.stats(s.shots);
     const txt = `ShotCam ${new Date(s.start).toLocaleDateString()}: ${t.made}/${t.att} (${t.pct ?? 0}%), best streak ${t.best}${t.longest != null ? `, longest make ${t.longest.toFixed(0)} ft` : ''}. Zones: ${Object.entries(t.zones).map(([k, [m, a]]) => `${SC.ZONE_NAMES[k]} ${m}/${a}`).join(', ')}.`;
     try { await navigator.clipboard.writeText(txt); toast('Copied. Paste it to Claude to log it in THE HUB'); } catch (e) { prompt('Copy this:', txt); } };
-  $('s-delete').onclick = (e) => { const b = e.currentTarget; if (b.dataset.armed !== sumId) { b.dataset.armed = sumId; b.textContent = 'Tap again to delete'; return; } const gone = store.sessions.find((x) => x.id === sumId); if (gone) clipDel(gone.shots.map((x) => x.id).filter(Boolean)); store.sessions = store.sessions.filter((x) => x.id !== sumId); saveStore(); show('home'); };
+  $('s-delete').onclick = (e) => { const b = e.currentTarget; if (b.dataset.armed !== sumId) { b.dataset.armed = sumId; b.textContent = 'Tap again to delete'; return; } const gone = store.sessions.find((x) => x.id === sumId); if (gone) clipDel([...gone.shots.map((x) => x.id).filter(Boolean), 'v:' + gone.id]); store.sessions = store.sessions.filter((x) => x.id !== sumId); saveStore(); show('home'); };
 
   // ---------- clips: IndexedDB store of short videos, one per shot ----------
   const idb = () => new Promise((res, rej) => { const r = indexedDB.open('shotcam', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -91,6 +101,16 @@
   function recTick(t) { if (store.settings.clips === 'off' || !live) return; if (!REC.mr) return recStart();
     if (REC.keep && t >= REC.stopAt) { const k = REC.keep; recStop(k); return recStart(); }
     if (!REC.keep && det && det.S.state === 'idle' && t - REC.at > 6) { recStop(null); recStart(); } }
+  // whole-session video: one continuous recording, video only (the stream has no audio track)
+  const SREC = { mr: null, chunks: [], sid: null };
+  function srecStart() { if (!store.settings.fullVideo || !stream || !window.MediaRecorder || SREC.mr) return; try { const ty = recType(), mr = new MediaRecorder(stream, ty ? { mimeType: ty, videoBitsPerSecond: 1800000 } : { videoBitsPerSecond: 1800000 }); SREC.chunks = []; SREC.sid = sess.id;
+      mr.ondataavailable = (e) => { if (e.data && e.data.size) SREC.chunks.push(e.data); }; mr.onstop = () => { const sid = mr._sid, ch = mr._chunks; if (!ch.length) return; const blob = new Blob(ch, { type: mr.mimeType || ty || 'video/webm' });
+        sessBlobs[sid] = blob; clipPut('v:' + sid, blob).then(() => { const s = store.sessions.find((x) => x.id === sid); if (s) { s.video = 1; saveStore(); } if (sumId === sid) renderClips(s || { id: sid, shots: [] }); }); };
+      mr.start(1000); SREC.mr = mr; toast('● Recording'); } catch (e) { toast('This phone can’t record here'); } }
+  function srecStop() { const mr = SREC.mr; if (!mr) return; mr._sid = SREC.sid; mr._chunks = SREC.chunks; SREC.mr = null; try { mr.stop(); } catch (e) {} }
+  const sessBlobs = {};
+  async function saveVideo(blob, name) { const f = new File([blob], name, { type: blob.type }); try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
   function recMark(shot) { if (!REC.mr) return; const want = store.settings.clips === 'all' || (store.settings.clips === 'makes' && shot.made); if (!want) return; REC.keep = { id: shot.id }; REC.stopAt = now() + 1.3; }
 
   // ---------- camera session ----------
@@ -128,7 +148,7 @@
   const LANE_N = ['baseline-left corner of the lane', 'baseline-right corner', 'free-throw line, right end', 'free-throw line, left end'];
   const laneMsg = () => `Lane ${taps.length + 1}/4: tap the <b>${LANE_N[taps.length]}</b>.`;
   function beginBall() { step = 'ball'; setupMsg('Hold the ball up in view and <b>tap it</b> so I learn its colour in this light.', [['defball', 'Use default orange'], ['undo', 'Back']]); }
-  function goLive() { step = 'live'; live = true; tStart = now(); applyCalib(); $('setup').hidden = true; if (fileMode) { det.S.track.length = 0; V.playbackRate = 1; V.play().catch(() => {}); toast('Analyzing… let it play to the end'); } else toast('Tracking. Start shooting!'); }
+  function goLive() { step = 'live'; live = true; tStart = now(); applyCalib(); $('setup').hidden = true; if (fileMode) { det.S.track.length = 0; V.playbackRate = 1; V.play().catch(() => {}); toast('Analyzing… let it play to the end'); } else { toast('Tracking. Start shooting!'); srecStart(); } }
   function applyCalib() { const c = store.calib; rimPx = { l: Math.min(c.rim[0][0], c.rim[1][0]) * PW, r: Math.max(c.rim[0][0], c.rim[1][0]) * PW, y: (c.rim[0][1] + c.rim[1][1]) / 2 * PH };
     det = SC.ShotDetector(rimPx); color = c.color || SC.DEFAULT_COLOR; H = c.lane ? SC.homography(c.lane.map(([x, y]) => [x * PW, y * PH]), SC.laneCorners(sess.court)) : null; Hinv = H ? SC.invertH(H) : null; }
   function setupAction(k) {
@@ -185,7 +205,7 @@
     if (drill.mode === 'spots') { drill.n++; if (drill.n >= drill.per) { drill.i++; drill.n = 0; if (drill.i >= drill.spots.length) { say('Rotation done'); toast('Rotation complete!'); return setTimeout(() => endSession(), 900); } spotLock = { ...drill.spots[drill.i][1] }; say(`Move to ${drill.spots[drill.i][0]}`); toast(`Move to ${drill.spots[drill.i][0]}`); } }
     if (drill.mode === 'goal' && t.made >= drill.goal) { const el = Math.round(now() - tStart); say('Goal reached'); toast(`Goal! ${drill.goal} makes in ${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`); return setTimeout(() => endSession(), 1200); }
     drillHud(); }
-  function say(msg) { if (!store.settings.voice || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+  function say(msg) { if (store.settings.sound === 'beep') return beep(true, 3); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
   function addShot(made, loc, auto, why, ev) { const s = { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), made, auto, why: why || '', x: loc ? +loc.x.toFixed(2) : null, y: loc ? +loc.y.toFixed(2) : null }; s.dist = loc ? +Math.hypot(loc.x, loc.y - SC.RIM_Y_FT).toFixed(1) : null; s.zone = SC.zoneOf(s.x, s.y, sess.court);
     if (ev && ev.apexY != null && ev.rimW) s.arc = +Math.max(0, Math.min(25, (rimPx.y - ev.apexY) / (ev.rimW / 1.5))).toFixed(1); if (ev && ev.off != null) s.off = ev.off; if (drill && drill.mode !== 'free') s.drill = drill.mode;
     sess.shots.push(s); lastShot = s; if (auto) recMark(s); saveSess(); banner(); hud(); speak(s); drillAfterShot(); }
@@ -203,11 +223,11 @@
   $('spot-auto').onclick = () => { if (drill && (drill.mode === 'spots' || drill.mode === 'ft')) drill.mode = 'free'; spotLock = null; $('spot').classList.remove('on'); $('spot').textContent = 'Lock spot'; $('spotpick').hidden = true; if (!H) toast('No lane set: shots will log without a spot'); };
   $('spot-close').onclick = () => { $('spotpick').hidden = true; };
   $('end').onclick = (e) => { const b = e.currentTarget; if (sess && sess.shots.length && !b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Tap to end'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'End'; }, 2500); return; } delete b.dataset.armed; b.textContent = 'End'; endSession(); };
-  function endSession(cancel) { if (fileMode) { V.pause(); V.onended = null; } if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; if (REC.mr) recStop(REC.keep); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
+  function endSession(cancel) { if (fileMode) { V.pause(); V.onended = null; } if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; if (REC.mr) recStop(REC.keep); srecStop(); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
     if (sess) { sess.end = Date.now(); if (sess.shots.length) { saveSess(); const id = sess.id; sess = null; return openSummary(id); } store.sessions = store.sessions.filter((x) => x.id !== sess.id); saveStore(); sess = null; } show('home'); }
   function hud() { if (!sess) return; const t = SC.stats(sess.shots); $('l-made').textContent = t.made; $('l-att').textContent = t.att; $('l-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('l-streak').textContent = t.streak ? t.streak + '🔥' : t.missStreak >= 3 ? `−${t.missStreak}` : '0';
     const el = live ? Math.round(now() - tStart) : 0; $('l-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; $('l-status').textContent = !live ? 'Setting up' : spotLock ? 'Spot locked' : H ? (model ? 'Auto spot' : 'Loading AI…') : 'No lane'; }
-  let lastSpoken = 0; function speak(s) { if (!store.settings.voice || !window.speechSynthesis) return; const t = SC.stats(sess.shots); const msg = s.made ? (t.streak >= 3 ? `${t.streak} straight` : 'Make') : 'Miss'; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+  let lastSpoken = 0; function speak(s) { const t = SC.stats(sess.shots); if (store.settings.sound === 'beep') return beep(s.made, t.streak); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; const msg = s.made ? (t.streak >= 3 ? `${t.streak} straight` : 'Make') : 'Miss'; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 
   // ---------- overlay ----------
   function sizeOverlay() { const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(OV.clientWidth * dpr), h = Math.round(OV.clientHeight * dpr); if (OV.width !== w || OV.height !== h) { OV.width = w; OV.height = h; } octx.setTransform(dpr, 0, 0, dpr, 0, 0); }
@@ -225,8 +245,8 @@
         octx.fillStyle = '#fff'; octx.font = '600 14px system-ui'; octx.fillText(`${det.S.state} · blobs ${blobsDbg.length} · ${model ? 'AI on' : 'AI off'} · hue ${color.h}`, vr.x + 8, vr.y + vr.h - 10); } } }
 
   // ---------- boot ----------
-  $('upload').onclick = () => fileIn.click();
-  $('start').onclick = () => { if (!navigator.mediaDevices?.getUserMedia) { toast('No camera here: pick a video instead'); return fileIn.click(); } startSession(); };
+  $('upload').onclick = () => { audioPrep(); fileIn.click(); };
+  $('start').onclick = () => { audioPrep(); if (!navigator.mediaDevices?.getUserMedia) { toast('No camera here: pick a video instead'); return fileIn.click(); } startSession(); };
   document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && sess && !wake) { try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {} } });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   window.__shotcam = { dbg, get sess() { return sess; }, get det() { return det; }, store, startSession, setupAction, goLive };

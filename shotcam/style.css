@@ -87,3 +87,5 @@ select{background:#100d0b;color:var(--ink);border:1px solid var(--line);border-r
 .clip video{display:block;width:100%;aspect-ratio:16/9;background:#000}
 .clip div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:13px;font-weight:700}
 .clip a{color:var(--ink)}
+.clip.full{grid-column:1/-1;border-color:var(--ball)}
+.linkbtn{background:none;border:0;color:var(--ink);font-weight:800;text-decoration:underline;padding:4px;min-height:32px}
