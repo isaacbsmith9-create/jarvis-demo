@@ -731,3 +731,10 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Season stats + box scores (hub50)
 - Season page: "Season stats" card from aos-games (PPG, FG%, 3P%, FT%, RPG, APG, TOV, AST/TO, points per game bars, game log table). Tapping a schedule row or a table row opens a box-score sheet (GD_STATS fields + rating + note) that upserts aos-games by date (from 'hub-gl'); future games refuse.
+
+## hub51: fuel reminders · protein ring · plan next week · load warning · lift log
+- Game day: Right now prompt for each fuel step at its time (pregame GD_STEPS + halftime Yellows, Blues at the buzzer, recovery meal +2 h); Done sets day.gd.done[k]. Postgame card lists the after-game fuel with data-gdk ticks.
+- Home: protein ring (totalsOf today vs targets().protein, pace hint).
+- wePropose(monArg)/wePlanSheet(monArg): plan any week; "📅 Plan next week" on the targets card Fri–Sun; Sunday 4 pm+ prompt if next week is empty.
+- lwWarnings(): hard work planned the day before a game, or 3 hard days in a row into a game → targets card + rings.
+- Lift entries can carry sets [{ex, sets, reps, wt}]; Strength card (best Epley e1RM per lift, last set), Log lift sheet (+ menu), PR toast.
