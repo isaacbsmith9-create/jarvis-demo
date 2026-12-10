@@ -19093,6 +19093,18 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sc
 { const _w = wbPage; wbPage = function () { const h = _w(); return h.replace('<section class="card mk-card">', scCard() + '<section class="card mk-card">'); }; }
 hubSafe(() => { MI_PLUS.splice(5, 0, ['🎯', 'ShotCam import', 'data-sc="import"']); });
 hubSafe(() => { if ((window.__startHash || '').replace('#', '') === 'shotcam') { happOn = 'train'; state.sub.hub = 'workouts'; setTimeout(() => scSheet(), 1500); } });
+// ---------- THE HUB → ShotCam: makes logged here (practice, gym, no camera) go to ShotCam so it can show your true totals ----------
+// Code: HUB2SC1:<base64 JSON [{id, d, m, a, t, n}]> (last 60 days, entries with makes, ShotCam's own imports left out so nothing counts twice)
+function hubToScPayload() { const out = []; for (let i = 0; i < 60; i++) { const d = shiftIso(todayIso(), -i); for (const x of exList(d) || []) { if (x.source === 'shotcam' || !(+x.made > 0)) continue;
+    out.push({ id: 'hub-' + d + '-' + String(x.id || x.addedAt || out.length).slice(0, 30), d, m: +x.made, a: +x.att > 0 ? +x.att : null, t: x.type || 'other', n: String(x.name || wlLbl(x.type)).slice(0, 40) }); } } return out; }
+async function hubToSc() { const P = hubToScPayload(); if (!P.length) return toast('No makes logged in THE HUB yet');
+  const code = 'HUB2SC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(P)))); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
+  openSheet('📤 Send makes to ShotCam', `<p class="small" style="margin:0 0 10px">${P.length} entr${P.length === 1 ? 'y' : 'ies'} · ${P.reduce((a, x) => a + x.m, 0)} makes from the last 60 days (practice, gym, anything not filmed).</p>
+    <p class="small muted" style="margin:0 0 10px">${ok ? '✅ Code copied.' : 'Copy this code:'} Open ShotCam, tap <b>Import from THE HUB</b> and paste it. Sending again later only adds what’s new.</p>
+    <textarea readonly rows="3" style="width:100%;font:12px ui-monospace,monospace;border-radius:12px;padding:10px" onclick="this.select()">${esc(code)}</textarea>
+    <a class="btn primary" style="width:100%;margin-top:10px;display:block;text-align:center" href="https://isaacbsmith9-create.github.io/jarvis-demo/shotcam/#hub" target="_blank" rel="noopener">Open ShotCam ↗</a>`); }
+document.addEventListener('click', (e) => { if (e.target.closest('[data-sc2]')) hubToSc(); });
+{ const _c = scCard; scCard = function () { return _c().replace('<button type="button" class="btn sm primary" data-sc="import">Import</button>', '<div class="mo-acts sm"><button type="button" class="btn sm" data-sc2="send">Send to ShotCam</button><button type="button" class="btn sm primary" data-sc="import">Import</button></div>'); }; }
 
 // ---- main.js ----
 // ===================== boot =====================
