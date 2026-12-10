@@ -38,6 +38,7 @@
       <label>Sound <select id="sound"><option value="beep">Beeps (keeps podcasts playing)</option><option value="voice">Voice callouts</option><option value="off">Silent</option></select></label>
       <label>Save clips <select id="clips"><option value="makes">Makes only</option><option value="all">Every shot</option><option value="off">Off</option></select></label>
       <label class="tog"><input type="checkbox" id="fullvid"> Record the whole session (video, no sound)</label>
+      <label class="tog"><input type="checkbox" id="layupsep" checked> Keep layups out of FG% (tracked separately)</label>
       <label class="tog"><input type="checkbox" id="hasnet" checked> Hoop has a net (more accurate makes)</label>
       <label class="tog"><input type="checkbox" id="debug"> Show tracking (debug)</label>
     </div></details>
@@ -80,7 +81,7 @@
   <div id="drill" class="drill" hidden></div>
   <div id="setup" class="setup"><p id="setup-msg">Starting camera…</p><div class="row" id="setup-btns"></div></div>
   <div id="flash" class="flash" hidden></div>
-  <div id="banner" class="banner" hidden><span id="b-text"></span><button id="b-flip">Flip</button><button id="b-del">Delete</button></div>
+  <div id="banner" class="banner" hidden><span id="b-text"></span><button id="b-kind">Layup?</button><button id="b-flip">Flip</button><button id="b-del">Delete</button></div>
   <div class="bar">
     <button id="m-make" class="mk">+ Make</button><button id="m-miss" class="ms">+ Miss</button>
     <button id="spot">Lock spot</button><button id="recolor">Ball colour</button><button id="end" class="end">End</button>

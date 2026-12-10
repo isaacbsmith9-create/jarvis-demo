@@ -12,6 +12,10 @@
   function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; if (id === 'home') renderHome(); }
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) show(g.dataset.go); });
 
+  // layups are tracked but kept out of your shooting numbers (FG%, streaks, zones) unless you turn that off
+  const mainShots = (L) => (store.settings.layupSep === false ? L : (L || []).filter((s) => s.kind !== 'layup'));
+  const statsOf = (L) => SC.stats(mainShots(L));
+  const layupLine = (L) => { const u = (L || []).filter((s) => s.kind === 'layup'); return u.length ? `${u.filter((s) => s.made).length}/${u.length}` : ''; };
   // ---------- court drawing (feet → svg: x*10, y*10, rim at top) ----------
   function courtSvg(shots, court, opts = {}) {
     const C = SC.COURTS[court], R = C.r3 * 10, cx = C.cx * 10, yc = (SC.RIM_Y_FT + Math.sqrt(Math.max(0, C.r3 * C.r3 - C.cx * C.cx))) * 10, lw = C.lane * 5;
@@ -30,26 +34,27 @@
   // ---------- home ----------
   function allShots() { return store.sessions.flatMap((s) => s.shots); }
   function renderHome() {
-    const st = SC.stats(allShots()); $('h-pct').textContent = st.pct == null ? '–' : st.pct + '%'; $('h-made').textContent = st.made; $('h-best').textContent = Math.max(0, ...store.sessions.map((s) => SC.stats(s.shots).best));
+    const st = statsOf(allShots()); $('h-pct').textContent = st.pct == null ? '–' : st.pct + '%'; $('h-made').textContent = st.made; $('h-best').textContent = Math.max(0, ...store.sessions.map((s) => statsOf(s.shots).best));
     for (const [id, k] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN'], ['timed-min', 'timedMin'], ['goal-n', 'goalN']]) { const el = $(id), v = String(store.settings[k]); if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; } modeOpts(); renderProgress();
-    $('court').value = store.settings.court; $('sound').value = store.settings.sound; $('fullvid').checked = !!store.settings.fullVideo; $('hasnet').checked = store.settings.net !== false; $('debug').checked = store.settings.debug;
+    $('court').value = store.settings.court; $('sound').value = store.settings.sound; $('fullvid').checked = !!store.settings.fullVideo; $('hasnet').checked = store.settings.net !== false; $('layupsep').checked = store.settings.layupSep !== false; $('debug').checked = store.settings.debug;
     const all = allShots(); $('h-court').innerHTML = courtSvg([], store.settings.court, all.some((s) => s.x != null) ? { heat: st.zones } : {}) + (all.length ? '' : '<p class="hc-empty">Your hot and cold zones show up here</p>');
     document.querySelectorAll('#modes [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === store.settings.mode));
     const L = [...store.sessions].reverse();
-    $('sessions').innerHTML = L.length ? L.map((s) => { const t = SC.stats(s.shots), d = new Date(s.start); return `<li data-sid="${esc(s.id)}"><span><b>${t.made}/${t.att}</b> <small>${t.pct ?? 0}% · best streak ${t.best}</small><br><small>${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min</small></span><span>›</span></li>`; }).join('') : '<li class="empty">No sessions yet. Set your phone up and tap Start.</li>'; }
+    $('sessions').innerHTML = L.length ? L.map((s) => { const t = statsOf(s.shots), d = new Date(s.start); return `<li data-sid="${esc(s.id)}"><span><b>${t.made}/${t.att}</b> <small>${t.pct ?? 0}% · best streak ${t.best}</small><br><small>${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min</small></span><span>›</span></li>`; }).join('') : '<li class="empty">No sessions yet. Set your phone up and tap Start.</li>'; }
   $('court').onchange = (e) => { store.settings.court = e.target.value; saveStore(); };
   const MODE_D = { free: 'Shoot however you want. Every shot is tracked.', spots: 'Five spots around the arc. It tells you when to move.', timed: 'How many can you make before the clock runs out?', goal: 'Keep shooting until you hit your number.', ft: 'Free throws: spot set to the line.' };
   $('modes').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; store.settings.mode = b.dataset.m; $('mode').value = b.dataset.m; saveStore(); modeOpts(); document.querySelectorAll('#modes [data-m]').forEach((x) => x.classList.toggle('on', x === b)); };
   function modeOpts() { const m = store.settings.mode; $('mode-desc').textContent = MODE_D[m] || ''; $('o-spots').hidden = m !== 'spots'; $('o-timed').hidden = m !== 'timed'; $('o-goal').hidden = m !== 'goal'; }
   for (const [id, k, num] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN', 1], ['timed-min', 'timedMin', 1], ['goal-n', 'goalN', 1]]) $(id).onchange = (e) => { store.settings[k] = num ? +e.target.value : e.target.value; saveStore(); modeOpts(); };
-  function renderProgress() { const S = store.sessions.filter((s) => s.shots.length).slice(-10), all = allShots(), t = SC.stats(all);
+  function renderProgress() { const S = store.sessions.filter((s) => s.shots.length).slice(-10), all = allShots(), t = statsOf(all);
     if (!S.length) { $('progress').innerHTML = '<p class="fine" style="margin:0">Your FG% per session, best zones and shot arc show up here after your first session.</p>'; return; }
     const ins = [], z = Object.entries(t.zones).filter(([k, v]) => k !== 'unknown' && v[1] >= 8).map(([k, [m, a]]) => [k, Math.round(m / a * 100), a]).sort((a, b) => b[1] - a[1]);
     if (z.length >= 2) ins.push(`Best zone: <b>${SC.ZONE_NAMES[z[0][0]]}</b> ${z[0][1]}% · weakest: <b>${SC.ZONE_NAMES[z.at(-1)[0]]}</b> ${z.at(-1)[1]}%`);
     if (t.arcMake != null && t.arcMiss != null) ins.push(`Arc: makes peak about <b>${t.arcMake.toFixed(1)} ft</b> above the rim, misses <b>${t.arcMiss.toFixed(1)} ft</b>${t.arcMiss < t.arcMake - 0.5 ? '. Your misses are flatter: get more lift' : ''}`);
     const sd = t.side; if (sd.left + sd.right >= 6) ins.push(sd.left > sd.right * 1.5 ? `Misses lean <b>left</b> (${sd.left} left, ${sd.right} right, as the camera sees it)` : sd.right > sd.left * 1.5 ? `Misses lean <b>right</b> (${sd.right} right, ${sd.left} left, as the camera sees it)` : `Misses are balanced left/right (${sd.left}/${sd.right})`);
     ins.push(`All-time: ${t.made}/${t.att} (${t.pct}%) over ${store.sessions.length} session${store.sessions.length === 1 ? '' : 's'}`);
-    $('progress').innerHTML = `<div class="trend">${S.map((s) => { const p = SC.stats(s.shots).pct || 0; return `<div title="${new Date(s.start).toLocaleDateString()}"><b>${p}%</b><i style="height:${p}%"></i><span>${new Date(s.start).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</span></div>`; }).join('')}</div><p class="fine" style="margin:0">FG% per session (last ${S.length})</p><ul class="ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul>`; }
+    $('progress').innerHTML = `<div class="trend">${S.map((s) => { const p = statsOf(s.shots).pct || 0; return `<div title="${new Date(s.start).toLocaleDateString()}"><b>${p}%</b><i style="height:${p}%"></i><span>${new Date(s.start).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</span></div>`; }).join('')}</div><p class="fine" style="margin:0">FG% per session (last ${S.length})</p><ul class="ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul>`; }
+  $('layupsep').onchange = (e) => { store.settings.layupSep = e.target.checked; saveStore(); renderHome(); };
   $('hasnet').onchange = (e) => { store.settings.net = e.target.checked; saveStore(); if (!e.target.checked) toast('No net: makes are called from the ball alone'); };
   $('fullvid').onchange = (e) => { store.settings.fullVideo = e.target.checked; saveStore(); if (e.target.checked) toast('Records video only, never your mic, so your podcast keeps playing'); };
   $('sound').onchange = (e) => { store.settings.sound = e.target.value; saveStore(); if (e.target.value === 'voice') toast('Heads up: voice can pause your podcast on iPhone. Beeps won’t.'); };
@@ -67,13 +72,13 @@
 
   // ---------- summary ----------
   let sumId = null, sumView = 'dots';
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-cv]'); if (!b) return; const s = store.sessions.find((x) => x.id === sumId); if (!s) return; sumView = b.dataset.cv; document.querySelectorAll('[data-cv]').forEach((x) => x.classList.toggle('on', x === b)); $('s-chart').innerHTML = courtSvg(s.shots, s.court, sumView === 'heat' ? { heat: SC.stats(s.shots).zones } : { big: true }); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-cv]'); if (!b) return; const s = store.sessions.find((x) => x.id === sumId); if (!s) return; sumView = b.dataset.cv; document.querySelectorAll('[data-cv]').forEach((x) => x.classList.toggle('on', x === b)); $('s-chart').innerHTML = courtSvg(s.shots, s.court, sumView === 'heat' ? { heat: statsOf(s.shots).zones } : { big: true }); });
   function zoneRows(obj, names) { const e = Object.entries(obj).filter(([, v]) => v[1]); if (!e.length) return '<p class="fine">No shots with a spot yet.</p>';
     return e.sort((a, b) => b[1][1] - a[1][1]).map(([k, [m, a]]) => `<div class="zr"><span>${esc(names ? names[k] || k : k)}</span><span class="b"><i style="width:${Math.round(m / a * 100)}%"></i></span><em>${m}/${a} · ${Math.round(m / a * 100)}%</em></div>`).join(''); }
-  function openSummary(id) { const s = store.sessions.find((x) => x.id === id); if (!s) return; sumId = id; const t = SC.stats(s.shots), d = new Date(s.start);
+  function openSummary(id) { const s = store.sessions.find((x) => x.id === id); if (!s) return; sumId = id; const t = statsOf(s.shots), d = new Date(s.start);
     $('s-title').textContent = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); $('s-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('s-ma').textContent = `${t.made}/${t.att}`; $('s-best').textContent = t.best;
     sumView = 'dots'; document.querySelectorAll('[data-cv]').forEach((b) => b.classList.toggle('on', b.dataset.cv === 'dots')); $('s-chart').innerHTML = courtSvg(s.shots, s.court, { big: true }); $('s-zones').innerHTML = zoneRows(t.zones, SC.ZONE_NAMES); $('s-dist').innerHTML = zoneRows(t.dist);
-    $('s-extra').textContent = [t.longest != null ? `Longest make ${t.longest.toFixed(0)} ft` : '', t.avgDist != null ? `average shot ${t.avgDist.toFixed(0)} ft` : '', `${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min`, `${s.shots.filter((x) => !x.auto).length} added by hand`, t.arcMake != null ? `arc on makes ${t.arcMake.toFixed(1)} ft above rim${t.arcMiss != null ? `, misses ${t.arcMiss.toFixed(1)} ft` : ''}` : '', t.side.left + t.side.right ? `misses: ${t.side.left} left, ${t.side.right} right, ${t.side.center} short/long` : ''].filter(Boolean).join(' · ');
+    $('s-extra').textContent = [t.longest != null ? `Longest make ${t.longest.toFixed(0)} ft` : '', t.avgDist != null ? `average shot ${t.avgDist.toFixed(0)} ft` : '', `${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min`, layupLine(s.shots) && store.settings.layupSep !== false ? `layups ${layupLine(s.shots)} (not in FG%)` : '', `${s.shots.filter((x) => !x.auto).length} added by hand`, t.arcMake != null ? `arc on makes ${t.arcMake.toFixed(1)} ft above rim${t.arcMiss != null ? `, misses ${t.arcMiss.toFixed(1)} ft` : ''}` : '', t.side.left + t.side.right ? `misses: ${t.side.left} left, ${t.side.right} right, ${t.side.center} short/long` : ''].filter(Boolean).join(' · ');
     $('s-delete').textContent = 'Delete session'; show('sum'); renderClips(s); }
   let clipUrls = [];
   async function renderClips(s) { clipUrls.forEach((u) => URL.revokeObjectURL(u)); clipUrls = []; const L = s.shots.filter((x) => x.clip && x.id), box = $('s-clips'), sv = sessBlobs[s.id] || (s.video ? await clipGet('v:' + s.id) : null); $('s-clips-card').hidden = !L.length && !sv; box.innerHTML = '';
@@ -81,7 +86,7 @@
     if (!L.length) return;
     for (const [i, x] of L.entries()) { const b = await clipGet(x.id); if (!b) continue; const u = URL.createObjectURL(b); clipUrls.push(u); const ext = /mp4/.test(b.type) ? 'mp4' : 'webm', d = document.createElement('div'); d.className = 'clip ' + (x.made ? 'mk' : 'ms');
       d.innerHTML = `<video src="${u}" playsinline controls preload="metadata"></video><div><span>${x.made ? 'Make' : 'Miss'}${x.dist != null ? ' · ' + Math.round(x.dist) + ' ft' : ''}</span><button class="linkbtn">Save</button></div>`; d.querySelector('button').onclick = () => saveVideo(b, `shotcam-${i + 1}.${ext}`); box.appendChild(d); } }
-  $('s-card').onclick = () => { const s = store.sessions.find((x) => x.id === sumId); if (!s) return; const t = SC.stats(s.shots), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const c = cv.getContext('2d');
+  $('s-card').onclick = () => { const s = store.sessions.find((x) => x.id === sumId); if (!s) return; const t = statsOf(s.shots), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const c = cv.getContext('2d');
     c.fillStyle = '#0e0c0b'; c.fillRect(0, 0, 1080, 1350); c.fillStyle = '#fbf3e6'; c.font = '900 84px system-ui,sans-serif'; c.fillText('Shot', 70, 150); c.fillStyle = '#ff6a1a'; c.fillText('Cam', 70 + c.measureText('Shot').width, 150);
     c.fillStyle = '#b8aa98'; c.font = '600 40px system-ui,sans-serif'; c.fillText(new Date(s.start).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }), 70, 215);
     const stat = (x, v, l, col) => { c.fillStyle = col; c.font = '900 120px system-ui,sans-serif'; c.fillText(v, x, 380); c.fillStyle = '#b8aa98'; c.font = '600 34px system-ui,sans-serif'; c.fillText(l, x, 430); };
@@ -91,7 +96,7 @@
       cv.toBlob(async (b) => { const f = new File([b], 'shotcam-session.png', { type: 'image/png' }); try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'ShotCam session' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
         const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'shotcam-session.png'; a.click(); }, 'image/png'); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
-  $('s-copy').onclick = async () => { const s = store.sessions.find((x) => x.id === sumId); if (!s) return; const t = SC.stats(s.shots);
+  $('s-copy').onclick = async () => { const s = store.sessions.find((x) => x.id === sumId); if (!s) return; const t = statsOf(s.shots);
     const txt = `ShotCam ${new Date(s.start).toLocaleDateString()}: ${t.made}/${t.att} (${t.pct ?? 0}%), best streak ${t.best}${t.longest != null ? `, longest make ${t.longest.toFixed(0)} ft` : ''}. Zones: ${Object.entries(t.zones).map(([k, [m, a]]) => `${SC.ZONE_NAMES[k]} ${m}/${a}`).join(', ')}.`;
     try { await navigator.clipboard.writeText(txt); toast('Copied. Paste it to Claude to log it in THE HUB'); } catch (e) { prompt('Copy this:', txt); } };
   $('s-delete').onclick = (e) => { const b = e.currentTarget; if (b.dataset.armed !== sumId) { b.dataset.armed = sumId; b.textContent = 'Tap again to delete'; return; } const gone = store.sessions.find((x) => x.id === sumId); if (gone) clipDel([...gone.shots.map((x) => x.id).filter(Boolean), 'v:' + gone.id]); store.sessions = store.sessions.filter((x) => x.id !== sumId); saveStore(); show('home'); };
@@ -213,24 +218,28 @@
     if (m === 'spots') { drill.spots = spotList(); drill.per = store.settings.spotsN; spotLock = { ...drill.spots[0][1] }; }
     if (m === 'timed') drill.secs = store.settings.timedMin * 60; if (m === 'goal') drill.goal = store.settings.goalN;
     $('spot').classList.toggle('on', !!spotLock); $('spot').textContent = spotLock ? 'Spot set' : 'Lock spot'; drillHud(); }
-  function drillHud() { const e = $('drill'); if (!drill || drill.mode === 'free' || !live) { e.hidden = true; return; } e.hidden = false; const t = SC.stats(sess.shots), el = now() - tStart;
+  function drillHud() { const e = $('drill'); if (!drill || drill.mode === 'free' || !live) { e.hidden = true; return; } e.hidden = false; const t = statsOf(sess.shots), el = now() - tStart;
     if (drill.mode === 'spots') e.textContent = `Spot ${drill.i + 1}/5 · ${drill.spots[drill.i][0]} · ${drill.n}/${drill.per}`;
     else if (drill.mode === 'timed') { const l = Math.max(0, Math.ceil(drill.secs - el)); e.textContent = `⏱ ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} left · ${t.made} makes`; }
     else if (drill.mode === 'goal') e.textContent = `🎯 ${Math.max(0, drill.goal - t.made)} makes to go`;
     else if (drill.mode === 'ft') e.textContent = `Free throws · ${t.made}/${t.att}`; }
-  function drillAfterShot() { if (!drill) return; const t = SC.stats(sess.shots);
+  function drillAfterShot() { if (!drill) return; const t = statsOf(sess.shots);
     if (drill.mode === 'spots') { drill.n++; if (drill.n >= drill.per) { drill.i++; drill.n = 0; if (drill.i >= drill.spots.length) { say('Rotation done'); toast('Rotation complete!'); return setTimeout(() => endSession(), 900); } spotLock = { ...drill.spots[drill.i][1] }; say(`Move to ${drill.spots[drill.i][0]}`); toast(`Move to ${drill.spots[drill.i][0]}`); } }
     if (drill.mode === 'goal' && t.made >= drill.goal) { const el = Math.round(now() - tStart); say('Goal reached'); toast(`Goal! ${drill.goal} makes in ${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`); return setTimeout(() => endSession(), 1200); }
     drillHud(); }
   function say(msg) { if (store.settings.sound === 'beep') return beep(true, 3); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+  function isLayup(s, ev) { if (s.dist != null && !spotLock) return s.dist <= 5.5; if (spotLock) return s.dist != null && s.dist <= 5.5;
+    if (!ev || !ev.origin || !rimPx) return false; const w = rimPx.r - rimPx.l; return Math.abs(ev.origin.x - (rimPx.l + rimPx.r) / 2) < w * 2.5 && ev.origin.y - rimPx.y < w * 3 && (s.arc == null || s.arc < 2.5); }
   function addShot(made, loc, auto, why, ev) { const s = { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), made, auto, why: why || '', x: loc ? +loc.x.toFixed(2) : null, y: loc ? +loc.y.toFixed(2) : null }; s.dist = loc ? +Math.hypot(loc.x, loc.y - SC.RIM_Y_FT).toFixed(1) : null; s.zone = SC.zoneOf(s.x, s.y, sess.court);
     if (ev && ev.apexY != null && ev.rimW) s.arc = +Math.max(0, Math.min(25, (rimPx.y - ev.apexY) / (ev.rimW / 1.5))).toFixed(1); if (ev && ev.off != null) s.off = ev.off; if (drill && drill.mode !== 'free') s.drill = drill.mode;
+    s.kind = drill?.mode === 'ft' ? 'ft' : isLayup(s, ev) ? 'layup' : 'jumper';
     flash(s); sess.shots.push(s); lastShot = s; if (auto) recMark(s); saveSess(); banner(); hud(); speak(s); drillAfterShot(); }
   function flash(s) { const f = $('flash'); f.hidden = false; f.className = 'flash ' + (s.made ? 'mk' : 'ms'); f.textContent = s.made ? 'MAKE' : 'MISS'; void f.offsetWidth; f.classList.add('go'); clearTimeout(flash._t); flash._t = setTimeout(() => { f.hidden = true; }, 900); }
   function onShot(ev) { addShot(ev.made, locate(ev), true, ev.why, ev); }
   function saveSess() { const i = store.sessions.findIndex((x) => x.id === sess.id); if (i >= 0) store.sessions[i] = sess; else store.sessions.push(sess); saveStore(); }
   function banner() { const s = lastShot, b = $('banner'); if (!s) { b.hidden = true; return; } b.hidden = false; b.classList.toggle('miss', !s.made);
-    $('b-text').textContent = `${s.made ? 'MAKE' : 'MISS'}${s.dist != null ? ` · ${Math.round(s.dist)} ft` : ''} · ${SC.ZONE_NAMES[s.zone]}${s.arc != null ? ` · arc ${s.arc} ft` : ''}${!s.made && s.off != null && Math.abs(s.off) > 0.35 ? (s.off < 0 ? ' · left' : ' · right') : ''}`; clearTimeout(banner._t); banner._t = setTimeout(() => { b.hidden = true; }, 6000); }
+    $('b-text').textContent = `${s.kind === 'layup' ? (s.made ? 'LAYUP ✓' : 'LAYUP ✗') : s.made ? 'MAKE' : 'MISS'}${s.dist != null ? ` · ${Math.round(s.dist)} ft` : ''}${s.kind === 'layup' ? '' : ` · ${SC.ZONE_NAMES[s.zone]}`}${s.arc != null && s.kind !== 'layup' ? ` · arc ${s.arc} ft` : ''}${!s.made && s.off != null && Math.abs(s.off) > 0.35 ? (s.off < 0 ? ' · left' : ' · right') : ''}`; $('b-kind').textContent = s.kind === 'layup' ? 'Jumper' : 'Layup'; clearTimeout(banner._t); banner._t = setTimeout(() => { b.hidden = true; }, 6000); }
+  $('b-kind').onclick = () => { if (!lastShot) return; lastShot.kind = lastShot.kind === 'layup' ? 'jumper' : 'layup'; saveSess(); banner(); hud(); };
   $('b-flip').onclick = () => { if (!lastShot) return; lastShot.made = !lastShot.made; lastShot.auto = false; saveSess(); banner(); hud(); };
   $('b-del').onclick = () => { if (!lastShot) return; if (lastShot.id) clipDel([lastShot.id]); sess.shots = sess.shots.filter((x) => x !== lastShot); lastShot = null; saveSess(); banner(); hud(); toast('Shot deleted'); };
   $('m-make').onclick = () => { if (sess) addShot(true, locate(null), false, 'added by hand'); };
@@ -243,9 +252,9 @@
   $('end').onclick = (e) => { const b = e.currentTarget; if (sess && sess.shots.length && !b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Tap to end'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'End'; }, 2500); return; } delete b.dataset.armed; b.textContent = 'End'; endSession(); };
   function endSession(cancel) { if (fileMode) { V.pause(); V.onended = null; } if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; if (REC.mr) recStop(REC.keep); srecStop(); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
     if (sess) { sess.end = Date.now(); if (sess.shots.length) { saveSess(); const id = sess.id; sess = null; return openSummary(id); } store.sessions = store.sessions.filter((x) => x.id !== sess.id); saveStore(); sess = null; } show('home'); }
-  function hud() { if (!sess) return; const t = SC.stats(sess.shots); $('l-made').textContent = t.made; $('l-att').textContent = t.att; $('l-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('l-streak').textContent = t.streak ? t.streak + '🔥' : t.missStreak >= 3 ? `−${t.missStreak}` : '0';
-    const el = live ? Math.round(now() - tStart) : 0; $('l-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; $('l-status').textContent = !live ? 'Setting up' : spotLock ? 'Spot locked' : H ? (model ? 'Auto spot' : 'Loading AI…') : 'No lane'; }
-  let lastSpoken = 0; function speak(s) { const t = SC.stats(sess.shots); if (store.settings.sound === 'beep') return beep(s.made, t.streak); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; const msg = s.made ? (t.streak >= 3 ? `${t.streak} straight` : 'Make') : 'Miss'; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+  function hud() { if (!sess) return; const t = statsOf(sess.shots); $('l-made').textContent = t.made; $('l-att').textContent = t.att; $('l-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('l-streak').textContent = t.streak ? t.streak + '🔥' : t.missStreak >= 3 ? `−${t.missStreak}` : '0';
+    const el = live ? Math.round(now() - tStart) : 0; $('l-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; const lu = layupLine(sess.shots); $('l-status').textContent = lu && store.settings.layupSep !== false ? `Layups ${lu}` : !live ? 'Setting up' : spotLock ? 'Spot locked' : H ? (model ? 'Auto spot' : 'Loading AI…') : 'No lane'; }
+  let lastSpoken = 0; function speak(s) { const t = statsOf(sess.shots); if (store.settings.sound === 'beep') return beep(s.made, t.streak); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; const msg = s.made ? (t.streak >= 3 ? `${t.streak} straight` : 'Make') : 'Miss'; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 
   // ---------- overlay ----------
   function sizeOverlay() { const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(OV.clientWidth * dpr), h = Math.round(OV.clientHeight * dpr); if (OV.width !== w || OV.height !== h) { OV.width = w; OV.height = h; } octx.setTransform(dpr, 0, 0, dpr, 0, 0); }
@@ -267,6 +276,6 @@
   $('start').onclick = () => { audioPrep(); if (!navigator.mediaDevices?.getUserMedia) { toast('No camera here: pick a video instead'); return fileIn.click(); } startSession(); };
   document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && sess && !wake) { try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {} } });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.__shotcam = { dbg, get sess() { return sess; }, get det() { return det; }, store, startSession, setupAction, goLive };
+  window.__shotcam = { addShot: (...a) => addShot(...a), dbg, get sess() { return sess; }, get det() { return det; }, store, startSession, setupAction, goLive };
   renderHome();
 })();
