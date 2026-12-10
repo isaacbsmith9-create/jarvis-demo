@@ -2800,3 +2800,10 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .pr-ring{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px;padding:12px 16px;color:inherit;border:1px solid rgba(233,185,73,.25)}.pr-ring svg{width:64px;height:64px;flex:none}.pr-ring span{display:grid}.pr-ring small{font-size:.65rem;letter-spacing:.12em;color:#e9b949;font-weight:800}.pr-ring b{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums}.pr-ring em{font-style:normal;font-size:.9rem;opacity:.6;font-weight:600}.pr-ring i{font-style:normal;font-size:.82rem;opacity:.75}
 .tr-rest.lw{border-color:rgba(242,179,61,.5);background:rgba(242,179,61,.1)}.lw-mini{margin:8px 0 0;font-size:.82rem;color:#f2b33d}
 .ll-r{display:grid;grid-template-columns:minmax(0,1fr) 3.2em auto 3.2em auto 4.2em 2.2em;gap:6px;align-items:center;margin-bottom:6px}.ll-r input{width:100%;min-width:0}.ll-r span{opacity:.6}.ll-r button{background:none;border:0;color:inherit;opacity:.6}
+/* AI coach */
+.cch-log{max-height:56vh;overflow:auto;display:grid;gap:10px;padding:4px 2px 10px}
+.cm{display:flex}.cm>div{max-width:86%;padding:10px 14px;border-radius:16px;line-height:1.45;font-size:.95rem}
+.cm.u{justify-content:flex-end}.cm.u>div{background:#e9b949;color:#14100a;border-bottom-right-radius:4px}
+.cm.c>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:4px}.cm .cb{display:block;padding-left:4px}
+.cch-q{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.cch-q .chip{flex:none;white-space:nowrap}
+.cch-f{display:flex;gap:8px}.cch-f input{flex:1;min-width:0}

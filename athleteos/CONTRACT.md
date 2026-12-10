@@ -738,3 +738,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 - wePropose(monArg)/wePlanSheet(monArg): plan any week; "📅 Plan next week" on the targets card Fri–Sun; Sunday 4 pm+ prompt if next week is empty.
 - lwWarnings(): hard work planned the day before a game, or 3 hard days in a row into a game → targets card + rings.
 - Lift entries can carry sets [{ex, sets, reps, wt}]; Strength card (best Epley e1RM per lift, last set), Log lift sheet (+ menu), PR toast.
+
+## AI Coach phase 1 (hub52)
+- Page `aicoach` (Training app first tab, Life section, Home tile, JARVIS brief button). cchCtx() bundles 14 days training, targets/done, lift bests, ShotCam, games, food 7d, sleep/energy, next 8 days schedule, school due, director memory, load warnings (~5 KB). askAI(messages, false) streams the reply; history in hub-coach.msgs (last 40). Uses Claude only when a question is sent.
