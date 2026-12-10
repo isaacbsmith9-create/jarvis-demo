@@ -97,14 +97,14 @@
   const V = $('video'), OV = $('ov'), octx = OV.getContext('2d'), proc = document.createElement('canvas'), pctx = proc.getContext('2d', { willReadFrequently: true });
   let drill = null, detLast = 0, detGap = 0.5, stream = null, PH = 225, lum = null, stat = null, prevLum = null, det = null, rimPx = null, H = null, Hinv = null, color = SC.DEFAULT_COLOR;
   let sess = null, step = 'idle', taps = [], live = false, loopOn = false, model = null, detBusy = false, persons = [], cocoBalls = [], spotLock = null, lastFeet = null, lastShot = null, blobsDbg = [], tStart = 0, wake = null;
-  const now = () => performance.now() / 1000; const dbg = { frames: 0, seen: 0, log: null };
+  let fileMode = false, fileUrl = null; const now = () => (fileMode ? V.currentTime : performance.now() / 1000); const dbg = { frames: 0, seen: 0, log: null };
   async function loadModel() { if (model || !window.cocoSsd || /noai/.test(location.search)) return; try { model = await cocoSsd.load({ base: 'lite_mobilenet_v2', modelUrl: 'vendor/model/model.json' }); } catch (e) { console.warn('detector off', e); } }
   function setupMsg(msg, btns = []) { $('setup').hidden = false; $('setup').classList.toggle('up', step === 'lane' && taps.length >= 2); $('setup-msg').innerHTML = msg; $('setup-btns').innerHTML = btns.map(([id, l, go]) => `<button data-sb="${id}" class="${go ? 'go' : ''}">${l}</button>`).join(''); }
   $('setup-btns').onclick = (e) => { const b = e.target.closest('[data-sb]'); if (b) setupAction(b.dataset.sb); };
   async function startSession() {
-    show('cam'); setupMsg('Starting camera…');
+    fileMode = false; V.removeAttribute('src'); show('cam'); setupMsg('Starting camera…');
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }, audio: false }); }
-    catch (e) { setupMsg('Camera blocked. Allow camera access for this site in your browser settings, then try again.', [['exit', 'Back']]); return; }
+    catch (e) { setupMsg('Camera isn’t available here. Record your shooting with the phone’s camera app, then analyze the video.', [['upload', 'Analyze a video', true], ['exit', 'Back']]); return; }
     V.srcObject = stream; await V.play().catch(() => {}); await new Promise((r) => (V.videoWidth ? r() : V.addEventListener('loadedmetadata', r, { once: true })));
     PH = Math.round(PW * V.videoHeight / V.videoWidth); proc.width = PW; proc.height = PH; lum = new Uint8Array(PW * PH); stat = new Uint8Array(PW * PH); prevLum = null;
     sess = { id: 's' + Date.now().toString(36), start: Date.now(), end: null, court: store.settings.court, shots: [] }; spotLock = null; lastFeet = null; lastShot = null; $('banner').hidden = true; $('spot').classList.remove('on');
@@ -112,15 +112,27 @@
     try { if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
     startDrill(); loadModel(); hud(); if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
     if (store.calib?.rim) setupMsg('Use your last setup? Check the orange lines still sit on the rim and lane.', [['reuse', 'Use last setup', true], ['redo', 'Set up again']]); else beginRim(); }
+  // ---------- analyze a recorded video (works anywhere, including inside Claude) ----------
+  async function startFile(file) { if (!file) return; fileMode = true; show('cam'); setupMsg('Loading video…'); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; V.srcObject = null;
+    if (fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = URL.createObjectURL(file); V.src = fileUrl; V.muted = true; V.loop = false;
+    await new Promise((r, j) => { V.onloadeddata = r; V.onerror = j; }).catch(() => null); if (!V.videoWidth) { setupMsg('Couldn’t open that video. Try an .mp4 or .mov from your camera.', [['exit', 'Back']]); return; }
+    V.pause(); V.currentTime = Math.min(0.2, V.duration || 0);
+    PH = Math.round(PW * V.videoHeight / V.videoWidth); proc.width = PW; proc.height = PH; lum = new Uint8Array(PW * PH); stat = new Uint8Array(PW * PH); prevLum = null;
+    sess = { id: 's' + Date.now().toString(36), start: Date.now(), end: null, court: store.settings.court, shots: [], video: file.name || 'video' }; spotLock = null; lastFeet = null; lastShot = null; $('banner').hidden = true; $('spot').classList.remove('on');
+    V.onended = () => { if (fileMode && live) { toast('Video done'); setTimeout(() => endSession(), 600); } };
+    startDrill(); loadModel(); hud(); if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
+    if (store.calib?.rim) setupMsg('Video paused on the first frame. Same camera spot as your last setup?', [['reuse', 'Use last setup', true], ['redo', 'Set up on this video']]); else beginRim(); }
+  const fileIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'video/*' }); fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; startFile(f); };
   function beginRim() { live = false; taps = []; step = 'rim'; store.calib = store.calib || {}; setupMsg('Tap the <b>left edge</b> of the rim (front).', [['exit', 'Cancel']]); }
   function beginLane() { taps = []; step = 'lane'; setupMsg(laneMsg(), [['undo', 'Undo'], ['skiplane', 'Skip (no lines)']]); }
   const LANE_N = ['baseline-left corner of the lane', 'baseline-right corner', 'free-throw line, right end', 'free-throw line, left end'];
   const laneMsg = () => `Lane ${taps.length + 1}/4: tap the <b>${LANE_N[taps.length]}</b>.`;
   function beginBall() { step = 'ball'; setupMsg('Hold the ball up in view and <b>tap it</b> so I learn its colour in this light.', [['defball', 'Use default orange'], ['undo', 'Back']]); }
-  function goLive() { step = 'live'; live = true; tStart = now(); applyCalib(); $('setup').hidden = true; toast('Tracking. Start shooting!'); }
+  function goLive() { step = 'live'; live = true; tStart = now(); applyCalib(); $('setup').hidden = true; if (fileMode) { det.S.track.length = 0; V.playbackRate = 1; V.play().catch(() => {}); toast('Analyzing… let it play to the end'); } else toast('Tracking. Start shooting!'); }
   function applyCalib() { const c = store.calib; rimPx = { l: Math.min(c.rim[0][0], c.rim[1][0]) * PW, r: Math.max(c.rim[0][0], c.rim[1][0]) * PW, y: (c.rim[0][1] + c.rim[1][1]) / 2 * PH };
     det = SC.ShotDetector(rimPx); color = c.color || SC.DEFAULT_COLOR; H = c.lane ? SC.homography(c.lane.map(([x, y]) => [x * PW, y * PH]), SC.laneCorners(sess.court)) : null; Hinv = H ? SC.invertH(H) : null; }
   function setupAction(k) {
+    if (k === 'upload') { endSession(true); return fileIn.click(); }
     if (k === 'exit') return endSession(true);
     if (k === 'reuse') { if (!store.calib?.rim) return beginRim(); return goLive(); }
     if (k === 'redo') return beginRim();
@@ -191,7 +203,7 @@
   $('spot-auto').onclick = () => { if (drill && (drill.mode === 'spots' || drill.mode === 'ft')) drill.mode = 'free'; spotLock = null; $('spot').classList.remove('on'); $('spot').textContent = 'Lock spot'; $('spotpick').hidden = true; if (!H) toast('No lane set: shots will log without a spot'); };
   $('spot-close').onclick = () => { $('spotpick').hidden = true; };
   $('end').onclick = (e) => { const b = e.currentTarget; if (sess && sess.shots.length && !b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Tap to end'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'End'; }, 2500); return; } delete b.dataset.armed; b.textContent = 'End'; endSession(); };
-  function endSession(cancel) { if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; if (REC.mr) recStop(REC.keep); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
+  function endSession(cancel) { if (fileMode) { V.pause(); V.onended = null; } if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; if (REC.mr) recStop(REC.keep); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
     if (sess) { sess.end = Date.now(); if (sess.shots.length) { saveSess(); const id = sess.id; sess = null; return openSummary(id); } store.sessions = store.sessions.filter((x) => x.id !== sess.id); saveStore(); sess = null; } show('home'); }
   function hud() { if (!sess) return; const t = SC.stats(sess.shots); $('l-made').textContent = t.made; $('l-att').textContent = t.att; $('l-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('l-streak').textContent = t.streak ? t.streak + '🔥' : t.missStreak >= 3 ? `−${t.missStreak}` : '0';
     const el = live ? Math.round(now() - tStart) : 0; $('l-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; $('l-status').textContent = !live ? 'Setting up' : spotLock ? 'Spot locked' : H ? (model ? 'Auto spot' : 'Loading AI…') : 'No lane'; }
@@ -213,7 +225,8 @@
         octx.fillStyle = '#fff'; octx.font = '600 14px system-ui'; octx.fillText(`${det.S.state} · blobs ${blobsDbg.length} · ${model ? 'AI on' : 'AI off'} · hue ${color.h}`, vr.x + 8, vr.y + vr.h - 10); } } }
 
   // ---------- boot ----------
-  $('start').onclick = () => { if (!navigator.mediaDevices?.getUserMedia) return toast('This browser can’t use the camera. Open it in Safari or Chrome.'); startSession(); };
+  $('upload').onclick = () => fileIn.click();
+  $('start').onclick = () => { if (!navigator.mediaDevices?.getUserMedia) { toast('No camera here: pick a video instead'); return fileIn.click(); } startSession(); };
   document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && sess && !wake) { try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {} } });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   window.__shotcam = { dbg, get sess() { return sess; }, get det() { return det; }, store, startSession, setupAction, goLive };
