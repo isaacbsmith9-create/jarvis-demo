@@ -28,7 +28,7 @@
   function renderHome() {
     const st = SC.stats(allShots()); $('h-pct').textContent = st.pct == null ? '–' : st.pct + '%'; $('h-made').textContent = st.made; $('h-best').textContent = Math.max(0, ...store.sessions.map((s) => SC.stats(s.shots).best));
     for (const [id, k] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN'], ['timed-min', 'timedMin'], ['goal-n', 'goalN']]) { const el = $(id), v = String(store.settings[k]); if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; } modeOpts(); renderProgress();
-    $('court').value = store.settings.court; $('sound').value = store.settings.sound; $('fullvid').checked = !!store.settings.fullVideo; $('debug').checked = store.settings.debug;
+    $('court').value = store.settings.court; $('sound').value = store.settings.sound; $('fullvid').checked = !!store.settings.fullVideo; $('hasnet').checked = store.settings.net !== false; $('debug').checked = store.settings.debug;
     const L = [...store.sessions].reverse();
     $('sessions').innerHTML = L.length ? L.map((s) => { const t = SC.stats(s.shots), d = new Date(s.start); return `<li data-sid="${esc(s.id)}"><span><b>${t.made}/${t.att}</b> <small>${t.pct ?? 0}% · best streak ${t.best}</small><br><small>${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min</small></span><span>›</span></li>`; }).join('') : '<li class="empty">No sessions yet. Set your phone up and tap Start.</li>'; }
   $('court').onchange = (e) => { store.settings.court = e.target.value; saveStore(); };
@@ -42,6 +42,7 @@
     const sd = t.side; if (sd.left + sd.right >= 6) ins.push(sd.left > sd.right * 1.5 ? `Misses lean <b>left</b> (${sd.left} left, ${sd.right} right, as the camera sees it)` : sd.right > sd.left * 1.5 ? `Misses lean <b>right</b> (${sd.right} right, ${sd.left} left, as the camera sees it)` : `Misses are balanced left/right (${sd.left}/${sd.right})`);
     ins.push(`All-time: ${t.made}/${t.att} (${t.pct}%) over ${store.sessions.length} session${store.sessions.length === 1 ? '' : 's'}`);
     $('progress').innerHTML = `<div class="trend">${S.map((s) => { const p = SC.stats(s.shots).pct || 0; return `<div title="${new Date(s.start).toLocaleDateString()}"><b>${p}%</b><i style="height:${p}%"></i><span>${new Date(s.start).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</span></div>`; }).join('')}</div><p class="fine" style="margin:0">FG% per session (last ${S.length})</p><ul class="ins">${ins.map((x) => `<li>${x}</li>`).join('')}</ul>`; }
+  $('hasnet').onchange = (e) => { store.settings.net = e.target.checked; saveStore(); if (!e.target.checked) toast('No net: makes are called from the ball alone'); };
   $('fullvid').onchange = (e) => { store.settings.fullVideo = e.target.checked; saveStore(); if (e.target.checked) toast('Records video only, never your mic, so your podcast keeps playing'); };
   $('sound').onchange = (e) => { store.settings.sound = e.target.value; saveStore(); if (e.target.value === 'voice') toast('Heads up: voice can pause your podcast on iPhone. Beeps won’t.'); };
   if (store.settings.voice === false && !store.settings._snd) { store.settings.sound = 'off'; } store.settings._snd = 1; delete store.settings.voice;
@@ -172,7 +173,8 @@
   function loop() { if (!loopOn) return; requestAnimationFrame(loop); if (!V.videoWidth) return; const t = now();
     sizeOverlay(); if (live) { pctx.drawImage(V, 0, 0, PW, PH); const img = pctx.getImageData(0, 0, PW, PH).data; const cur = lum; const blobs = SC.findBlobs(img, prevLum, PW, PH, color, cur, stat); prevLum = new Uint8Array(cur); blobsDbg = blobs;
       const extra = cocoBalls.filter((b) => t - b.t < 0.2); const ball = SC.pickBall(blobs, det.S.track, t, det.ballR, extra);
-      for (const ev of det.update(t, ball)) if (ev.type === 'shot') onShot(ev, true);
+      const net = netMotion(cur, ball); if (dbg.log) dbg.net = (dbg.net || []).concat([[+t.toFixed(2), +net.toFixed(3)]]).slice(-3000);
+      for (const ev of det.update(t, ball, store.settings.net === false ? null : { net })) if (ev.type === 'shot') onShot(ev, true);
       dbg.frames++; if (ball) dbg.seen++; if (dbg.log) dbg.log.push([+t.toFixed(3), ball ? +ball.x.toFixed(1) : null, ball ? +ball.y.toFixed(1) : null, det.S.state]);
       if (model && !detBusy && det.S.state !== 'flight' && t - detLast > detGap) runDetector(t); }
     recTick(t); draw(t); if (live && Math.floor(t) !== loop._s) { loop._s = Math.floor(t); hud(); drillHud(); if (drill?.mode === 'timed' && t - tStart >= drill.secs) { say('Time'); toast('Time!'); endSession(); } } }
@@ -182,6 +184,12 @@
       for (const d of r) { const [x, y, w, h] = d.bbox.map((v) => v * s); if (d.class === 'person' && d.score > 0.4) P.push({ x, y, w, h }); if (d.class === 'sports ball') B.push({ x: x + w / 2, y: y + h / 2, r: Math.max(w, h) / 2, n: w * h, ar: 1, fill: 1, motion: 0.4, det: true, t }); }
       persons.push({ t, list: P }); while (persons.length && t - persons[0].t > 4) persons.shift(); cocoBalls = B; if (P.length) { const f = feetOf(P, null); if (f) lastFeet = { ...f, t }; } } catch (e) {} const ms = performance.now() - t1; detGap = Math.min(3, Math.max(0.4, ms / 1000 * 5)); dbg.detMs = Math.round(ms); detBusy = false; }
   function feetOf(list, origin) { if (!list.length) return null; let best = list[0], bs = 1e9; for (const p of list) { const cx = p.x + p.w / 2, s = origin ? Math.abs(cx - origin.x) + (origin.y < p.y - p.h * 0.6 || origin.y > p.y + p.h ? p.h : 0) : -p.h; if (s < bs) { bs = s; best = p; } } return { x: best.x + best.w / 2, y: best.y + best.h }; }
+  // share of pixels in the net area (just under the rim) that changed since last frame, ignoring the ball and its edges
+  let netPrev = null, netBall = null;
+  function netMotion(cur, ball) { if (!rimPx) return 0; const w = rimPx.r - rimPx.l, x0 = Math.max(0, Math.floor(rimPx.l + w * 0.05)), x1 = Math.min(PW - 1, Math.ceil(rimPx.r - w * 0.05)), y0 = Math.max(0, Math.floor(rimPx.y + w * 0.12)), y1 = Math.min(PH - 1, Math.ceil(rimPx.y + w * 0.85));
+    let n = 0, m = 0; const keep = [ball, netBall].filter(Boolean).map((b) => [b.x, b.y, Math.pow(Math.max(b.r || 3, 3) * 2.2, 2)]);
+    if (netPrev) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let skip = false; for (const [bx, by, r2] of keep) if ((x - bx) ** 2 + (y - by) ** 2 < r2) { skip = true; break; } if (skip) continue; n++; const i = y * PW + x; if (Math.abs(cur[i] - netPrev[i]) > 14) m++; }
+    netPrev = netPrev && netPrev.length === cur.length ? netPrev : new Uint8Array(cur.length); netPrev.set(cur); netBall = ball; return n ? m / n : 0; }
   function locate(ev) { // court spot for a shot
     if (spotLock) return { ...spotLock, src: 'spot' }; if (!H) return null; let f = null;
     if (ev && ev.origin) { let bd = 1e9, bl = null; for (const p of persons) { const d = Math.abs(p.t - ev.origin.t); if (d < bd && p.list.length) { bd = d; bl = p.list; } } if (bl && bd < 0.9) f = feetOf(bl, ev.origin); }

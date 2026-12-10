@@ -64,8 +64,14 @@
     const S = { state: 'idle', track: [], lastSeen: 0, attempt: null, cooldownUntil: 0, events: [] };
     const above = (y) => y < rim.y - w * 0.35;
     function result(t, made, why) { const a = S.attempt; S.attempt = null; S.state = 'cool'; S.cooldownUntil = t + (opt.cooldown || 0.9); return { type: 'shot', made, why, t, origin: a ? a.origin : null, low: a ? a.low : null, off: a && a.close ? +a.close.off.toFixed(2) : null, rimW: w, startT: a ? a.t : t, apexY: a ? a.apexY : null }; }
-    function update(t, ball) {
-      const out = [];
+    // net check: sig.net = share of net-area pixels that moved this frame (ball excluded). A make shakes the net; a ball dropping in front of the rim doesn't.
+    const netH = []; let netOn = false, netTrusted = false; // trusted once a crossing has visibly shaken the net
+    const netBase = (before) => { const v = netH.filter((h) => h.t < before).map((h) => h.v).sort((a, b) => a - b); return v.length >= 8 ? v[Math.floor(v.length * 0.6)] : null; };
+    function judge(t, A, why) { const base = netBase(A.t - 0.1); if (!netOn || base == null) return result(t, true, why);
+      const peak = Math.max(0, ...netH.filter((h) => h.t >= A.crossed.t - 0.05 && h.t <= A.crossed.t + 0.8).map((h) => h.v)), thr = Math.max(opt.netMin || 0.02, base * 2.5 + 0.01);
+      let r; if (peak >= thr) { netTrusted = true; r = result(t, true, why + ' · net moved'); } else if (!netTrusted) r = result(t, true, why); else r = result(t, false, 'in front of the rim (net didn’t move)'); r.net = { peak: +peak.toFixed(3), base: +base.toFixed(3), trusted: netTrusted }; return r; }
+    function update(t, ball, sig) {
+      const out = []; if (sig && sig.net != null) { netOn = true; netH.push({ t, v: sig.net }); while (netH.length && t - netH[0].t > 4) netH.shift(); }
       if (ball) { const last = S.track[S.track.length - 1]; S.track.push({ t, x: ball.x, y: ball.y, r: ball.r }); S.lastSeen = t; while (S.track.length && t - S.track[0].t > 2.5) S.track.shift(); }
       const tr = S.track, n = tr.length, p = tr[n - 1], q = tr[n - 2];
       if (S.state === 'cool' && t >= S.cooldownUntil && (!p || t - S.lastSeen > 0.4 || p.y > rim.y + w * 0.5)) S.state = 'idle';
@@ -77,10 +83,11 @@
         if (ball) { if (p.y < A.apexY) A.apexY = p.y; if (Math.abs(p.x - cx) < w * 1.2 && Math.abs(p.y - rim.y) < w * 1.2) A.nearRim = true; { const dd = Math.hypot(p.x - cx, (p.y - rim.y) * 1.5); if (!A.close || dd < A.close.d) A.close = { d: dd, off: (p.x - cx) / w }; }
           if (q && q.y < rim.y && p.y >= rim.y) { const f = (rim.y - q.y) / Math.max(1e-6, p.y - q.y), xc = q.x + (p.x - q.x) * f, inside = xc > rim.l + w * 0.08 && xc < rim.r - w * 0.08, sizeOk = !p.r || p.r < ballR * 2.2;
             if (inside && sizeOk && !A.crossed) A.crossed = { t, x: xc }; else if (!inside && !A.crossed) A.outside = true; }
-          if (A.crossed) { const dy = p.y - rim.y; if (dy > w * 0.45) { const inX = p.x > rim.l - w * 0.15 && p.x < rim.r + w * 0.15; out.push(result(t, inX, inX ? 'through rim' : 'crossed then kicked out')); return out; }
-            if (p.y < rim.y - w * 0.4 && t - A.crossed.t > 0.08) A.crossed = null; } // popped back up: keep watching (rim roll)
+          if (A.crossed) { const dy = p.y - rim.y; if (dy > w * 0.45 && !A.wait) { const inX = p.x > rim.l - w * 0.15 && p.x < rim.r + w * 0.15; if (!inX) { out.push(result(t, false, 'crossed then kicked out')); return out; } A.wait = { until: A.crossed.t + 0.8, why: 'through rim' }; }
+            if (!A.wait && p.y < rim.y - w * 0.4 && t - A.crossed.t > 0.08) A.crossed = null; } // popped back up: keep watching (rim roll)
           else if (p.y > rim.y + w * 1.1 && tr.some((k) => k.t >= A.t && k.y < rim.y) && (A.nearRim || A.outside || Math.abs(p.x - cx) > w * 1.5)) { out.push(result(t, false, A.nearRim ? 'off the rim' : 'missed rim')); return out; } }
-        if (A.crossed && t - A.crossed.t > 0.35 && t - S.lastSeen > 0.2) { out.push(result(t, true, 'through rim (lost in net)')); return out; }
+        if (A.crossed && !A.wait && t - A.crossed.t > 0.35 && t - S.lastSeen > 0.2) A.wait = { until: A.crossed.t + 0.8, why: 'through rim (lost in net)' };
+        if (A.wait && (t >= A.wait.until || !netOn)) { out.push(judge(t, A, A.wait.why)); return out; }
         if (t - S.lastSeen > 1.4 || t - A.t > 4.5) { out.push(result(t, false, t - A.t > 4.5 ? 'timeout' : 'ball lost')); return out; } }
       return out; }
     return { update, S, rim, ballR };
