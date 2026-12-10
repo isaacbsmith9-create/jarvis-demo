@@ -129,3 +129,12 @@ h1{font-weight:900;letter-spacing:-.03em}
 .bar button{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .hc-stats{position:static;background:#14110f;padding:12px 8px;border-top:1px solid var(--line)}
 .hc-court svg{max-height:none}
+
+.strip{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:6px;padding:0 10px;pointer-events:none}
+.strip button{pointer-events:auto;width:28px;height:28px;border-radius:50%;border:2px solid #0008;font:900 11px ui-rounded,system-ui,sans-serif;color:#0e0c0b;padding:0}
+.strip .mk{background:var(--make)}.strip .ms{background:var(--miss);color:#fff}.strip .sel{outline:3px solid #fff;outline-offset:1px}
+.ballst{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(74px + env(safe-area-inset-top,0px));background:var(--glass);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;pointer-events:none;border:1px solid #fff2}
+.ballst.ok{color:var(--make)}.ballst.no{color:#ffd24a}.ballst.p{color:var(--mute)}
+.banner{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.ballst{right:auto;left:max(10px,env(safe-area-inset-left,0px))}
+.drill{top:calc(112px + env(safe-area-inset-top,0px))}
