@@ -138,3 +138,13 @@ h1{font-weight:900;letter-spacing:-.03em}
 .banner{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ballst{right:auto;left:max(10px,env(safe-area-inset-left,0px))}
 .drill{top:calc(112px + env(safe-area-inset-top,0px))}
+
+.wk{display:flex;align-items:center;gap:14px;margin:4px 0 0}
+.ring{width:84px;height:84px;flex:none}.ring text{font:900 18px ui-rounded,system-ui,sans-serif;fill:var(--ink)}
+.wk b{display:block;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}.wk small{display:block;color:var(--mute);font-size:14px}
+.recs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.recs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rec-c{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:2px}
+.rec-c span{font-size:20px}.rec-c b{font-size:28px;font-weight:900;color:var(--ball);font-variant-numeric:tabular-nums;line-height:1.1}.rec-c small{color:var(--mute);font-size:13px}.rec-c em{font-style:normal;font-size:12px;color:var(--mute)}
+.prs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.prs:empty{display:none}
+.pr{background:linear-gradient(135deg,#3a2a08,#1e1608);border:1px solid #e9b94966;color:#ffd98a;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}.pr b{color:#fff}

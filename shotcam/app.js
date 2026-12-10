@@ -5,7 +5,7 @@
   const KEY = 'shotcam.v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // ---------- storage ----------
-  let store = { sessions: [], calib: null, settings: { fullVideo: false, clips: 'makes', court: 'hs', sound: 'beep', debug: false, mode: 'free', spotsSet: 'three', spotsN: 10, timedMin: 2, goalN: 50 } };
+  let store = { sessions: [], calib: null, settings: { weeklyGoal: 500, fullVideo: false, clips: 'makes', court: 'hs', sound: 'beep', debug: false, mode: 'free', spotsSet: 'three', spotsN: 10, timedMin: 2, goalN: 50 } };
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) store = { ...store, ...s, settings: { ...store.settings, ...(s.settings || {}) } }; } catch (e) {}
   const saveStore = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast('Storage full: export and delete old sessions'); } };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2000); }
@@ -35,7 +35,7 @@
   function allShots() { return store.sessions.flatMap((s) => s.shots); }
   function renderHome() {
     const st = statsOf(allShots()); $('h-pct').textContent = st.pct == null ? '–' : st.pct + '%'; $('h-made').textContent = st.made; $('h-best').textContent = Math.max(0, ...store.sessions.map((s) => statsOf(s.shots).best));
-    for (const [id, k] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN'], ['timed-min', 'timedMin'], ['goal-n', 'goalN']]) { const el = $(id), v = String(store.settings[k]); if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; } modeOpts(); renderProgress();
+    for (const [id, k] of [['wgoal', 'weeklyGoal'], ['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN'], ['timed-min', 'timedMin'], ['goal-n', 'goalN']]) { const el = $(id), v = String(store.settings[k]); if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; } modeOpts(); renderProgress();
     $('court').value = store.settings.court; $('sound').value = store.settings.sound; $('fullvid').checked = !!store.settings.fullVideo; $('hasnet').checked = store.settings.net !== false; $('layupsep').checked = store.settings.layupSep !== false; $('debug').checked = store.settings.debug;
     const all = allShots(); $('h-court').innerHTML = courtSvg([], store.settings.court, all.some((s) => s.x != null) ? { heat: st.zones } : {}) + (all.length ? '' : '<p class="hc-empty">Your hot and cold zones show up here</p>');
     document.querySelectorAll('#modes [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === store.settings.mode));
@@ -45,8 +45,17 @@
   const MODE_D = { free: 'Shoot however you want. Every shot is tracked.', spots: 'Five spots around the arc. It tells you when to move.', timed: 'How many can you make before the clock runs out?', goal: 'Keep shooting until you hit your number.', ft: 'Free throws: spot set to the line.' };
   $('modes').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; store.settings.mode = b.dataset.m; $('mode').value = b.dataset.m; saveStore(); modeOpts(); document.querySelectorAll('#modes [data-m]').forEach((x) => x.classList.toggle('on', x === b)); };
   function modeOpts() { const m = store.settings.mode; $('mode-desc').textContent = MODE_D[m] || ''; $('o-spots').hidden = m !== 'spots'; $('o-timed').hidden = m !== 'timed'; $('o-goal').hidden = m !== 'goal'; }
-  for (const [id, k, num] of [['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN', 1], ['timed-min', 'timedMin', 1], ['goal-n', 'goalN', 1]]) $(id).onchange = (e) => { store.settings[k] = num ? +e.target.value : e.target.value; saveStore(); modeOpts(); };
-  function renderProgress() { const S = store.sessions.filter((s) => s.shots.length).slice(-10), all = allShots(), t = statsOf(all);
+  for (const [id, k, num] of [['wgoal', 'weeklyGoal', 1], ['clips', 'clips'], ['mode', 'mode'], ['spots-set', 'spotsSet'], ['spots-n', 'spotsN', 1], ['timed-min', 'timedMin', 1], ['goal-n', 'goalN', 1]]) $(id).onchange = (e) => { store.settings[k] = num ? +e.target.value : e.target.value; saveStore(); modeOpts(); };
+  // ---------- records + weekly goal ----------
+  function recOf(S) { const r = { makes: null, pct: null, streak: null, longest: null }; for (const s of S) { const t = statsOf(s.shots); if (!t.att) continue;
+      if (!r.makes || t.made > r.makes.v) r.makes = { v: t.made, s }; if (t.att >= 20 && (!r.pct || t.pct > r.pct.v)) r.pct = { v: t.pct, s }; if (!r.streak || t.best > r.streak.v) r.streak = { v: t.best, s }; if (t.longest != null && (!r.longest || t.longest > r.longest.v)) r.longest = { v: Math.round(t.longest), s }; } return r; }
+  const REC_L = { makes: ['🏀', 'Most makes', ''], pct: ['🎯', 'Best FG% (20+ shots)', '%'], streak: ['🔥', 'Longest streak', ''], longest: ['📏', 'Longest make', ' ft'] };
+  function renderRecords() { const r = recOf(store.sessions); $('records').innerHTML = Object.entries(REC_L).map(([k, [ic, l, u]]) => `<div class="rec-c"><span>${ic}</span><b>${r[k] ? r[k].v + u : '–'}</b><small>${l}</small>${r[k] ? `<em>${new Date(r[k].s.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</em>` : ''}</div>`).join('');
+    const d = new Date(), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime(), wk = store.sessions.filter((s) => s.start >= mon), made = wk.reduce((a, s) => a + statsOf(s.shots).made, 0), g = store.settings.weeklyGoal || 500, p = Math.min(1, made / g), C = 2 * Math.PI * 34;
+    $('weekgoal').innerHTML = `<svg viewBox="0 0 84 84" class="ring"><circle cx="42" cy="42" r="34" fill="none" stroke="#2a2420" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${p >= 1 ? '#3ee08a' : '#ff6a1a'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${Math.round(p * 100)}%</text></svg><div><b>${made} / ${g}</b><small>makes this week (Mon–Sun)${p >= 1 ? ' · goal hit 🎉' : ` · ${g - made} to go`}</small><small>${wk.length} session${wk.length === 1 ? '' : 's'} this week</small></div>`; }
+  function newPRs(s) { const before = recOf(store.sessions.filter((x) => x.start < s.start)), now2 = recOf([s]), out = [];
+    for (const k of Object.keys(REC_L)) if (now2[k] && (!before[k] || now2[k].v > before[k].v) && store.sessions.some((x) => x.start < s.start)) out.push([k, now2[k].v]); return out; }
+  function renderProgress() { renderRecords(); const S = store.sessions.filter((s) => s.shots.length).slice(-10), all = allShots(), t = statsOf(all);
     if (!S.length) { $('progress').innerHTML = '<p class="fine" style="margin:0">Your FG% per session, best zones and shot arc show up here after your first session.</p>'; return; }
     const ins = [], z = Object.entries(t.zones).filter(([k, v]) => k !== 'unknown' && v[1] >= 8).map(([k, [m, a]]) => [k, Math.round(m / a * 100), a]).sort((a, b) => b[1] - a[1]);
     if (z.length >= 2) ins.push(`Best zone: <b>${SC.ZONE_NAMES[z[0][0]]}</b> ${z[0][1]}% · weakest: <b>${SC.ZONE_NAMES[z.at(-1)[0]]}</b> ${z.at(-1)[1]}%`);
@@ -79,6 +88,7 @@
     $('s-title').textContent = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); $('s-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('s-ma').textContent = `${t.made}/${t.att}`; $('s-best').textContent = t.best;
     sumView = 'dots'; document.querySelectorAll('[data-cv]').forEach((b) => b.classList.toggle('on', b.dataset.cv === 'dots')); $('s-chart').innerHTML = courtSvg(s.shots, s.court, { big: true }); $('s-zones').innerHTML = zoneRows(t.zones, SC.ZONE_NAMES); $('s-dist').innerHTML = zoneRows(t.dist);
     $('s-extra').textContent = [t.longest != null ? `Longest make ${t.longest.toFixed(0)} ft` : '', t.avgDist != null ? `average shot ${t.avgDist.toFixed(0)} ft` : '', `${Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000))} min`, layupLine(s.shots) && store.settings.layupSep !== false ? `layups ${layupLine(s.shots)} (not in FG%)` : '', `${s.shots.filter((x) => !x.auto).length} added by hand`, t.arcMake != null ? `arc on makes ${t.arcMake.toFixed(1)} ft above rim${t.arcMiss != null ? `, misses ${t.arcMiss.toFixed(1)} ft` : ''}` : '', t.side.left + t.side.right ? `misses: ${t.side.left} left, ${t.side.right} right, ${t.side.center} short/long` : ''].filter(Boolean).join(' · ');
+    $('s-prs').innerHTML = newPRs(s).map(([k, v]) => `<span class="pr">🏆 New record · ${REC_L[k][1]}: <b>${v}${REC_L[k][2]}</b></span>`).join('');
     $('s-delete').textContent = 'Delete session'; show('sum'); renderClips(s); }
   let clipUrls = [];
   async function renderClips(s) { clipUrls.forEach((u) => URL.revokeObjectURL(u)); clipUrls = []; const L = s.shots.filter((x) => x.clip && x.id), box = $('s-clips'), sv = sessBlobs[s.id] || (s.video ? await clipGet('v:' + s.id) : null); $('s-clips-card').hidden = !L.length && !sv; box.innerHTML = '';
@@ -158,7 +168,15 @@
     startDrill(); loadModel(); hud(); if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
     if (store.calib?.rim) setupMsg('Video paused on the first frame. Same camera spot as your last setup?', [['reuse', 'Use last setup', true], ['redo', 'Set up on this video']]); else beginRim(); }
   const fileIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'video/*' }); fileIn.onchange = () => { const f = fileIn.files[0]; fileIn.value = ''; startFile(f); };
-  function beginRim() { live = false; taps = []; step = 'rim'; store.calib = store.calib || {}; setupMsg('Tap the <b>left edge</b> of the rim (front).', [['exit', 'Cancel']]); }
+  let rimManual = false;
+  function beginRim() { live = false; taps = []; step = 'rim'; store.calib = store.calib || {}; setupMsg(rimManual ? 'Tap the <b>left edge</b> of the rim (front).' : 'Tap <b>the rim</b>. I’ll find its edges.', rimManual ? [['exit', 'Cancel']] : [['manualrim', 'Tap edges myself'], ['exit', 'Cancel']]); }
+  // one-tap rim: from the tap, follow the rim's red/orange line left and right along the row (±3 rows) and take its ends
+  function snapRim(px, py) { pctx.drawImage(V, 0, 0, PW, PH); const y0 = Math.max(0, Math.round(py) - 8), hh = Math.min(PH - y0, 17), d = pctx.getImageData(0, y0, PW, hh).data;
+    const rimish = (x, y) => { const i = ((y - y0) * PW + x) * 4, [h, s, v] = SC.rgb2hsv(d[i], d[i + 1], d[i + 2]); return s > 0.45 && v > 0.3 && (h < 32 || h > 340); };
+    let best = null; for (let y = y0; y < y0 + hh; y++) { let x = Math.round(px); let k = 0; while (k < 6 && !rimish(x, y)) { x += k % 2 ? k : -k; k++; } if (!rimish(x, y)) continue;
+      let l = x, r = x, gap = 0; for (let xx = x - 1; xx >= 0 && gap < 3; xx--) { if (rimish(xx, y)) { l = xx; gap = 0; } else gap++; } gap = 0; for (let xx = x + 1; xx < PW && gap < 3; xx++) { if (rimish(xx, y)) { r = xx; gap = 0; } else gap++; }
+      const sc = Math.abs(y - py) * 3 - Math.min(r - l, 40) * 0.2; if (r - l >= 6 && (!best || sc < best.sc)) best = { l, r, y, sc }; } // nearest line to the tap wins (not the backboard's longer stripe)
+    return best && best.r - best.l >= 6 && best.r - best.l < PW * 0.4 ? best : null; }
   function beginLane() { taps = []; step = 'lane'; setupMsg(laneMsg(), [['undo', 'Undo'], ['skiplane', 'Skip (no lines)']]); }
   const LANE_N = ['baseline-left corner of the lane', 'baseline-right corner', 'free-throw line, right end', 'free-throw line, left end'];
   const laneMsg = () => `Lane ${taps.length + 1}/4: tap the <b>${LANE_N[taps.length]}</b>.`;
@@ -169,6 +187,7 @@
     det = SC.ShotDetector(rimPx); color = c.color || SC.DEFAULT_COLOR; H = c.lane ? SC.homography(c.lane.map(([x, y]) => [x * PW, y * PH]), SC.laneCorners(sess.court)) : null; Hinv = H ? SC.invertH(H) : null; }
   function setupAction(k) {
     if (k === 'upload') { endSession(true); return fileIn.click(); }
+    if (k === 'manualrim') { rimManual = true; return beginRim(); }
     if (k === 'exit') return endSession(true);
     if (k === 'reuse') { if (!store.calib?.rim) return beginRim(); return goLive(); }
     if (k === 'redo') return beginRim();
@@ -179,6 +198,7 @@
   // map a screen tap to normalized video coords (object-fit: contain)
   function vidRect() { const cw = OV.clientWidth, ch = OV.clientHeight, s = Math.min(cw / V.videoWidth, ch / V.videoHeight), w = V.videoWidth * s, h = V.videoHeight * s; return { x: (cw - w) / 2, y: (ch - h) / 2, w, h }; }
   OV.addEventListener('pointerdown', (e) => { if (!['rim', 'lane', 'ball', 'recolor'].includes(step)) return; const r = OV.getBoundingClientRect(), vr = vidRect(), nx = (e.clientX - r.left - vr.x) / vr.w, ny = (e.clientY - r.top - vr.y) / vr.h; if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
+    if (step === 'rim' && !rimManual && !taps.length) { const R = snapRim(nx * PW, ny * PH); if (R) { store.calib.rim = [[R.l / PW, R.y / PH], [R.r / PW, R.y / PH]]; saveStore(); toast('Rim found ✓'); return beginLane(); } toast('Couldn’t find the rim edges. Tap them yourself'); rimManual = true; return beginRim(); }
     if (step === 'rim') { taps.push([nx, ny]); if (taps.length === 1) setupMsg('Now tap the <b>right edge</b> of the rim (front).', [['undo', 'Start over']]); else { if (Math.abs(taps[0][0] - taps[1][0]) * PW < 4) { toast('Rim too small. Move the phone closer or tap the edges again'); return beginRim(); } store.calib.rim = taps.slice(); saveStore(); beginLane(); } return; }
     if (step === 'lane') { taps.push([nx, ny]); if (taps.length < 4) return setupMsg(laneMsg(), [['undo', 'Undo'], ['skiplane', 'Skip (no lines)']]); const Ht = SC.homography(taps.map(([x, y]) => [x * PW, y * PH]), SC.laneCorners(sess.court)); if (!Ht) { toast('Those points don’t make a lane. Try again'); return beginLane(); } store.calib.lane = taps.slice(); saveStore(); return beginBall(); }
     if (step === 'ball' || step === 'recolor') { const px = sample(nx * PW, ny * PH); const c = SC.colorFromSample(px); if (c.minS < 0.25 && step === 'ball') { toast('That doesn’t look like the ball. Tap right on it'); return; } store.calib.color = c; saveStore(); color = c; if (step === 'ball') return goLive(); step = 'live'; $('setup').hidden = true; toast('Ball colour updated'); } });

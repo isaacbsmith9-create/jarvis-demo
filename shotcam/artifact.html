@@ -24,12 +24,16 @@
     <details class="settings"><summary>Settings</summary><div class="opts">
       <label>Court <select id="court"><option value="hs">High school</option><option value="college">College</option><option value="nba">NBA / pro</option></select></label>
       <label>Sound <select id="sound"><option value="beep">Beeps (keeps podcasts playing)</option><option value="voice">Voice callouts</option><option value="off">Silent</option></select></label>
+      <label>Weekly makes goal <select id="wgoal"><option>200</option><option>300</option><option selected>500</option><option>750</option><option>1000</option><option>1500</option><option>2000</option></select></label>
       <label>Save clips <select id="clips"><option value="makes">Makes only</option><option value="all">Every shot</option><option value="off">Off</option></select></label>
       <label class="tog"><input type="checkbox" id="fullvid"> Record the whole session (video, no sound)</label>
       <label class="tog"><input type="checkbox" id="layupsep" checked> Keep layups out of FG% (tracked separately)</label>
       <label class="tog"><input type="checkbox" id="hasnet" checked> Hoop has a net (more accurate makes)</label>
       <label class="tog"><input type="checkbox" id="debug"> Show tracking (debug)</label>
     </div></details>
+    <div class="card wk" id="weekgoal"></div>
+    <h2>Records</h2>
+    <div class="recs" id="records"></div>
     <h2>Progress</h2>
     <div class="card" id="progress"></div>
     <h2>Sessions</h2>
@@ -83,6 +87,7 @@
 <section id="sum" class="screen" hidden>
   <div class="wrap">
     <header class="top"><h1 id="s-title">Session</h1><button class="ghost" data-go="home">Done</button></header>
+    <div id="s-prs" class="prs"></div>
     <div class="big3"><div><b id="s-pct">–</b><small>FG%</small></div><div><b id="s-ma">0/0</b><small>Makes / shots</small></div><div><b id="s-best">0</b><small>Best streak</small></div></div>
     <div class="sumgrid">
       <div class="card"><div class="ch-h"><h2>Shot chart</h2><div class="seg"><button data-cv="dots" class="on">Shots</button><button data-cv="heat">Heat</button></div></div><div id="s-chart" class="court-box"></div><p class="fine"><span class="dot g"></span> make <span class="dot r"></span> miss</p></div>
