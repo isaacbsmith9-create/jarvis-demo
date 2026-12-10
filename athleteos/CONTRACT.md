@@ -722,3 +722,8 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 
 ## Live play types (hub45/47)
 - live1 1v1, live2 2v2, live3 3v3, live5 5v5, livest Structured live play: in WL_TYPES and EX_TYPES (hoops), guessed from titles (1v1, king of the court, pickup, scrimmage…). Targets sheet shows one "Live play" row (`live` group = all five).
+
+## ShotCam import (hub50)
+- ShotCam copies `SHOTCAM1:<base64 JSON>` (sessions: id, d, tm, mins, m, a, lm, la, b, lg, arc, z, dr) and opens THE HUB at `#shotcam`, which opens the import sheet. Each session becomes `day-<d>.exercise` {id: sc-<id>, type shooting, made, att, source shotcam, sc:{z,best,longest,arc,lm,la,drill}}; re-imports are skipped by id. ShotCam card on Training (this week FG
+## ShotCam import (hub50)
+- ShotCam copies `SHOTCAM1:<base64 JSON>` (sessions: id, d, tm, mins, m, a, lm, la, b, lg, arc, z, dr) and opens THE HUB at `#shotcam`, which opens the import sheet. Each session becomes a `day-<d>.exercise` entry {id: sc-<id>, type shooting, made, att, source shotcam, sc:{z,best,longest,arc,lm,la,drill}}; re-imports are skipped by id. ShotCam card on Training; ＋ menu "ShotCam import".

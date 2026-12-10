@@ -19066,6 +19066,33 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-qk
 hubSafe(() => { const add = [['🎯', 'Add makes', 'data-qk="makes"'], ['🍽️', 'Log meal', 'data-qk="meal"'], ['✓', 'Check off', 'data-qk="check"']]; const wi = MI_PLUS.findIndex((x) => /Workout/.test(x[1]));
   for (const a of add.reverse()) if (!MI_PLUS.some((x) => x[1] === a[1])) MI_PLUS.splice(wi + 1, 0, a);
   const ord = ['Workout', 'Add makes', 'Log meal', 'Check off', '+16 oz water']; MI_PLUS.sort((a, b) => ((ord.indexOf(a[1]) + 1) || 99) - ((ord.indexOf(b[1]) + 1) || 99)); });
+// ---------- ShotCam → THE HUB: paste the code ShotCam copies ("SHOTCAM1:…"); each session becomes a shooting entry with makes/attempts ----------
+function scDecode(txt) { const m = /SHOTCAM1:([A-Za-z0-9+/=]+)/.exec(txt || ''); if (!m) return null; try { const L = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return Array.isArray(L) ? L : null; } catch (e) { return null; } }
+function scImport(L) { let n = 0, skip = 0; const days = new Set();
+  for (const s of L) { if (!s || !/^\d{4}-\d\d-\d\d$/.test(s.d || '') || !(s.a >= 0)) continue; const d = dayDoc(s.d, true), id = 'sc-' + String(s.id).slice(0, 40); d.exercise = d.exercise || [];
+    if (d.exercise.some((x) => x.id === id)) { skip++; continue; }
+    const z = {}; for (const [k, v] of Object.entries(s.z || {})) if (Array.isArray(v) && v.length === 2) z[String(k).slice(0, 10)] = [+v[0] || 0, +v[1] || 0];
+    d.exercise.push({ id, type: 'shooting', name: `ShotCam · ${+s.m || 0}/${+s.a || 0}`, mins: Math.max(1, Math.min(300, +s.mins || 1)), time: /^\d\d:\d\d$/.test(s.tm || '') ? s.tm : null, int: 'moderate', made: +s.m || 0, att: +s.a || 0, source: 'shotcam', addedAt: Date.now(),
+      sc: { z, best: +s.b || 0, longest: s.lg == null ? null : +s.lg, arc: s.arc == null ? null : +s.arc, lm: +s.lm || 0, la: +s.la || 0, drill: String(s.dr || 'free').slice(0, 12) } });
+    days.add(s.d); n++; }
+  for (const d of days) persist('day-' + d); return { n, skip }; }
+function scSheet() { openSheet('🎯 Import from ShotCam', `<p class="small muted" style="margin:0 0 10px">In ShotCam, tap <b>Send to THE HUB</b>. It copies a code. Paste it here (press and hold → Paste).</p>
+    <textarea id="sc-in" rows="4" placeholder="SHOTCAM1:…" style="width:100%;font:14px ui-monospace,monospace;border-radius:12px;padding:10px"></textarea>
+    <button type="button" class="btn primary" id="sc-go" style="width:100%;margin-top:10px">Import</button><p class="tiny muted" id="sc-msg" style="margin:8px 0 0"></p>`, (d) => { const ta = d.querySelector('#sc-in');
+    const run = () => { const L = scDecode(ta.value); if (!L) { d.querySelector('#sc-msg').textContent = 'That doesn’t look like a ShotCam code. It starts with SHOTCAM1:'; return; } const r = scImport(L); closeSheet(); toast(r.n ? `Imported ${r.n} ShotCam session${r.n > 1 ? 's' : ''}${r.skip ? ` (${r.skip} already here)` : ''}` : 'Already imported'); refresh(); };
+    ta.addEventListener('paste', () => setTimeout(run, 50)); d.querySelector('#sc-go').addEventListener('click', run); setTimeout(() => ta.focus(), 200); }); }
+function scRecent() { const out = []; for (let i = 0; i < 60; i++) { const d = shiftIso(todayIso(), -i); for (const x of exList(d) || []) if (x.source === 'shotcam') out.push({ d, ...x }); } return out; }
+function scCard() { const L = scRecent(), last = L[0], wk = L.filter((x) => x.d >= mondayOf(todayIso())), m = wk.reduce((a, x) => a + (x.made || 0), 0), a = wk.reduce((a2, x) => a2 + (x.att || 0), 0);
+  const ZN = { paint: 'Paint', midl: 'Left mid', midc: 'Middle mid', midr: 'Right mid', c3l: 'Left corner 3', c3r: 'Right corner 3', w3l: 'Left wing 3', w3r: 'Right wing 3', t3: 'Top 3' }, Z = {};
+  for (const x of wk) for (const [k, [zm, za]] of Object.entries(x.sc?.z || {})) { Z[k] = Z[k] || [0, 0]; Z[k][0] += zm; Z[k][1] += za; }
+  const zr = Object.entries(Z).filter(([, v]) => v[1]).sort((p, q) => q[1][1] - p[1][1]).slice(0, 5);
+  return `<section class="card sc-card"><div class="st-ch"><div><h3>🎯 ShotCam</h3><small>${last ? `This week: ${m}/${a}${a ? ` · ${Math.round(m / a * 100)}%` : ''} · last session ${fmtD(last.d)} ${last.made}/${last.att}` : 'Track shots with your camera, then send them here'}</small></div><button type="button" class="btn sm primary" data-sc="import">Import</button></div>
+    ${zr.length ? `<ul class="we-rows">${zr.map(([k, [zm, za]]) => `<li style="--c:${zm / za >= 0.5 ? '#3fd69b' : zm / za >= 0.35 ? '#f2b33d' : '#ef5a5a'}"><span class="we-l">${esc(ZN[k] || k)}</span><span class="we-b"><i style="width:${Math.round(zm / za * 100)}%"></i></span><b>${zm}<small>/${za}</small></b><em>${Math.round(zm / za * 100)}%</em></li>`).join('')}</ul>` : ''}
+    ${last ? '' : `<p class="small" style="margin:8px 0 0"><a href="https://isaacbsmith9-create.github.io/jarvis-demo/shotcam/" target="_blank" rel="noopener">Open ShotCam ↗</a></p>`}</section>`; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (b) scSheet(); });
+{ const _w = wbPage; wbPage = function () { const h = _w(); return h.replace('<section class="card mk-card">', scCard() + '<section class="card mk-card">'); }; }
+hubSafe(() => { MI_PLUS.splice(5, 0, ['🎯', 'ShotCam import', 'data-sc="import"']); });
+hubSafe(() => { if ((window.__startHash || '').replace('#', '') === 'shotcam') { happOn = 'train'; state.sub.hub = 'workouts'; setTimeout(() => scSheet(), 1500); } });
 
 // ---- main.js ----
 // ===================== boot =====================

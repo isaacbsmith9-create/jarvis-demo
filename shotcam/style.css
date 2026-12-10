@@ -148,3 +148,4 @@ h1{font-weight:900;letter-spacing:-.03em}
 .rec-c span{font-size:20px}.rec-c b{font-size:28px;font-weight:900;color:var(--ball);font-variant-numeric:tabular-nums;line-height:1.1}.rec-c small{color:var(--mute);font-size:13px}.rec-c em{font-style:normal;font-size:12px;color:var(--mute)}
 .prs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.prs:empty{display:none}
 .pr{background:linear-gradient(135deg,#3a2a08,#1e1608);border:1px solid #e9b94966;color:#ffd98a;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}.pr b{color:#fff}
+.go.hub{padding:10px 16px;min-height:44px;background:var(--make);color:#06170e}
