@@ -745,3 +745,11 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## AI Coach phase 2 + 3 (hub53)
 - Weekly game plan card on the Coach page (and a Sunday 3 pm+ Right now prompt): askAI JSON {grade, summary, wins, fix, sessions[{d,start,mins,type,title,why}]} with free windows (dpGaps) and game rules in the prompt; weekend plans next week. hub-coach.plans[mon]. Sessions are re-checked (inside dpBounds, no overlap) before ticking; "Add ticked to planner" writes gp-d blocks {type train, ty, eng, coach}.
 - Game-day card: "Get my 3 focus points" before/during (day.gd.focus); after the box score is saved, "Coach review of this game" (day.gd.review {good, fix, drill}).
+
+## MIND OS (hub54 logic, hub55 screens, directors3 doorway)
+- App "mind" (#mind, Home tile, sidebar section): Roadmap · Lab · Focus · Learn · Mindset · Reflect. Muted sage design scoped to `.mz` (prefix mz-, MZLAB).
+- Data reuses aos-mind: `os` {lab {lv, res[{g,lv,score,d,at,…}]}, learn {decks[{id,name,subject,cards[{q,a,ef,iv,reps,due,lapses}]}], log[{at,ok}]}, paths, decisions, drills, evidence, routine}; reflections are aos-mind.journal (type daily/weekly, os:true; wins/lessons filled) and check-ins aos-mind.checks.
+- Lab: digit span, n-back, sequences, order logic, colour–word, serial 7s; level up ≥80% (colour–word ≥90%), down <50%.
+- Deep work = Focus Mode (cfStart/cfLog) with running.deep/distr; log entries get deep, distr, q (1–5). Distracted button is body-level (#mz-distr), centred without transform.
+- Learn: SM-2 grading (Again/Hard/Good/Easy), due forecast, recall rate 30 d, learning paths.
+- Directors: `Ecosystem.dirx` (met, rules, wrapData, data, dirs, objectives, addObjective, pct, cur, wk) added inside the directors scope. MIND OS adds X_MET mind_level / mind_deep / mind_retention / mind_reflect, wraps dxData('mind') with `mindos`, extends J_RULES.mental; objectives go to the Mental director. Coach cchCtx gets `mindos`.
