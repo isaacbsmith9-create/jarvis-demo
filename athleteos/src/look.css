@@ -2786,3 +2786,12 @@ html.hf #vbody[data-tdt="now"] .tr-rings,html.hf #vbody[data-tdt="more"] .tr-rin
 .qk-r{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;margin:0 0 6px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:inherit}
 .qk-r i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(233,185,73,.7);transition:all .2s}.qk-r span{display:grid;min-width:0}.qk-r small{opacity:.65;font-size:.75rem}
 .qk-r.ok{opacity:.55}.qk-r.ok i{background:#3fd69b;border-color:#3fd69b;box-shadow:inset 0 0 0 4px #0c1220}.qk-r.ok b{text-decoration:line-through}
+
+/* season stats */
+.ss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.ss-t{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:10px;text-align:center}.ss-t b{display:block;font-size:1.5rem;font-weight:900;color:#e9b949;font-variant-numeric:tabular-nums}.ss-t small{font-size:.72rem;opacity:.7}
+.ss-bars{display:flex;gap:6px;height:110px;align-items:flex-end;margin:14px 0 4px}.ss-bars div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.ss-bars i{display:block;width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f5c95a,#e0962e);min-height:3px}.ss-bars small{font-size:.7rem}.ss-bars em{font-style:normal;font-size:.62rem;opacity:.55}
+.ss-tbl{overflow-x:auto;margin-top:10px}.ss-tbl table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}.ss-tbl th,.ss-tbl td{padding:6px 5px;text-align:center;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}.ss-tbl th{opacity:.6;font-weight:600}.ss-tbl td:nth-child(2){text-align:left}.ss-tbl tr[data-gl]{cursor:pointer}
+.sn-g li[data-gl]{cursor:pointer}
+.gl-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gl-f input,.gl-f select{width:100%}
+@media(max-width:520px){.ss-grid,.gl-f{grid-template-columns:repeat(3,minmax(0,1fr))}}

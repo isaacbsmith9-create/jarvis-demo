@@ -728,3 +728,6 @@ tc/*.css, tc/js/*.js and btc.html to the Hub palette (vendor files unchanged). S
 ## ShotCam import (hub50)
 - ShotCam copies `SHOTCAM1:<base64 JSON>` (sessions: id, d, tm, mins, m, a, lm, la, b, lg, arc, z, dr) and opens THE HUB at `#shotcam`, which opens the import sheet. Each session becomes a `day-<d>.exercise` entry {id: sc-<id>, type shooting, made, att, source shotcam, sc:{z,best,longest,arc,lm,la,drill}}; re-imports are skipped by id. ShotCam card on Training; ＋ menu "ShotCam import".
 - THE HUB → ShotCam: "Send to ShotCam" on the ShotCam card copies `HUB2SC1:<base64 JSON [{id:"hub-<date>-<entryId>", d, m, a|null, t, n}]>` (last 60 days, entries with made>0, source shotcam excluded) and links to ShotCam `#hub`.
+
+## Season stats + box scores (hub50)
+- Season page: "Season stats" card from aos-games (PPG, FG%, 3P%, FT%, RPG, APG, TOV, AST/TO, points per game bars, game log table). Tapping a schedule row or a table row opens a box-score sheet (GD_STATS fields + rating + note) that upserts aos-games by date (from 'hub-gl'); future games refuse.
