@@ -130,7 +130,7 @@
 
   // ---------- camera session ----------
   const V = $('video'), OV = $('ov'), octx = OV.getContext('2d'), proc = document.createElement('canvas'), pctx = proc.getContext('2d', { willReadFrequently: true });
-  let drill = null, detLast = 0, detGap = 0.5, stream = null, PH = 225, lum = null, stat = null, prevLum = null, det = null, rimPx = null, H = null, Hinv = null, color = SC.DEFAULT_COLOR;
+  let paused = false, pausedAt = 0, pausedTot = 0, drill = null, detLast = 0, detGap = 0.5, stream = null, PH = 225, lum = null, stat = null, prevLum = null, det = null, rimPx = null, H = null, Hinv = null, color = SC.DEFAULT_COLOR;
   let sess = null, step = 'idle', taps = [], live = false, loopOn = false, model = null, detBusy = false, persons = [], cocoBalls = [], spotLock = null, lastFeet = null, lastShot = null, blobsDbg = [], tStart = 0, wake = null;
   let fileMode = false, fileUrl = null; const now = () => (fileMode ? V.currentTime : performance.now() / 1000); const dbg = { frames: 0, seen: 0, log: null };
   async function loadModel() { if (model || !window.cocoSsd || /noai/.test(location.search)) return; try { model = await cocoSsd.load({ base: 'lite_mobilenet_v2', modelUrl: 'vendor/model/model.json' }); } catch (e) { console.warn('detector off', e); } }
@@ -163,7 +163,8 @@
   const LANE_N = ['baseline-left corner of the lane', 'baseline-right corner', 'free-throw line, right end', 'free-throw line, left end'];
   const laneMsg = () => `Lane ${taps.length + 1}/4: tap the <b>${LANE_N[taps.length]}</b>.`;
   function beginBall() { step = 'ball'; setupMsg('Hold the ball up in view and <b>tap it</b> so I learn its colour in this light.', [['defball', 'Use default orange'], ['undo', 'Back']]); }
-  function goLive() { step = 'live'; live = true; tStart = now(); applyCalib(); $('setup').hidden = true; if (fileMode) { det.S.track.length = 0; V.playbackRate = 1; V.play().catch(() => {}); toast('Analyzing… let it play to the end'); } else { toast('Tracking. Start shooting!'); srecStart(); } }
+  function elapsed() { return (paused ? pausedAt : now()) - tStart - pausedTot; }
+  function goLive() { step = 'live'; live = true; paused = false; pausedTot = 0; tStart = now(); applyCalib(); $('setup').hidden = true; if (fileMode) { det.S.track.length = 0; V.playbackRate = 1; V.play().catch(() => {}); toast('Analyzing… let it play to the end'); } else { toast('Tracking. Start shooting!'); srecStart(); } }
   function applyCalib() { const c = store.calib; rimPx = { l: Math.min(c.rim[0][0], c.rim[1][0]) * PW, r: Math.max(c.rim[0][0], c.rim[1][0]) * PW, y: (c.rim[0][1] + c.rim[1][1]) / 2 * PH };
     det = SC.ShotDetector(rimPx); color = c.color || SC.DEFAULT_COLOR; H = c.lane ? SC.homography(c.lane.map(([x, y]) => [x * PW, y * PH]), SC.laneCorners(sess.court)) : null; Hinv = H ? SC.invertH(H) : null; }
   function setupAction(k) {
@@ -185,13 +186,14 @@
 
   // ---------- live loop ----------
   function loop() { if (!loopOn) return; requestAnimationFrame(loop); if (!V.videoWidth) return; const t = now();
-    sizeOverlay(); if (live) { pctx.drawImage(V, 0, 0, PW, PH); const img = pctx.getImageData(0, 0, PW, PH).data; const cur = lum; const blobs = SC.findBlobs(img, prevLum, PW, PH, color, cur, stat); prevLum = new Uint8Array(cur); blobsDbg = blobs;
+    sizeOverlay(); if (live && !paused) { pctx.drawImage(V, 0, 0, PW, PH); const img = pctx.getImageData(0, 0, PW, PH).data; const cur = lum; const blobs = SC.findBlobs(img, prevLum, PW, PH, color, cur, stat); prevLum = new Uint8Array(cur); blobsDbg = blobs;
       const extra = cocoBalls.filter((b) => t - b.t < 0.2); const ball = SC.pickBall(blobs, det.S.track, t, det.ballR, extra);
       const net = netMotion(cur, ball); if (dbg.log) dbg.net = (dbg.net || []).concat([[+t.toFixed(2), +net.toFixed(3)]]).slice(-3000);
       for (const ev of det.update(t, ball, store.settings.net === false ? null : { net })) if (ev.type === 'shot') onShot(ev, true);
       dbg.frames++; if (ball) dbg.seen++; if (dbg.log) dbg.log.push([+t.toFixed(3), ball ? +ball.x.toFixed(1) : null, ball ? +ball.y.toFixed(1) : null, det.S.state]);
       if (model && !detBusy && det.S.state !== 'flight' && t - detLast > detGap) runDetector(t); }
-    recTick(t); draw(t); if (live && Math.floor(t) !== loop._s) { loop._s = Math.floor(t); hud(); drillHud(); if (drill?.mode === 'timed' && t - tStart >= drill.secs) { say('Time'); toast('Time!'); endSession(); } } }
+    if (live && sess && (!loop._b || t - loop._b > 0.3 || t < loop._b)) { loop._b = t; hudExtra(); }
+    recTick(t); draw(t); if (live && Math.floor(t) !== loop._s) { loop._s = Math.floor(t); hud(); drillHud(); if (drill?.mode === 'timed' && elapsed() >= drill.secs) { say('Time'); toast('Time!'); endSession(); } } }
   // the person detector is the heavy part: run it on a small frame, never while the ball is in the air, and back off on slow phones
   const dcan = document.createElement('canvas'), dctx = dcan.getContext('2d');
   async function runDetector(t) { detBusy = true; detLast = t; const t1 = performance.now(); try { const DW = 320, DH = Math.round(DW * V.videoHeight / V.videoWidth); if (dcan.width !== DW) { dcan.width = DW; dcan.height = DH; } dctx.drawImage(V, 0, 0, DW, DH); const r = await model.detect(dcan, 10, 0.3), s = PW / DW; const P = [], B = [];
@@ -218,14 +220,14 @@
     if (m === 'spots') { drill.spots = spotList(); drill.per = store.settings.spotsN; spotLock = { ...drill.spots[0][1] }; }
     if (m === 'timed') drill.secs = store.settings.timedMin * 60; if (m === 'goal') drill.goal = store.settings.goalN;
     $('spot').classList.toggle('on', !!spotLock); $('spot').textContent = spotLock ? 'Spot set' : 'Lock spot'; drillHud(); }
-  function drillHud() { const e = $('drill'); if (!drill || drill.mode === 'free' || !live) { e.hidden = true; return; } e.hidden = false; const t = statsOf(sess.shots), el = now() - tStart;
+  function drillHud() { const e = $('drill'); if (!drill || drill.mode === 'free' || !live) { e.hidden = true; return; } e.hidden = false; const t = statsOf(sess.shots), el = elapsed();
     if (drill.mode === 'spots') e.textContent = `Spot ${drill.i + 1}/5 · ${drill.spots[drill.i][0]} · ${drill.n}/${drill.per}`;
     else if (drill.mode === 'timed') { const l = Math.max(0, Math.ceil(drill.secs - el)); e.textContent = `⏱ ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} left · ${t.made} makes`; }
     else if (drill.mode === 'goal') e.textContent = `🎯 ${Math.max(0, drill.goal - t.made)} makes to go`;
     else if (drill.mode === 'ft') e.textContent = `Free throws · ${t.made}/${t.att}`; }
   function drillAfterShot() { if (!drill) return; const t = statsOf(sess.shots);
     if (drill.mode === 'spots') { drill.n++; if (drill.n >= drill.per) { drill.i++; drill.n = 0; if (drill.i >= drill.spots.length) { say('Rotation done'); toast('Rotation complete!'); return setTimeout(() => endSession(), 900); } spotLock = { ...drill.spots[drill.i][1] }; say(`Move to ${drill.spots[drill.i][0]}`); toast(`Move to ${drill.spots[drill.i][0]}`); } }
-    if (drill.mode === 'goal' && t.made >= drill.goal) { const el = Math.round(now() - tStart); say('Goal reached'); toast(`Goal! ${drill.goal} makes in ${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`); return setTimeout(() => endSession(), 1200); }
+    if (drill.mode === 'goal' && t.made >= drill.goal) { const el = Math.round(elapsed()); say('Goal reached'); toast(`Goal! ${drill.goal} makes in ${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`); return setTimeout(() => endSession(), 1200); }
     drillHud(); }
   function say(msg) { if (store.settings.sound === 'beep') return beep(true, 3); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {} }
   function isLayup(s, ev) { if (s.dist != null && !spotLock) return s.dist <= 5.5; if (spotLock) return s.dist != null && s.dist <= 5.5;
@@ -245,15 +247,20 @@
   $('m-make').onclick = () => { if (sess) addShot(true, locate(null), false, 'added by hand'); };
   $('m-miss').onclick = () => { if (sess) addShot(false, locate(null), false, 'added by hand'); };
   $('recolor').onclick = () => { if (!live) return; step = 'recolor'; setupMsg('Tap the ball to re-learn its colour.', [['cancelcolor', 'Cancel']]); };
+  $('pause').onclick = () => { if (!live) return; paused = !paused; if (paused) { pausedAt = now(); if (fileMode) V.pause(); $('pause').textContent = 'Resume'; $('pause').classList.add('on'); toast('Paused'); }
+    else { pausedTot += now() - pausedAt; prevLum = null; netPrev = null; det.S.track.length = 0; if (fileMode) V.play().catch(() => {}); $('pause').textContent = 'Pause'; $('pause').classList.remove('on'); toast('Tracking again'); } hud(); };
+  $('strip').onclick = (e) => { const b = e.target.closest('[data-si]'); if (!b || !sess) return; const s = sess.shots.find((x) => x.id === b.dataset.si); if (s) { lastShot = s; banner(); } };
   $('spot').onclick = () => { if (!sess) return; $('spotpick').hidden = false; $('spot-svg').innerHTML = courtSvg([], sess.court, { spot: spotLock, id: 'spot-court' }); };
   $('spot-svg').onclick = (e) => { const svg = $('spot-court'); if (!svg) return; spotLock = svgToFeet(svg, e); $('spot').classList.add('on'); $('spot').textContent = `Spot ${Math.round(Math.hypot(spotLock.x, spotLock.y - SC.RIM_Y_FT))} ft`; $('spotpick').hidden = true; };
   $('spot-auto').onclick = () => { if (drill && (drill.mode === 'spots' || drill.mode === 'ft')) drill.mode = 'free'; spotLock = null; $('spot').classList.remove('on'); $('spot').textContent = 'Lock spot'; $('spotpick').hidden = true; if (!H) toast('No lane set: shots will log without a spot'); };
   $('spot-close').onclick = () => { $('spotpick').hidden = true; };
   $('end').onclick = (e) => { const b = e.currentTarget; if (sess && sess.shots.length && !b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Tap to end'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'End'; }, 2500); return; } delete b.dataset.armed; b.textContent = 'End'; endSession(); };
-  function endSession(cancel) { if (fileMode) { V.pause(); V.onended = null; } if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; if (REC.mr) recStop(REC.keep); srecStop(); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
+  function endSession(cancel) { if (fileMode) { V.pause(); V.onended = null; } if (!sess && !stream) { show('home'); return; } $('drill').hidden = true; live = false; loopOn = false; step = 'idle'; paused = false; $('pause').textContent = 'Pause'; $('pause').classList.remove('on'); $('ballst').hidden = true; $('strip').innerHTML = ''; if (REC.mr) recStop(REC.keep); srecStop(); try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; try { wake?.release(); } catch (e) {} wake = null; try { screen.orientation?.unlock?.(); } catch (e) {}
     if (sess) { sess.end = Date.now(); if (sess.shots.length) { saveSess(); const id = sess.id; sess = null; return openSummary(id); } store.sessions = store.sessions.filter((x) => x.id !== sess.id); saveStore(); sess = null; } show('home'); }
-  function hud() { if (!sess) return; const t = statsOf(sess.shots); $('l-made').textContent = t.made; $('l-att').textContent = t.att; $('l-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('l-streak').textContent = t.streak ? t.streak + '🔥' : t.missStreak >= 3 ? `−${t.missStreak}` : '0';
-    const el = live ? Math.round(now() - tStart) : 0; $('l-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; const lu = layupLine(sess.shots); $('l-status').textContent = lu && store.settings.layupSep !== false ? `Layups ${lu}` : !live ? 'Setting up' : spotLock ? 'Spot locked' : H ? (model ? 'Auto spot' : 'Loading AI…') : 'No lane'; }
+  function hudExtra() { const st = $('ballst'), seen = det && now() - det.S.lastSeen < 1.2; st.hidden = !live; if (live) { st.className = 'ballst ' + (paused ? 'p' : seen ? 'ok' : 'no'); st.textContent = paused ? 'Paused' : seen ? 'Ball ✓' : 'Looking for the ball…'; }
+    const L = sess.shots.slice(-10); $('strip').innerHTML = L.map((x) => `<button data-si="${x.id}" class="${x.made ? 'mk' : 'ms'}${x === lastShot ? ' sel' : ''}" aria-label="${x.made ? 'make' : 'miss'}">${x.kind === 'layup' ? 'L' : x.kind === 'ft' ? 'FT' : ''}</button>`).join(''); }
+  function hud() { if (!sess) return; hudExtra(); const t = statsOf(sess.shots); $('l-made').textContent = t.made; $('l-att').textContent = t.att; $('l-pct').textContent = t.pct == null ? '–' : t.pct + '%'; $('l-streak').textContent = t.streak ? t.streak + '🔥' : t.missStreak >= 3 ? `−${t.missStreak}` : '0';
+    const el = live ? Math.round(elapsed()) : 0; $('l-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; const lu = layupLine(sess.shots); $('l-status').textContent = lu && store.settings.layupSep !== false ? `Layups ${lu}` : !live ? 'Setting up' : spotLock ? 'Spot locked' : H ? (model ? 'Auto spot' : 'Loading AI…') : 'No lane'; }
   let lastSpoken = 0; function speak(s) { const t = statsOf(sess.shots); if (store.settings.sound === 'beep') return beep(s.made, t.streak); if (store.settings.sound !== 'voice' || !window.speechSynthesis) return; const msg = s.made ? (t.streak >= 3 ? `${t.streak} straight` : 'Make') : 'Miss'; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 
   // ---------- overlay ----------
