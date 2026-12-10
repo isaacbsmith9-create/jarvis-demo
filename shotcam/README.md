@@ -2,7 +2,11 @@
 
 Camera shot tracker that runs in your phone's browser. No account, no API keys, no cost. Works offline after the first load.
 
-**Tracks:** makes, misses, FG%, current streak, best streak, cold streak, shot spot and distance, zone (paint, mid, corner 3s, wing 3s, top 3), shot chart, history, CSV export.
+**Tracks:** makes, misses, FG%, current streak, best streak, cold streak, shot spot and distance, zone (paint, mid, corner 3s, wing 3s, top 3), shot arc (peak height above the rim), miss direction (left/right), shot chart, progress across sessions, history, CSV export.
+
+**Drills:** free shooting, 5-spot rotation (3s or 15-ft mid, 5–20 shots per spot, voice tells you when to move), timed (makes in 1–10 min), make goal (25–250), free throws.
+
+**Clips:** records each make (or every shot) as a short video saved on the phone; watch or save them from the session summary. **Share card:** a 1080×1350 image of the session (stats + shot chart) for Instagram or to send.
 
 ## How it works
 - **Ball:** colour + motion tracking at up to 60 fps (learns your ball's colour in the current light when you tap it). Long-static orange things like an orange rim or a cone are ignored automatically.

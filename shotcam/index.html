@@ -28,6 +28,7 @@
         <label id="o-timed">Minutes <select id="timed-min"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select></label>
         <label id="o-goal">Makes goal <select id="goal-n"><option>25</option><option selected>50</option><option>100</option><option>150</option><option>200</option><option>250</option></select></label>
         <label>Court <select id="court"><option value="hs">High school</option><option value="college">College</option><option value="nba">NBA / pro</option></select></label>
+        <label>Save clips <select id="clips"><option value="makes">Makes only</option><option value="all">Every shot</option><option value="off">Off</option></select></label>
         <label class="tog"><input type="checkbox" id="voice" checked> Call out makes</label>
         <label class="tog"><input type="checkbox" id="debug"> Show tracking (debug)</label>
       </div>
@@ -87,7 +88,8 @@
       <div class="card"><h2>By zone</h2><div id="s-zones"></div><h2 style="margin-top:16px">By distance</h2><div id="s-dist"></div>
         <p class="fine" id="s-extra"></p></div>
     </div>
-    <div class="row"><button class="ghost" id="s-copy">Copy summary</button><button class="ghost" id="s-delete">Delete session</button></div>
+    <div class="card" id="s-clips-card" style="margin-top:14px" hidden><h2>Clips</h2><div id="s-clips" class="clips"></div></div>
+    <div class="row"><button class="go" id="s-card" style="padding:10px 16px;min-height:44px">Share card (image)</button><button class="ghost" id="s-copy">Copy summary</button><button class="ghost" id="s-delete">Delete session</button></div>
   </div>
 </section>
 <div id="toast" class="toast"></div>
