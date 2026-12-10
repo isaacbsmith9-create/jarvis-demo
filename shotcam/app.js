@@ -157,13 +157,20 @@
   async function loadModel() { if (model || !window.cocoSsd || /noai/.test(location.search)) return; try { model = await cocoSsd.load({ base: 'lite_mobilenet_v2', modelUrl: 'vendor/model/model.json' }); } catch (e) { console.warn('detector off', e); } }
   function setupMsg(msg, btns = []) { $('setup').hidden = false; $('setup').classList.toggle('up', step === 'lane' && taps.length >= 2); $('setup-msg').innerHTML = msg; $('setup-btns').innerHTML = btns.map(([id, l, go]) => `<button data-sb="${id}" class="${go ? 'go' : ''}">${l}</button>`).join(''); }
   $('setup-btns').onclick = (e) => { const b = e.target.closest('[data-sb]'); if (b) setupAction(b.dataset.sb); };
-  const openCam = (facing) => navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing === 'user' ? 'user' : 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }, audio: false });
+  // camera by facing: exact facingMode, then by device label (iPhones: "Front Camera"/"Back Camera"), then a soft hint. Re-asserts 'ambient' after, since iOS can reset the audio session when capture starts (that would pause your podcast/show).
+  const camSize = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } };
+  const ambient = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {} };
+  async function openCam(facing) { facing = facing === 'user' ? 'user' : 'environment'; const gum = (v) => navigator.mediaDevices.getUserMedia({ video: { ...camSize, ...v }, audio: false }); ambient(); let st = null, err = null;
+    try { st = await gum({ facingMode: { exact: facing } }); } catch (e) { err = e; }
+    if (!st) try { const re = facing === 'user' ? /front|user|face/i : /back|rear|environment|world/i, d = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === 'videoinput' && re.test(x.label)); if (d.length) st = await gum({ deviceId: { exact: d[0].deviceId } }); } catch (e) { err = e; }
+    if (!st) try { st = await gum({ facingMode: { ideal: facing } }); } catch (e) { err = e; }
+    ambient(); if (!st) throw err || new Error('no camera'); return st; }
   // front/back camera: each camera keeps its own setup (store.calib is the current camera's, store.calibAlt the other's)
   let flipping = false;
-  async function flipCam() { if (fileMode || !stream || flipping) return; flipping = true; const was = store.settings.cam === 'user' ? 'user' : 'environment', to = was === 'user' ? 'environment' : 'user';
+  async function flipCam() { if (fileMode || !stream || flipping) return; flipping = true; setTimeout(() => { flipping = false; }, 5000); const was = store.settings.cam === 'user' ? 'user' : 'environment', to = was === 'user' ? 'environment' : 'user';
     if (REC.mr) recStop(null); live = false; let ns = null, fell = false;
     try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
-    try { ns = await openCam(to); } catch (e) { fell = true; try { ns = await openCam(was); } catch (e2) {} toast(ns ? 'This phone has only one camera here' : 'Camera stopped. End and start again'); if (!ns) { flipping = false; return; } }
+    try { ns = await openCam(to); } catch (e) { fell = true; try { ns = await openCam(was); } catch (e2) {} toast(ns ? 'Couldn’t switch camera here' : 'Camera stopped. End and start again'); if (!ns) { flipping = false; return; } }
     const got = ns.getVideoTracks()[0]?.getSettings?.().facingMode, switched = !fell && (got ? got !== was : true);
     stream = ns; V.srcObject = ns; await V.play().catch(() => {}); await new Promise((r) => (V.videoWidth ? r() : V.addEventListener('loadedmetadata', r, { once: true })));
     PH = Math.round(PW * V.videoHeight / V.videoWidth); proc.width = PW; proc.height = PH; lum = new Uint8Array(PW * PH); stat = new Uint8Array(PW * PH); prevLum = null;
