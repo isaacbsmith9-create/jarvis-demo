@@ -79,6 +79,17 @@
   $('export').onclick = () => { const rows = [['session', 'time', 'made', 'x_ft', 'y_ft', 'distance_ft', 'zone', 'auto', 'court']]; for (const s of store.sessions) for (const h of s.shots) rows.push([s.id, new Date(h.t).toISOString(), h.made ? 1 : 0, h.x?.toFixed(1) ?? '', h.y?.toFixed(1) ?? '', h.dist?.toFixed(1) ?? '', SC.ZONE_NAMES[h.zone] || h.zone, h.auto ? 1 : 0, s.court]);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = 'shotcam-shots.csv'; a.click(); };
 
+  // ---------- connect to THE HUB: a short code you paste there (the two apps can't share storage) ----------
+  const HUB_URL = 'https://claude.ai/artifact/S1Zf6WYeUUPLCyMZc4Hf62#shotcam';
+  const isoDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function hubPayload(list) { return list.filter((s) => s.shots.length).map((s) => { const t = statsOf(s.shots), lu = s.shots.filter((x) => x.kind === 'layup'), z = {}; for (const [k, v] of Object.entries(t.zones)) if (k !== 'unknown') z[k] = v;
+      return { id: s.id, d: isoDay(s.start), tm: new Date(s.start).toTimeString().slice(0, 5), mins: Math.max(1, Math.round(((s.end || s.start) - s.start) / 60000)), m: t.made, a: t.att, lm: lu.filter((x) => x.made).length, la: lu.length, b: t.best, lg: t.longest != null ? Math.round(t.longest) : null, arc: t.arcMake != null ? +t.arcMake.toFixed(1) : null, z, dr: s.shots.find((x) => x.drill)?.drill || 'free' }; }); }
+  async function sendToHub(list) { const P = hubPayload(list); if (!P.length) return toast('No shots to send yet');
+    const code = 'SHOTCAM1:' + btoa(unescape(encodeURIComponent(JSON.stringify(P)))); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
+    if (!ok) { prompt('Copy this code, then paste it in THE HUB:', code); } for (const s of list) s.hubSent = Date.now(); saveStore();
+    toast(ok ? 'Code copied. Opening THE HUB: tap Import and paste' : 'Paste the code in THE HUB'); setTimeout(() => { location.href = HUB_URL; }, 900); }
+  $('s-hub').onclick = () => { const s = store.sessions.find((x) => x.id === sumId); if (s) sendToHub([s]); };
+  $('hub-all').onclick = () => { const L = store.sessions.filter((s) => !s.hubSent && s.shots.length); if (!L.length) return toast('Everything is already in THE HUB'); sendToHub(L); };
   // ---------- summary ----------
   let sumId = null, sumView = 'dots';
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-cv]'); if (!b) return; const s = store.sessions.find((x) => x.id === sumId); if (!s) return; sumView = b.dataset.cv; document.querySelectorAll('[data-cv]').forEach((x) => x.classList.toggle('on', x === b)); $('s-chart').innerHTML = courtSvg(s.shots, s.court, sumView === 'heat' ? { heat: statsOf(s.shots).zones } : { big: true }); });
