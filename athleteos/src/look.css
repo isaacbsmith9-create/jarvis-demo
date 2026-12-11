@@ -2969,3 +2969,21 @@ html[data-app="cmd"] .h3-tab{grid-template-columns:repeat(7,minmax(0,1fr))!impor
 .cw-l{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px}.cw-s{display:grid;grid-template-columns:20px repeat(2,minmax(0,1fr)) auto;gap:6px;align-items:center;border:1px solid var(--mo-l,#243036);border-radius:8px;padding:8px}.cw-s>b{grid-row:span 4;align-self:start;color:#9d95c9}.cw-s label{display:flex;gap:4px;align-items:center;font-size:12px}.cw-s label input{width:64px}.cw-s .cw-a{grid-column:2/4}.cw-s [data-f="text"]{grid-column:2/-1}
 .ti-cm{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.ti-cm label{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:6px;align-items:center;font-size:13px}
 @media(max-width:640px){.cw-s{grid-template-columns:20px minmax(0,1fr)}.cw-s>*:not(b){grid-column:2}.ti-cm label{grid-template-columns:minmax(0,1fr) 130px}}
+/* ===== Voice JARVIS ===== */
+.vj-fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;width:52px;height:52px;border-radius:50%;border:1px solid #3a3560;background:radial-gradient(circle at 35% 30%,#2a2744,#14121f);box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 4px rgba(157,149,201,.08);cursor:pointer;display:grid;place-items:center}
+.vj-fab span{width:18px;height:18px;border-radius:50%;background:#9d95c9;box-shadow:0 0 14px #9d95c9;transition:transform .2s}.vj-fab:hover span{transform:scale(1.15)}
+@media(min-width:900px){.vj-fab{bottom:calc(24px + env(safe-area-inset-bottom,0px));right:calc(24px + env(safe-area-inset-right,0px))}}
+.vj{position:fixed;inset:0;z-index:200;background:rgba(5,7,9,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0 max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.vj-in{width:100%;max-width:460px;background:#101417;border:1px solid #243036;border-radius:16px;padding:16px;color:#dfe6e3;display:grid;gap:10px;max-height:88vh;overflow:auto}
+@media(min-width:900px){.vj{align-items:center}}
+.vj-hd{display:flex;align-items:center;gap:10px}.vj-hd b{font-size:12px;letter-spacing:.16em;color:#9d95c9}.vj-hd span{flex:1;font-size:12px;color:#8d9a97}.vj-x{background:none;border:0;color:#8d9a97;font-size:16px;cursor:pointer}
+.vj-orb{justify-self:center;position:relative;width:104px;height:104px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 38% 32%,#3a3560,#17152a 70%);box-shadow:0 0 0 1px #3a3560,0 10px 30px rgba(0,0,0,.5)}
+.vj-orb i{position:absolute;inset:34%;border-radius:50%;background:#9d95c9;box-shadow:0 0 24px #9d95c9}.vj-orb i+i,.vj-orb i+i+i{inset:0;background:none;border:1px solid rgba(157,149,201,.35);box-shadow:none;opacity:0}
+.vj-orb.listening i:first-child{animation:vjp 1.1s ease-in-out infinite}.vj-orb.listening i:nth-child(2){animation:vjr 1.6s ease-out infinite}.vj-orb.listening i:nth-child(3){animation:vjr 1.6s ease-out .8s infinite}
+.vj-orb.thinking i:first-child{animation:vjp .6s ease-in-out infinite;background:#6fc3d6;box-shadow:0 0 24px #6fc3d6}.vj-orb.done i:first-child{background:#8fb8ac;box-shadow:0 0 20px #8fb8ac}
+@keyframes vjp{50%{transform:scale(.82)}}@keyframes vjr{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.vj-orb i{animation:none!important}}
+.vj-live{min-height:20px;margin:0;text-align:center;font-size:15px;color:#c4ccca;overflow-wrap:anywhere}.vj-rep{border-left:3px solid #9d95c9;background:#151a1e;border-radius:0 8px 8px 0;padding:10px 12px;display:grid;gap:6px}.vj-rep p{margin:0;font-size:14px;line-height:1.5}.vj-rep .btn{justify-self:start}
+.vj-type{display:flex;gap:6px}.vj-type input{flex:1;min-width:0}.vj-tg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12.5px;color:#b5bfbc}.vj-tg label{display:flex;gap:6px;align-items:center}
+.vj-h{list-style:none;margin:0;padding:0;display:grid;gap:4px;border-top:1px solid #1e272b;padding-top:8px}.vj-h li{display:grid;font-size:12.5px}.vj-h small{color:#8d9a97;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vj-note{margin:0;font-size:11px;color:#6b7a80}
+.vj-tg label{white-space:nowrap}.vj-tg input{width:16px;height:16px}
