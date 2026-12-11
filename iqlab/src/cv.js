@@ -145,7 +145,7 @@ function cvStep(dt) {
   // bodies don't overlap: offense vs defense push apart (the ball handler is slowed by a set defender)
   for (const o of OFF) for (const d of DEF) {
     const v = sub(pos[o], pos[d]), L = Math.hypot(v[0], v[1]) || 0.01, min = 2.3;
-    if (L < min) { const push = mul(v, (min - L) / L / 2); pos[o] = add(pos[o], push); pos[d] = sub(pos[d], push); if (o === H || o === ME) G.vel[o] = mul(G.vel[o], 0.6); }
+    if (L < min) { const over = mul(v, (min - L) / L), you = o === ME, wO = you ? 0.3 : 0.5; pos[o] = add(pos[o], mul(over, wO)); pos[d] = sub(pos[d], mul(over, 1 - wO)); if (o === H || you) G.vel[o] = mul(G.vel[o], you ? 0.92 : 0.6); } // you lean through contact: slowed, never stopped
   }
   // facing
   for (const id of [...OFF, ...DEF]) {
@@ -390,19 +390,22 @@ const norm3 = (v) => { const L = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]
 function renderCVPlay(el) {
   if (!el.querySelector('.cv-run')) {
     el.innerHTML = `<div class="cv-run"><div class="play-head"><button type="button" class="btn ghost sm" id="cv-back">‹ Court Vision</button><div class="ph-title"><span class="eyebrow green" id="cv-eyebrow"></span><h2>Live possession</h2></div></div>
-      <div class="play-grid"><div class="stage-col"><div class="stage cv-stage" id="cv-stage"><canvas id="cv-3d" aria-label="Live five-on-five possession"></canvas><canvas id="cv-top" hidden aria-label="Live possession, top view"></canvas>
+      <div class="play-grid"><div class="stage-col"><div class="stage cv-stage" id="cv-stage" tabindex="0" aria-label="Court: arrow keys move, Space shoots, 1 to 5 pass"><canvas id="cv-3d" aria-label="Live five-on-five possession"></canvas><canvas id="cv-top" hidden aria-label="Live possession, top view"></canvas>
         <div class="hud"><div class="hud-mode" data-m="live" id="cv-hud">LIVE</div><div class="hud-clock" id="cv-clock"><small>SHOT CLOCK</small><b>24.0</b></div><div class="hud-prompt" id="cv-msg" hidden></div></div>
         <div class="cv-cams" role="group" aria-label="Camera">${Object.entries(CAMS).map(([k, c]) => `<button type="button" data-cvcam="${k}" aria-pressed="${CV.cam === k}">${c.name}</button>`).join('')}</div>
         <div class="cv-pad" role="group" aria-label="Move your player (hold)"><button type="button" data-cvk="ArrowUp" aria-label="Up">▲</button><button type="button" data-cvk="ArrowLeft" aria-label="Left">◀</button><button type="button" data-cvk="ArrowDown" aria-label="Down">▼</button><button type="button" data-cvk="ArrowRight" aria-label="Right">▶</button></div>
         <button type="button" class="cv-shoot" id="cv-shoot" aria-label="Shoot (Space)">SHOOT</button>
-        <div class="cv-keys" aria-hidden="true"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move</span><span><kbd>Space</kbd> shoot</span><span><kbd>1</kbd>–<kbd>5</kbd> pass to that number</span></div></div>
+        <div class="cv-focus" id="cv-focus">⌨️ Click the court to use your keyboard</div><div class="cv-keys" aria-hidden="true"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move</span><span><kbd>Space</kbd> shoot</span><span><kbd>1</kbd>–<kbd>5</kbd> pass to that number</span></div></div>
         <div class="row small muted cv-help" id="cv-help"></div></div>
       <aside class="panel" id="cv-panel" aria-live="polite"></aside></div></div>`;
     CV.v3 = new Court3D($('#cv-3d')); CV.v2 = new CourtView($('#cv-top'));
     // on-screen arrows: hold to move (same camera-relative directions as the keyboard arrows)
-    for (const b of $$('[data-cvk]', el)) { const k = b.dataset.cvk, on = (e) => { e.preventDefault(); CV.keys[k] = true; b.classList.add('on'); b.setPointerCapture?.(e.pointerId); }, off = () => { delete CV.keys[k]; b.classList.remove('on'); };
+    for (const b of $$('[data-cvk]', el)) { const k = b.dataset.cvk, on = (e) => { CV.keys[k] = true; try { $('#cv-stage').focus({ preventScroll: true }); } catch {} b.classList.add('on'); b.setPointerCapture?.(e.pointerId); }, off = () => { delete CV.keys[k]; b.classList.remove('on'); };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
-    $('#cv-shoot').addEventListener('pointerdown', (e) => { e.preventDefault(); const G = CV.G; if (!G || G.over) return; if (G.holder === cvMe()) cvShoot(true); else cvCall(); });
+    $('#cv-shoot').addEventListener('pointerdown', (e) => { try { $('#cv-stage').focus({ preventScroll: true }); } catch {} const G = CV.G; if (!G || G.over) return; if (G.holder === cvMe()) cvShoot(true); else cvCall(); });
+    const stage = $('#cv-stage'), grab = () => { try { window.focus(); stage.focus({ preventScroll: true }); } catch {} };
+    stage.addEventListener('pointerdown', grab, true); setTimeout(grab, 50);
+    for (const b of $$('[data-cvcam]', el)) b.addEventListener('click', () => setTimeout(grab, 0));
     $('#cv-back').onclick = () => { cancelAnimationFrame(CV.raf); CV.raf = 0; CV.G = null; renderCV(); };
     for (const b of $$('[data-cvcam]', el)) b.onclick = () => { CV.cam = b.dataset.cvcam; uiSet('cvCam', CV.cam); for (const x of $$('[data-cvcam]', el)) x.setAttribute('aria-pressed', String(x === b)); cvShowCanvas(); cvPanel(); };
     for (const c of [$('#cv-3d'), $('#cv-top')]) cvBindInput(c);
@@ -465,16 +468,22 @@ function cvBindInput(cv) {
   const up = (e) => { if (CV.ptr && CV.ptr.id === e.pointerId) { CV.ptr = null; const G = CV.G; if (G) { G.stick = null; G.dragAt = null; G.grab = false; } } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 }
-window.addEventListener('keydown', (e) => {
+const CV_CODE = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd' };
+function cvKeyName(e) { if (CV_CODE[e.code]) return CV_CODE[e.code]; const m = /^(?:Digit|Numpad)([1-5])$/.exec(e.code || ''); if (m) return m[1]; if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') return ' '; const k = e.key || ''; if (/^Arrow/.test(k)) return k; if (/^[1-5]$/.test(k)) return k; if (k === ' ' || k === 'Spacebar' || k === 'Enter') return ' '; return k.length === 1 ? k.toLowerCase() : k; }
+document.addEventListener('keydown', (e) => {
   if (current !== 'cv' || !CV.G || /input|select|textarea/i.test(e.target.tagName)) return;
-  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(k)) { CV.keys[k] = true; e.preventDefault(); }
-  if (k === ' ' || k === 'Enter') { e.preventDefault(); cvShoot(true); }
+  const k = cvKeyName(e), G = CV.G, ME = cvMe();
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(k)) { CV.keys[k] = true; e.preventDefault(); e.stopPropagation(); return; }
+  if (k === ' ') { e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (G.holder === ME) cvShoot(true); else cvCall(); return; }
   // 1–5 = positions (1 PG, 2 SG, 3 SF, 4 PF, 5 C): pass to that player; your own number calls for the ball
-  if (['1', '2', '3', '4', '5'].includes(k)) { e.preventDefault(); const o = 'O' + k, G = CV.G, ME = cvMe(); if (o === ME) { if (G.holder !== ME) cvCall(); } else if (G.holder === ME) cvPass(o); else if (o === G.holder) cvCall(); else cvCall(); }
+  if (/^[1-5]$/.test(k)) { e.preventDefault(); e.stopPropagation(); if (e.repeat || G.over) return; const o = 'O' + k;
+    if (o === ME) { if (G.holder !== ME) cvCall(); return; }
+    if (G.holder !== ME) { G.flash = `You don't have it: press ${ME[1]} to call for the ball`; G.flashT = G.t; return; }
+    if (G.ball.kind !== 'hold') return; cvPass(o); G.flash = `Pass → ${k} ${ROLE[o]}`; G.flashT = G.t; return; }
   if (k === 'e') cvCall();
-});
-window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; delete CV.keys[k]; });
+}, true);
+document.addEventListener('keyup', (e) => { delete CV.keys[cvKeyName(e)]; }, true);
+window.addEventListener('blur', () => { for (const k of Object.keys(CV.keys)) delete CV.keys[k]; });
 function cvLoop() {
   if (CV.raf) return; CV.last = performance.now();
   const step = (now) => {
@@ -482,6 +491,7 @@ function cvLoop() {
     const dt = Math.min(0.04, (now - CV.last) / 1000); CV.last = now;
     cvStep(dt); cvDraw();
     const fl = $('#cv-msg'); if (fl && CV.G.flash && !CV.G.msg) { const on = CV.G.t - CV.G.flashT < 1.1; fl.hidden = !on; if (on) fl.textContent = CV.G.flash; }
+    const fh = $('#cv-focus'); if (fh) fh.classList.toggle('on', !document.hasFocus() || !$('#cv-stage')?.contains(document.activeElement) && document.activeElement !== $('#cv-stage'));
     const sb = $('#cv-shoot'); if (sb) { const mine = CV.G.holder === cvMe() && CV.G.ball.kind === 'hold', live = !CV.G.over && CV.G.ball.kind !== 'shot'; const t = mine ? 'SHOOT' : 'CALL FOR IT'; if (sb.textContent !== t) sb.textContent = t; sb.classList.toggle('call', !mine); sb.disabled = !live; }
     const c = $('#cv-clock b'); if (c) { c.textContent = Math.max(0, CV.G.clock).toFixed(1); $('#cv-clock').classList.toggle('low', CV.G.clock < 5); }
     CV.raf = requestAnimationFrame(step);

@@ -481,3 +481,5 @@ details.bd summary { cursor: pointer; }
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.cv-keys{display:flex}}
 .cv-keys{bottom:auto;top:12px}
 .cv-stage .hud-prompt{top:56px!important;bottom:auto!important;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 140px)}@media (max-width:600px){.cv-stage .hud-prompt{top:auto!important;bottom:auto!important;top:12px!important;max-width:calc(100% - 200px);font-size:12px}}
+.cv-stage:focus{outline:none}.cv-stage:focus-visible{outline:2px solid var(--blue-2)}.cv-stage .cv-focus{display:none}
+.cv-stage .cv-focus{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;padding:6px 12px;border-radius:999px;background:rgba(61,139,255,.9);color:#fff;font:600 12px var(--f-body);white-space:nowrap;pointer-events:none}@media (hover:hover) and (pointer:fine){.cv-stage .cv-focus.on{display:block}.cv-stage .cv-focus.on~.cv-keys{visibility:hidden}}
