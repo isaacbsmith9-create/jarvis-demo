@@ -491,6 +491,13 @@ details.bd summary { cursor: pointer; }
 .cv-stage:focus{outline:none}.cv-stage:focus-visible{outline:2px solid var(--blue-2)}.cv-stage .cv-focus{display:none}
 .cv-stage .cv-focus{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;padding:6px 12px;border-radius:999px;background:rgba(61,139,255,.9);color:#fff;font:600 12px var(--f-body);white-space:nowrap;pointer-events:none}@media (hover:hover) and (pointer:fine){.cv-stage .cv-focus.on{display:block}.cv-stage .cv-focus.on~.cv-keys{visibility:hidden}}
 
+.cv-plays{position:absolute;right:14px;bottom:124px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cv-pl-btn{min-width:96px;padding:9px 12px;border-radius:999px;border:1px solid var(--purple);background:rgba(20,16,44,.85);color:var(--purple-2);font:800 13px var(--f-display);letter-spacing:.08em;cursor:pointer}
+.cv-pl-menu{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;border:1px solid var(--line-2);background:rgba(10,16,32,.92);backdrop-filter:blur(6px);order:-1}.cv-pl-menu[hidden]{display:none}
+.cv-pl-menu button{display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--text);font:600 13px var(--f-body);cursor:pointer;white-space:nowrap}.cv-pl-menu button:hover,.cv-pl-menu button:active{background:var(--panel-2)}
+.cv-pl-menu kbd{min-width:20px;padding:1px 5px;border:1px solid var(--line-2);border-radius:5px;font:600 11px var(--f-mono);color:var(--muted);text-align:center}
+@media(max-width:640px){.cv-plays{bottom:108px}.cv-pl-btn{min-width:84px;padding:8px 10px;font-size:12px}}
+
 </style>
 <div class="app">
   <aside class="rail" aria-label="Sections">
@@ -5409,7 +5416,10 @@ const CTRLS = {
 };
 const CV_DEF = { man: 'Man-to-man', packline: 'Pack-line', pressure: 'Heavy pressure', switch: 'Switch everything', zone23: '2-3 zone' };
 const CV_FOLLOW = { me: { name: 'Stay as me', desc: 'You always control your own player (PG). Pass, then cut, relocate and call for it: your teammate gives it back when you\'re open.' }, ball: { name: 'Follow the ball', desc: 'Control jumps to whoever catches the pass, like a video game.' } };
-const CV = { follow: uiGet('cvFollow', 'me'), cam: uiGet('cvCam', 'behind'), ctrl: uiGet('cvCtrl', 'drag'), cov: uiGet('cvCov', 'man'), G: null, raf: 0, last: 0, keys: {}, ptr: null };
+const CV = { follow: uiGet('cvFollow', 'me'), cam: uiGet('cvCam', 'behind'), ctrl: uiGet('cvCtrl', 'drag'), cov: uiGet('cvCov', 'man'), pnr: uiGet('cvPnr', 'mixed'), G: null, raf: 0, last: 0, keys: {}, ptr: null };
+const CV_PNR = { mixed: 'Mixed (read it live)', drop: 'Drop', switch: 'Switch', hedge: 'Hedge / show', blitz: 'Blitz (trap)', ice: 'Ice', under: 'Go under' };
+const CV_PNR_READ = { drop: ['DROP', 'The big sagged to the paint: pull up, or hit the pocket pass to the roller.'], switch: ['SWITCH', 'Their big is on you now: attack his feet, or post the mismatch inside.'], hedge: ['HEDGE', 'The big jumped out high: hit the roller as he recovers, or turn the corner.'], blitz: ['BLITZ', 'Two on the ball: get rid of it fast. The roller (or the 4-on-3 behind) is open.'], ice: ['ICE', 'You\'re forced away from the screen: reject it baseline, or hit the big sliding out.'], under: ['UNDER', 'Your man went under the screen: shoot it right off the screen.'] };
+const CV_PLAYS = { b: ['pnr', 'Ball screen'], p: ['post', 'Post up'], f: ['flare', 'Flare'], n: ['pindown', 'Pin-down'], c: ['iso', 'Clear out (iso)'] };
 const CV_SPOTS = { O1: [0, 30], O2: [-19, 19], O3: [19, 19], O4: [-21, 5], O5: [7, 9] };
 
 function renderCV() {
@@ -5421,6 +5431,7 @@ function renderCV() {
       <div class="section-title" style="margin-top:14px"><h2>Movement</h2></div><div class="mode-pick">${Object.entries(CTRLS).map(([k, c]) => `<button type="button" class="mode-card" data-ctrl="${k}" aria-pressed="${CV.ctrl === k}"><b>${c.name}</b><span>${c.desc}</span></button>`).join('')}</div>
       <div class="section-title" style="margin-top:14px"><h2>After you pass</h2></div><div class="mode-pick">${Object.entries(CV_FOLLOW).map(([k, c]) => `<button type="button" class="mode-card" data-follow="${k}" aria-pressed="${CV.follow === k}"><b>${c.name}</b><span>${c.desc}</span></button>`).join('')}</div>
       <label class="fld" style="margin-top:14px"><span>Defense</span><select id="cv-cov">${Object.entries(CV_DEF).map(([k, n]) => `<option value="${k}" ${CV.cov === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="fld" style="margin-top:10px"><span>Ball-screen coverage</span><select id="cv-pnr">${Object.entries(CV_PNR).map(([k, n]) => `<option value="${k}" ${CV.pnr === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div class="row" style="margin-top:12px"><button type="button" class="btn green" id="cv-go">${icon('play')} Play</button></div>
       <p class="hint" style="margin-top:10px"><b>Controls:</b> drag on the court to move · tap a teammate to pass · tap the backboard (it says SHOOT) or double-tap yourself to shoot · without the ball, tap the backboard or double-tap yourself to call for it · near the rim a shot is a layup. Defenders who leave their man to help light up red with HELP. Keyboard: WASD or arrows to move, Space to shoot, E to call for it, 2–5 to pass.</p></div>
     ${cvStatsCard(L)}`;
@@ -5428,6 +5439,7 @@ function renderCV() {
   for (const b of $$('[data-follow]', el)) b.onclick = () => { CV.follow = b.dataset.follow; uiSet('cvFollow', CV.follow); renderCV(); };
   for (const b of $$('[data-ctrl]', el)) b.onclick = () => { CV.ctrl = b.dataset.ctrl; uiSet('cvCtrl', CV.ctrl); renderCV(); };
   $('#cv-cov').onchange = (e) => { CV.cov = e.target.value; uiSet('cvCov', CV.cov); };
+  $('#cv-pnr').onchange = (e) => { CV.pnr = e.target.value; uiSet('cvPnr', CV.pnr); };
   $('#cv-go').onclick = () => { cvNewGame(); renderCV(); };
 }
 function cvStatsCard(L) {
@@ -5446,7 +5458,7 @@ function cvNewPoss() {
   for (const o of OFF) { const p = CV_SPOTS[o]; pos[o] = [p[0] + (Math.random() - 0.5) * 2, p[1] + (Math.random() - 0.5) * 2]; vel[o] = [0, 0]; }
   const S = { cov: CV.cov, intensity: 2, assign: Object.fromEntries(DEF.map((d, i) => [d, OFF[i]])), size: { O1: 1, O2: 2, O3: 3, O4: 4, O5: 5 }, names: Object.fromEntries(OFF.map((o) => [o, ROLE[o]])), pos };
   const d0 = defend(S, pos, 'O1', []); for (const d of DEF) { pos[d] = d0.m[d]; vel[d] = [0, 0]; }
-  Object.assign(G, { burstT: -9, dirHist: [], moves: 0, close: null, helpLog: [], review: null, flash: '', flashT: -9, pos, vel, S, holder: 'O1', ball: { kind: 'hold' }, t: 0, clock: 24, tgt: {}, hist: [], defT: 0, caught: 0, call: 0, spot: { ...CV_SPOTS }, set: null, ov: {}, tag: {}, scr: {}, setT: null, setsRun: [], over: null, passes: 0, drib: 0, q: null, face: {}, camYaw: null, lastTap: 0, stick: null, dragAt: null });
+  Object.assign(G, { burstT: -9, dirHist: [], moves: 0, close: null, helpLog: [], review: null, flash: '', flashT: -9, pos, vel, S, holder: 'O1', ball: { kind: 'hold' }, t: 0, clock: 24, tgt: {}, hist: [], defT: 0, caught: 0, call: 0, spot: { ...CV_SPOTS }, set: null, ov: {}, tag: {}, scr: {}, setT: null, setsRun: [], pnrCov: [], over: null, passes: 0, drib: 0, q: null, face: {}, camYaw: null, lastTap: 0, stick: null, dragAt: null });
   G.face = Object.fromEntries([...OFF, ...DEF].map((id) => [id, norm(sub(T_HOOP, pos[id]))]));
   G.tgt = { ...d0.m };
 }
@@ -5455,7 +5467,7 @@ function cvEnd(res, pts) {
   if (res !== 'make' && res !== 'miss') cvReview(G.holder, 0, res);
   G.over = { res, pts, at: G.t };
   G.score += pts; G.poss++;
-  const rec = { ts: Date.now(), sets: (G.setsRun || []).slice(0, 8), cam: CV.cam, ctrl: CV.ctrl, follow: CV.follow, cov: CV.cov, res, pts, q: G.q, passes: G.passes, drib: r1(G.drib), best: G.review ? r1(G.review.bestEV) : null, ev: G.review ? r1(G.review.ev) : null, moves: G.moves };
+  const rec = { ts: Date.now(), sets: (G.setsRun || []).slice(0, 8), pnr: (G.pnrCov || []).slice(0, 4), cam: CV.cam, ctrl: CV.ctrl, follow: CV.follow, cov: CV.cov, res, pts, q: G.q, passes: G.passes, drib: r1(G.drib), best: G.review ? r1(G.review.bestEV) : null, ev: G.review ? r1(G.review.ev) : null, moves: G.moves };
   G.lastReview = G.review;
   const D = doc('cv'); D.list.push(rec); if (D.list.length > 400) D.list.splice(0, D.list.length - 400); persist('cv');
   G.msg = { make: pts === 3 ? 'Three!' : 'Bucket!', miss: 'Miss', tov: 'Turnover', violation: 'Shot-clock violation' }[res];
@@ -5527,6 +5539,7 @@ function cvStep(dt) {
         if (T.helper && !G.helpLog.some((h) => h.d === T.helper)) G.helpLog.push({ d: T.helper, left: D.assign[T.helper], rot: T.rotator, t: G.t });
       } catch (e) { /* keep the base coverage */ }
     }
+    cvPnrCover();
     // a hard closeout runs at the catch spot and can't change direction yet: that's the window to attack it
     if (G.close && G.t - G.close.t < 0.75 && G.holder === G.close.o) { G.tgt[G.close.d] = G.close.at; G.roles[G.close.d] = 'closing out'; }
   }
@@ -5590,7 +5603,7 @@ function cvBallZ() { const G = CV.G, B = G.ball; if (B.kind === 'hold') return 0
 // Pin-down (curl or pop), flare screen, post seal + entry, backdoor cut vs an overplay, down screen into a slip.
 // A set gives teammates temporary targets (G.ov), tags (shown on their labels) and screeners (G.scr): a defender who runs into
 // a screener he isn't guarding is slowed hard, so a well-timed screen really frees someone. Your player is never moved for you.
-const CV_SET_NAME = { pindown: 'Pin-down', flare: 'Flare screen', post: 'Post entry', backdoor: 'Backdoor cut', slip: 'Down screen + slip' };
+const CV_SET_NAME = { pnr: 'Ball screen', iso: 'Clear out', pindown: 'Pin-down', flare: 'Flare screen', post: 'Post entry', backdoor: 'Backdoor cut', slip: 'Down screen + slip' };
 function cvSetsPick() { const G = CV.G, pos = G.pos, H = G.holder, ME = cvMe(), free = OFF.filter((o) => o !== ME && o !== H && !(G.ov && G.ov[o])), bx = pos[H][0], wing = Math.abs(bx) > 11, opts = [];
   const bigs = free.filter((o) => o === 'O4' || o === 'O5'), guards = free.filter((o) => o === 'O2' || o === 'O3' || o === 'O1');
   if (wing && bigs.length) { const P = bigs.sort((a, b) => dist(pos[a], [sgn(bx) * 7.5, 7]) - dist(pos[b], [sgn(bx) * 7.5, 7]))[0]; opts.push(['post', { P, s: sgn(bx) }, 3]); }
@@ -5599,12 +5612,14 @@ function cvSetsPick() { const G = CV.G, pos = G.pos, H = G.holder, ME = cvMe(), 
   for (const R of guards) { const d = DEF.find((x) => G.S.assign[x] === R); if (!d) continue; const deny = segDist(pos[d], pos[H], pos[R]) < 2.2 && dist(pos[d], pos[R]) < 4.5 && Math.abs(pos[R][0]) > 10; if (deny) opts.push(['backdoor', { R, s: sgn(pos[R][0]) || 1 }, 4]); }
   if (!opts.length) return null; let w = opts.reduce((a, o) => a + o[2], 0) * Math.random(); for (const o of opts) { w -= o[2]; if (w <= 0) return o; } return opts[0]; }
 function cvSetStart(kind, a) { const G = CV.G; G.set = { kind, a, t0: G.t, ph: 0 }; G.setsRun = [...(G.setsRun || []), kind];
-  const lbl = (o) => `${o[1]} ${ROLE[o]}`; G.flash = kind === 'post' ? `${CV_SET_NAME[kind]}: ${lbl(a.P)} seals: hit him with ${a.P[1]}` : kind === 'backdoor' ? `Backdoor! ${lbl(a.R)} is overplayed: lead him with ${a.R[1]}` : `${CV_SET_NAME[kind]}: ${lbl(a.S)} screens for ${lbl(a.R)}`; G.flashT = G.t; }
-function cvSetEnd() { const G = CV.G; if (G.set) for (const o of Object.keys(G.ov || {})) { G.spot[o] = G.ov[o].p; } G.set = null; G.ov = {}; G.tag = {}; G.scr = {}; G.setT = G.t + 1.8 + Math.random() * 2; }
+  const lbl = (o) => `${o[1]} ${ROLE[o]}`; if (kind === 'pnr' || kind === 'iso') return; G.flash = kind === 'post' ? `${CV_SET_NAME[kind]}: ${lbl(a.P)} seals: hit him with ${a.P[1]}` : kind === 'backdoor' ? `Backdoor! ${lbl(a.R)} is overplayed: lead him with ${a.R[1]}` : `${CV_SET_NAME[kind]}: ${lbl(a.S)} screens for ${lbl(a.R)}`; G.flashT = G.t; }
+function cvSetEnd() { const G = CV.G; if (G.set) for (const o of Object.keys(G.ov || {})) { G.spot[o] = G.ov[o].p; } G.set = null; G.ov = {}; G.tag = {}; G.scr = {}; G.setT = G.t + 1.1 + Math.random() * 1.4; }
 function cvSets(dt) { const G = CV.G; if (G.over || G.ball.kind === 'shot' || G.ball.kind === 'reb') return; G.ov = G.ov || {}; G.tag = G.tag || {}; G.scr = G.scr || {}; if (G.setT == null) G.setT = 1.2 + Math.random();
   const pos = G.pos, ME = cvMe(), H = G.holder, at = (o, p, r = 1.3) => dist(pos[o], p) < r, X = G.set;
   if (!X) { if (G.t < G.setT || G.clock < 4 || Math.hypot(...G.vel[H]) > 9) return; const pk = cvSetsPick(); if (pk) cvSetStart(pk[0], pk[1]); else G.setT = G.t + 1; return; }
   const a = X.a, el = G.t - X.t0, s = a.s;
+  if (X.kind === 'pnr') { if (el > 9) return cvSetEnd(); return cvSetPnr(X); }
+  if (X.kind === 'iso') return cvSetIso(X);
   if ([a.R, a.S, a.P].includes(ME) || el > 6) return cvSetEnd(); // you took that player over, or it ran long
   if (X.kind === 'pindown' || X.kind === 'slip') { const block = [s * 12, 6.5], scr = [s * 12.5, 10.5], up = [s * 19, 20], curl = [s * 6, 15];
     if (X.ph === 0) { G.ov[a.R] = { p: block, sp: 12 }; G.ov[a.S] = { p: scr, sp: 13 }; G.tag[a.R] = 'set up'; G.tag[a.S] = X.kind === 'slip' ? 'screen' : 'pin-down'; if ((at(a.S, scr) && at(a.R, block, 2)) || el > 2.4) { X.ph = 1; X.t1 = G.t; G.scr[a.S] = true; } }
@@ -5620,6 +5635,32 @@ function cvSets(dt) { const G = CV.G; if (G.over || G.ball.kind === 'shot' || G.
   else if (X.kind === 'backdoor') { const rim = [s * 2.5, 5.5], fill = [-s * 21, 4];
     if (X.ph === 0) { G.ov[a.R] = { p: rim, sp: 18 }; G.tag[a.R] = 'backdoor'; if (at(a.R, rim, 1.6) || el > 1.8) { X.ph = 1; X.t1 = G.t; } }
     else { G.ov[a.R] = { p: fill, sp: 14 }; G.tag[a.R] = 'fill'; if (G.t - X.t1 > 2) cvSetEnd(); } } }
+
+// ---------- plays you call (keys B P F N C, or the PLAYS button) ----------
+function cvCallPlay(k) { const G = CV.G; if (!G || G.over) return; const pl = CV_PLAYS[k]; if (!pl) return; const [kind, name] = pl, pos = G.pos, ME = cvMe(), H = G.holder, bx = pos[H][0];
+  const free = OFF.filter((o) => o !== ME && o !== H), bigs = free.filter((o) => o === 'O4' || o === 'O5'), guards = free.filter((o) => o === 'O2' || o === 'O3' || o === 'O1'), no = (why) => { G.flash = `${name}: ${why}`; G.flashT = G.t; };
+  let a = null;
+  if (kind === 'pnr') { if (H !== ME) return no('you need the ball. Press 1 to call for it first.'); const S = bigs.sort((x, y) => dist(pos[x], pos[ME]) - dist(pos[y], pos[ME]))[0] || free.sort((x, y) => dist(pos[x], pos[ME]) - dist(pos[y], pos[ME]))[0]; const sd = Math.abs(pos[ME][0]) < 4 ? (Math.random() < 0.5 ? 1 : -1) : -sgn(pos[ME][0]); a = { H: ME, S, s: sd }; }
+  else if (kind === 'post') { const P = bigs.sort((x, y) => dist(pos[x], [sgn(bx) * 7.5, 7]) - dist(pos[y], [sgn(bx) * 7.5, 7]))[0]; if (!P) return no('no big available.'); a = { P, s: sgn(bx) || 1 }; }
+  else if (kind === 'flare' || kind === 'pindown') { const R = guards.slice().sort((x, y) => kind === 'flare' ? Math.abs(pos[y][0] - bx) - Math.abs(pos[x][0] - bx) : Math.abs(pos[x][0] - bx) - Math.abs(pos[y][0] - bx))[0], S = free.find((o) => o !== R && (o === 'O4' || o === 'O5')) || free.find((o) => o !== R); if (!R || !S) return no('not enough teammates off the ball.'); a = { R, S, s: sgn(pos[R][0]) || 1 }; }
+  else if (kind === 'iso') a = { s: sgn(bx) || 1 };
+  cvSetEnd(); cvSetStart(kind, a); G.set.called = true; if (kind === 'iso') { G.flash = `Clear out: the floor is yours`; G.flashT = G.t; } else if (kind === 'pnr') { G.flash = `Ball screen: ${a.S[1]} ${ROLE[a.S]} is coming. Use it to your ${(a.s > 0) === (CV.cam !== 'side') ? 'right' : 'left'}`; G.flashT = G.t; } cvPanel(); }
+function cvSetPnr(X) { const G = CV.G, pos = G.pos, a = X.a, el = G.t - X.t0, s = a.s, at = (o, p, r = 1.3) => dist(pos[o], p) < r; const dH = DEF.find((x) => G.S.assign[x] === a.H) || DEF[0];
+  if (X.ph === 0) { const spot = add(pos[dH], [s * 1.9, pos[dH][1] > pos[a.H][1] ? -0.4 : 0.4]); G.ov[a.S] = { p: spot, sp: 15 }; G.tag[a.S] = 'ball screen';
+    if (at(a.S, spot, 1.5) || el > 2.6) { X.ph = 1; X.t1 = G.t; X.setAt = [...pos[a.S]]; X.from = [...pos[a.H]]; G.scr[a.S] = true; const ks = Object.keys(CV_PNR_READ); X.cov = CV.pnr === 'mixed' ? ks[Math.floor(Math.random() * ks.length)] : CV.pnr; G.pnrCov = [...(G.pnrCov || []), X.cov]; G.flash = `Screen set · they're in ${CV_PNR_READ[X.cov][0]}`; G.flashT = G.t; } }
+  else if (X.ph === 1) { G.ov[a.S] = { p: X.setAt, sp: 4 }; G.tag[a.S] = 'screen'; if (dist(pos[a.H], X.from) > 5 || G.holder !== a.H || G.t - X.t1 > 2.4) { X.ph = 2; X.t2 = G.t; G.scr[a.S] = false; X.roll = a.S === 'O5' || (a.S !== 'O4' && Math.random() < 0.7) || (a.S === 'O4' && Math.random() < 0.35) || X.cov === 'blitz'; G.ov[a.S] = X.roll ? { p: [s * 2, 6], sp: 16 } : { p: [s * 16, 21], sp: 14 }; G.tag[a.S] = X.roll ? 'roll' : 'pop'; G.msg = `${CV_PNR_READ[X.cov][0]}: ${CV_PNR_READ[X.cov][1]}`; setTimeout(() => { if (CV.G === G && G.msg && G.msg.startsWith(CV_PNR_READ[X.cov][0])) { G.msg = ''; cvPanel(); } }, 3200); cvPanel(); } }
+  else if (G.t - X.t2 > 2.6) cvSetEnd(); }
+function cvSetIso(X) { const G = CV.G, s = X.a.s, ME = cvMe(), el = G.t - X.t0, spots = [[-s * 22, 3.5], [s * 22, 3.5], [-s * 19, 20], [-s * 8, 6]]; OFF.filter((o) => o !== ME && o !== G.holder).forEach((o, i) => { G.ov[o] = { p: spots[i % 4], sp: 13 }; G.tag[o] = 'clear'; }); if (el > 5.5 || G.holder !== ME) cvSetEnd(); }
+// ball-screen coverage: overrides the two defenders in the action after the base coverage runs
+function cvPnrCover() { const G = CV.G, X = G.set; if (!X || X.kind !== 'pnr' || X.ph < 1 || !X.cov) return; const pos = G.pos, a = X.a, s = a.s, ph = pos[a.H], sp = pos[a.S], el = G.t - X.t1;
+  const dH = DEF.find((d) => G.S.assign[d] === a.H), dS = DEF.find((d) => G.S.assign[d] === a.S); if (!dH || !dS) return; const set = (d, p, role) => { G.tgt[d] = clampCourt(p); if (G.roles) G.roles[d] = role; };
+  if (X.cov === 'drop') { set(dS, toward(T_HOOP, ph, Math.max(5, Math.min(12, distHoop(ph) - 4))), 'drop coverage'); }
+  else if (X.cov === 'hedge') { if (el < 1.0) set(dS, add(toward(ph, T_HOOP, 2.6), [s * 1.4, 0]), 'hedging'); else set(dS, toward(sp, T_HOOP, 1.2), 'recovering'); }
+  else if (X.cov === 'blitz') { set(dH, add(toward(ph, T_HOOP, 1.8), [-s * 1.3, 0]), 'trapping'); set(dS, add(toward(ph, T_HOOP, 1.8), [s * 1.3, 0]), 'trapping'); }
+  else if (X.cov === 'ice') { set(dH, add(ph, [s * 2.3, -0.4]), 'icing (forcing away)'); set(dS, [ph[0] - s * 5, Math.max(6, ph[1] - 8)], 'ice: big low'); }
+  else if (X.cov === 'under') { set(dH, toward(sp, T_HOOP, 3), 'going under'); }
+  else if (X.cov === 'switch' && !X.switched) { X.switched = true; G.S.assign[dH] = a.S; G.S.assign[dS] = a.H; } }
+
 // AI teammates with the ball inside a set: entry pass, hit the cutter/curl, finish at the rim
 function cvSetBall() { const G = CV.G, pos = G.pos, H = G.holder, ME = cvMe(); if (G.ball.kind !== 'hold' || H === ME || G.over) return false; if (G.call && G.t - G.call < 1.5) return false; /* you called for it: that wins */ const held = G.t - G.caught;
   const open = (o) => { const sep = Math.min(...DEF.map((d) => dist(pos[d], pos[o]))), lane = Math.min(...DEF.map((d) => (dist(pos[d], pos[H]) < 3 ? 99 : segDist(pos[d], toward(pos[H], pos[o], 2), toward(pos[o], pos[H], 2.5))))); return { sep, lane }; };
@@ -5837,13 +5878,16 @@ function renderCVPlay(el) {
         <div class="cv-cams" role="group" aria-label="Camera">${Object.entries(CAMS).map(([k, c]) => `<button type="button" data-cvcam="${k}" aria-pressed="${CV.cam === k}">${c.name}</button>`).join('')}</div>
         <div class="cv-pad" role="group" aria-label="Move your player (hold)"><button type="button" data-cvk="ArrowUp" aria-label="Up">▲</button><button type="button" data-cvk="ArrowLeft" aria-label="Left">◀</button><button type="button" data-cvk="ArrowDown" aria-label="Down">▼</button><button type="button" data-cvk="ArrowRight" aria-label="Right">▶</button></div>
         <button type="button" class="cv-shoot" id="cv-shoot" aria-label="Shoot (Space)">SHOOT</button>
-        <div class="cv-focus" id="cv-focus">⌨️ Click the court to use your keyboard</div><div class="cv-keys" aria-hidden="true"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move</span><span><kbd>Space</kbd> shoot</span><span><kbd>1</kbd>–<kbd>5</kbd> pass to that number</span></div></div>
+        <div class="cv-plays"><button type="button" class="cv-pl-btn" id="cv-pl" aria-expanded="false">PLAYS</button><div class="cv-pl-menu" id="cv-plm" hidden>${Object.entries(CV_PLAYS).map(([k, [, n]]) => `<button type="button" data-cvplay="${k}"><kbd>${k.toUpperCase()}</kbd>${n}</button>`).join('')}</div></div>
+        <div class="cv-focus" id="cv-focus">⌨️ Click the court to use your keyboard</div><div class="cv-keys" aria-hidden="true"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move</span><span><kbd>Space</kbd> shoot</span><span><kbd>1</kbd>–<kbd>5</kbd> pass</span><span><kbd>B</kbd> screen <kbd>P</kbd> post <kbd>F</kbd> flare <kbd>N</kbd> pin-down <kbd>C</kbd> clear</span></div></div>
         <div class="row small muted cv-help" id="cv-help"></div></div>
       <aside class="panel" id="cv-panel" aria-live="polite"></aside></div></div>`;
     CV.v3 = new Court3D($('#cv-3d')); CV.v2 = new CourtView($('#cv-top'));
     // on-screen arrows: hold to move (same camera-relative directions as the keyboard arrows)
     for (const b of $$('[data-cvk]', el)) { const k = b.dataset.cvk, on = (e) => { CV.keys[k] = true; try { $('#cv-stage').focus({ preventScroll: true }); } catch {} b.classList.add('on'); b.setPointerCapture?.(e.pointerId); }, off = () => { delete CV.keys[k]; b.classList.remove('on'); };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
+    $('#cv-pl').addEventListener('click', () => { const m = $('#cv-plm'); m.hidden = !m.hidden; $('#cv-pl').setAttribute('aria-expanded', String(!m.hidden)); try { $('#cv-stage').focus({ preventScroll: true }); } catch {} });
+    for (const b of $$('[data-cvplay]', el)) b.addEventListener('click', () => { cvCallPlay(b.dataset.cvplay); $('#cv-plm').hidden = true; $('#cv-pl').setAttribute('aria-expanded', 'false'); try { $('#cv-stage').focus({ preventScroll: true }); } catch {} });
     $('#cv-shoot').addEventListener('pointerdown', (e) => { try { $('#cv-stage').focus({ preventScroll: true }); } catch {} const G = CV.G; if (!G || G.over) return; if (G.holder === cvMe()) cvShoot(true); else cvCall(); });
     const stage = $('#cv-stage'), grab = () => { try { window.focus(); stage.focus({ preventScroll: true }); } catch {} };
     stage.addEventListener('pointerdown', grab, true); setTimeout(grab, 50);
@@ -5857,7 +5901,7 @@ function renderCVPlay(el) {
 function cvShowCanvas() { const top = CV.cam === 'top'; $('#cv-3d').hidden = top; $('#cv-top').hidden = !top; if (top) CV.v2.resize(); else CV.v3.resize(); $('#cv-help').innerHTML = `<span>${CTRLS[CV.ctrl].name}: ${CTRLS[CV.ctrl].desc}</span>`; }
 function cvPanel() {
   const P = $('#cv-panel'), G = CV.G; if (!P || !G) return;
-  $('#cv-eyebrow').textContent = `${CAMS[CV.cam].name} · ${CTRLS[CV.ctrl].name} · ${CV_FOLLOW[CV.follow].name} · vs ${CV_DEF[CV.cov]}`;
+  $('#cv-eyebrow').textContent = `${CAMS[CV.cam].name} · ${CTRLS[CV.ctrl].name} · ${CV_FOLLOW[CV.follow].name} · vs ${CV_DEF[CV.cov]} · PnR: ${CV_PNR[CV.pnr]}`;
   const m = $('#cv-msg'); m.hidden = !G.msg; m.textContent = G.msg || '';
   const rv = cvReviewHtml(G.over ? G.review : G.lastReview);
   const L = doc('cv').list.filter((x) => x.cam === CV.cam), sh = L.filter((x) => x.q != null);
@@ -5865,7 +5909,7 @@ function cvPanel() {
     <p class="small">${G.holder === cvMe() ? `You have the ball. Move: arrows (keyboard or on-screen) or drag your player. Pass: tap a teammate or press 1–5 (1 PG · 2 SG · 3 SF · 4 PF · 5 C). Shoot: SHOOT button or Space.` : `${ROLE[G.holder]} has it. Cut, relocate or space out; he passes back when you're open. Tap the backboard or double-tap yourself to call for it.`}</p>
     ${rv}
     <div class="bd"><h4>This camera so far</h4><p class="small">${L.length ? `${L.length} possessions · ${(L.reduce((s, x) => s + (x.pts || 0), 0) / L.length).toFixed(2)} pts each · avg shot quality ${sh.length ? Math.round(100 * mean(sh.map((x) => x.q))) + '%' : '—'} · ${Math.round(100 * L.filter((x) => x.res === 'tov').length / L.length)}% turnovers` : 'No possessions with this camera yet.'}</p></div>
-    <div class="bd"><h4>Your team runs sets</h4><p class="small">Teammates run plays on their own and their tags show it: <b>pin-down</b> (a big screens down, the shooter <b>pops</b> or <b>curls</b>), <b>flare</b> (screen away from the ball, shooter fades), <b>post</b> seal (enter it with that number), <b>backdoor</b> cut when a wing is overplayed, and a down screen into a <b>slip</b>. Defenders who run into a screen get stuck. Hit the open man with 1–5.</p>${G.setsRun?.length ? `<p class="small muted">This possession: ${G.setsRun.map((k) => CV_SET_NAME[k]).join(' → ')}</p>` : ''}</div>
+    <div class="bd"><h4>Your team runs sets</h4><p class="small">Teammates run plays on their own and their tags show it: <b>pin-down</b> (a big screens down, the shooter <b>pops</b> or <b>curls</b>), <b>flare</b> (screen away from the ball, shooter fades), <b>post</b> seal (enter it with that number), <b>backdoor</b> cut when a wing is overplayed, and a down screen into a <b>slip</b>. Defenders who run into a screen get stuck. Hit the open man with 1–5.</p><p class="small"><b>Call your own:</b> B ball screen · P post up · F flare · N pin-down · C clear out (or the PLAYS button). Ball-screen coverage: <b>${esc(CV_PNR[CV.pnr])}</b>${G.pnrCov?.length ? ` · seen: ${G.pnrCov.map((c) => CV_PNR_READ[c][0]).join(', ')}` : ''}.</p>${G.setsRun?.length ? `<p class="small muted">This possession: ${G.setsRun.map((k) => CV_SET_NAME[k]).join(' → ')}</p>` : ''}</div>
     <div class="bd def"><h4>How the defense plays</h4><p class="small">${esc(COVERAGES[CV.cov].desc)} The defenders react about a quarter-second after you move. A sharp change of direction (drag back the other way) is a crossover: a burst, and your man reacts late. When a pass gets to you and your man is sprinting at you, attack that closeout right away: he can't change direction for a moment.</p></div>
     <p class="hint">Shot quality = make chance at release (distance + closest defender). It grades the decision, not the result.</p>`;
 }
@@ -5924,6 +5968,7 @@ document.addEventListener('keydown', (e) => {
     if (G.holder !== ME) { G.flash = `You don't have it: press ${ME[1]} to call for the ball`; G.flashT = G.t; return; }
     if (G.ball.kind !== 'hold') return; cvPass(o); G.flash = `Pass → ${k} ${ROLE[o]}`; G.flashT = G.t; return; }
   if (k === 'e') cvCall();
+  if (CV_PLAYS[k]) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) cvCallPlay(k); }
 }, true);
 document.addEventListener('keyup', (e) => { delete CV.keys[cvKeyName(e)]; }, true);
 window.addEventListener('blur', () => { for (const k of Object.keys(CV.keys)) delete CV.keys[k]; });
