@@ -4,6 +4,10 @@
 // collection when the app runs inside Claude. Docs: "profile", "results" (every graded possession), "progress".
 const cache = {};
 let remote = null;
+// Inside THE HUB (published as iqlab.html in the Hub artifact) the account collection is shared with the Hub, so IQ Lab docs
+// are namespaced "iq-results", "iq-defense"… The standalone IQ Lab keeps its original doc names.
+let IQ_NS = /iqlab/i.test(location.pathname) ? 'iq-' : '';
+const IQ_IN_HUB = () => IQ_NS === 'iq-';
 const pending = new Set();
 let flushTimer = null, flushPromise = null;
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem('iq:' + k)); } catch { return null; } };
@@ -39,7 +43,7 @@ function flush() {
     try {
       while (pending.size) {
         const k = pending.values().next().value; pending.delete(k);
-        await remote.doc(k).set(JSON.parse(JSON.stringify(cache[k])));
+        await remote.doc(IQ_NS + k).set(JSON.parse(JSON.stringify(cache[k])));
       }
       setSync('synced');
     } catch { setSync('error'); } finally { flushPromise = null; }
@@ -63,8 +67,10 @@ async function connectStore(onReady) {
     const snap = await coll.get();
     clearTimeout(timer);
     remote = coll;
+    if (snap.docs.some((d) => ['core', 'aos', 'gp-core', 'hub-skills'].includes(d.id))) IQ_NS = 'iq-'; // running inside the Hub's collection
     const have = new Set();
-    for (const d of snap.docs) { if (!d.exists) continue; have.add(d.id); cache[d.id] = JSON.parse(JSON.stringify(d.data())); lsSet(d.id, cache[d.id]); }
+    for (const d of snap.docs) { if (!d.exists) continue; if (IQ_NS && !d.id.startsWith(IQ_NS)) continue; const k = d.id.slice(IQ_NS.length); if (!BLANK[k]) continue; have.add(k); cache[k] = JSON.parse(JSON.stringify(d.data())); lsSet(k, cache[k]); }
+    if (IQ_IN_HUB()) document.body.classList.add('in-hub');
     for (const k of lsKeys()) if (!have.has(k) && BLANK[k]) { doc(k); pending.add(k); }
     setSync('synced');
     if (pending.size) flush();

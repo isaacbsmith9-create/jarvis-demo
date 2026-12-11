@@ -3610,12 +3610,17 @@ html[data-app="cmd"] .h3-tab{grid-template-columns:repeat(7,minmax(0,1fr))!impor
 .vj-type{display:flex;gap:6px}.vj-type input{flex:1;min-width:0}.vj-tg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12.5px;color:#b5bfbc}.vj-tg label{display:flex;gap:6px;align-items:center}
 .vj-h{list-style:none;margin:0;padding:0;display:grid;gap:4px;border-top:1px solid #1e272b;padding-top:8px}.vj-h li{display:grid;font-size:12.5px}.vj-h small{color:#8d9a97;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vj-note{margin:0;font-size:11px;color:#6b7a80}
 .vj-tg label{white-space:nowrap}.vj-tg input{width:16px;height:16px}
+/* Basketball IQ in the Hub */
+.iq-tr{width:100%;height:auto}.iq-tr line{stroke:#243036}.iq-tr text{font-size:9px;fill:#8d9a97}.iq-tr polyline{fill:none;stroke:#9d95c9;stroke-width:2}.iq-tr circle{fill:#9d95c9}.iq-tr .bar{fill:#2f3b40}
+.iq-sk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;padding:8px 10px;border:1px solid #2e2a48;border-radius:8px;background:#14131f;font-size:12.5px}.iq-sk span{flex:1;min-width:140px;color:#b5bfbc}
+.mz-plan li .btn{margin-left:6px}
+.iq .sk-bars>div{grid-template-columns:minmax(0,200px) minmax(0,1fr) auto}@media(max-width:640px){.iq .sk-bars>div{grid-template-columns:minmax(0,130px) minmax(0,1fr) auto}}
 
 </style>
 <div class="wrap">
   <header class="topbar">
     <div class="brand" id="suite-host"></div>
-    <div class="top-actions"><a class="fuel-link" href="https://claude.ai/artifact/HNG6YysrDHjkjtPSqbJ6pW" target="_blank" rel="noopener">Guard Lab</a>
+    <div class="top-actions"><a class="fuel-link" href="iqlab.html">IQ Lab</a>
       <span class="sync" id="sync" data-s="local">This device</span>
       <a class="fuel-link" data-ml href="macrolens.html">MacroLens</a>
       <button type="button" class="icon-btn" id="btn-apps" data-act="apps" aria-label="Your apps"></button>
@@ -20917,6 +20922,81 @@ function vjOrb() { if (window.APP_MODE !== 'hub' || document.getElementById('vj-
 { const _l = h4KList; h4KList = function () { const L = _l(); return h4KQ.trim() ? L : [{ ic: '🎙', t: 'Talk to JARVIS', s: 'Voice: log makes, water, workouts · what’s next · brief me', run: () => { h4KClose(); vjOpenPanel(true); } }, ...L]; }; }
 hubSafe(() => { RC_SC.jarvisvoice = ['🎙', 'Talk to JARVIS', () => vjOpenPanel(true)]; });
 window.Ecosystem = { ...(window.Ecosystem || {}), jarvisVoice: { open: vjOpenPanel, handle: vjHandle } };
+
+// ---- hub66.js ----
+// ===================== BASKETBALL IQ LAB inside THE HUB (page "iqhub") =====================
+// The IQ Lab app ships in this artifact as iqlab.html and saves to the same account collection under "iq-*" docs:
+//   iq-results { list: [{ sid, topic, score 0–100, result, pts, ts }] }   (offense scenarios: pick-and-roll reads, IQ)
+//   iq-defense { list: [{ ts, mod, cat, lvl, score 0–100, ok, mistakes }], lvl: { cat: 0–3 } }   (Defense Intelligence Center)
+//   iq-cv      { list: [{ ts, res, pts, ev, best }] }   (Court Vision possessions)
+// This page only reads them. Skills can link to IQ categories: every rep counts as practice (~1 min), and you can record an
+// IQ Lab result as test evidence (you tap it, so the level is never changed behind your back).
+const IQ_OFF = { pnr: 'Pick-and-roll reads', iq: 'Offensive IQ' };
+const IQ_DEF = { onball: 'On-ball defense', screens: 'Screen navigation', helpside: 'Help-side positioning', lowman: 'Low-man duties', rotations: 'Rotations', closeouts: 'Closeouts', transition: 'Transition defense', communication: 'Communication', anticipation: 'Anticipation', decisions: 'Decision-making' };
+const IQ_LV = ['Beginner', 'Intermediate', 'Advanced', 'Elite'];
+const IQ_SC_CAT = { drop: 'pnr', snake: 'pnr', switch: 'pnr', hedge: 'pnr', blitz: 'pnr', ice: 'pnr', under: 'pnr', over: 'pnr', weak: 'pnr' }; // topic → category (others = iq)
+// every IQ rep as one shape: { ts, d, side: 'off'|'def'|'cv', cat, score|null, ok }
+function iqReps() { const out = [], d = (ts) => isoDate(new Date(ts));
+  for (const r of doc('iq-results')?.list || []) out.push({ ts: r.ts, d: d(r.ts), side: 'off', cat: IQ_SC_CAT[r.topic] || (/pnr|pick|roll|screen/i.test(r.topic || r.sid || '') ? 'pnr' : 'iq'), score: +r.score, ok: r.score >= 70, title: r.sid });
+  for (const r of doc('iq-defense')?.list || []) out.push({ ts: r.ts, d: d(r.ts), side: 'def', cat: r.cat || 'decisions', score: +r.score, ok: !!r.ok, title: r.title || r.mod, mistakes: r.mistakes || [] });
+  for (const r of doc('iq-cv')?.list || []) out.push({ ts: r.ts, d: d(r.ts), side: 'cv', cat: 'vision', score: r.ev != null && r.best ? Math.round(Math.min(1, r.ev / r.best) * 100) : null, ok: r.res === 'make', title: 'Court Vision' });
+  return out.filter((r) => r.ts).sort((a, b) => a.ts - b.ts); }
+const IQ_LBL = (c) => IQ_OFF[c] || IQ_DEF[c] || (c === 'vision' ? 'Court Vision' : c);
+const iqAvg = (L) => { const v = L.filter((r) => r.score != null && !Number.isNaN(r.score)); return v.length ? Math.round(v.reduce((a, r) => a + r.score, 0) / v.length) : null; };
+function iqStats(days = 30) { const R = iqReps(), t = todayIso(), cur = R.filter((r) => r.d > shiftIso(t, -days)), prev = R.filter((r) => r.d <= shiftIso(t, -days) && r.d > shiftIso(t, -2 * days)), by = {};
+  for (const r of cur) (by[r.cat] = by[r.cat] || []).push(r); const cats = Object.entries(by).map(([c, L]) => ({ c, n: L.length, avg: iqAvg(L), lvl: doc('iq-defense')?.lvl?.[c] })).sort((a, b) => b.n - a.n);
+  const ranked = cats.filter((x) => x.n >= 5 && x.avg != null), days7 = new Set(R.filter((r) => r.d > shiftIso(t, -7)).map((r) => r.d)); let streak = 0; for (let i = 0; i < 60; i++) { if (R.some((r) => r.d === shiftIso(t, -i))) streak++; else if (i) break; }
+  const mist = {}; for (const r of cur) for (const m of r.mistakes || []) mist[m] = (mist[m] || 0) + 1;
+  return { R, cur, prev, avg: iqAvg(cur), pavg: iqAvg(prev), cats, best: ranked.slice().sort((a, b) => b.avg - a.avg)[0] || null, weak: ranked.slice().sort((a, b) => a.avg - b.avg)[0] || null, days7: days7.size, streak, last: R.at(-1) || null, mist: Object.entries(mist).sort((a, b) => b[1] - a[1]).slice(0, 4) }; }
+// ---------- skills link ----------
+const IQ_SKILL_GUESS = [[/pick.?and.?roll|pnr/i, ['pnr']], [/screen nav/i, ['screens']], [/defensive positioning|help/i, ['helpside', 'lowman', 'onball']], [/closeout/i, ['closeouts']], [/rotation/i, ['rotations']], [/decision/i, ['decisions', 'iq']], [/basketball iq|\biq\b/i, ['pnr', 'iq', 'decisions', 'anticipation', 'vision']], [/court vision|passing/i, ['vision']], [/on.?ball/i, ['onball']], [/transition d/i, ['transition']]];
+const iqSkillCats = (s) => s.link?.iq ?? (s.cat === 'Basketball' ? IQ_SKILL_GUESS.find(([re]) => re.test(s.name))?.[1] || [] : []);
+{ const _p = skPractice; skPractice = function (s, n = 84) { const out = _p(s, n), cats = iqSkillCats(s); if (!cats.length) return out; const t = todayIso(), by = {};
+  for (const r of iqReps().filter((x) => cats.includes(x.cat) && x.d >= shiftIso(t, -n))) by[r.d] = (by[r.d] || 0) + 1;
+  for (const [d, c] of Object.entries(by)) out.push({ d, mins: c, src: 'IQ Lab', title: `${c} IQ Lab rep${c > 1 ? 's' : ''} (~1 min each)` }); return out.sort((a, b) => b.d.localeCompare(a.d)); }; }
+function iqEvidence(skId) { const s = skGet(skId), cats = iqSkillCats(s), L = iqReps().filter((r) => cats.includes(r.cat) && r.score != null).slice(-20);
+  if (L.length < 10) return toast(`Needs 10+ scored IQ Lab reps in ${cats.map(IQ_LBL).join(', ') || 'a linked category'} (have ${L.length})`);
+  const avg = iqAvg(L), lvl = Math.max(0, Math.min(10, Math.round(avg / 10)));
+  openSheet(`IQ Lab evidence · ${esc(s.name)}`, `<p>Last ${L.length} reps in ${cats.map((c) => esc(IQ_LBL(c))).join(', ')}: <b>average ${avg}/100</b>.</p><p class="small mz-mut">Suggested demonstrated level: <b>${lvl}/10</b> (average ÷ 10). These are simulated reads, not live games, so adjust if that feels off.</p>
+    <label class="full">Level<input id="iqe-l" type="range" min="0" max="10" value="${lvl}"></label><p id="iqe-v" class="small">${lvl} · ${SK_LV[lvl]}</p><button type="button" class="btn primary" id="iqe-go" style="width:100%">Save as test evidence</button>`, (el) => {
+    const r = el.querySelector('#iqe-l'); r.oninput = () => { el.querySelector('#iqe-v').textContent = `${r.value} · ${SK_LV[r.value]}`; };
+    el.querySelector('#iqe-go').onclick = () => { skDoc().asm.push({ id: uid('as'), sk: skId, d: todayIso(), kind: 'test', lvl: +r.value, note: `IQ Lab: avg ${avg}/100 on last ${L.length} reps (${cats.map(IQ_LBL).join(', ')})`, by: 'IQ Lab', at: Date.now() }); skSave(); hubSafe(() => skPathAdaptFlag(skId)); hubSafe(() => opLog('IQ Lab evidence recorded', `${s.name}: level ${r.value}`, 'IQ Lab', true)); closeSheet(); refresh(); }; }); }
+// add "IQ Lab categories" to the skill form, and an evidence button on the skill detail
+{ const _f = skForm; skForm = function (id) { _f(id); setTimeout(() => hubSafe(() => { const s = id ? skGet(id) : null, cur = s ? iqSkillCats(s) : [], at = document.getElementById('sk-m')?.closest('label'); if (!at || document.getElementById('sk-iq')) return;
+  at.insertAdjacentHTML('beforebegin', `<div class="full" id="sk-iq"><span class="small">Count IQ Lab reps from (Basketball IQ Lab)</span><div class="mc-dirs">${Object.entries({ ...IQ_OFF, ...IQ_DEF, vision: 'Court Vision' }).map(([k, l]) => `<label class="chip"><input type="checkbox" data-skiq="${k}"${cur.includes(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>`);
+  const go = document.getElementById('sk-go'); const _c = go.onclick; go.onclick = () => { const v = [...document.querySelectorAll('[data-skiq]')].filter((c) => c.checked).map((c) => c.dataset.skiq); _c(); const x = id ? skGet(id) : skAll().at(-1); if (x) { x.link = { ...(x.link || {}), iq: v }; skSave(); } }; }), 0); }; }
+{ const _d = skDetail; skDetail = function (s) { const h = _d(s), cats = iqSkillCats(s); if (!cats.length) return h; const L = iqReps().filter((r) => cats.includes(r.cat)), avg = iqAvg(L.slice(-20));
+  return h.replace('<h4>Practice · last 4 weeks</h4>', `<div class="iq-sk"><b>🧠 IQ Lab</b><span>${L.length ? `${L.length} reps · last-20 avg ${avg ?? '–'}/100` : 'No reps yet in ' + cats.map(IQ_LBL).join(', ')}</span><button type="button" class="btn sm" data-iqev="${s.id}">Record as evidence</button><a class="btn sm ghost" href="iqlab.html">Train</a></div><h4>Practice · last 4 weeks</h4>`); }; }
+// ---------- page ----------
+let iqDays = 30;
+function iqTrend(R, days) { const t = todayIso(), D = Array.from({ length: days }, (_, i) => shiftIso(t, -days + 1 + i)), pts = D.map((d) => iqAvg(R.filter((r) => r.d === d))), n = D.map((d) => R.filter((r) => r.d === d).length), W = 560, H = 120, mx = Math.max(1, ...n);
+  const X = (i) => 10 + i / (days - 1) * (W - 20), Y = (v) => H - 18 - v / 100 * (H - 30); const seg = pts.map((v, i) => (v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`)).filter(Boolean);
+  return `<svg viewBox="0 0 ${W} ${H}" class="iq-tr">${[50, 70, 90].map((v) => `<line x1="10" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${W - 8}" y="${Y(v) - 2}" text-anchor="end">${v}</text>`).join('')}${n.map((c, i) => (c ? `<rect x="${X(i) - 3}" y="${H - 16 - c / mx * 14}" width="6" height="${c / mx * 14}" class="bar"><title>${D[i]}: ${c} reps</title></rect>` : '')).join('')}${seg.length > 1 ? `<polyline points="${seg.join(' ')}"/>` : ''}${pts.map((v, i) => (v == null ? '' : `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.8"><title>${D[i]}: avg ${v}</title></circle>`)).join('')}<text x="10" y="${H - 2}">${fmtD(D[0])}</text><text x="${W - 10}" y="${H - 2}" text-anchor="end">today</text></svg><p class="small mz-mut">Line = average score per day · bars = reps per day</p>`; }
+HUB.iqhub = (el) => { const S = iqStats(iqDays), linked = skAll().filter((s) => iqSkillCats(s).length);
+  el.innerHTML = `<div class="mc iq"><header class="mz-hd mc-hd"><span>BASKETBALL IQ LAB</span><h2>Basketball IQ</h2><p>Pick-and-roll reads, team defense and court vision, trained in the IQ Lab and tracked here. Scores feed your Skills only when you record them as evidence.</p></header>
+    <div class="mc-acts"><a class="btn primary" href="iqlab.html">▶ Open IQ Lab</a><div class="li-seg">${[[7, '7 d'], [30, '30 d'], [90, '90 d']].map(([v, l]) => `<button type="button" class="${iqDays === v ? 'on' : ''}" data-iqd="${v}">${l}</button>`).join('')}</div></div>
+    ${!S.R.length ? `<section class="mc-c"><h3>No reps yet</h3><p class="small mz-mut">Open the IQ Lab and play a few possessions or defensive reps. They save to your Hub automatically and show up here: average score, strongest and weakest reads, and the mistakes you repeat.</p><a class="btn primary" href="iqlab.html">Start training</a></section>` : `
+    <div class="mc-kpi">${[['Reps', S.cur.length], ['Avg score', S.avg ?? '–'], ['vs previous', S.avg != null && S.pavg != null ? `${S.avg - S.pavg > 0 ? '+' : ''}${S.avg - S.pavg}` : '–'], ['Days trained · 7 d', S.days7], ['Streak', `${S.streak} d`], ['Last rep', S.last ? fmtD(S.last.d) : '–']].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+    <div class="mz-g2"><section class="mc-c"><h3>Score trend</h3>${iqTrend(S.R, Math.min(iqDays, 60))}</section>
+      <section class="mc-c"><h3>Strongest & weakest</h3>${S.best ? `<p class="small">💪 <b>${esc(IQ_LBL(S.best.c))}</b>: ${S.best.avg} avg on ${S.best.n} reps</p>` : ''}${S.weak && S.weak !== S.best ? `<p class="small">🎯 <b>${esc(IQ_LBL(S.weak.c))}</b>: ${S.weak.avg} avg on ${S.weak.n} reps. Train this next.</p>` : ''}${!S.best ? '<p class="small mz-mut">Needs 5+ scored reps in a category.</p>' : ''}
+        ${S.mist.length ? `<h4>Most repeated mistakes</h4><ul class="op-up">${S.mist.map(([m, n]) => `<li>${esc(String(m).replace(/[-_]/g, ' '))} <small class="mz-mut">×${n}</small></li>`).join('')}</ul>` : ''}</section></div>
+    <section class="mc-c"><h3>By category · last ${iqDays} days</h3><div class="sk-bars">${S.cats.map((x) => `<div><span>${esc(IQ_LBL(x.c))}${x.lvl != null ? ` <small class="mz-mut">· ${IQ_LV[x.lvl]}</small>` : ''}</span><i><b style="width:${x.avg ?? 0}%;background:${(x.avg ?? 0) >= 75 ? '#8fb8ac' : (x.avg ?? 0) >= 55 ? '#d9b26a' : '#c98b7a'}"></b></i><em>${x.avg ?? '–'} · ${x.n} reps</em></div>`).join('')}</div><p class="small mz-mut">Bar = average score (0–100). Defense levels are the IQ Lab’s adaptive level for that category.</p></section>`}
+    <section class="mc-c"><h3>Connected skills</h3>${linked.length ? `<ul class="mz-plan">${linked.map((s) => { const L = iqReps().filter((r) => iqSkillCats(s).includes(r.cat)); return `<li><span data-sko="${s.id}" style="cursor:pointer">${esc(s.name)}<small class="mz-mut"> · ${iqSkillCats(s).map(IQ_LBL).join(', ')}</small></span><b>${L.length} reps</b><button type="button" class="btn sm" data-iqev="${s.id}">Record evidence</button></li>`; }).join('')}</ul><p class="small mz-mut">IQ reps count as practice for these skills automatically. “Record evidence” saves your recent average as a demonstrated level, only when you tap it.</p>` : '<p class="small mz-mut">Add skills like Decision-making, Pick-and-roll reads or Defensive positioning in Skills (the Guard tree has them). They link to IQ Lab categories automatically.</p>'}</section></div>`; };
+document.addEventListener('click', (e) => { const d = e.target.closest('[data-iqd]'); if (d) { iqDays = +d.dataset.iqd; return refresh(); } const v = e.target.closest('[data-iqev]'); if (v) iqEvidence(v.dataset.iqev); });
+// ---------- Directors, Coach, Command Center, Voice ----------
+hubSafe(() => Ecosystem.dirx.wrapData((o) => { if (!o) return o; o.iqLab = hubSafe(() => { const S = iqStats(30); return S.R.length ? { reps30: S.cur.length, avg30: S.avg, prevAvg: S.pavg, strongest: S.best && `${IQ_LBL(S.best.c)} ${S.best.avg}`, weakest: S.weak && `${IQ_LBL(S.weak.c)} ${S.weak.avg}`, repeatedMistakes: S.mist.map((m) => m[0]) } : null; }, null); return o; }));
+{ const _c = cchCtx; cchCtx = function () { const o = _c(); o.iqLab = hubSafe(() => { const S = iqStats(30); return S.R.length ? { reps30: S.cur.length, avg30: S.avg, strongest: S.best && IQ_LBL(S.best.c), weakest: S.weak && IQ_LBL(S.weak.c), streakDays: S.streak } : 'no IQ Lab reps yet'; }, null); return o; }; }
+let iqRecLast = 0; function iqPushRec() { if (Date.now() - iqRecLast < 6e5) return; iqRecLast = Date.now(); const S = iqStats(30); if (S.weak && S.weak.avg < 60) hubSafe(() => Ecosystem.dirx.addRec('basketball', { key: `iq:weak:${S.weak.c}:${mondayOf(todayIso())}`, kind: 'data', title: `IQ Lab: ${IQ_LBL(S.weak.c)} is averaging ${S.weak.avg}/100`, desc: `Your weakest read over ${S.weak.n} reps. Do 10 reps of it this week, then watch for it in your next game film.`, why: 'From your IQ Lab results', ev: [`${S.weak.n} reps, avg ${S.weak.avg}`], pri: 'medium' })); }
+setTimeout(() => hubSafe(() => iqPushRec()), 5000);
+{ const _d = ccDomain; ccDomain = function (k) { const S0 = _d(k); if (k !== 'basketball') return S0; hubSafe(() => { const S = iqStats(7); if (S.cur.length) S0.L.splice(1, 0, ['IQ Lab', `${S.cur.length} reps · avg ${S.avg ?? '–'}/100 in 7 days${S.weak ? ` · weakest: ${IQ_LBL(S.weak.c)}` : ''}`, 'IQ Lab results, last 7 days']); }); return S0; }; }
+hubSafe(() => { VJ_INTENTS.unshift([/(?:how(?:'s| is) my (?:basketball )?iq|iq (?:lab )?(?:score|stats|progress))/i, () => { const S = iqStats(30); return { reply: S.R.length ? `IQ Lab: ${S.cur.length} reps in 30 days, averaging ${S.avg} out of 100.${S.best ? ` Strongest: ${IQ_LBL(S.best.c)}.` : ''}${S.weak ? ` Work on ${IQ_LBL(S.weak.c)}.` : ''}` : 'No IQ Lab reps yet. Say “open IQ Lab” to start.' }; }], [/(?:open|start|go to|launch)\s+(?:the\s+)?(?:basketball\s+)?iq(?:\s+lab)?/i, () => { setTimeout(() => { location.href = 'iqlab.html'; }, 900); return { reply: 'Opening the IQ Lab.' }; }]); });
+// ---------- navigation: inside the Training app + Command sidebar ----------
+SUBS.hub.push(['iqhub', 'Basketball IQ']);
+hubSafe(() => { const A = HAPPS.train; if (A && !A.tabs.includes('iqhub')) { A.tabs.splice(1, 0, 'iqhub'); const p = A.pages; A.pages = () => [...new Set([...(typeof p === 'function' ? p() : p), 'iqhub'])]; }
+  Object.assign(HAPP_LBL, { iqhub: 'IQ' }); Object.assign(BN_IC, { iqhub: ['🧠', '#9d95c9'] }); Object.assign(H3_I, { iqhub: '<path d="M9 3a5 5 0 0 0-5 5c0 1.5.6 2.6 1.4 3.5.5.6.6 1.4.6 2.1V17h6M15 3a5 5 0 0 1 5 5c0 1.5-.6 2.6-1.4 3.5-.5.6-.6 1.4-.6 2.1V17h-6M12 3v18M9 21h6"/>' });
+  const sec = NV_SEC.find((s) => s[0] === 'train') || NV_SEC.find((s) => (s[3] || []).includes('workouts')); if (sec && !sec[3].includes('iqhub')) sec[3].splice(1, 0, 'iqhub');
+  const i = HM_T.findIndex((x) => x[0] === 'cc'); HM_T.splice(i < 0 ? 5 : i + 1, 0, ['iqhub', '🧠', 'Basketball IQ', 'wide', '#9d95c9', () => { const S = iqStats(7); return S.R.length ? `${S.cur.length} reps this week${S.avg != null ? ` · avg ${S.avg}` : ''}${S.weak ? ` · work on ${IQ_LBL(S.weak.c)}` : ''}` : 'Train reads in the IQ Lab'; }]);
+  const h = (window.__startHash || '').replace('#', ''); if (h === 'iq' || h === 'iqhub' || h === 'hub-iqhub') { happOn = 'train'; state.sub.hub = 'iqhub'; } });
 
 // ---- main.js ----
 // ===================== boot =====================

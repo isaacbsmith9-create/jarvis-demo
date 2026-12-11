@@ -60,6 +60,7 @@ function boot() {
   initPlayControls();
   const h = location.hash.slice(1);
   go(RENDER[h] ? h : 'home');
+  if (IQ_IN_HUB()) document.body.classList.add('in-hub');
   connectStore(() => { const s = $('#sync'), m = $('#sync-m'); if (m) { m.dataset.s = s.dataset.s; m.textContent = ''; } rerender(); });
   // Mirror the sync dot onto the mobile header.
   new MutationObserver(() => { const s = $('#sync'), m = $('#sync-m'); m.dataset.s = s.dataset.s; m.title = s.title; s.textContent = { synced: 'Synced', error: 'Sync failed', loading: 'Syncing…' }[s.dataset.s] || 'This device'; }).observe($('#sync'), { attributes: true });

@@ -470,16 +470,19 @@ details.bd summary { cursor: pointer; }
 .dr-act button:hover { background: rgba(155,123,255,.3); }
 .dr-act button.go { background: var(--green); color: var(--green-ink); border-color: transparent; padding-inline: 22px; }
 
+/* inside THE HUB */
+.hub-back{display:none;font:600 13px var(--f-body);color:var(--purple-2);text-decoration:none;padding:6px 10px;border:1px solid var(--line-2);border-radius:999px;margin-right:8px;white-space:nowrap}.in-hub .hub-back{display:inline-flex}.rail-foot .hub-back{margin:0 0 8px}
+
 </style>
 <div class="app">
   <aside class="rail" aria-label="Sections">
     <div class="brand"><span class="mark" aria-hidden="true"></span><span>IQ<i>Lab</i></span></div>
     <nav class="rail-nav" id="rail-nav"></nav>
-    <div class="rail-foot"><span class="sync" id="sync" data-s="local">This device</span></div>
+    <div class="rail-foot"><a class="hub-back" href="index.html#hub-iqhub">← Back to THE HUB</a><span class="sync" id="sync" data-s="local">This device</span></div>
   </aside>
   <div class="main">
     <header class="topbar">
-      <div class="brand"><span class="mark" aria-hidden="true"></span><span>Basketball IQ<i>Lab</i></span></div>
+      <a class="hub-back" href="index.html#hub-iqhub" aria-label="Back to THE HUB">← Hub</a><div class="brand"><span class="mark" aria-hidden="true"></span><span>Basketball IQ<i>Lab</i></span></div>
       <span class="sync" id="sync-m" data-s="local"></span>
     </header>
     <main id="views">
@@ -577,6 +580,10 @@ const icon = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="
 // collection when the app runs inside Claude. Docs: "profile", "results" (every graded possession), "progress".
 const cache = {};
 let remote = null;
+// Inside THE HUB (published as iqlab.html in the Hub artifact) the account collection is shared with the Hub, so IQ Lab docs
+// are namespaced "iq-results", "iq-defense"… The standalone IQ Lab keeps its original doc names.
+let IQ_NS = /iqlab/i.test(location.pathname) ? 'iq-' : '';
+const IQ_IN_HUB = () => IQ_NS === 'iq-';
 const pending = new Set();
 let flushTimer = null, flushPromise = null;
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem('iq:' + k)); } catch { return null; } };
@@ -612,7 +619,7 @@ function flush() {
     try {
       while (pending.size) {
         const k = pending.values().next().value; pending.delete(k);
-        await remote.doc(k).set(JSON.parse(JSON.stringify(cache[k])));
+        await remote.doc(IQ_NS + k).set(JSON.parse(JSON.stringify(cache[k])));
       }
       setSync('synced');
     } catch { setSync('error'); } finally { flushPromise = null; }
@@ -636,8 +643,10 @@ async function connectStore(onReady) {
     const snap = await coll.get();
     clearTimeout(timer);
     remote = coll;
+    if (snap.docs.some((d) => ['core', 'aos', 'gp-core', 'hub-skills'].includes(d.id))) IQ_NS = 'iq-'; // running inside the Hub's collection
     const have = new Set();
-    for (const d of snap.docs) { if (!d.exists) continue; have.add(d.id); cache[d.id] = JSON.parse(JSON.stringify(d.data())); lsSet(d.id, cache[d.id]); }
+    for (const d of snap.docs) { if (!d.exists) continue; if (IQ_NS && !d.id.startsWith(IQ_NS)) continue; const k = d.id.slice(IQ_NS.length); if (!BLANK[k]) continue; have.add(k); cache[k] = JSON.parse(JSON.stringify(d.data())); lsSet(k, cache[k]); }
+    if (IQ_IN_HUB()) document.body.classList.add('in-hub');
     for (const k of lsKeys()) if (!have.has(k) && BLANK[k]) { doc(k); pending.add(k); }
     setSync('synced');
     if (pending.size) flush();
@@ -5927,6 +5936,7 @@ function boot() {
   initPlayControls();
   const h = location.hash.slice(1);
   go(RENDER[h] ? h : 'home');
+  if (IQ_IN_HUB()) document.body.classList.add('in-hub');
   connectStore(() => { const s = $('#sync'), m = $('#sync-m'); if (m) { m.dataset.s = s.dataset.s; m.textContent = ''; } rerender(); });
   // Mirror the sync dot onto the mobile header.
   new MutationObserver(() => { const s = $('#sync'), m = $('#sync-m'); m.dataset.s = s.dataset.s; m.title = s.title; s.textContent = { synced: 'Synced', error: 'Sync failed', loading: 'Syncing…' }[s.dataset.s] || 'This device'; }).observe($('#sync'), { attributes: true });

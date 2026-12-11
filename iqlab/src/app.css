@@ -462,3 +462,6 @@ details.bd summary { cursor: pointer; }
 .dr-act button { font: 600 13px/1.1 var(--f-body); padding: 9px 12px; border-radius: 999px; border: 1px solid rgba(155,123,255,.55); background: rgba(10,14,36,.88); color: var(--text); cursor: pointer; backdrop-filter: blur(4px); }
 .dr-act button:hover { background: rgba(155,123,255,.3); }
 .dr-act button.go { background: var(--green); color: var(--green-ink); border-color: transparent; padding-inline: 22px; }
+
+/* inside THE HUB */
+.hub-back{display:none;font:600 13px var(--f-body);color:var(--purple-2);text-decoration:none;padding:6px 10px;border:1px solid var(--line-2);border-radius:999px;margin-right:8px;white-space:nowrap}.in-hub .hub-back{display:inline-flex}.rail-foot .hub-back{margin:0 0 8px}
