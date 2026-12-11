@@ -392,10 +392,16 @@ function renderCVPlay(el) {
     el.innerHTML = `<div class="cv-run"><div class="play-head"><button type="button" class="btn ghost sm" id="cv-back">‹ Court Vision</button><div class="ph-title"><span class="eyebrow green" id="cv-eyebrow"></span><h2>Live possession</h2></div></div>
       <div class="play-grid"><div class="stage-col"><div class="stage cv-stage" id="cv-stage"><canvas id="cv-3d" aria-label="Live five-on-five possession"></canvas><canvas id="cv-top" hidden aria-label="Live possession, top view"></canvas>
         <div class="hud"><div class="hud-mode" data-m="live" id="cv-hud">LIVE</div><div class="hud-clock" id="cv-clock"><small>SHOT CLOCK</small><b>24.0</b></div><div class="hud-prompt" id="cv-msg" hidden></div></div>
-        <div class="cv-cams" role="group" aria-label="Camera">${Object.entries(CAMS).map(([k, c]) => `<button type="button" data-cvcam="${k}" aria-pressed="${CV.cam === k}">${c.name}</button>`).join('')}</div></div>
+        <div class="cv-cams" role="group" aria-label="Camera">${Object.entries(CAMS).map(([k, c]) => `<button type="button" data-cvcam="${k}" aria-pressed="${CV.cam === k}">${c.name}</button>`).join('')}</div>
+        <div class="cv-pad" role="group" aria-label="Move your player (hold)"><button type="button" data-cvk="ArrowUp" aria-label="Up">▲</button><button type="button" data-cvk="ArrowLeft" aria-label="Left">◀</button><button type="button" data-cvk="ArrowDown" aria-label="Down">▼</button><button type="button" data-cvk="ArrowRight" aria-label="Right">▶</button></div>
+        <button type="button" class="cv-shoot" id="cv-shoot" aria-label="Shoot (Space)">SHOOT</button></div>
         <div class="row small muted cv-help" id="cv-help"></div></div>
       <aside class="panel" id="cv-panel" aria-live="polite"></aside></div></div>`;
     CV.v3 = new Court3D($('#cv-3d')); CV.v2 = new CourtView($('#cv-top'));
+    // on-screen arrows: hold to move (same camera-relative directions as the keyboard arrows)
+    for (const b of $$('[data-cvk]', el)) { const k = b.dataset.cvk, on = (e) => { e.preventDefault(); CV.keys[k] = true; b.classList.add('on'); b.setPointerCapture?.(e.pointerId); }, off = () => { delete CV.keys[k]; b.classList.remove('on'); };
+      b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); b.addEventListener('contextmenu', (e) => e.preventDefault()); }
+    $('#cv-shoot').addEventListener('pointerdown', (e) => { e.preventDefault(); const G = CV.G; if (!G || G.over) return; if (G.holder === cvMe()) cvShoot(true); else cvCall(); });
     $('#cv-back').onclick = () => { cancelAnimationFrame(CV.raf); CV.raf = 0; CV.G = null; renderCV(); };
     for (const b of $$('[data-cvcam]', el)) b.onclick = () => { CV.cam = b.dataset.cvcam; uiSet('cvCam', CV.cam); for (const x of $$('[data-cvcam]', el)) x.setAttribute('aria-pressed', String(x === b)); cvShowCanvas(); cvPanel(); };
     for (const c of [$('#cv-3d'), $('#cv-top')]) cvBindInput(c);
@@ -410,7 +416,7 @@ function cvPanel() {
   const rv = cvReviewHtml(G.over ? G.review : G.lastReview);
   const L = doc('cv').list.filter((x) => x.cam === CV.cam), sh = L.filter((x) => x.q != null);
   P.innerHTML = `<div class="decide-head"><span class="eyebrow">Score</span><h3>${G.score} pts · ${G.poss} possession${G.poss === 1 ? '' : 's'}</h3></div>
-    <p class="small">${G.holder === cvMe() ? `You have the ball. Drag to move, tap a teammate to pass, tap the backboard to shoot.` : `${ROLE[G.holder]} has it. Cut, relocate or space out; he passes back when you're open. Tap the backboard or double-tap yourself to call for it.`}</p>
+    <p class="small">${G.holder === cvMe() ? `You have the ball. Move with the arrows (or arrow keys / WASD), or drag your player. Tap a teammate to pass. Hit SHOOT (or Space).` : `${ROLE[G.holder]} has it. Cut, relocate or space out; he passes back when you're open. Tap the backboard or double-tap yourself to call for it.`}</p>
     ${rv}
     <div class="bd"><h4>This camera so far</h4><p class="small">${L.length ? `${L.length} possessions · ${(L.reduce((s, x) => s + (x.pts || 0), 0) / L.length).toFixed(2)} pts each · avg shot quality ${sh.length ? Math.round(100 * mean(sh.map((x) => x.q))) + '%' : '—'} · ${Math.round(100 * L.filter((x) => x.res === 'tov').length / L.length)}% turnovers` : 'No possessions with this camera yet.'}</p></div>
     <div class="bd def"><h4>How the defense plays</h4><p class="small">${esc(COVERAGES[CV.cov].desc)} The defenders react about a quarter-second after you move. A sharp change of direction (drag back the other way) is a crossover: a burst, and your man reacts late. When a pass gets to you and your man is sprinting at you, attack that closeout right away: he can't change direction for a moment.</p></div>
@@ -442,6 +448,7 @@ function cvBindInput(cv) {
     cv.setPointerCapture?.(e.pointerId);
     CV.ptr = { x0: sx, y0: sy, id: e.pointerId };
     if (CV.ctrl === 'drag' && h.floor) G.dragAt = clampCourt(h.floor);
+    if (CV.ctrl === 'drag' && h.id === ME) { G.grab = true; G.dragAt = [...G.pos[ME]]; }
   });
   cv.addEventListener('pointermove', (e) => {
     const G = CV.G; if (!G || !CV.ptr || CV.ptr.id !== e.pointerId) return; const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
@@ -454,7 +461,7 @@ function cvBindInput(cv) {
       void rt; G.stick = mul(norm(add(mul(right, dx), mul(fwd, -dy))), Math.min(1, L / 60));
     }
   });
-  const up = (e) => { if (CV.ptr && CV.ptr.id === e.pointerId) { CV.ptr = null; const G = CV.G; if (G) { G.stick = null; G.dragAt = null; } } };
+  const up = (e) => { if (CV.ptr && CV.ptr.id === e.pointerId) { CV.ptr = null; const G = CV.G; if (G) { G.stick = null; G.dragAt = null; G.grab = false; } } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 }
 window.addEventListener('keydown', (e) => {
@@ -473,6 +480,7 @@ function cvLoop() {
     const dt = Math.min(0.04, (now - CV.last) / 1000); CV.last = now;
     cvStep(dt); cvDraw();
     const fl = $('#cv-msg'); if (fl && CV.G.flash && !CV.G.msg) { const on = CV.G.t - CV.G.flashT < 1.1; fl.hidden = !on; if (on) fl.textContent = CV.G.flash; }
+    const sb = $('#cv-shoot'); if (sb) { const mine = CV.G.holder === cvMe() && CV.G.ball.kind === 'hold', live = !CV.G.over && CV.G.ball.kind !== 'shot'; const t = mine ? 'SHOOT' : 'CALL FOR IT'; if (sb.textContent !== t) sb.textContent = t; sb.classList.toggle('call', !mine); sb.disabled = !live; }
     const c = $('#cv-clock b'); if (c) { c.textContent = Math.max(0, CV.G.clock).toFixed(1); $('#cv-clock').classList.toggle('low', CV.G.clock < 5); }
     CV.raf = requestAnimationFrame(step);
   };
