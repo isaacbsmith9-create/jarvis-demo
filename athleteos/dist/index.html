@@ -11402,7 +11402,7 @@ document.addEventListener('submit', (e) => { if (e.target.id !== 'rb-form') retu
 // Shown as a "Habits" card on Hub Today and a Habits tab (28-day grid, streaks). The evening recap adds "✅ Habits x/y".
 SUBS.hub.splice(SUBS.hub.findIndex((s) => s[0] === 'goals'), 0, ['habits', 'Habits']);
 const HB_AUTO = {
-  makes100: ['100 makes', '🏀', (d) => sum(exList(d).map((x) => +x.btc?.makes || 0)) >= 100, 'Counts makes you log (Training Center or quick add)'],
+  makes100: ['100 makes', '🏀', (d) => (typeof mkDay === 'function' ? mkDay(d) : sum(exList(d).map((x) => +x.made || +x.btc?.makes || 0))) >= 100, 'Counts makes you log (Training Center or quick add)'],
   shots200: ['200 shots', '🎯', (d) => sum(exList(d).map((x) => +(x.btc?.shots ?? x.btc?.attempts) || 0)) >= 200, 'Counts every shot you log'],
   train: ['Train', '💪', (d) => exList(d).length > 0 || hubSafe(() => wpDay(d)?.level === 'rest', false), 'Any workout logged (planned rest days count)'],
   protein: ['Hit protein', '🍗', (d) => hasFood(d) && totalsOf(d).protein >= targets(d).protein, 'Protein target from MacroLens'],
@@ -12944,11 +12944,11 @@ window.Ecosystem = { ...(window.Ecosystem || {}), inbox: ibMsgs };
 // 4. 🎬 Weekly film check: Season tab card — the last 2 game reviews' "fix" items as this week's film focus, "Watched my
 //    film" check (doc "hub-film" { weeks: { <monday>: { watched } } }), on Sundays a reminder in 📬 For you.
 const shDoc = () => doc('hub-shots') || (cache['hub-shots'] = { v: 1, goal: 1000 });
-function shWeek(d = todayIso()) { const mon = mondayOf(d); let shots = 0, makes = 0; for (let i = 0; i < 7; i++) for (const w of dayDoc(shiftIso(mon, i))?.exercise || []) if (w.btc) { shots += w.btc.attempts || w.btc.shots || 0; makes += w.btc.makes || 0; } return { shots, makes, mon }; }
+function shWeek(d = todayIso()) { const mon = mondayOf(d); let shots = 0, makes = 0, mAtt = 0; for (let i = 0; i < 7; i++) { const day = shiftIso(mon, i); makes += hubSafe(() => mkDay(day), 0) || 0; for (const w of dayDoc(day)?.exercise || []) { const a = hubSafe(() => mkAtt(w), 0) || 0; if (a) { shots += a; mAtt += hubSafe(() => mkEx(w), 0) || 0; } } } return { shots, makes, mon, pct: shots ? Math.round(mAtt / shots * 100) : null }; } // % only from sessions where shots were counted
 function shCard() {
   const t = todayIso(), W = shWeek(t), goal = shDoc().goal || 1000, left = Math.max(0, goal - W.makes), days = 7 - ((parseIso(t).getDay() + 6) % 7), pct = Math.min(100, Math.round((W.makes / goal) * 100));
   return `<section class="card sh-card"><div class="row" style="justify-content:space-between"><h3>🎯 Makes this week</h3><button type="button" class="btn sm ghost" data-sh="goal">Goal ${goal.toLocaleString()}</button></div>
-    <div class="wt-top" style="margin-top:4px"><span><b>${W.makes.toLocaleString()}</b> / ${goal.toLocaleString()}${W.shots ? ` · ${Math.round((W.makes / W.shots) * 100)}%` : ''}</span><small class="${left ? 'muted' : 'wt-ok'}">${left ? `~${Math.ceil(left / days)} a day to get there` : 'Goal hit ✓'}</small></div>
+    <div class="wt-top" style="margin-top:4px"><span><b>${W.makes.toLocaleString()}</b> / ${goal.toLocaleString()}${W.pct != null ? ` · ${W.pct}% on ${W.shots} counted shots` : ''}</span><small class="${left ? 'muted' : 'wt-ok'}">${left ? `~${Math.ceil(left / days)} a day to get there` : 'Goal hit ✓'}</small></div>
     <div class="wt-bar sh-bar"><i style="width:${pct}%"></i></div>
     <form class="sh-f" id="sh-f"><input id="sh-a" type="number" min="1" max="2000" inputmode="numeric" placeholder="Shots" aria-label="Shots"><input id="sh-m" type="number" min="0" max="2000" inputmode="numeric" placeholder="Makes" aria-label="Makes"><button class="btn sm primary" type="submit">Log</button></form></section>`;
 }
@@ -13340,9 +13340,9 @@ function h2Recap(d) {
   const D = dayDoc(d) || {}, T = hubSafe(() => totalsOf(d), {}) || {}, G = hubSafe(() => targets(d), {}) || {};
   const ex = D.exercise || [], bl = (hubSafe(() => gpBlocks(d), []) || []).filter((b) => b.type !== 'sleep'), ck = doc('rl-check')?.days?.[d], sl = doc('rl-sleep')?.nights?.[d]?.asleepH, sc = doc('hub-score')?.days?.[d]?.score;
   const meals = ['breakfast', 'lunch', 'dinner', 'snacks'].map((m) => [m, (D[m] || []).map((f) => f.name)]).filter(([, v]) => v.length);
-  const shots = ex.filter((w) => w.btc).reduce((a, w) => [a[0] + (w.btc.makes || 0), a[1] + (w.btc.attempts || w.btc.shots || 0)], [0, 0]);
+  const shots = ex.filter((w) => mkEx(w)).reduce((a, w) => [a[0] + mkEx(w), a[1] + mkAtt(w)], [0, 0]);
   return `<div class="h2-recap"><div class="sw-grid">${[['Score', sc ?? '—'], ['Calories', Math.round(T.calories || 0).toLocaleString()], ['Protein', Math.round(T.protein || 0) + ' g'], ['Water', (D.water || 0) + ' oz'], ['Sleep', sl ? sl + ' h' : '—'], ['Blocks', `${bl.filter((b) => b.done).length}/${bl.length}`]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>
-    <h4 class="cc-h">🏋️ Training</h4>${ex.length ? `<ul class="sn-sc">${ex.map((w) => `<li>${esc(w.name)} · ${w.mins} min${w.btc ? ` · ${w.btc.makes}/${w.btc.attempts || w.btc.shots}` : ''}</li>`).join('')}</ul>` : '<p class="small muted">Nothing logged</p>'}${shots[1] ? `<p class="small">🏀 ${shots[0]}/${shots[1]} (${Math.round(shots[0] / shots[1] * 100)}%)</p>` : ''}
+    <h4 class="cc-h">🏋️ Training</h4>${ex.length ? `<ul class="sn-sc">${ex.map((w) => `<li>${esc(w.name)} · ${w.mins} min${mkEx(w) ? ` · ${mkEx(w)}${mkAtt(w) ? '/' + mkAtt(w) : ' makes'}` : ''}</li>`).join('')}</ul>` : '<p class="small muted">Nothing logged</p>'}${shots[1] ? `<p class="small">🏀 ${shots[0]}/${shots[1]} (${Math.round(shots[0] / shots[1] * 100)}%)</p>` : ''}
     <h4 class="cc-h">🍗 Food${G.protein ? ` · ${Math.round(T.protein || 0)}/${G.protein} g protein` : ''}</h4>${meals.length ? `<ul class="sn-sc">${meals.map(([m, v]) => `<li><b>${m}</b>: ${v.map(esc).join(', ')}</li>`).join('')}</ul>` : '<p class="small muted">Nothing logged</p>'}
     ${ck ? `<h4 class="cc-h">☀️ Check-in</h4><p class="small">Energy ${ck.energy ?? '—'}/5 · soreness ${ck.sore ?? '—'}/5${ck.mood ? ` · mood ${ck.mood}/5` : ''}</p>` : ''}
     ${bl.length ? `<h4 class="cc-h">🗓 Blocks</h4><ul class="sn-sc">${bl.map((b) => `<li>${b.done ? '✅' : '⬜️'} ${tdClock(b.st)} ${esc(b.title)}</li>`).join('')}</ul>` : ''}</div>`;
@@ -16265,7 +16265,7 @@ function inScatter(P, xl, yl) {
 }
 function inConnections() {
   const t = todayIso(), days = Array.from({ length: 60 }, (_, i) => shiftIso(t, i - 59)), N = doc('rl-sleep')?.nights || {}, rd = (d) => hubSafe(() => hpReady(d), null), st = (d) => hubSafe(() => h6Strain(d).strain, null);
-  const pct = (d) => { let m = 0, a = 0; for (const w of dayDoc(d)?.exercise || []) if (w.btc) { m += w.btc.makes || 0; a += w.btc.attempts || w.btc.shots || 0; } return a >= 20 ? Math.round(m / a * 100) : null; };
+  const pct = (d) => { let m = 0, a = 0; for (const w of dayDoc(d)?.exercise || []) { const wa = mkAtt(w); if (wa) { m += mkEx(w); a += wa; } } return a >= 20 ? Math.round(m / a * 100) : null; };
   const W = inWeeks(12);
   const defs = [
     ['Sleep → readiness', 'Hours slept vs that morning’s readiness', days.map((d) => [N[d]?.asleepH ?? null, rd(d)]), 'Sleep (h)', 'Readiness'],
@@ -16937,7 +16937,7 @@ function hsAll() {
   for (const n of ntDoc().list || []) if (n.cat === 'decision') push(n.at, 'decisions', '⚖️', `Decision: ${n.title}`, (n.body || '').slice(0, 140));
   const best = {}; for (const r of [...(doc('aos-tests')?.results || [])].sort((a, b) => a.date.localeCompare(b.date))) { const t = hubSafe(() => testById(r.test), null); if (!t) continue; const prev = best[r.test]; const isPR = prev == null || (t.better === 'lower' ? r.value < prev : r.value > prev); if (isPR) { best[r.test] = r.value; push(ms(r.date), 'training', '🏆', `${prev == null ? 'First' : 'New record'}: ${t.name} ${hubSafe(() => fmtVal(t, r.value), r.value)}`, prev == null ? '' : `previous ${hubSafe(() => fmtVal(t, prev), prev)}`); } }
   for (const g of doc('aos-games')?.games || []) push(ms(g.date), 'training', '🏀', `Game ${g.opp ? 'vs ' + g.opp : ''}`, [g.pts != null ? `${g.pts} pts` : '', g.ast != null ? `${g.ast} ast` : '', g.reb != null ? `${g.reb} reb` : ''].filter(Boolean).join(' · '));
-  const big = []; for (const k of hubSafe(() => allDayKeys(), []) || []) for (const w of dayDoc(k)?.exercise || []) if (w.btc && (w.btc.makes || 0) >= 200) big.push([k, w]); for (const [k, w] of big) push(ms(k), 'training', '🎯', `${w.btc.makes} makes in one session`, `${w.name || 'Training Center'} · ${w.btc.attempts ? Math.round(w.btc.makes / w.btc.attempts * 100) + '%' : ''}`);
+  const big = []; for (const k of hubSafe(() => allDayKeys(), []) || []) for (const w of dayDoc(k)?.exercise || []) if (mkEx(w) >= 200) big.push([k, w]); for (const [k, w] of big) push(ms(k), 'training', '🎯', `${mkEx(w)} makes in one session`, `${w.name || 'Training Center'} · ${mkAtt(w) ? Math.round(mkEx(w) / mkAtt(w) * 100) + '%' : ''}`);
   const S = doc('life-school'); for (const g of S?.grades || []) if (g.max && g.score / g.max >= 0.9 && g.date) push(ms(g.date), 'academic', '📚', `${Math.round(g.score / g.max * 100)}% on ${g.title}`, hubSafe(() => scClass(g.cls)?.name, ''));
   for (const [mon, R] of Object.entries(doc('hub-reviews')?.weeks || {})) push(R.at || ms(mon), 'reviews', '📊', `Weekly review · week of ${fmtD(mon)}`, R.summary || '');
   for (const w of hubSafe(() => h2Wins(), []) || []) push(ms(w.week), 'reviews', '🏆', `Win: ${w.text}`, `week of ${fmtD(w.week)}`);
@@ -19200,7 +19200,12 @@ hubSafe(() => {
   const h = (window.__startHash || '').replace('#', ''); if (h === 'train') { happOn = 'train'; state.sub.hub = 'workouts'; } });
 
 // ---------- makes: per day this week (any logged entry with made: shooting sessions and practices) ----------
-const mkDay = (d) => (exList(d) || []).reduce((a, x) => a + (+x.made || 0), 0);
+// One makes counter for the whole Hub: workout `made` (logger, voice, ShotCam), older `btc.makes` (Shot goal logger), and the
+// post-practice prompt (day.post[event].makes) when that practice/game has no makes on its workout entry (no double counting).
+const mkEx = (x) => +x.made || +x.btc?.makes || 0, mkAtt = (x) => +x.att || +x.btc?.attempts || +x.btc?.shots || 0;
+function mkDay(d) { const D = dayDoc(d) || {}, ex = D.exercise || [], n = ex.reduce((a, x) => a + mkEx(x), 0); let p = 0;
+  for (const [k, v] of Object.entries(D.post || {})) { const mk = +v?.makes || 0; if (!mk) continue; const id = String(k).replace(/^e:/, ''), hit = ex.find((x) => String(x.autoFrom || x.id || '').includes(id)) || (/practice|game/.test(v.type || '') ? ex.find((x) => x.type === v.type) : null); if (!hit || !mkEx(hit)) p += mk; }
+  return n + p; }
 const mkSum = (mon) => Array.from({ length: 7 }, (_, i) => mkDay(shiftIso(mon, i))).reduce((a, b) => a + b, 0);
 function mkCard() { const t = todayIso(), mon = mondayOf(t), days = Array.from({ length: 7 }, (_, i) => shiftIso(mon, i)), M = days.map(mkDay), tot = M.reduce((a, b) => a + b, 0), last = mkSum(shiftIso(mon, -7)), mx = Math.max(50, ...M);
   const own = days.reduce((a, d) => a + (exList(d) || []).filter((x) => x.type === 'shooting').reduce((s, x) => s + (+x.made || 0), 0), 0);

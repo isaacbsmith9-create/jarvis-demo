@@ -56,7 +56,12 @@ hubSafe(() => {
   const h = (window.__startHash || '').replace('#', ''); if (h === 'train') { happOn = 'train'; state.sub.hub = 'workouts'; } });
 
 // ---------- makes: per day this week (any logged entry with made: shooting sessions and practices) ----------
-const mkDay = (d) => (exList(d) || []).reduce((a, x) => a + (+x.made || 0), 0);
+// One makes counter for the whole Hub: workout `made` (logger, voice, ShotCam), older `btc.makes` (Shot goal logger), and the
+// post-practice prompt (day.post[event].makes) when that practice/game has no makes on its workout entry (no double counting).
+const mkEx = (x) => +x.made || +x.btc?.makes || 0, mkAtt = (x) => +x.att || +x.btc?.attempts || +x.btc?.shots || 0;
+function mkDay(d) { const D = dayDoc(d) || {}, ex = D.exercise || [], n = ex.reduce((a, x) => a + mkEx(x), 0); let p = 0;
+  for (const [k, v] of Object.entries(D.post || {})) { const mk = +v?.makes || 0; if (!mk) continue; const id = String(k).replace(/^e:/, ''), hit = ex.find((x) => String(x.autoFrom || x.id || '').includes(id)) || (/practice|game/.test(v.type || '') ? ex.find((x) => x.type === v.type) : null); if (!hit || !mkEx(hit)) p += mk; }
+  return n + p; }
 const mkSum = (mon) => Array.from({ length: 7 }, (_, i) => mkDay(shiftIso(mon, i))).reduce((a, b) => a + b, 0);
 function mkCard() { const t = todayIso(), mon = mondayOf(t), days = Array.from({ length: 7 }, (_, i) => shiftIso(mon, i)), M = days.map(mkDay), tot = M.reduce((a, b) => a + b, 0), last = mkSum(shiftIso(mon, -7)), mx = Math.max(50, ...M);
   const own = days.reduce((a, d) => a + (exList(d) || []).filter((x) => x.type === 'shooting').reduce((s, x) => s + (+x.made || 0), 0), 0);

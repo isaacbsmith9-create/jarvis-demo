@@ -28,7 +28,7 @@ function inScatter(P, xl, yl) {
 }
 function inConnections() {
   const t = todayIso(), days = Array.from({ length: 60 }, (_, i) => shiftIso(t, i - 59)), N = doc('rl-sleep')?.nights || {}, rd = (d) => hubSafe(() => hpReady(d), null), st = (d) => hubSafe(() => h6Strain(d).strain, null);
-  const pct = (d) => { let m = 0, a = 0; for (const w of dayDoc(d)?.exercise || []) if (w.btc) { m += w.btc.makes || 0; a += w.btc.attempts || w.btc.shots || 0; } return a >= 20 ? Math.round(m / a * 100) : null; };
+  const pct = (d) => { let m = 0, a = 0; for (const w of dayDoc(d)?.exercise || []) { const wa = mkAtt(w); if (wa) { m += mkEx(w); a += wa; } } return a >= 20 ? Math.round(m / a * 100) : null; };
   const W = inWeeks(12);
   const defs = [
     ['Sleep → readiness', 'Hours slept vs that morning’s readiness', days.map((d) => [N[d]?.asleepH ?? null, rd(d)]), 'Sleep (h)', 'Readiness'],

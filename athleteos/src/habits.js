@@ -4,7 +4,7 @@
 // Shown as a "Habits" card on Hub Today and a Habits tab (28-day grid, streaks). The evening recap adds "✅ Habits x/y".
 SUBS.hub.splice(SUBS.hub.findIndex((s) => s[0] === 'goals'), 0, ['habits', 'Habits']);
 const HB_AUTO = {
-  makes100: ['100 makes', '🏀', (d) => sum(exList(d).map((x) => +x.btc?.makes || 0)) >= 100, 'Counts makes you log (Training Center or quick add)'],
+  makes100: ['100 makes', '🏀', (d) => (typeof mkDay === 'function' ? mkDay(d) : sum(exList(d).map((x) => +x.made || +x.btc?.makes || 0))) >= 100, 'Counts makes you log (Training Center or quick add)'],
   shots200: ['200 shots', '🎯', (d) => sum(exList(d).map((x) => +(x.btc?.shots ?? x.btc?.attempts) || 0)) >= 200, 'Counts every shot you log'],
   train: ['Train', '💪', (d) => exList(d).length > 0 || hubSafe(() => wpDay(d)?.level === 'rest', false), 'Any workout logged (planned rest days count)'],
   protein: ['Hit protein', '🍗', (d) => hasFood(d) && totalsOf(d).protein >= targets(d).protein, 'Protein target from MacroLens'],

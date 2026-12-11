@@ -8,11 +8,11 @@
 // 4. 🎬 Weekly film check: Season tab card — the last 2 game reviews' "fix" items as this week's film focus, "Watched my
 //    film" check (doc "hub-film" { weeks: { <monday>: { watched } } }), on Sundays a reminder in 📬 For you.
 const shDoc = () => doc('hub-shots') || (cache['hub-shots'] = { v: 1, goal: 1000 });
-function shWeek(d = todayIso()) { const mon = mondayOf(d); let shots = 0, makes = 0; for (let i = 0; i < 7; i++) for (const w of dayDoc(shiftIso(mon, i))?.exercise || []) if (w.btc) { shots += w.btc.attempts || w.btc.shots || 0; makes += w.btc.makes || 0; } return { shots, makes, mon }; }
+function shWeek(d = todayIso()) { const mon = mondayOf(d); let shots = 0, makes = 0, mAtt = 0; for (let i = 0; i < 7; i++) { const day = shiftIso(mon, i); makes += hubSafe(() => mkDay(day), 0) || 0; for (const w of dayDoc(day)?.exercise || []) { const a = hubSafe(() => mkAtt(w), 0) || 0; if (a) { shots += a; mAtt += hubSafe(() => mkEx(w), 0) || 0; } } } return { shots, makes, mon, pct: shots ? Math.round(mAtt / shots * 100) : null }; } // % only from sessions where shots were counted
 function shCard() {
   const t = todayIso(), W = shWeek(t), goal = shDoc().goal || 1000, left = Math.max(0, goal - W.makes), days = 7 - ((parseIso(t).getDay() + 6) % 7), pct = Math.min(100, Math.round((W.makes / goal) * 100));
   return `<section class="card sh-card"><div class="row" style="justify-content:space-between"><h3>🎯 Makes this week</h3><button type="button" class="btn sm ghost" data-sh="goal">Goal ${goal.toLocaleString()}</button></div>
-    <div class="wt-top" style="margin-top:4px"><span><b>${W.makes.toLocaleString()}</b> / ${goal.toLocaleString()}${W.shots ? ` · ${Math.round((W.makes / W.shots) * 100)}%` : ''}</span><small class="${left ? 'muted' : 'wt-ok'}">${left ? `~${Math.ceil(left / days)} a day to get there` : 'Goal hit ✓'}</small></div>
+    <div class="wt-top" style="margin-top:4px"><span><b>${W.makes.toLocaleString()}</b> / ${goal.toLocaleString()}${W.pct != null ? ` · ${W.pct}% on ${W.shots} counted shots` : ''}</span><small class="${left ? 'muted' : 'wt-ok'}">${left ? `~${Math.ceil(left / days)} a day to get there` : 'Goal hit ✓'}</small></div>
     <div class="wt-bar sh-bar"><i style="width:${pct}%"></i></div>
     <form class="sh-f" id="sh-f"><input id="sh-a" type="number" min="1" max="2000" inputmode="numeric" placeholder="Shots" aria-label="Shots"><input id="sh-m" type="number" min="0" max="2000" inputmode="numeric" placeholder="Makes" aria-label="Makes"><button class="btn sm primary" type="submit">Log</button></form></section>`;
 }
