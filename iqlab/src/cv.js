@@ -375,9 +375,9 @@ class Court3D {
     // label
     const role = !off && G.roles?.[id] || '', helping = /helping|showing help|pack-line help|tag|trap|rotating|closing/.test(role) && G.S.assign[id] !== G.holder || /closing/.test(role);
     const tag = /rotating/.test(role) ? ' ROTATE' : /closing/.test(role) ? ' CLOSEOUT' : /staying home/.test(role) ? ' HOME' : helping ? ' HELP' : '';
-    const lab = id === cvMe() && off ? 'YOU' : off ? ROLE[id] + (id === G.holder ? ' ●' : '') : 'X' + n + tag;
+    const lab = id === cvMe() && off ? `YOU · ${id[1]}` : off ? `${id[1]} ${ROLE[id]}` + (id === G.holder ? ' ●' : '') : 'X' + n + tag;
     g.font = `700 ${clamp(0.75 * k, 9, 13)}px Inter, sans-serif`; const tw = g.measureText(lab).width + 8;
-    g.fillStyle = off ? (lab === 'YOU' ? 'rgba(40,190,110,.92)' : 'rgba(18,40,110,.85)') : helping ? 'rgba(255,90,110,.95)' : 'rgba(60,18,32,.8)'; roundRect(g, x - tw / 2, hy - 0.9 * k - 16, tw, 15, 7); g.fill();
+    g.fillStyle = off ? (lab.startsWith('YOU') ? 'rgba(40,190,110,.92)' : 'rgba(18,40,110,.85)') : helping ? 'rgba(255,90,110,.95)' : 'rgba(60,18,32,.8)'; roundRect(g, x - tw / 2, hy - 0.9 * k - 16, tw, 15, 7); g.fill();
     g.fillStyle = '#fff'; g.fillText(lab, x, hy - 0.9 * k - 8.5);
     this.hits.push({ id, x, y: (y + hy) / 2, r: Math.max(18, 1.4 * k), top: hy - 0.6 * k, bot: y, w: Math.max(20, 1.2 * k) });
   }
@@ -394,7 +394,8 @@ function renderCVPlay(el) {
         <div class="hud"><div class="hud-mode" data-m="live" id="cv-hud">LIVE</div><div class="hud-clock" id="cv-clock"><small>SHOT CLOCK</small><b>24.0</b></div><div class="hud-prompt" id="cv-msg" hidden></div></div>
         <div class="cv-cams" role="group" aria-label="Camera">${Object.entries(CAMS).map(([k, c]) => `<button type="button" data-cvcam="${k}" aria-pressed="${CV.cam === k}">${c.name}</button>`).join('')}</div>
         <div class="cv-pad" role="group" aria-label="Move your player (hold)"><button type="button" data-cvk="ArrowUp" aria-label="Up">▲</button><button type="button" data-cvk="ArrowLeft" aria-label="Left">◀</button><button type="button" data-cvk="ArrowDown" aria-label="Down">▼</button><button type="button" data-cvk="ArrowRight" aria-label="Right">▶</button></div>
-        <button type="button" class="cv-shoot" id="cv-shoot" aria-label="Shoot (Space)">SHOOT</button></div>
+        <button type="button" class="cv-shoot" id="cv-shoot" aria-label="Shoot (Space)">SHOOT</button>
+        <div class="cv-keys" aria-hidden="true"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move</span><span><kbd>Space</kbd> shoot</span><span><kbd>1</kbd>–<kbd>5</kbd> pass to that number</span></div></div>
         <div class="row small muted cv-help" id="cv-help"></div></div>
       <aside class="panel" id="cv-panel" aria-live="polite"></aside></div></div>`;
     CV.v3 = new Court3D($('#cv-3d')); CV.v2 = new CourtView($('#cv-top'));
@@ -416,7 +417,7 @@ function cvPanel() {
   const rv = cvReviewHtml(G.over ? G.review : G.lastReview);
   const L = doc('cv').list.filter((x) => x.cam === CV.cam), sh = L.filter((x) => x.q != null);
   P.innerHTML = `<div class="decide-head"><span class="eyebrow">Score</span><h3>${G.score} pts · ${G.poss} possession${G.poss === 1 ? '' : 's'}</h3></div>
-    <p class="small">${G.holder === cvMe() ? `You have the ball. Move with the arrows (or arrow keys / WASD), or drag your player. Tap a teammate to pass. Hit SHOOT (or Space).` : `${ROLE[G.holder]} has it. Cut, relocate or space out; he passes back when you're open. Tap the backboard or double-tap yourself to call for it.`}</p>
+    <p class="small">${G.holder === cvMe() ? `You have the ball. Move: arrows (keyboard or on-screen) or drag your player. Pass: tap a teammate or press 1–5 (1 PG · 2 SG · 3 SF · 4 PF · 5 C). Shoot: SHOOT button or Space.` : `${ROLE[G.holder]} has it. Cut, relocate or space out; he passes back when you're open. Tap the backboard or double-tap yourself to call for it.`}</p>
     ${rv}
     <div class="bd"><h4>This camera so far</h4><p class="small">${L.length ? `${L.length} possessions · ${(L.reduce((s, x) => s + (x.pts || 0), 0) / L.length).toFixed(2)} pts each · avg shot quality ${sh.length ? Math.round(100 * mean(sh.map((x) => x.q))) + '%' : '—'} · ${Math.round(100 * L.filter((x) => x.res === 'tov').length / L.length)}% turnovers` : 'No possessions with this camera yet.'}</p></div>
     <div class="bd def"><h4>How the defense plays</h4><p class="small">${esc(COVERAGES[CV.cov].desc)} The defenders react about a quarter-second after you move. A sharp change of direction (drag back the other way) is a crossover: a burst, and your man reacts late. When a pass gets to you and your man is sprinting at you, attack that closeout right away: he can't change direction for a moment.</p></div>
@@ -468,8 +469,9 @@ window.addEventListener('keydown', (e) => {
   if (current !== 'cv' || !CV.G || /input|select|textarea/i.test(e.target.tagName)) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(k)) { CV.keys[k] = true; e.preventDefault(); }
-  if (k === ' ') { e.preventDefault(); cvShoot(true); }
-  if (['2', '3', '4', '5'].includes(k)) { const o = 'O' + k; cvPass(o === CV.G.holder ? 'O1' : o); }
+  if (k === ' ' || k === 'Enter') { e.preventDefault(); cvShoot(true); }
+  // 1–5 = positions (1 PG, 2 SG, 3 SF, 4 PF, 5 C): pass to that player; your own number calls for the ball
+  if (['1', '2', '3', '4', '5'].includes(k)) { e.preventDefault(); const o = 'O' + k, G = CV.G, ME = cvMe(); if (o === ME) { if (G.holder !== ME) cvCall(); } else if (G.holder === ME) cvPass(o); else if (o === G.holder) cvCall(); else cvCall(); }
   if (k === 'e') cvCall();
 });
 window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; delete CV.keys[k]; });
