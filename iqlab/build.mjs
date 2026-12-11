@@ -12,5 +12,7 @@ const JS = ['icons.js', 'store.js', 'engine.js', 'render.js', 'scenarios.js', 'g
 const out = join(here, 'dist');
 mkdirSync(out, { recursive: true });
 const page = src('index.html').replace('/*CSS*/', () => src('app.css')).replace('/*JS*/', () => JS.map((f) => `// ---- ${f} ----\n${src(f)}`).join('\n'));
+// syntax check: refuse to write a broken build
+try { new Function(JS.map((f) => src(f)).join('\n')); } catch (e) { console.error('SYNTAX ERROR in iqlab/src:', e.message); process.exit(1); }
 writeFileSync(join(out, 'index.html'), SKELETON + page + '\n</body></html>\n');
 console.log('built', join(out, 'index.html'));

@@ -54,7 +54,7 @@ function cvNewPoss() {
   for (const o of OFF) { const p = CV_SPOTS[o]; pos[o] = [p[0] + (Math.random() - 0.5) * 2, p[1] + (Math.random() - 0.5) * 2]; vel[o] = [0, 0]; }
   const S = { cov: CV.cov, intensity: 2, assign: Object.fromEntries(DEF.map((d, i) => [d, OFF[i]])), size: { O1: 1, O2: 2, O3: 3, O4: 4, O5: 5 }, names: Object.fromEntries(OFF.map((o) => [o, ROLE[o]])), pos };
   const d0 = defend(S, pos, 'O1', []); for (const d of DEF) { pos[d] = d0.m[d]; vel[d] = [0, 0]; }
-  Object.assign(G, { burstT: -9, dirHist: [], moves: 0, close: null, helpLog: [], review: null, flash: '', flashT: -9, pos, vel, S, holder: 'O1', ball: { kind: 'hold' }, t: 0, clock: 24, tgt: {}, hist: [], defT: 0, caught: 0, call: 0, spot: { ...CV_SPOTS }, over: null, passes: 0, drib: 0, q: null, face: {}, camYaw: null, lastTap: 0, stick: null, dragAt: null });
+  Object.assign(G, { burstT: -9, dirHist: [], moves: 0, close: null, helpLog: [], review: null, flash: '', flashT: -9, pos, vel, S, holder: 'O1', ball: { kind: 'hold' }, t: 0, clock: 24, tgt: {}, hist: [], defT: 0, caught: 0, call: 0, spot: { ...CV_SPOTS }, set: null, ov: {}, tag: {}, scr: {}, setT: null, setsRun: [], over: null, passes: 0, drib: 0, q: null, face: {}, camYaw: null, lastTap: 0, stick: null, dragAt: null });
   G.face = Object.fromEntries([...OFF, ...DEF].map((id) => [id, norm(sub(T_HOOP, pos[id]))]));
   G.tgt = { ...d0.m };
 }
@@ -63,7 +63,7 @@ function cvEnd(res, pts) {
   if (res !== 'make' && res !== 'miss') cvReview(G.holder, 0, res);
   G.over = { res, pts, at: G.t };
   G.score += pts; G.poss++;
-  const rec = { ts: Date.now(), cam: CV.cam, ctrl: CV.ctrl, follow: CV.follow, cov: CV.cov, res, pts, q: G.q, passes: G.passes, drib: r1(G.drib), best: G.review ? r1(G.review.bestEV) : null, ev: G.review ? r1(G.review.ev) : null, moves: G.moves };
+  const rec = { ts: Date.now(), sets: (G.setsRun || []).slice(0, 8), cam: CV.cam, ctrl: CV.ctrl, follow: CV.follow, cov: CV.cov, res, pts, q: G.q, passes: G.passes, drib: r1(G.drib), best: G.review ? r1(G.review.bestEV) : null, ev: G.review ? r1(G.review.ev) : null, moves: G.moves };
   G.lastReview = G.review;
   const D = doc('cv'); D.list.push(rec); if (D.list.length > 400) D.list.splice(0, D.list.length - 400); persist('cv');
   G.msg = { make: pts === 3 ? 'Three!' : 'Bucket!', miss: 'Miss', tov: 'Turnover', violation: 'Shot-clock violation' }[res];
@@ -97,6 +97,7 @@ function cvStep(dt) {
   }
   G.vel[ME] = lerpP(G.vel[ME], want, G.t - G.burstT < 0.12 ? 0.6 : k);
   if (iHave && Math.hypot(...G.vel[ME]) > 2) G.drib += dt;
+  cvSets(dt);
   // --- teammates: hold spots, clear out of the driver's way, drift to open space; the AI handler holds and reads you
   for (const o of OFF) {
     if (o === ME) continue;
@@ -106,8 +107,9 @@ function cvStep(dt) {
       if (dist(p, pos[ME]) < 7) home = add(p, mul(norm(sub(p, pos[ME])), 6)); // make room for your cut / relocation
       if (distHoop(pos[H]) < 14 && sgn(pos[H][0]) === sgn(home[0]) && home[1] > 12 && home[1] < 22) home = [sgn(home[0]) * 21, 6]; // drift to the corner on a drive
     } else home = p; // the AI handler stays put and looks for you
+    const sv = G.ov && G.ov[o] && o !== H ? G.ov[o] : null; if (sv) home = sv.p;
     const v = sub(home, p), L = Math.hypot(v[0], v[1]);
-    G.vel[o] = lerpP(G.vel[o], L > 0.8 ? mul(v, Math.min(CV_SPEED.off, L * 2) / L) : [0, 0], k);
+    G.vel[o] = lerpP(G.vel[o], L > 0.8 ? mul(v, Math.min(sv ? sv.sp : CV_SPEED.off, L * (sv ? 3 : 2)) / L) : [0, 0], k);
   }
   // --- defense: re-run the coverage engine with a reaction delay
   G.hist.push({ t: G.t, p: [...pos[H]], m: [...pos[ME]] }); while (G.hist.length && G.hist[0].t < G.t - 0.6) G.hist.shift();
@@ -145,6 +147,7 @@ function cvStep(dt) {
   // bodies don't overlap: offense vs defense push apart (the ball handler is slowed by a set defender)
   for (const o of OFF) for (const d of DEF) {
     const v = sub(pos[o], pos[d]), L = Math.hypot(v[0], v[1]) || 0.01, min = 2.3;
+    if (L < min && G.scr && G.scr[o] && G.S.assign[d] !== o) { const over = mul(v, (min - L) / L); pos[d] = sub(pos[d], mul(over, 0.95)); G.vel[d] = mul(G.vel[d], 0.35); if (!G.hitT || G.t - G.hitT > 1.5) { G.hitT = G.t; G.flash = `X${d[1]} hit the screen!`; G.flashT = G.t; } continue; }
     if (L < min) { const over = mul(v, (min - L) / L), you = o === ME, wO = you ? 0.3 : 0.5; pos[o] = add(pos[o], mul(over, wO)); pos[d] = sub(pos[d], mul(over, 1 - wO)); if (o === H || you) G.vel[o] = mul(G.vel[o], you ? 0.92 : 0.6); } // you lean through contact: slowed, never stopped
   }
   // facing
@@ -154,7 +157,8 @@ function cvStep(dt) {
     G.face[id] = norm(lerpP(G.face[id], f, 1 - Math.exp(-dt * 8)));
   }
   // --- the AI ball handler: gives it back when you're open (or when you call for it), shoots late in the clock
-  if (G.ball.kind === 'hold' && H !== ME && !G.over) {
+  if (G.ball.kind === 'hold' && H !== ME && !G.over && cvSetBall()) { /* handled by the set */ }
+  else if (G.ball.kind === 'hold' && H !== ME && !G.over) {
     const mp = pos[ME], sep = Math.min(...DEF.map((d) => dist(pos[d], mp))), lane = Math.min(...DEF.map((d) => (dist(pos[d], pos[H]) < 3 ? 99 : segDist(pos[d], toward(pos[H], mp, 2), toward(mp, pos[H], 2.5)))));
     const held = G.t - G.caught, called = G.call && G.t - G.call < 1.5;
     if (held > 0.4 && ((lane > 2.2 && (sep > 4.5 || (distHoop(mp) < 7 && sep > 2.6))) || (called && lane > 1.4))) { G.call = 0; cvPass(ME, true); }
@@ -188,6 +192,52 @@ function cvKeyVec() {
 function cvCamForward() { const G = CV.G; if (CV.cam === 'top') return [0, -1]; if (CV.cam === 'side') return [1, 0]; return G.camF || [0, -1]; }
 function cvBallXY() { const G = CV.G, B = G.ball; if (B.kind === 'hold') { const p = G.pos[G.holder], f = G.face[G.holder] || [0, -1]; return add(p, add(mul([-f[1], f[0]], -1.0), mul(f, 0.6))); } if (B.kind === 'pass') return lerpP(G.pos[B.from], G.pos[B.to], B.u); if (B.kind === 'shot') return lerpP(B.from, T_HOOP, B.u); if (B.kind === 'reb') return lerpP(T_HOOP, G.pos[B.to], B.u); return T_HOOP; }
 function cvBallZ() { const G = CV.G, B = G.ball; if (B.kind === 'hold') return 0.4 + Math.abs(Math.sin(G.t * Math.PI * 2.1)) * 2.7; if (B.kind === 'pass') return 4.2 + 2 * 4 * B.u * (1 - B.u); if (B.kind === 'shot') { const d = distHoop(B.from); return lerp(7.5, 10, B.u) + (4.5 + d * 0.32) * 4 * B.u * (1 - B.u); } if (B.kind === 'reb') return lerp(10, 5, B.u) + 4 * 4 * B.u * (1 - B.u); return 0; }
+
+
+// ---------- off-ball play engine: your AI teammates run real sets on their own ----------
+// Pin-down (curl or pop), flare screen, post seal + entry, backdoor cut vs an overplay, down screen into a slip.
+// A set gives teammates temporary targets (G.ov), tags (shown on their labels) and screeners (G.scr): a defender who runs into
+// a screener he isn't guarding is slowed hard, so a well-timed screen really frees someone. Your player is never moved for you.
+const CV_SET_NAME = { pindown: 'Pin-down', flare: 'Flare screen', post: 'Post entry', backdoor: 'Backdoor cut', slip: 'Down screen + slip' };
+function cvSetsPick() { const G = CV.G, pos = G.pos, H = G.holder, ME = cvMe(), free = OFF.filter((o) => o !== ME && o !== H && !(G.ov && G.ov[o])), bx = pos[H][0], wing = Math.abs(bx) > 11, opts = [];
+  const bigs = free.filter((o) => o === 'O4' || o === 'O5'), guards = free.filter((o) => o === 'O2' || o === 'O3' || o === 'O1');
+  if (wing && bigs.length) { const P = bigs.sort((a, b) => dist(pos[a], [sgn(bx) * 7.5, 7]) - dist(pos[b], [sgn(bx) * 7.5, 7]))[0]; opts.push(['post', { P, s: sgn(bx) }, 3]); }
+  if (guards.length && bigs.length) { const R = guards.slice().sort((a, b) => Math.abs(pos[a][0] - bx) - Math.abs(pos[b][0] - bx))[0], S = bigs[0], s = sgn(pos[R][0]) || 1; /* ball side: a short, safe pass */ opts.push(['pindown', { R, S, s }, 3]); opts.push(['slip', { R, S, s }, 1.5]); }
+  if (guards.length && free.length >= 2) { const R = guards.sort((a, b) => Math.abs(pos[b][0] - bx) - Math.abs(pos[a][0] - bx))[0], S = free.find((o) => o !== R && (o === 'O4' || o === 'O5' || o === 'O1')), s = sgn(pos[R][0]) || 1; if (S && sgn(bx) !== s) opts.push(['flare', { R, S, s }, 2]); }
+  for (const R of guards) { const d = DEF.find((x) => G.S.assign[x] === R); if (!d) continue; const deny = segDist(pos[d], pos[H], pos[R]) < 2.2 && dist(pos[d], pos[R]) < 4.5 && Math.abs(pos[R][0]) > 10; if (deny) opts.push(['backdoor', { R, s: sgn(pos[R][0]) || 1 }, 4]); }
+  if (!opts.length) return null; let w = opts.reduce((a, o) => a + o[2], 0) * Math.random(); for (const o of opts) { w -= o[2]; if (w <= 0) return o; } return opts[0]; }
+function cvSetStart(kind, a) { const G = CV.G; G.set = { kind, a, t0: G.t, ph: 0 }; G.setsRun = [...(G.setsRun || []), kind];
+  const lbl = (o) => `${o[1]} ${ROLE[o]}`; G.flash = kind === 'post' ? `${CV_SET_NAME[kind]}: ${lbl(a.P)} seals: hit him with ${a.P[1]}` : kind === 'backdoor' ? `Backdoor! ${lbl(a.R)} is overplayed: lead him with ${a.R[1]}` : `${CV_SET_NAME[kind]}: ${lbl(a.S)} screens for ${lbl(a.R)}`; G.flashT = G.t; }
+function cvSetEnd() { const G = CV.G; if (G.set) for (const o of Object.keys(G.ov || {})) { G.spot[o] = G.ov[o].p; } G.set = null; G.ov = {}; G.tag = {}; G.scr = {}; G.setT = G.t + 1.8 + Math.random() * 2; }
+function cvSets(dt) { const G = CV.G; if (G.over || G.ball.kind === 'shot' || G.ball.kind === 'reb') return; G.ov = G.ov || {}; G.tag = G.tag || {}; G.scr = G.scr || {}; if (G.setT == null) G.setT = 1.2 + Math.random();
+  const pos = G.pos, ME = cvMe(), H = G.holder, at = (o, p, r = 1.3) => dist(pos[o], p) < r, X = G.set;
+  if (!X) { if (G.t < G.setT || G.clock < 4 || Math.hypot(...G.vel[H]) > 9) return; const pk = cvSetsPick(); if (pk) cvSetStart(pk[0], pk[1]); else G.setT = G.t + 1; return; }
+  const a = X.a, el = G.t - X.t0, s = a.s;
+  if ([a.R, a.S, a.P].includes(ME) || el > 6) return cvSetEnd(); // you took that player over, or it ran long
+  if (X.kind === 'pindown' || X.kind === 'slip') { const block = [s * 12, 6.5], scr = [s * 12.5, 10.5], up = [s * 19, 20], curl = [s * 6, 15];
+    if (X.ph === 0) { G.ov[a.R] = { p: block, sp: 12 }; G.ov[a.S] = { p: scr, sp: 13 }; G.tag[a.R] = 'set up'; G.tag[a.S] = X.kind === 'slip' ? 'screen' : 'pin-down'; if ((at(a.S, scr) && at(a.R, block, 2)) || el > 2.4) { X.ph = 1; X.t1 = G.t; G.scr[a.S] = true; } }
+    else if (X.ph === 1) { const dR = DEF.find((x) => G.S.assign[x] === a.R), trail = dR && pos[dR][1] < pos[a.R][1] && dist(pos[dR], pos[a.R]) < 3.2; if (X.read == null) X.read = trail ? 'curl' : 'pop';
+      G.ov[a.R] = { p: X.read === 'curl' ? curl : up, sp: 17 }; G.tag[a.R] = X.read === 'curl' ? 'curl' : 'pop'; if (X.kind === 'slip' && G.t - X.t1 > 0.35) { G.scr[a.S] = false; G.ov[a.S] = { p: [s * 3, 6], sp: 16 }; G.tag[a.S] = 'slip'; }
+      if (G.t - X.t1 > 0.7 && X.kind !== 'slip') { G.scr[a.S] = false; G.ov[a.S] = { p: [s * 8, 7], sp: 12 }; G.tag[a.S] = 'seal'; } if (at(a.R, X.read === 'curl' ? curl : up, 1.8) || G.t - X.t1 > 2.4) { X.ph = 2; X.t2 = G.t; } }
+    else if (G.t - X.t2 > 1.2) cvSetEnd(); }
+  else if (X.kind === 'flare') { const scr = [s * 11, 23], fade = [s * 22, 17];
+    if (X.ph === 0) { G.ov[a.S] = { p: scr, sp: 13 }; G.tag[a.S] = 'flare screen'; G.tag[a.R] = 'wait'; G.ov[a.R] = { p: [s * 15, 22], sp: 8 }; if (at(a.S, scr) || el > 2.2) { X.ph = 1; X.t1 = G.t; G.scr[a.S] = true; } }
+    else if (X.ph === 1) { G.ov[a.R] = { p: fade, sp: 16 }; G.tag[a.R] = 'flare'; if (G.t - X.t1 > 0.8) { G.scr[a.S] = false; G.ov[a.S] = { p: [s * 4, 27], sp: 12 }; G.tag[a.S] = 'pop'; } if (at(a.R, fade, 1.8) || G.t - X.t1 > 2.2) { X.ph = 2; X.t2 = G.t; } }
+    else if (G.t - X.t2 > 1.2) cvSetEnd(); }
+  else if (X.kind === 'post') { const blk = [s * 7.5, 7]; G.ov[a.P] = { p: blk, sp: 13 }; G.tag[a.P] = at(a.P, blk, 1.6) ? 'POST ▲' : 'seal'; if (Math.abs(pos[H][0]) < 8 && el > 1.5) cvSetEnd(); }
+  else if (X.kind === 'backdoor') { const rim = [s * 2.5, 5.5], fill = [-s * 21, 4];
+    if (X.ph === 0) { G.ov[a.R] = { p: rim, sp: 18 }; G.tag[a.R] = 'backdoor'; if (at(a.R, rim, 1.6) || el > 1.8) { X.ph = 1; X.t1 = G.t; } }
+    else { G.ov[a.R] = { p: fill, sp: 14 }; G.tag[a.R] = 'fill'; if (G.t - X.t1 > 2) cvSetEnd(); } } }
+// AI teammates with the ball inside a set: entry pass, hit the cutter/curl, finish at the rim
+function cvSetBall() { const G = CV.G, pos = G.pos, H = G.holder, ME = cvMe(); if (G.ball.kind !== 'hold' || H === ME || G.over) return false; if (G.call && G.t - G.call < 1.5) return false; /* you called for it: that wins */ const held = G.t - G.caught;
+  const open = (o) => { const sep = Math.min(...DEF.map((d) => dist(pos[d], pos[o]))), lane = Math.min(...DEF.map((d) => (dist(pos[d], pos[H]) < 3 ? 99 : segDist(pos[d], toward(pos[H], pos[o], 2), toward(pos[o], pos[H], 2.5))))); return { sep, lane }; };
+  const near = distHoop(pos[H]), q = open(H); if (held > 0.45 && near < 9 && q.sep > 2.4) { cvShoot(); return true; } // finish (post move, layup off a cut)
+  if (held > 0.35 && G.tag && near < 9 && Math.abs(pos[H][0]) < 11 && held > 1.1) { const out = OFF.filter((o) => o !== H).map((o) => [o, open(o)]).filter(([, v]) => v.lane > 1.6).sort((a, b) => b[1].sep - a[1].sep)[0]; if (out && out[1].sep > 4) { cvPass(out[0], true); return true; } } // post kick-out
+  // ball movement: an AI handler who has held it ~3 s swings it to the most open teammate (you included)
+  if (held > 2.8 && G.clock > 4) { const best = OFF.filter((o) => o !== H).map((o) => [o, open(o)]).filter(([, v]) => v.lane > 1.8 && v.sep > 3.2).sort((x, y) => y[1].sep - x[1].sep)[0]; if (best) { cvPass(best[0], true); G.flash = `Swing → ${best[0][1]} ${ROLE[best[0]]}`; G.flashT = G.t; return true; } }
+  const X = G.set; if (!X || held < 0.5) return false;
+  for (const o of [X.a.P, X.a.R].filter(Boolean)) { if (o === H) continue; const v = open(o), tg = G.tag[o] || ''; if ((tg === 'POST ▲' && v.lane > 1.6) || ((tg === 'backdoor' || tg === 'curl' || tg === 'slip') && v.lane > 1.8 && v.sep > 2.6) || ((tg === 'pop' || tg === 'flare') && ((v.sep > 5 && v.lane > 2) || (v.sep > 6.5 && v.lane > 0.9)))) { cvPass(o, true); return true; } } /* over-the-top skip to a wide-open flare/pop */
+  return false; }
 
 // ---------- possession review ----------
 const CV_DEF_ROT = { man: 1, packline: 1, pressure: 1, switch: 1 };
@@ -375,7 +425,7 @@ class Court3D {
     // label
     const role = !off && G.roles?.[id] || '', helping = /helping|showing help|pack-line help|tag|trap|rotating|closing/.test(role) && G.S.assign[id] !== G.holder || /closing/.test(role);
     const tag = /rotating/.test(role) ? ' ROTATE' : /closing/.test(role) ? ' CLOSEOUT' : /staying home/.test(role) ? ' HOME' : helping ? ' HELP' : '';
-    const lab = id === cvMe() && off ? `YOU · ${id[1]}` : off ? `${id[1]} ${ROLE[id]}` + (id === G.holder ? ' ●' : '') : 'X' + n + tag;
+    const lab = id === cvMe() && off ? `YOU · ${id[1]}` : off ? `${id[1]} ${ROLE[id]}` + (id === G.holder ? ' ●' : '') + (G.tag && G.tag[id] ? ` · ${G.tag[id]}` : '') : 'X' + n + tag;
     g.font = `700 ${clamp(0.75 * k, 9, 13)}px Inter, sans-serif`; const tw = g.measureText(lab).width + 8;
     g.fillStyle = off ? (lab.startsWith('YOU') ? 'rgba(40,190,110,.92)' : 'rgba(18,40,110,.85)') : helping ? 'rgba(255,90,110,.95)' : 'rgba(60,18,32,.8)'; roundRect(g, x - tw / 2, hy - 0.9 * k - 16, tw, 15, 7); g.fill();
     g.fillStyle = '#fff'; g.fillText(lab, x, hy - 0.9 * k - 8.5);
@@ -423,6 +473,7 @@ function cvPanel() {
     <p class="small">${G.holder === cvMe() ? `You have the ball. Move: arrows (keyboard or on-screen) or drag your player. Pass: tap a teammate or press 1–5 (1 PG · 2 SG · 3 SF · 4 PF · 5 C). Shoot: SHOOT button or Space.` : `${ROLE[G.holder]} has it. Cut, relocate or space out; he passes back when you're open. Tap the backboard or double-tap yourself to call for it.`}</p>
     ${rv}
     <div class="bd"><h4>This camera so far</h4><p class="small">${L.length ? `${L.length} possessions · ${(L.reduce((s, x) => s + (x.pts || 0), 0) / L.length).toFixed(2)} pts each · avg shot quality ${sh.length ? Math.round(100 * mean(sh.map((x) => x.q))) + '%' : '—'} · ${Math.round(100 * L.filter((x) => x.res === 'tov').length / L.length)}% turnovers` : 'No possessions with this camera yet.'}</p></div>
+    <div class="bd"><h4>Your team runs sets</h4><p class="small">Teammates run plays on their own and their tags show it: <b>pin-down</b> (a big screens down, the shooter <b>pops</b> or <b>curls</b>), <b>flare</b> (screen away from the ball, shooter fades), <b>post</b> seal (enter it with that number), <b>backdoor</b> cut when a wing is overplayed, and a down screen into a <b>slip</b>. Defenders who run into a screen get stuck. Hit the open man with 1–5.</p>${G.setsRun?.length ? `<p class="small muted">This possession: ${G.setsRun.map((k) => CV_SET_NAME[k]).join(' → ')}</p>` : ''}</div>
     <div class="bd def"><h4>How the defense plays</h4><p class="small">${esc(COVERAGES[CV.cov].desc)} The defenders react about a quarter-second after you move. A sharp change of direction (drag back the other way) is a crossover: a burst, and your man reacts late. When a pass gets to you and your man is sprinting at you, attack that closeout right away: he can't change direction for a moment.</p></div>
     <p class="hint">Shot quality = make chance at release (distance + closest defender). It grades the decision, not the result.</p>`;
 }
