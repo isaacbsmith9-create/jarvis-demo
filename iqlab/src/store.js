@@ -24,6 +24,8 @@ const BLANK = {
   defense: () => ({ list: [], lvl: {}, events: [], daily: {}, chal: {} }),
   // Court Vision: possessions played with each camera.
   cv: () => ({ list: [] }),
+  // Written by THE HUB (doc "iq-plan"): today's IQ workout, shown as a banner while training inside the Hub.
+  plan: () => ({}),
 };
 function doc(key) {
   if (!(key in cache)) cache[key] = lsGet(key) ?? (BLANK[key] ? BLANK[key]() : null);

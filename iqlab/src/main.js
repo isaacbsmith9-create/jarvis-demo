@@ -45,7 +45,21 @@ function go(v) {
   if (!RENDER[v]) v = 'home';
   showView(v);
   RENDER[v]();
+  hubPlanBanner();
 }
+// Today's IQ workout from THE HUB: focus categories, target reps, live progress from today's reps.
+const HUB_CAT_VIEW = { pnr: 'pnr', iq: 'iq', vision: 'cv' };
+function hubPlanBanner() {
+  if (!IQ_IN_HUB()) return; const P0 = doc('plan') || {}, today = new Date().toISOString().slice(0, 10), loc = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let el = document.getElementById('hub-plan'); const lt = loc(Date.now());
+  if (!P0.date || P0.date !== lt || !(P0.focus || []).length) { el?.remove(); return; }
+  const cats = P0.focus, catOf = (r) => SC[r.sid]?.cat || 'iq';
+  const n = doc('results').list.filter((r) => loc(r.ts) === lt && cats.includes(catOf(r))).length + doc('defense').list.filter((r) => loc(r.ts) === lt && cats.includes(r.cat)).length + (cats.includes('vision') ? doc('cv').list.filter((r) => loc(r.ts) === lt).length : 0);
+  const tgt = P0.target || 10, first = cats[0], view = HUB_CAT_VIEW[first] || 'defense';
+  if (!el) { el = document.createElement('div'); el.id = 'hub-plan'; el.className = 'hub-plan'; $('#views').before(el); }
+  el.innerHTML = `<span>THE HUB · Today’s IQ workout</span><b>${esc(P0.labels?.join(' + ') || cats.join(', '))}</b><em>${Math.min(n, tgt)}/${tgt} reps${n >= tgt ? ' ✓' : ''}</em>${current !== view ? `<a href="#${view}">Go</a>` : ''}<a href="index.html#hub-iqhub">Hub</a>`;
+}
+setInterval(() => { try { hubPlanBanner(); } catch {} }, 5000);
 function rerender() { if (RENDER[current]) RENDER[current](); else if (current === 'play') renderPanel(); }
 
 window.addEventListener('hashchange', () => {

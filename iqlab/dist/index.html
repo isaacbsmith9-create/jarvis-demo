@@ -472,6 +472,8 @@ details.bd summary { cursor: pointer; }
 
 /* inside THE HUB */
 .hub-back{display:none;font:600 13px var(--f-body);color:var(--purple-2);text-decoration:none;padding:6px 10px;border:1px solid var(--line-2);border-radius:999px;margin-right:8px;white-space:nowrap}.in-hub .hub-back{display:inline-flex}.rail-foot .hub-back{margin:0 0 8px}
+.hub-plan{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:10px 16px 0;padding:10px 14px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--panel);font-size:13px}.hub-plan span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--purple-2);flex-basis:100%}.hub-plan b{font-family:var(--f-display)}.hub-plan em{font-style:normal;color:var(--green);font-variant-numeric:tabular-nums}.hub-plan a{margin-left:auto;color:var(--blue-2);font-weight:600;text-decoration:none}.hub-plan a+a{margin-left:0;color:var(--muted)}
+.hub-plan{margin:12px 16px 16px}
 
 </style>
 <div class="app">
@@ -600,6 +602,8 @@ const BLANK = {
   defense: () => ({ list: [], lvl: {}, events: [], daily: {}, chal: {} }),
   // Court Vision: possessions played with each camera.
   cv: () => ({ list: [] }),
+  // Written by THE HUB (doc "iq-plan"): today's IQ workout, shown as a banner while training inside the Hub.
+  plan: () => ({}),
 };
 function doc(key) {
   if (!(key in cache)) cache[key] = lsGet(key) ?? (BLANK[key] ? BLANK[key]() : null);
@@ -4333,7 +4337,7 @@ function dStats() {
   // Defensive IQ: average recent decision score per trained category, weighted by level reached
   const iq = rated.length ? Math.round(mean(rated.map((b) => b.avg * 0.85 + b.lvl * 5))) : null;
   const level = iq == null ? 'Not rated yet' : iq >= 90 ? 'Elite defender' : iq >= 78 ? 'Varsity-level IQ' : iq >= 62 ? 'Solid team defender' : iq >= 45 ? 'Developing' : 'Learning the basics';
-  const mist = {}; for (const x of L.slice(-150)) for (const m of x.mistakes || []) mist[m] = (mist[m] || 0) + 1;
+  const mist = {}; for (const x of L.slice(-150)) for (const m of x.mistakes || []) if (MISTAKES[m]) mist[m] = (mist[m] || 0) + 1;
   const ms = L.filter((x) => x.ms != null).slice(-30);
   return { by, iq, level, n: L.length, recent: last, mist, speed: ms.length ? mean(ms.map((x) => x.ms)) / 1000 : null };
 }
@@ -4342,7 +4346,7 @@ function dCoach() {
   const s = dStats(), out = [];
   const tried = Object.entries(s.by).filter(([, b]) => b.n >= 3);
   const weak = tried.filter(([, b]) => b.acc != null).sort((a, b) => a[1].acc - b[1].acc);
-  const rep = Object.entries(s.mist).sort((a, b) => b[1] - a[1]).filter(([, n]) => n >= 3);
+  const rep = Object.entries(s.mist).sort((a, b) => b[1] - a[1]).filter(([k, n]) => n >= 3 && MISTAKES[k]);
   if (rep[0]) { const M = MISTAKES[rep[0][0]]; out.push({ k: 'mistake', cat: M.cat, title: `Fix: ${M.name.toLowerCase()}`, txt: `This mistake came up ${rep[0][1]} times in your last ${Math.min(150, s.n)} reps. ${M.fix({})}`, mod: CAT_MODULE[M.cat] }); }
   if (weak[0] && weak[0][1].acc < 75) out.push({ k: 'weak', cat: weak[0][0], title: `Work on ${DCATS[weak[0][0]].toLowerCase()}`, txt: `${weak[0][1].acc}% correct over your last ${Math.min(12, weak[0][1].n)} reps. That's your lowest category with enough reps to judge.`, mod: CAT_MODULE[weak[0][0]] });
   const untried = Object.keys(DCATS).filter((k) => !s.by[k].n);
@@ -5921,7 +5925,21 @@ function go(v) {
   if (!RENDER[v]) v = 'home';
   showView(v);
   RENDER[v]();
+  hubPlanBanner();
 }
+// Today's IQ workout from THE HUB: focus categories, target reps, live progress from today's reps.
+const HUB_CAT_VIEW = { pnr: 'pnr', iq: 'iq', vision: 'cv' };
+function hubPlanBanner() {
+  if (!IQ_IN_HUB()) return; const P0 = doc('plan') || {}, today = new Date().toISOString().slice(0, 10), loc = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let el = document.getElementById('hub-plan'); const lt = loc(Date.now());
+  if (!P0.date || P0.date !== lt || !(P0.focus || []).length) { el?.remove(); return; }
+  const cats = P0.focus, catOf = (r) => SC[r.sid]?.cat || 'iq';
+  const n = doc('results').list.filter((r) => loc(r.ts) === lt && cats.includes(catOf(r))).length + doc('defense').list.filter((r) => loc(r.ts) === lt && cats.includes(r.cat)).length + (cats.includes('vision') ? doc('cv').list.filter((r) => loc(r.ts) === lt).length : 0);
+  const tgt = P0.target || 10, first = cats[0], view = HUB_CAT_VIEW[first] || 'defense';
+  if (!el) { el = document.createElement('div'); el.id = 'hub-plan'; el.className = 'hub-plan'; $('#views').before(el); }
+  el.innerHTML = `<span>THE HUB · Today’s IQ workout</span><b>${esc(P0.labels?.join(' + ') || cats.join(', '))}</b><em>${Math.min(n, tgt)}/${tgt} reps${n >= tgt ? ' ✓' : ''}</em>${current !== view ? `<a href="#${view}">Go</a>` : ''}<a href="index.html#hub-iqhub">Hub</a>`;
+}
+setInterval(() => { try { hubPlanBanner(); } catch {} }, 5000);
 function rerender() { if (RENDER[current]) RENDER[current](); else if (current === 'play') renderPanel(); }
 
 window.addEventListener('hashchange', () => {

@@ -465,3 +465,5 @@ details.bd summary { cursor: pointer; }
 
 /* inside THE HUB */
 .hub-back{display:none;font:600 13px var(--f-body);color:var(--purple-2);text-decoration:none;padding:6px 10px;border:1px solid var(--line-2);border-radius:999px;margin-right:8px;white-space:nowrap}.in-hub .hub-back{display:inline-flex}.rail-foot .hub-back{margin:0 0 8px}
+.hub-plan{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:10px 16px 0;padding:10px 14px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--panel);font-size:13px}.hub-plan span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--purple-2);flex-basis:100%}.hub-plan b{font-family:var(--f-display)}.hub-plan em{font-style:normal;color:var(--green);font-variant-numeric:tabular-nums}.hub-plan a{margin-left:auto;color:var(--blue-2);font-weight:600;text-decoration:none}.hub-plan a+a{margin-left:0;color:var(--muted)}
+.hub-plan{margin:12px 16px 16px}

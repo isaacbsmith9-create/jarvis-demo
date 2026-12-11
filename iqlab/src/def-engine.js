@@ -465,7 +465,7 @@ function dStats() {
   // Defensive IQ: average recent decision score per trained category, weighted by level reached
   const iq = rated.length ? Math.round(mean(rated.map((b) => b.avg * 0.85 + b.lvl * 5))) : null;
   const level = iq == null ? 'Not rated yet' : iq >= 90 ? 'Elite defender' : iq >= 78 ? 'Varsity-level IQ' : iq >= 62 ? 'Solid team defender' : iq >= 45 ? 'Developing' : 'Learning the basics';
-  const mist = {}; for (const x of L.slice(-150)) for (const m of x.mistakes || []) mist[m] = (mist[m] || 0) + 1;
+  const mist = {}; for (const x of L.slice(-150)) for (const m of x.mistakes || []) if (MISTAKES[m]) mist[m] = (mist[m] || 0) + 1;
   const ms = L.filter((x) => x.ms != null).slice(-30);
   return { by, iq, level, n: L.length, recent: last, mist, speed: ms.length ? mean(ms.map((x) => x.ms)) / 1000 : null };
 }
@@ -474,7 +474,7 @@ function dCoach() {
   const s = dStats(), out = [];
   const tried = Object.entries(s.by).filter(([, b]) => b.n >= 3);
   const weak = tried.filter(([, b]) => b.acc != null).sort((a, b) => a[1].acc - b[1].acc);
-  const rep = Object.entries(s.mist).sort((a, b) => b[1] - a[1]).filter(([, n]) => n >= 3);
+  const rep = Object.entries(s.mist).sort((a, b) => b[1] - a[1]).filter(([k, n]) => n >= 3 && MISTAKES[k]);
   if (rep[0]) { const M = MISTAKES[rep[0][0]]; out.push({ k: 'mistake', cat: M.cat, title: `Fix: ${M.name.toLowerCase()}`, txt: `This mistake came up ${rep[0][1]} times in your last ${Math.min(150, s.n)} reps. ${M.fix({})}`, mod: CAT_MODULE[M.cat] }); }
   if (weak[0] && weak[0][1].acc < 75) out.push({ k: 'weak', cat: weak[0][0], title: `Work on ${DCATS[weak[0][0]].toLowerCase()}`, txt: `${weak[0][1].acc}% correct over your last ${Math.min(12, weak[0][1].n)} reps. That's your lowest category with enough reps to judge.`, mod: CAT_MODULE[weak[0][0]] });
   const untried = Object.keys(DCATS).filter((k) => !s.by[k].n);
