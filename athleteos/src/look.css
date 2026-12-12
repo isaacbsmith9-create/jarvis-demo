@@ -3013,3 +3013,5 @@ html[data-app="train"] .h3-tab{grid-template-columns:repeat(8,minmax(0,1fr))!imp
 .gl-wl{font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;margin-right:6px}.gl-wl.W{background:#1d3a31;color:#8fd1b5}.gl-wl.L{background:#3a1f1d;color:#e7a08f}
 .gl-r{grid-template-columns:minmax(0,1.4fr) 70px 80px auto}.gl-tr>div{cursor:pointer}
 @media(max-width:640px){.gl-r{grid-template-columns:minmax(0,1fr) 60px}.gl-r .sk-pr,.gl-r .sk-f{display:none}.gl-tb{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gl-hudl{display:grid;gap:8px}.gl-clock{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gl-clock input{width:84px;font:700 18px ui-monospace,monospace;text-align:center;padding:6px}
+.gl-link{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:6px}.gl-link input{flex:1;min-width:180px}
