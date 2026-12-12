@@ -1,0 +1,162 @@
+<title>Hooper Lab</title>
+<meta name="claude:search" content="A basketball shot tracker and training log. Tap a zone on a half-court chart, hit Make or Miss while you shoot, and save the session; log other workouts, set weekly session targets, and see makes per day and hot and cold zones. Looks like a dark gym scoreboard with an orange court chart. Also: shooting tracker, hoops workout log, shot chart app.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday · IDEA a gym scoreboard bolted above a half court · PICTURE the half-court shot chart: tap zones to shoot, coloured hot/cold by FG%
+   COLOUR warm charcoal ground, cream court lines, ball orange lead, cold steel blue support, LED green for makes
+   TYPE Barlow Condensed 800 + Barlow · LAYOUT laptop: court left, scoreboard + controls right; phone: scoreboard, court, buttons */
+:root{color-scheme:dark;--bg:#14110f;--panel:#1d1916;--line:#2e2823;--ink:#f3ead9;--mute:#a99c8a;--ball:#ff6a1a;--cold:#3f6aa8;--make:#41d98a;--miss:#ff4d4d;--wood:#2a211a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:18px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
+h1{font:800 clamp(34px,5vw,48px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+h1 b{color:var(--ball)}
+h2{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.sub{color:var(--mute);font-size:14px}
+nav{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 15px Barlow,sans-serif;padding:9px 14px;border-radius:9px;cursor:pointer;min-height:40px}
+nav button.on{background:var(--ball);color:#1a0d04}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.court{background:var(--wood);border-radius:16px;padding:10px;border:1px solid var(--line)}
+.court svg{display:block;width:100%;height:auto}
+.zone{cursor:pointer;stroke:var(--bg);stroke-width:2;transition:fill .25s}
+.zone.sel{stroke:var(--ink);stroke-width:4}
+.cl{fill:none;stroke:#e9dcc4;stroke-width:3;pointer-events:none}
+.zl{font:800 20px "Barlow Condensed",sans-serif;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:4px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#0b0a09;border:2px solid #2b2621;border-radius:14px;padding:12px;margin-bottom:12px}
+.board div{text-align:center}
+.board b{display:block;font:800 clamp(34px,6vw,48px)/1 "Barlow Condensed",sans-serif;color:var(--ball);font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(255,106,26,.45)}
+.board div:first-child b{color:var(--make);text-shadow:0 0 14px rgba(65,217,138,.4)}
+.board small{color:var(--mute);font-size:13px}
+.zname{font:600 15px Barlow,sans-serif;margin:0 0 10px}.zname b{color:var(--ball)}
+.mm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mm button{min-height:84px;border:0;border-radius:14px;font:800 30px "Barlow Condensed",sans-serif;cursor:pointer;color:#0c0a08;touch-action:manipulation}
+.mm .mk{background:var(--make)}.mm .ms{background:var(--miss)}
+.mm button:active{transform:scale(.97)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{border:1px solid var(--line);background:#26201b;color:var(--ink);font:600 15px Barlow,sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn.go{background:var(--ball);border-color:var(--ball);color:#1a0d04}
+.btn:disabled{opacity:.45;cursor:default}
+.timer{font:800 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;color:var(--mute)}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px Barlow,sans-serif;background:#110e0c;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form .full{grid-column:1/-1}
+.tg{display:grid;gap:10px}
+.tg div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center}
+.tg .bar{height:14px;background:#0f0c0a;border-radius:7px;overflow:hidden}.tg .bar i{display:block;height:100%;background:var(--ball);border-radius:7px}
+.tg em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:150px;align-items:end;margin-top:6px}
+.days div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:13px;color:var(--mute)}
+.days i{display:block;width:100%;max-width:34px;background:var(--ball);border-radius:6px 6px 2px 2px;min-height:3px}
+.days .on{color:var(--ink);font-weight:600}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#181412;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hist small{color:var(--mute)}.hist .x{background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer;min-height:40px;min-width:40px}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:8px}.legend i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cold),#8b6a5a,var(--ball))}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.zone{transition:none}}
+</style>
+<div class="wrap">
+<header><div><h1>Hooper <b>Lab</b></h1><div class="sub" id="wk">This week</div></div>
+<nav id="tabs"><button data-t="shoot" class="on">Shoot</button><button data-t="log">Log</button><button data-t="week">Week</button><button data-t="hist">History</button></nav></header>
+<main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const ZONES = [
+  ['lc', 'L corner 3', 'M0 0H30V141L0 200Z', 15, 110],
+  ['lw', 'L wing 3', 'M0 200L30 141A237.5 237.5 0 0 0 131 258L9 470H0Z', 45, 300],
+  ['t3', 'Top 3', 'M131 258A237.5 237.5 0 0 0 369 258L491 470H9Z', 250, 400],
+  ['rw', 'R wing 3', 'M500 200L470 141A237.5 237.5 0 0 1 369 258L491 470H500Z', 455, 300],
+  ['rc', 'R corner 3', 'M500 0H470V141L500 200Z', 485, 110],
+  ['mid', 'Midrange', 'M30 0V141A237.5 237.5 0 0 0 470 141V0ZM170 0V190H330V0Z', 250, 245],
+  ['pt', 'Paint', 'M170 0H330V190H170Z', 250, 150]];
+const TYPES = [['shooting', 'Shooting'], ['micro', 'Micro skill'], ['plyo', 'Plyos'], ['lift', 'Lift'], ['cond', 'Conditioning'], ['play', 'Pickup / 5v5'], ['other', 'Other']];
+const DEF_T = { shooting: 5, plyo: 5, lift: 4, micro: 7 };
+const tl = (k) => (TYPES.find((x) => x[0] === k) || [k, k])[1];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => iso(new Date());
+const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const shift = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const monday = (s) => { const d = parse(s), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return iso(d); };
+const pct = (m, a) => (a ? Math.round(m / a * 100) : null);
+let tab = 'shoot', sel = 't3', run = null, col = null, sessions = [], targets = { ...DEF_T }, saved = true, tick = null;
+const $ = (id) => document.getElementById(id);
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 1800); }
+function weekSessions(mon = monday(today())) { const end = shift(mon, 6); return sessions.filter((s) => s.date >= mon && s.date <= end); }
+function zoneAgg(list) { const z = {}; for (const s of list) for (const [k, v] of Object.entries(s.zones || {})) { z[k] = z[k] || { m: 0, a: 0 }; z[k].m += v.m; z[k].a += v.a; } return z; }
+function heat(p) { if (p == null) return '#3a322b'; const t = Math.max(0, Math.min(1, (p - 25) / 40)), a = [63, 106, 168], b = [255, 106, 26]; return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
+function courtSvg(z, interactive) {
+  return `<svg viewBox="0 0 500 470" role="img" aria-label="Half-court shot chart">
+  ${ZONES.map(([k, l, d]) => { const v = z[k]; return `<path class="zone${interactive && sel === k ? ' sel' : ''}" data-z="${k}" d="${d}" fill-rule="evenodd" fill="${heat(v ? pct(v.m, v.a) : null)}"><title>${l}</title></path>`; }).join('')}
+  <path class="cl" d="M30 0V141A237.5 237.5 0 0 0 470 141V0"/><rect class="cl" x="170" y="0" width="160" height="190"/><circle class="cl" cx="250" cy="190" r="60"/><line class="cl" x1="220" y1="40" x2="280" y2="40"/><circle class="cl" cx="250" cy="52" r="9" style="stroke:var(--ball)"/>
+  ${ZONES.map(([k, l, , x, y]) => { const v = z[k]; return v && v.a ? `<text class="zl" x="${x}" y="${y}">${v.m}/${v.a}</text>` : ''; }).join('')}</svg>`; }
+function shootView() {
+  const z = run ? run.zones : zoneAgg(sessions.filter((s) => s.date >= shift(today(), -29))), m = run ? run.m : 0, a = run ? run.a : 0, zn = ZONES.find((x) => x[0] === sel);
+  return `<div class="grid"><div class="court">${courtSvg(z, true)}<div class="legend"><span>Cold</span><i></i><span>Hot</span></div><p class="note">${run ? 'Live session: tap the spot you’re shooting from.' : 'Last 30 days by zone. Tap Start to shoot.'}</p></div>
+  <div><div class="board"><div><b>${m}</b><small>Makes</small></div><div><b>${a}</b><small>Attempts</small></div><div><b>${pct(m, a) ?? '–'}${a ? '%' : ''}</b><small>FG%</small></div></div>
+  ${run ? `<p class="zname">Shooting from <b>${esc(zn[1])}</b>${run.zones[sel]?.a ? ` · ${run.zones[sel].m}/${run.zones[sel].a}` : ''}</p>
+    <div class="mm"><button class="mk" data-a="make">MAKE</button><button class="ms" data-a="miss">MISS</button></div>
+    <div class="row"><button class="btn" data-a="undo"${run.log.length ? '' : ' disabled'}>Undo</button><button class="btn" data-a="plus5">+5 makes</button><button class="btn go" data-a="finish">Finish & save</button><span class="timer" id="tm">0:00</span></div>
+    <div class="row"><button class="btn" data-a="cancel">Discard</button></div>`
+  : `<div class="panel"><h2>Shooting session</h2><p class="sub" style="margin:0 0 12px">Tap Start, pick a zone on the court, then hit Make or Miss on every shot. Your makes, FG% and hot zones save to your week.</p><button class="btn go" data-a="start" style="width:100%;min-height:56px;font-size:18px">▶ Start shooting</button></div>`}</div></div>`; }
+function logView() {
+  return `<div class="grid"><form class="panel" id="lf"><h2>Log a workout</h2><div class="form">
+  <label>Type<select id="lt">${TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+  <label>Date<input id="ld" type="date" value="${today()}"></label>
+  <label>Minutes<input id="lm" type="number" min="1" max="300" inputmode="numeric" value="30"></label>
+  <label>Makes (optional)<input id="lk" type="number" min="0" inputmode="numeric" placeholder="e.g. 250"></label>
+  <label class="full">Note<input id="ln" placeholder="e.g. bench 3×4 @ 105, rows 3×5"></label></div>
+  <div class="row"><button class="btn go" type="submit" style="width:100%">Save workout</button></div></form>
+  <div class="panel"><h2>Today</h2>${listHtml(sessions.filter((s) => s.date === today()))}</div></div>`; }
+function weekView() {
+  const mon = monday(today()), W = weekSessions(mon), by = {}; for (const s of W) by[s.type] = (by[s.type] || 0) + 1;
+  const days = Array.from({ length: 7 }, (_, i) => shift(mon, i)), mk = days.map((d) => sessions.filter((s) => s.date === d).reduce((a, s) => a + (s.m || 0), 0)), mx = Math.max(50, ...mk), tot = mk.reduce((a, b) => a + b, 0);
+  const z = zoneAgg(W), best = ZONES.filter(([k]) => z[k]?.a >= 10).sort((a, b) => pct(z[b[0]].m, z[b[0]].a) - pct(z[a[0]].m, z[a[0]].a));
+  return `<div class="grid"><div class="panel"><h2>Weekly targets</h2><div class="tg">${Object.entries(targets).map(([k, v]) => `<div><span>${tl(k)}</span><span class="bar"><i style="width:${Math.min(100, (by[k] || 0) / v * 100)}%;${(by[k] || 0) >= v ? 'background:var(--make)' : ''}"></i></span><em>${by[k] || 0}/${v}</em></div>`).join('')}</div>
+    <details style="margin-top:12px"><summary class="sub" style="cursor:pointer">Edit targets (sessions per week)</summary><div class="form" style="margin-top:10px">${TYPES.slice(0, 5).map(([k, l]) => `<label>${l}<input type="number" min="0" max="21" data-tg="${k}" value="${targets[k] ?? ''}"></label>`).join('')}</div><div class="row"><button class="btn go" data-a="savet">Save targets</button></div></details></div>
+  <div class="panel"><h2>${tot} makes this week</h2><div class="days">${days.map((d, i) => `<div class="${d === today() ? 'on' : ''}"><span>${mk[i] || ''}</span><i style="height:${mk[i] / mx * 100}%"></i><span>${'MTWTFSS'[i]}</span></div>`).join('')}</div>
+    <p class="note">${best.length ? `Hottest zone: <b style="color:var(--ball)">${esc(best[0][1])}</b> ${pct(z[best[0][0]].m, z[best[0][0]].a)}%${best.length > 1 ? ` · coldest: ${esc(best.at(-1)[1])} ${pct(z[best.at(-1)[0]].m, z[best.at(-1)[0]].a)}%` : ''}` : 'Shoot 10+ from a zone to see your hot and cold spots.'}</p></div></div>`; }
+function listHtml(L) { if (!L.length) return '<p class="empty">Nothing logged yet.</p>';
+  return `<ul class="hist">${L.map((s) => `<li><small>${parse(s.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small><span><b>${esc(tl(s.type))}</b>${s.note ? `<br><small>${esc(s.note)}</small>` : ''}</span><span>${s.a ? `${s.m}/${s.a}` : s.m ? `${s.m} makes` : ''} <small>${s.mins || ''}${s.mins ? 'm' : ''}</small></span><button class="x" data-del="${esc(s.id)}" aria-label="Delete">✕</button></li>`).join('')}</ul>`; }
+function render() {
+  const W = weekSessions(); $('wk').textContent = `This week: ${W.length} session${W.length === 1 ? '' : 's'} · ${W.reduce((a, s) => a + (s.m || 0), 0)} makes${saved ? '' : ' · not saved (open in Claude to sync)'}`;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+  $('view').innerHTML = tab === 'shoot' ? shootView() : tab === 'log' ? logView() : tab === 'week' ? weekView() : `<div class="panel"><h2>History</h2>${listHtml(sessions)}</div>`; drawTimer(); }
+function drawTimer() { const e = $('tm'); if (e && run) { const s = Math.floor((Date.now() - run.at) / 1000); e.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } }
+async function save(s) { s.id = s.id || 's_' + Date.now().toString(36); s.at = s.at || Date.now(); sessions = [s, ...sessions.filter((x) => x.id !== s.id)].sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at); render();
+  if (!col) { saved = false; return render(); } try { const { id, ...body } = s; await col.doc(id).set(body); } catch (e) { toast('Couldn’t save. Try again.'); } }
+async function del(id) { sessions = sessions.filter((s) => s.id !== id); render(); if (col) try { await col.doc(id).delete(); } catch (e) { toast('Couldn’t delete'); } }
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; return render(); }
+  const z = e.target.closest('[data-z]'); if (z && tab === 'shoot') { sel = z.dataset.z; return render(); }
+  const d = e.target.closest('[data-del]'); if (d) { if (d.dataset.armed) return del(d.dataset.del); d.dataset.armed = 1; d.textContent = 'Delete?'; return; }
+  const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
+  if (k === 'start') { run = { at: Date.now(), m: 0, a: 0, zones: {}, log: [] }; clearInterval(tick); tick = setInterval(drawTimer, 1000); return render(); }
+  if (!run && k !== 'savet') return;
+  if (k === 'make' || k === 'miss' || k === 'plus5') { const n = k === 'plus5' ? 5 : 1, mk = k !== 'miss'; const v = run.zones[sel] = run.zones[sel] || { m: 0, a: 0 }; v.a += n; run.a += n; if (mk) { v.m += n; run.m += n; } run.log.push([sel, n, mk]); try { navigator.vibrate?.(mk ? 15 : [10, 40, 10]); } catch {} return render(); }
+  if (k === 'undo') { const [zz, n, mk] = run.log.pop(); const v = run.zones[zz]; v.a -= n; run.a -= n; if (mk) { v.m -= n; run.m -= n; } if (!v.a) delete run.zones[zz]; return render(); }
+  if (k === 'cancel') { if (!a.dataset.armed) { a.dataset.armed = 1; a.textContent = 'Tap again to discard'; return; } run = null; clearInterval(tick); return render(); }
+  if (k === 'finish') { if (!run.a) return toast('Log at least one shot'); const mins = Math.max(1, Math.round((Date.now() - run.at) / 60000)); save({ date: today(), type: 'shooting', mins, m: run.m, a: run.a, zones: run.zones }); toast(`Saved: ${run.m}/${run.a} (${pct(run.m, run.a)}%)`); run = null; clearInterval(tick); return render(); }
+  if (k === 'savet') { const o = {}; document.querySelectorAll('[data-tg]').forEach((i) => { if (+i.value > 0) o[i.dataset.tg] = +i.value; }); targets = Object.keys(o).length ? o : { ...DEF_T }; render(); if (col) col.doc('settings').set({ targets }).catch(() => toast('Couldn’t save targets')); toast('Targets saved'); } });
+document.addEventListener('submit', (e) => { if (e.target.id !== 'lf') return; e.preventDefault(); const mins = +$('lm').value, mk = $('lk').value === '' ? null : +$('lk').value;
+  if (!(mins > 0)) return toast('Add minutes'); save({ date: $('ld').value || today(), type: $('lt').value, mins, m: mk || 0, note: $('ln').value.trim().slice(0, 140) }); toast('Workout saved'); });
+render();
+(async () => { try { const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]); if (!db || !user) { saved = false; return render(); }
+  const id = await user.id(); col = db.collection('data/users/' + id);
+  col.onSnapshot((qs) => { const L = []; for (const d of qs.docs) { const v = d.data(); if (d.id === 'settings') { if (v?.targets) targets = { ...v.targets }; } else if (d.id.startsWith('s_') && v) L.push({ id: d.id, ...v }); } sessions = L.sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)); saved = true; render(); }, () => toast('Sync paused. Reopen to reconnect.'));
+} catch { saved = false; render(); } })();
+}
+</script>
