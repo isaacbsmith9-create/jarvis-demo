@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Basketball Development Center</title>
+<style>
+:root{--bg:#f5f5f4;--surface:#fff;--surface-2:#f0efed;--line:#e4e3e0;--fg:#201e1b;--muted:#797369;--accent:#e0b44c;--good:#4cc38a;--danger:#e5484d;--shadow:rgba(0,0,0,.05);--f-display:"Space Grotesk","Inter",system-ui,sans-serif;--f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--radius:16px;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#100f0d;--surface:#211f1c;--surface-2:#2f2d29;--line:rgba(232,231,229,.14);--fg:#f7f7f6;--muted:#a8a296;--shadow:rgba(0,0,0,.45);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);padding:0 max(14px,env(safe-area-inset-left)) 40px max(14px,env(safe-area-inset-right))}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
+h1{font-size:24px}h2{font-size:20px}h3{font-size:16px}
+p{margin:0}.muted{color:var(--muted)}.tiny{font-size:12px}.num{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:16px;min-width:0}
+textarea{min-height:70px;resize:vertical}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.check{display:flex;gap:8px;align-items:center;color:var(--fg);font-size:14px}.check input{width:auto}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 8px;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:600;font-size:17px}
+.mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700}
+.sync{font-size:11px;color:var(--muted);white-space:nowrap}
+.subnav{position:sticky;top:50px;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;background:var(--bg);scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.chip,.subnav button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;color:var(--fg)}
+.subnav button.on,.chip.on{background:var(--accent);color:#fff;border-color:transparent}
+.view{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 1px 2px var(--shadow);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.grid2{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 2}}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer;color:var(--fg);text-decoration:none}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields .full{grid-column:1/-1}
+@media (max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li>div{min-width:0}
+.li .t{font-weight:600;overflow-wrap:anywhere}
+.li .s{color:var(--muted);font-size:12.5px}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar>i.ok{background:var(--good)}
+.bar>i.low{background:var(--danger)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;padding:6px 0}
+.qrow .lab{display:flex;justify-content:space-between;font-size:13.5px}
+.hero{border-left:4px solid var(--accent)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--surface-2);color:var(--muted)}
+.pill.warn{color:var(--danger)}
+.pill.ok{color:var(--good)}
+.drill{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}
+.drill:first-child{border-top:0}
+.drill-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.star{border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted);padding:0 4px}
+.star.on{color:var(--accent)}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:right;color:var(--muted);font-weight:600;font-size:12px;padding:6px 4px}
+.tbl td{text-align:right;padding:6px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+dialog{border:0;padding:0;margin:auto;width:min(560px,calc(100vw - 24px));max-height:92vh;background:var(--surface);color:var(--fg);border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(9,8,7,.55)}
+.sheet-in{padding:18px;display:grid;gap:12px;overflow-y:auto;max-height:92vh}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1}
+.ins{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px;border-left:3px solid var(--accent)}
+.ins.warn{border-left-color:var(--danger)}
+.princ{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.princ:first-child{border-top:0}
+.princ p{color:var(--muted);font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:var(--surface-2);border-radius:12px;padding:6px;min-height:110px;display:grid;align-content:start;gap:4px;min-width:0}
+.day.today{box-shadow:0 0 0 1px var(--accent) inset}
+.day h4{margin:0;font-size:12px;color:var(--muted);font-weight:600}
+.pitem{font-size:12px;padding:5px;border-radius:8px;background:var(--surface);border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.pitem.done{opacity:.55;text-decoration:line-through}
+.pitem.missed{border-left-color:var(--danger)}
+@media (max-width:640px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}}
+.bars{display:grid;gap:6px}
+.bcol{display:grid;grid-template-columns:86px minmax(0,1fr) 54px;align-items:center;gap:8px;font-size:12.5px}
+</style></head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="mark">B</span>Basketball Development Center</div>
+    <span id="sync" class="sync">Saved on this device</span>
+  </header>
+  <nav class="subnav" id="subnav"></nav>
+  <main id="main" class="view"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ==================== constants ==================== */
+var S = null;
+var KEY = 'bdc:v1', LEGACY = 'tc:local-v3';
+var AREAS = ['Finishing','Shooting','Ball Handling','Pick-and-Roll','Footwork','Movement','Conditioning','Game Situations'];
+var DEF_QUOTA = {Finishing:90,Shooting:150,'Ball Handling':90,'Pick-and-Roll':60,Footwork:30,Movement:30,Conditioning:30,'Game Situations':60};
+var TABS = [['home','Dashboard'],['build','Builder'],['drills','Drills'],['programs','Programs'],['plan','Planner'],['analytics','Analytics'],['philosophy','Philosophy'],['more','More']];
+var TYPES = {
+  'Shooting':['Shooting'],'Finishing':['Finishing'],'Ball Handling':['Ball Handling'],'Scoring':['Finishing','Shooting'],
+  'Pick-and-Roll':['Pick-and-Roll'],'Shot Creation':['Shooting','Ball Handling'],'Separation':['Ball Handling','Game Situations'],
+  'Footwork':['Footwork','Movement'],'Passing and Playmaking':['Game Situations','Pick-and-Roll'],'Live Application':['Game Situations','Pick-and-Roll','Finishing'],
+  'Small-Sided Games':['Game Situations'],'Comprehensive Development':null,'Micro Workout':null,'Custom Workout':null
+};
+var STYLES = ['Standard Skill Development','High-Repetition Training','Game-Realistic Training','Constraint-Led Training','Advanced Challenge','Targeted Weakness Development','Feel-Good Shooting','Experimental Training','Live Application'];
+var DIFFS = {'Easy':2,'Moderate':3,'Challenging':4,'Very Challenging':5,'Elite':5};
+var DURS = {'10–15 min':12,'20–30 min':25,'30–45 min':38,'45–60 min':52,'60–90 min':75};
+var SETUPS = ['Solo','Partner','Defender available','Multiple players available'];
+/* Session kind: Shooting = high-rep shooting; Skill = any ball work (not shooting); Finishing = rim scoring. */
+var KINDS = {'Shooting':['Shooting'],'Skill':['Ball Handling','Pick-and-Roll','Footwork','Movement','Game Situations'],'Finishing':['Finishing']};
+var KIND_DEF = {'Shooting':'Shooting','Skill':'Ball Handling','Finishing':'Finishing'};
+/* Format: Standard, or CLA style (rules still to be defined by the user). */
+var FORMATS = ['Standard','CLA style'];
+/* CLA (constraint-led approach): pick one constraint and build the workout around it. */
+var CONSTRAINTS = ['Dribble limit: 3 dribbles','Non-dominant hand only','Pivot before every shot','Finish with the off hand','One-bounce catch and shoot','Chair touch before every rep','Eyes closed until the last second','Max 60 seconds per set','Shoot from one spot only','Score in under 5 touches','Defender must be in your path','Shot clock: 8 seconds per rep'];
+/* Which drills genuinely fit each CLA constraint (drill slugs). A CLA workout is built from these first. */
+var CLA_FIT = {
+  'Dribble limit: 3 dribbles': ['bh-finish','bh-pullup','scoring-11','three-dribble-iso','closeout-attack','downhill-screen'],
+  'Non-dominant hand only': ['wrong-foot','outside-hand-both','layup-package','inside-hand-glass'],
+  'Pivot before every shot': ['two-foot-spin-progression','two-foot-power','contact-finish-pad','finish-through-defender'],
+  'Finish with the off hand': ['outside-hand-both','wrong-foot','reverse-finish'],
+  'One-bounce catch and shoot': ['chair-touch-speed','cs-hop-wing','shoot-after-cuts','cs-5-spots'],
+  'Chair touch before every rep': ['chair-touch-speed','chair-one-on-two','movement-shooting'],
+  'Eyes closed until the last second': ['vision-removal-finish','floater-ladder','layup-package'],
+  'Max 60 seconds per set': ['cs-5-spots','shoot-competition-5','tight-handle','change-of-pace','ft-timed'],
+  'Shoot from one spot only': ['catch-spot-map','midrange-elbows','ft-timed'],
+  'Score in under 5 touches': ['downhill-screen','rushed-pullup','bh-finish','closeout-attack'],
+  'Defender must be in your path': ['finish-through-defender','finish-vs-help','chair-one-on-two','pin-down-shooting','contact-finish-pad'],
+  'Shot clock: 8 seconds per rep': ['rushed-pullup','read-defender','three-dribble-iso','closeout-attack']
+};
+/* Standard (non-CLA) session order by kind. Earlier entries are chosen first, so each session runs in a sensible sequence. */
+var STD_ORDER = {
+  Shooting: ['form-shots-close','form-shots-3-steps','form-shots-midrange','close-off-dribble','no-jump-scoot','basic-midrange','jump-stop-rise','tight-handle','cs-5-spots','off-dribble-threes','cs-hop-wing','chair-touch-speed','catch-spot-map','shoot-after-cuts','midrange-elbows','range-ladder','movement-shooting','shoot-momentum','deep-three','high-release','pin-down-shooting','shoot-competition-5','ft-timed','difficult-fade'],
+  Skill: ['tight-handle','change-of-pace','separation-series','handle-shifty-film','bh-pullup','bh-finish','jump-stop-rise','snake-screen','read-defender','rushed-pullup','downhill-screen','three-dribble-iso','scoring-11','closeout-attack','lateral-slide'],
+  Finishing: ['layup-package','two-foot-power','inside-hand-glass','outside-hand-both','two-foot-spin-progression','reverse-finish','up-and-under','floater-ladder','wrong-foot','vision-removal-finish','finish-through-defender','contact-finish-pad','finish-vs-help','quick-finish']
+};
+var TYPE_FOR_AREA = {'Finishing':'Finishing','Shooting':'Shooting','Ball Handling':'Ball Handling','Pick-and-Roll':'Pick-and-Roll','Footwork':'Footwork','Movement':'Footwork','Conditioning':'Micro Workout','Game Situations':'Live Application'};
+
+/* Drill library: [slug, name, area, difficulty 1-5, metric (makes|reps), minutes, sets, attempts, partner 0/1, zone, objective, progression] */
+var SEED = [
+['two-foot-power','Two-Foot Power Finish','Finishing',2,'makes',6,3,10,0,'Rim','Finish strong at the rim on two feet.','Add a bounce pass from a partner before the finish.'],
+['inside-hand-glass','Inside-Hand Finish off the Glass','Finishing',2,'makes',6,3,10,0,'Rim','Use the backboard from both angles.','Finish from the baseline with a jump-stop first.'],
+['outside-hand-both','Outside-Hand Finish, Both Sides','Finishing',2,'makes',6,3,10,0,'Rim','Finish with the outside hand on either side.','Add a jump-stop before each layup.'],
+['reverse-finish','Reverse Finish','Finishing',3,'makes',6,3,10,0,'Rim','Finish under the basket from both sides.','Add a jump-stop before the reverse.'],
+['up-and-under','Up-and-Under Finish','Finishing',3,'makes',6,3,10,0,'Rim','Finish around a defender who is on your body.','Add a live defender.'],
+['wrong-foot','Wrong-Foot Finish','Finishing',4,'makes',6,3,10,0,'Rim','Finish off the foot opposite your natural stride.','Add a second dribble.'],
+['floater-ladder','Floater Ladder','Finishing',3,'makes',8,3,15,0,'Floater','Score the floater from three lane spots.','Add a jump-stop before each floater.'],
+['layup-package','Layup Package, Six Spots','Finishing',2,'makes',8,2,12,0,'Rim','Build a routine that works from every side.','Time it: 60 seconds for six makes.'],
+['contact-finish-pad','Contact Finish with Pad','Finishing',4,'makes',8,3,8,1,'Rim','Finish after taking contact.','Add a harder bump. Solo: finish past a tackling bag.'],
+['finish-through-defender','Finish Through a Defender','Finishing',3,'makes',8,3,8,1,'Rim','Finish with a defender one step behind.','Defender closes from the side. Solo: cone one step behind the path.'],
+['finish-vs-help','Finish vs Help Defense','Finishing',4,'makes',8,3,8,1,'Rim','Read help and finish or pass to the open player.','Help comes from a different angle each rep.'],
+['cs-5-spots','Catch-and-Shoot, 5 Spots','Shooting',2,'makes',10,5,25,0,'Wing 3','Shoot right after the catch from five spots.','Add a jab step before each catch.'],
+['cs-hop-wing','Catch-and-Hop from the Wing','Shooting',3,'makes',8,3,25,0,'Wing 3','Hop into the shot on the catch from the wing.','Add a live closeout from a chair.'],
+['pin-down-shooting','Shooting off Pin-Downs','Shooting',4,'makes',10,4,20,1,'Wing 3','Come off a screen and shoot on the catch.','Shoot from the corner pin-down.'],
+['shoot-after-cuts','Shooting Directly After Cuts','Shooting',3,'makes',8,4,20,0,'Midrange','Shoot on the first catch after a cut.','Two cuts before the shot.'],
+['midrange-elbows','Midrange Pull-Up from the Elbows','Shooting',3,'makes',8,4,20,0,'Midrange','Pull up in rhythm from the elbow.','Add a jab step before the dribble.'],
+['deep-three','Deep Three from 25+ Feet','Shooting',4,'makes',10,5,15,0,'Deep 3','Build range beyond the arc.','Shoot off one dribble from 25 feet.'],
+['movement-shooting','Movement Shooting Line','Shooting',4,'makes',8,4,15,0,'Wing 3','Shoot while moving between cones.','Shorter rest between cones.'],
+['high-release','High-Release One-Motion Shot','Shooting',3,'makes',8,4,25,0,'Top 3','Release quickly from above your head.','Use a defender with a hand up.'],
+['shoot-momentum','Shooting with Momentum','Shooting',4,'makes',8,4,20,0,'Wing 3','Shoot balanced while moving toward the basket.','Add a hard stop before the shot.'],
+['difficult-fade','Off-Balance Fade from the Elbow','Shooting',5,'makes',8,4,15,0,'Midrange','Score from an uncomfortable position.','Shoot off the dribble from the wing.'],
+['ft-timed','Free Throws, Timed','Shooting',2,'makes',4,3,20,0,'Free throw','Free-throw routine under time pressure.','Shoot after running a lap.'],
+['shoot-competition-5','Five-Spot Competition','Shooting',3,'makes',10,3,25,0,'Wing 3','Compete against your own best score.','Raise the target by 5.'],
+['tight-handle','Tight-Handle Cone Series','Ball Handling',2,'reps',5,3,20,0,'','Keep the ball tight and under control at speed.','Speed up each lap.'],
+['change-of-pace','Change-of-Pace Ladder','Ball Handling',3,'reps',6,3,8,0,'','Accelerate and decelerate off the dribble.','Add a crossover on the burst.'],
+['bh-pullup','Ball Handling into Pull-Up','Ball Handling',3,'makes',8,3,15,0,'Midrange','Use a dribble combination to create a pull-up.','Add a third move.'],
+['bh-finish','Ball Handling into Finish','Ball Handling',3,'makes',8,3,10,0,'Rim','Change speed and direction into a finish.','Finish with the other hand.'],
+['separation-series','Separation Dribble Series','Ball Handling',4,'reps',8,3,10,0,'','Create space with a sequence of moves.','Add a live defender or chair.'],
+['snake-screen','Snake Dribble off the Screen','Pick-and-Roll',3,'reps',8,4,10,1,'','Snake the ball around a screen and attack.','Attack off the snake. Solo: chair as the screener.'],
+['read-defender','Read the Defender: Pull, Drive, Pass','Pick-and-Roll',4,'reps',10,4,8,1,'','Choose the right action off the screen.','Add a second defender.'],
+['rushed-pullup','Rushed Pick-and-Roll Pull-Up','Pick-and-Roll',4,'makes',8,4,10,1,'Midrange','Shoot in rhythm after a fast closeout.','Take the shot off a pass.'],
+['downhill-screen','Getting Downhill off the Screen','Pick-and-Roll',4,'makes',8,3,8,1,'Rim','Attack the hip of the screener.','Add a second defender.'],
+['jump-stop-rise','Jump-Stop and Rise','Footwork',2,'reps',5,3,10,0,'','Balanced landing and gather.','Add a finish after the stop.'],
+['lateral-slide','Lateral Slide Conditioning','Movement',2,'reps',5,3,10,0,'','Defensive slide and lateral footwork.','Add a sprint on each line.'],
+['suicide-ladder','Suicide Ladder','Conditioning',3,'reps',8,3,6,0,'','Build repeated sprint capacity.','Shorten the rest.'],
+['scoring-11','1v1 Scoring to 11','Game Situations',4,'makes',12,2,11,1,'','Score in a live one-on-one.','Limit to two dribbles. Solo: use the five-spot competition.'],
+['closeout-attack','Closeout Attack','Game Situations',4,'makes',10,3,10,1,'','Attack a closeout and finish or shoot.','Finish through contact. Solo: chair at the arc.'],
+['catch-spot-map','Catch-Spot Scoring Map','Shooting',3,'makes',15,1,25,0,'Elbow','Build scoring from the spots you catch from most.','Add one new spot per week. Shoot 5 from each spot, then the next.'],
+['three-dribble-iso','Three-Dribble Iso Three','Game Situations',4,'makes',10,3,8,1,'Arc','Create a three with three dribbles; the defender knows you must shoot.','Solo: shoot off a pass from the wing with one fake.'],
+['chair-one-on-two','Chair Gap 1v2','Game Situations',4,'makes',10,3,6,2,'Rim','Score through small gaps between two chairs or defenders.','Slow down to choose the angle. Count only finishes that go in.'],
+['chair-touch-speed','Chair Touch Catch-and-Shoot','Shooting',3,'makes',12,3,10,0,'Wing','Catch, touch a chair, move your feet fast, shoot on one bounce.','Add a contest: wall or partner closing out.'],
+['range-ladder','Range Ladder (No-Jump to Deep)','Shooting',3,'makes',15,1,15,0,'Arc','Extend range with no-jump, then deeper jump, then jump forward.','Rest 1 minute between stages.'],
+['quick-finish','Quick Finishing Circuit','Finishing',2,'makes',10,1,20,0,'Rim','Short session: variable touch, leaning, switch-hand, and-one finishes.','Add a defender or pad for contact.'],
+['handle-shifty-film','Shifty Handle: Film, Ground, Dribble, Attack','Ball Handling',4,'reps',15,3,10,0,'','Copy a shifty player\'s move: study film, then no-ball, then ball pickup, then dribble, then attack the rim.','Film each stage and fix one thing. Use the ball pickup to force a lower stance.'],
+['two-foot-spin-progression','2-Foot Spin Progression (4 stages)','Finishing',3,'makes',12,1,12,0,'Rim','Build footwork off 2 feet: explore pivots, spin up and pivot 3 seconds, spin out fast, then one dribble after contact.','Stage 4: start off the dribble and take one more dribble on contact.'],
+['form-shots-close','Form Shots, Close Range (5 per spot)','Shooting',1,'makes',8,1,75,0,'Close','Warm-up form shots from close range, 5 makes from each spot, about 75 takes.','Move to 3 steps back once makes come easily.'],
+['form-shots-3-steps','Form Shots, 3 Steps Back (5 per spot)','Shooting',1,'makes',6,1,15,0,'Midrange','Warm-up form shots from three steps back, 5 makes from each spot.','Add a dribble before the shot.'],
+['form-shots-midrange','Midrange Warm-Up (5 per spot)','Shooting',2,'makes',6,1,15,0,'Midrange','Basic midrange warm-up, 5 makes from each spot.','Pull up off one dribble.'],
+['close-off-dribble','Close-Range Off-Dribble Work','Shooting',2,'makes',6,1,15,0,'Close','Off-dribble shots from close range.','Add a step-back.'],
+['no-jump-scoot','No-Jump Scoot-Back Shooting','Shooting',2,'makes',6,1,15,0,'Arc','Shoot with no jump while scooting backward.','Add one more step back after each make.'],
+['basic-midrange','Basic Midrange Shooting','Shooting',2,'makes',8,1,20,0,'Midrange','Build midrange volume from set spots.','Move to off-dribble pull-ups.'],
+['off-dribble-threes','Off-Dribble Threes','Shooting',4,'makes',10,1,15,0,'Wing 3','Pull-up threes off the dribble.','Add a closeout.'],
+['vision-removal-finish','Vision-Removed Finishing','Finishing',3,'makes',10,2,10,0,'Rim','Finish with less visual information: look at the ball, or close eyes until the last moment.','Start facing away from the rim.']
+];
+
+var PHIL = [
+{id:'A',title:'Individual skill and live application',body:'Both matter. Early on, individual skill work carries more weight. For advanced players, skills must be applied against defenders and in small-sided play. At higher levels, precision work returns. A drill is not game-like just because it looks like a game, and not useless just because it has no defender.'},
+{id:'B',title:'Every drill has a purpose',body:'Judge a drill by its objective. Spot shooting builds consistency, catch-and-shoot volume builds rhythm, repetitive finishing builds touch, coordination drills build movement patterns, contested finishing builds strength in traffic, small-sided games build decisions, constraint drills force new solutions. Do not force every workout to contain every type.'},
+{id:'C',title:'Training adapts to the situation',body:'Account for solo or partner, defender, full court, equipment and time. With a defender, add pressure and live application. Solo does not mean easy: use difficult finishes, floaters, off-balance shots and tight constraints. Finishing warm-ups include light contest when possible.'},
+{id:'D',title:'Workouts have different structures',body:'Mix comprehensive sessions, single-skill sessions and micro sessions (10–20 minutes on one weakness). Plan the week with skill quotas so important skills get enough attention without forcing every workout to cover everything.'},
+{id:'E',title:'Repetitions, makes and measurable targets',body:'Use the metric that fits the drill: attempts, makes, consecutive makes, good reps, timed sets, or until a movement feels natural. Support fixed and adaptive targets. Do not force every drill into the same quota.'},
+{id:'F',title:'Progression and adaptive difficulty',body:'When a drill is consistently solved, change the constraint, add pressure, combine skills or add a decision. Harder is not automatically better: the change must serve the objective.'}
+];
+
+/* ==================== helpers ==================== */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function keyDate(k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function today() { return dayKey(Date.now()); }
+function addDays(k, n) { var d = keyDate(k); d.setDate(d.getDate() + n); return dayKey(d.getTime()); }
+function weekStart(k) { var d = keyDate(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d.getTime()); }
+function weekRange(k) { var a = weekStart(k); return [a, addDays(a, 6)]; }
+function fmtDay(k, o) { return keyDate(k).toLocaleDateString(undefined, o || {weekday:'short', month:'short', day:'numeric'}); }
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function pct(a, b) { return b > 0 ? Math.round(a / b * 100) : null; }
+function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+function seedDrill(r) { return {id:'d-' + r[0], name:r[1], cat:r[2], diff:r[3], metric:r[4], min:r[5], sets:r[6], att:r[7], partner:!!r[8], zone:r[9], objective:r[10], progression:r[11], custom:false}; }
+
+/* ==================== state & persistence ==================== */
+function blank() {
+  return { v: 1, profile: {name:'', level:'Varsity', style:'Scorer', partnerName:''}, philosophy: PHIL.map(function (p) { return Object.assign({}, p); }),
+    quotas: Object.assign({}, DEF_QUOTA), customDrills: [], drillEdits: {}, favorites: [], workouts: [], sessions: [], plan: [], programs: [], migrated: null };
+}
+function load() {
+  try { var raw = localStorage.getItem(KEY); if (raw) return Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+  var s = blank();
+  try { var leg = JSON.parse(localStorage.getItem(LEGACY) || 'null'); if (leg) migrate(s, leg); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  return s;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); setSync('Saved on this device'); }
+  catch (e) { setSync('Storage unavailable: changes not saved', true); }
+}
+function setSync(t, bad) { var el = $('#sync'); el.textContent = t; el.style.color = bad ? 'var(--danger)' : ''; }
+
+/* Copies (never deletes) the older tc:local-v3 data: sessions, custom drills, favorites, workouts, plan. */
+function migrate(s, L) {
+  var p = L.profile || {};
+  s.profile = {name: p.name || '', level: p.level || 'Varsity', style: p.style || 'Scorer', partnerName: p.partnerName || ''};
+  s.customDrills = (L.customDrills || []).map(function (d) {
+    return {id: 'c-' + uid(), name: d.name || 'Custom drill', cat: d.category || 'Shooting', diff: d.difficulty || 2, metric: d.metric || 'makes', min: d.minutes || 10, sets: d.sets || 3, att: d.attempts || 10, partner: !!d.partner, zone: d.zone || '', objective: d.objective || '', progression: (d.progressions || [])[0] || '', custom: true};
+  });
+  s.favorites = (L.favorites || []).slice();
+  s.drillEdits = L.drillOverrides || {};
+  s.workouts = (L.workouts || []).map(function (w) {
+    return {id: w.id || uid(), name: w.name || 'Workout', type: 'Custom Workout', style: '', difficulty: '', duration: w.minutes || 25, setup: '', objective: w.objective || '',
+      items: (w.items || []).map(function (i) { return {drillId: i.drillId, sets: i.targetSets || 3, att: i.targetAttempts || 10, rest: i.restSec || 30, constraint: '', why: ''}; }),
+      created: w.created || Date.now(), imported: true};
+  });
+  s.sessions = (L.sessions || []).map(function (x) {
+    return {id: x.id || uid(), date: x.date || dayKey(x.endedAt || Date.now()), name: x.workoutName || 'Session', minutes: x.minutes || 0, rpe: x.rpe || null, notes: x.notes || '',
+      items: (x.items || []).map(function (i) {
+        var dr = drillIn(s, i.drillId) || {};
+        var att = (i.sets || []).reduce(function (t, q) { return t + (+q.att || 0); }, 0);
+        var made = (i.sets || []).reduce(function (t, q) { return t + (+q.made || 0); }, 0);
+        return {drillId: i.drillId, name: i.name || dr.name || 'Drill', area: dr.cat || i.category || 'Shooting', metric: i.metric || dr.metric || 'makes',
+          att: att || (+i.reps || 0), made: made || (+i.goodReps || 0), minutes: Math.round((i.seconds || 0) / 60) || dr.min || 0};
+      })};
+  });
+  s.plan = (L.plan || []).filter(function (p) { return p.date && (!p.type || p.type === 'workout'); })
+    .map(function (p) { return {id: p.id || uid(), date: p.date, title: p.title || 'Workout', workoutId: p.workoutId || null, status: p.status === 'done' ? 'done' : 'planned'}; });
+  s.migrated = {from: LEGACY, at: Date.now(), workouts: s.workouts.length, sessions: s.sessions.length, customDrills: s.customDrills.length, plan: s.plan.length};
+}
+
+/* ==================== drills ==================== */
+function allDrills(st) {
+  st = st || S;
+  var seeds = SEED.map(seedDrill).map(function (d) { return Object.assign(d, st.drillEdits[d.id] || {}); });
+  return seeds.concat(st.customDrills);
+}
+function drillIn(st, id) { return allDrills(st).find(function (d) { return d.id === id; }) || null; }
+function drillById(id) { return drillIn(S, id); }
+
+/* ==================== analytics ==================== */
+function areaMin(from, to) {
+  var o = {}; AREAS.forEach(function (a) { o[a] = 0; });
+  S.sessions.forEach(function (s) { if (s.date >= from && s.date <= to) s.items.forEach(function (i) { o[i.area] = (o[i.area] || 0) + (i.minutes || 0); }); });
+  return o;
+}
+function quotaRows(from, to) {
+  var m = areaMin(from, to);
+  return AREAS.filter(function (a) { return S.quotas[a] > 0; }).map(function (a) {
+    return {area: a, q: S.quotas[a], m: m[a] || 0, p: Math.min(100, Math.round((m[a] || 0) / S.quotas[a] * 100))};
+  });
+}
+function recommend() {
+  var rows = quotaRows(weekRange(today())[0], weekRange(today())[1]);
+  if (!rows.length) return null;
+  return rows.slice().sort(function (a, b) { return a.p - b.p; })[0];
+}
+function shotTotals(from, to, area) {
+  var att = 0, made = 0;
+  S.sessions.forEach(function (s) { if (s.date >= from && s.date <= to) s.items.forEach(function (i) { if (i.metric === 'makes' && (!area || i.area === area)) { att += i.att; made += i.made; } }); });
+  return {att: att, made: made, pct: pct(made, att)};
+}
+
+/* ==================== rendering shell ==================== */
+var UI = {tab: 'home', weekAnchor: null, drillQ: '', drillArea: 'All', drillFav: false, build: null, progId: null, planDay: null};
+function render() {
+  $('#subnav').innerHTML = TABS.map(function (t) { return '<button data-act="tab" data-tab="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('');
+  var fn = {home: rHome, build: rBuild, drills: rDrills, programs: rPrograms, plan: rPlan, analytics: rAnalytics, philosophy: rPhil, more: rMore}[UI.tab];
+  $('#main').innerHTML = fn();
+}
+function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
+
+/* ==================== dashboard ==================== */
+function rHome() { return todayCard() + rHomeBase(); }
+function rHomeBase() {
+  var t = today(), wk = weekRange(t), rows = quotaRows(wk[0], wk[1]), rec = recommend();
+  var todays = S.plan.filter(function (p) { return p.date === t; });
+  var recent = S.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 5);
+  var sh = shotTotals(addDays(t, -13), t, 'Shooting');
+  var h = '<section class="card hero"><div class="muted tiny">' + fmtDay(t, {weekday:'long', month:'long', day:'numeric'}) + '</div>';
+  if (rec) {
+    var type = TYPE_FOR_AREA[rec.area] || 'Custom Workout';
+    h += '<h2 style="margin-top:6px">Focus on ' + esc(rec.area) + '</h2>' +
+      '<p class="muted" style="margin-top:4px">' + rec.m + ' of ' + rec.q + ' weekly minutes logged. This is your lowest quota this week.</p>' +
+      '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="buildFor" data-type="' + esc(type) + '">Build a ' + esc(rec.area) + ' workout</button></div>';
+  } else {
+    h += '<h2 style="margin-top:6px">Set your weekly quotas</h2><p class="muted" style="margin-top:4px">Go to More to set the minutes you want per skill each week.</p>';
+  }
+  h += '</section>';
+  h += '<div class="grid2">';
+  h += '<section class="card"><div class="card-head"><h3>Today’s plan</h3><button class="btn sm" data-act="tab" data-tab="plan">Planner</button></div>';
+  if (!todays.length) h += '<div class="empty">Nothing planned today.</div>';
+  todays.forEach(function (p) {
+    var w = S.workouts.find(function (x) { return x.id === p.workoutId; });
+    h += '<div class="li"><div><div class="t">' + esc(p.title) + '</div><div class="s">' + (p.status === 'done' ? 'Done' : 'Planned') + '</div></div>' +
+      (p.status === 'done' ? '<span class="pill ok">Done</span>' : '<button class="btn sm primary" data-act="logPlan" data-id="' + p.id + '">Log</button>') + '</div>';
+  });
+  h += '</section>';
+  h += '<section class="card"><div class="card-head"><h3>Weekly quotas</h3><span class="tiny muted">' + fmtDay(wk[0]) + ' – ' + fmtDay(wk[1]) + '</span></div>';
+  if (!rows.length) h += '<div class="empty">No quotas set.</div>';
+  rows.forEach(function (r) { h += quotaHTML(r); });
+  h += '</section>';
+  h += '<section class="card"><div class="card-head"><h3>Recent sessions</h3><span class="tiny muted">' + S.sessions.length + ' logged</span></div>';
+  if (!recent.length) h += '<div class="empty">No sessions logged yet. Build a workout, then log it after you train.</div>';
+  recent.forEach(function (s) {
+    var att = 0, made = 0, mins = 0; s.items.forEach(function (i) { mins += i.minutes || 0; if (i.metric === 'makes' && i.area === 'Shooting') { att += i.att; made += i.made; } });
+    h += '<div class="li"><div><div class="t">' + esc(s.name) + '</div><div class="s">' + fmtDay(s.date) + ' · ' + (mins || s.minutes) + ' min' + (att ? ' · ' + made + '/' + att + ' shots' : '') + '</div></div></div>';
+  });
+  h += '</section>';
+  h += '<section class="card"><div class="card-head"><h3>Last 14 days</h3></div>';
+  h += '<div class="li"><div class="t">Shooting</div><div class="num">' + (sh.pct == null ? '—' : sh.pct + '%') + '</div></div>';
+  h += '<div class="li"><div class="t">Shots taken</div><div class="num">' + sh.att + '</div></div>';
+  h += '<div class="li"><div class="t">Active programs</div><div class="num">' + S.programs.filter(function (p) { return p.status === 'active'; }).length + '</div></div>';
+  h += '</section></div>';
+  return h;
+}
+function quotaHTML(r) {
+  var cls = r.p >= 100 ? 'ok' : (r.p < 35 ? 'low' : '');
+  return '<div class="qrow"><div><div class="lab"><span>' + esc(r.area) + '</span><span class="num muted">' + r.m + '/' + r.q + ' min</span></div></div><div class="bar"><i class="' + cls + '" style="width:' + r.p + '%"></i></div></div>';
+}
+
+/* ==================== builder ==================== */
+function purposeOf(d) {
+  if (d.partner) return 'Live application against a defender';
+  if (d.metric === 'reps') return 'Coordination and movement pattern';
+  if (d.diff >= 4) return 'Precision under pressure';
+  return 'Skill repetition';
+}
+function usageCounts() {
+  var u = {}; S.sessions.forEach(function (s) { s.items.forEach(function (i) { u[i.drillId] = (u[i.drillId] || 0) + 1; }); }); return u;
+}
+function generate(f) {
+  var hasCheck = Object.keys(ck(today())).length > 0;
+  var rr = f.useReady && hasCheck ? readiness(today()) : null;
+  var dur = rr ? (rr.level === 'rest' || rr.free < 15 ? 10 : Math.min(rr.level === 'go' ? 60 : 20, rr.free)) : Math.max(5, Math.min(180, parseInt(f.minutes, 10) || 45));
+  var areas = (f.kind && KINDS[f.kind]) || TYPES[f.type] || null;
+  var cap = DIFFS[f.difficulty] || 3;
+  var partnerOK = f.setup !== 'Solo';
+  var live = /Live|Small|Passing|Separation/.test(f.type) || f.setup === 'Defender available' || f.setup === 'Multiple players available' || f.style === 'Live Application' || f.style === 'Game-Realistic Training';
+  var pool = allDrills().filter(function (d) { return (!areas || areas.indexOf(d.cat) >= 0) && (partnerOK || !d.partner); });
+  if (!pool.length) pool = allDrills().filter(function (d) { return !d.partner; });
+  var band = pool.filter(function (d) { return d.diff <= cap; });
+  if (f.style === 'Advanced Challenge' || f.difficulty === 'Elite') band = pool.filter(function (d) { return d.diff >= Math.max(3, cap - 1); });
+  if (!band.length) band = pool;
+  var lighterNote = '';
+  var cla = f.format === 'CLA style', claPick = '';
+  if (cla) {
+    var cons = f.constraint && CONSTRAINTS.indexOf(f.constraint) >= 0 ? [f.constraint] : CONSTRAINTS.slice();
+    var fitting = cons.filter(function (c) { return (CLA_FIT[c] || []).some(function (sl) { return band.some(function (d) { return d.id === 'd-' + sl; }); }); });
+    claPick = fitting.length ? fitting[Math.floor(Math.random() * fitting.length)] : cons[0];
+    var fitSlugs = CLA_FIT[claPick] || [];
+    var fitBand = band.filter(function (d) { return fitSlugs.indexOf(d.id.slice(2)) >= 0; });
+    if (fitBand.length) band = fitBand.concat(band.filter(function (d) { return fitBand.indexOf(d) < 0; }));
+  }
+  if (rr) {
+    if (rr.level === 'easy') { var easy = band.filter(function (d) { return d.diff <= 3; }); if (easy.length) band = easy; }
+    var yest = {};
+    S.sessions.forEach(function (s0) { if (s0.date === addDays(today(), -1)) s0.items.forEach(function (i) { yest[i.area] = (yest[i.area] || 0) + (i.minutes || 0); }); });
+    var heavy = Object.keys(yest).filter(function (a) { return yest[a] >= 40; });
+    if (heavy.length) {
+      band = band.filter(function (d) { return heavy.indexOf(d.cat) < 0; }).concat(band.filter(function (d) { return heavy.indexOf(d.cat) >= 0; }));
+      lighterNote = 'Lighter on ' + heavy.join(', ') + ' (heavy yesterday).';
+    }
+    if (ck(today()).energy != null && ck(today()).energy <= 2) band = band.filter(function (d) { return d.diff <= 3; }).concat(band.filter(function (d) { return d.diff > 3; }));
+  }
+  var weak = recommend();
+  if (f.style === 'Targeted Weakness Development' && weak) {
+    var w = band.filter(function (d) { return d.cat === weak.area; });
+    if (w.length) band = w.concat(band.filter(function (d) { return d.cat !== weak.area; }));
+  }
+  if (live) band = band.slice().sort(function (a, b) { return (b.partner ? 1 : 0) - (a.partner ? 1 : 0); });
+  if (f.style === 'Feel-Good Shooting') band = band.slice().sort(function (a, b) { return (b.cat === 'Shooting' ? 1 : 0) - (a.cat === 'Shooting' ? 1 : 0); });
+  if (f.style === 'Experimental Training') { var u = usageCounts(); band = band.slice().sort(function (a, b) { return (u[a.id] || 0) - (u[b.id] || 0); }); }
+  var recentIds = {};
+  S.sessions.forEach(function (s0) { if (s0.date < today() && s0.date >= addDays(today(), -3)) s0.items.forEach(function (i) { recentIds[i.drillId] = 1; }); });
+  var recentNames = [];
+  band = band.filter(function (d) { return !recentIds['d-' + d.id.slice(2)] && !recentIds[d.id]; }).concat(band.filter(function (d) { return recentIds[d.id]; }));
+  if (!cla && (!rr || rr.level !== 'easy')) band = band.concat(pool.filter(function (d) { return band.indexOf(d) < 0; }));
+  if (!cla && STD_ORDER[f.kind]) {
+    var ord = STD_ORDER[f.kind];
+    var rank = function (d) { var i = ord.indexOf(d.id.slice(2)); return i < 0 ? 999 : i; };
+    band = band.slice().sort(function (a, b) { return rank(a) - rank(b); });
+  }
+  var picks = [], used = 0, pre = [];
+  if (rr) { pre.push({text: 'Readiness: ' + rr.rec}); rr.notes.forEach(function (n) { pre.push({warn: true, text: n}); });  if (rr.level === 'rest') pre.push({warn: true, text: 'Recovery day: this is a 10-minute light session. Skip it if you feel worse.'}); }
+  if (lighterNote) pre.push({text: lighterNote});
+  var planToday = S.plan.filter(function (p0) { return p0.date === today() && p0.status !== 'done'; });
+  if (planToday.length) pre.push({text: 'Already planned today: ' + planToday.map(function (p0) { return p0.title; }).join(', ') + '.'});
+  var evToday = busyOn(today());
+  if (evToday.length) pre.push({text: 'Calendar today: ' + evToday.length + ' event(s), ' + freeMinutes(today()) + ' min free.'});
+  var rd = picks0Recent(recentIds);
+  if (rd) pre.push({text: 'Recent drills (last 3 days) moved to the back for variety: ' + rd + '.'});
+  if (f.useReady && !hasCheck) pre.push({text: 'No check-in today, so your typed length is used. Save a check-in to size from readiness.'});
+  var nut = ck(today()).nutrition; if (nut) pre.push({text: 'Nutrition today: ' + nut});
+  band.forEach(function (d) {
+    if (picks.length >= 12 || used >= dur) return;
+    if (picks.some(function (p) { return p.id === d.id; })) return;
+    if (picks.filter(function (p) { return p.cat === d.cat; }).length >= (cla ? 3 : 5)) return;
+    picks.push(d); used += d.min;
+  });
+  var mult = f.style === 'High-Repetition Training' ? 1.5 : 1;
+  var chosen = cla ? claPick : '';
+  var items = picks.map(function (d) {
+    var sets = f.style === 'Feel-Good Shooting' ? Math.min(d.sets, 3) : d.sets;
+    var constraint = cla ? 'Constraint: ' + chosen : '';
+    if (!cla && f.style === 'Constraint-Led Training' && d.metric === 'makes') constraint = 'Hard limit: 60 seconds per set';
+    if (f.style === 'Advanced Challenge' && d.metric === 'makes') constraint = 'Stretch goal: make 5 in a row before the set ends';
+    return {drillId: d.id, sets: sets, att: Math.round(d.att * mult), rest: f.style === 'High-Repetition Training' ? 20 : 30, constraint: constraint, why: purposeOf(d) + ': ' + d.objective};
+  });
+  var checks = pre.slice();
+  var areasHit = {}; picks.forEach(function (p) { areasHit[p.cat] = 1; });
+  var hit = Object.keys(areasHit);
+  if (f.setup === 'Defender available' && !picks.some(function (p) { return p.partner; })) checks.push({warn: true, text: 'A defender is available but no defender-based drill was selected. Add a live drill or small-sided game.'});
+  if (!rr && f.setup === 'Solo' && picks.every(function (p) { return p.diff <= 2; })) checks.push({warn: true, text: 'Solo workout with only easy drills. Raise the difficulty or add a challenging finish.'});
+  if (areas && areas.length > 1 && hit.length < 2) checks.push({warn: true, text: 'This workout type covers two areas but only one was selected.'});
+  if (!picks.length) checks.push({warn: true, text: 'No drills matched this setup. Try a different setup or add drills in the Drills tab.'});
+  if (live && picks.some(function (p) { return p.partner; })) checks.push({text: 'Includes live application against a defender.'});
+  checks.push({text: 'Areas covered: ' + (hit.join(', ') || 'none') + '.'});
+  var quotaHits = hit.filter(function (a) { return S.quotas[a] > 0; });
+  if (quotaHits.length) checks.push({text: 'Counts toward weekly quotas: ' + quotaHits.join(', ') + '.'});
+  var nm = (f.kind || f.type || 'Workout') + ' · ' + dur + ' min' + (f.format === 'CLA style' ? ' · CLA style' : '');
+  return {name: nm, useReady: !!f.useReady, type: f.type, kind: f.kind, format: f.format, constraint: chosen, style: f.style, difficulty: f.difficulty, minutes: dur, setup: f.setup, objective: f.objective || '', items: items, checks: checks, picks: picks, est: used};
+}
+function rBuild() {
+  var f = UI.build || {useReady: true, type: 'Shooting', kind: 'Shooting', format: 'Standard', style: 'Standard Skill Development', difficulty: 'Moderate', minutes: 45, setup: 'Solo', objective: ''};
+  var opt = function (list, val) { return list.map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join(''); };
+  var h = '<section class="card"><div class="card-head"><h3>Workout builder</h3><span class="tiny muted">Rules-based. Built from your philosophy and quotas.</span></div>';
+  h += '<form data-form="preview" class="fields">';
+  h += '<label>Session kind<select name="kind">' + opt(Object.keys(KINDS), f.kind) + '</select></label>';
+  h += '<label>Format<select name="format">' + opt(FORMATS, f.format) + '</select></label>';
+  h += '<label>CLA constraint (CLA style only)<select name="constraint"><option value="">Random</option>' + CONSTRAINTS.map(function (c) { return '<option' + (c === f.constraint ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>';
+  h += '<label>Workout type<select name="type">' + opt(Object.keys(TYPES), f.type) + '</select></label>';
+  h += '<label>Training style<select name="style">' + opt(STYLES, f.style) + '</select></label>';
+  h += '<label>Difficulty<select name="difficulty">' + opt(Object.keys(DIFFS), f.difficulty) + '</select></label>';
+  h += '<label>Length (minutes)<input type="number" min="5" max="180" step="5" name="minutes" value="' + esc(f.minutes) + '"></label>';
+  h += '<label class="full">Training setup<select name="setup">' + opt(SETUPS, f.setup) + '</select></label>';
+  h += '<label class="check full"><input type="checkbox" name="useReady" value="1"' + (f.useReady ? ' checked' : '') + '> Size from today\'s readiness (sleep, energy, fuel, calendar)</label>';
+  h += '<label class="full">Specific objective<input name="objective" placeholder="e.g. Improve floating finishes" value="' + esc(f.objective) + '"></label>';
+  h += '<div class="full row"><button class="btn primary" type="submit">Preview workout</button></div></form></section>';
+  if (UI.build && UI.build.preview) h += previewHTML(UI.build.preview);
+  return h;
+}
+function previewHTML(p) {
+  var h = '<section class="card"><div class="card-head"><div><h3>' + esc(p.name) + '</h3><div class="tiny muted">' + esc(p.style) + ' · ' + esc(p.difficulty) + ' · ' + esc(p.setup) + ' · about ' + p.est + ' min</div></div></div>';
+  if (p.format === 'CLA style' && p.constraint) h += '<div class="ins" style="margin-bottom:12px"><b>Constraint:</b> ' + esc(p.constraint) + '. Build every rep around it.</div>';
+  if (p.objective) h += '<div class="ins" style="margin-bottom:12px"><b>Objective:</b> ' + esc(p.objective) + '</div>';
+  p.checks.forEach(function (c) { h += '<div class="ins ' + (c.warn ? 'warn' : '') + '" style="margin-bottom:6px">' + esc(c.text) + '</div>'; });
+  h += '<div style="margin-top:10px">';
+  p.items.forEach(function (it) {
+    var d = drillById(it.drillId); if (!d) return;
+    h += '<div class="drill"><div class="drill-top"><div><b>' + esc(d.name) + '</b><div class="tiny muted">' + esc(d.cat) + ' · difficulty ' + d.diff + '/5 · ' + esc(d.zone || 'no zone') + '</div></div><span class="pill">' + it.sets + ' × ' + it.att + (d.metric === 'reps' ? ' reps' : ' att') + '</span></div>' +
+      '<div class="s" style="font-size:13.5px">' + esc(it.why) + '</div>' +
+      (it.constraint ? '<div class="tiny" style="color:var(--accent)">' + esc(it.constraint) + '</div>' : '') +
+      '<div class="tiny muted">Setup: ' + (d.partner ? 'partner or defender' : 'solo') + ' · Rest ' + it.rest + 's · Progress: ' + esc(d.progression) + '</div></div>';
+  });
+  h += '</div>';
+  h += '<form data-form="saveWorkout" class="fields" style="margin-top:12px"><label class="full">Workout name<input name="name" value="' + esc(p.name) + '"></label>';
+  h += '<div class="full row"><button class="btn primary" type="submit">Save workout</button><button class="btn" type="button" data-act="discardPreview">Discard</button></div></form></section>';
+  return h;
+}
+
+/* ==================== drills ==================== */
+function rDrills() {
+  var all = allDrills().filter(function (d) {
+    if (UI.drillArea !== 'All' && d.cat !== UI.drillArea) return false;
+    if (UI.drillFav && S.favorites.indexOf(d.id) < 0) return false;
+    if (UI.drillQ && (d.name + ' ' + d.objective + ' ' + d.cat).toLowerCase().indexOf(UI.drillQ.toLowerCase()) < 0) return false;
+    return true;
+  });
+  var h = '<section class="card"><div class="card-head"><h3>Drill library</h3><button class="btn sm primary" data-act="newDrill">New drill</button></div>';
+  h += '<div class="fields"><label class="full">Search<input data-input="drillQ" placeholder="Search name, objective or area" value="' + esc(UI.drillQ) + '"></label></div>';
+  h += '<div class="row" style="margin-top:10px"><button class="chip ' + (UI.drillArea === 'All' ? 'on' : '') + '" data-act="drillArea" data-area="All">All</button>';
+  AREAS.forEach(function (a) { h += '<button class="chip ' + (UI.drillArea === a ? 'on' : '') + '" data-act="drillArea" data-area="' + esc(a) + '">' + esc(a) + '</button>'; });
+  h += '<button class="chip ' + (UI.drillFav ? 'on' : '') + '" data-act="drillFav">★ Favorites</button></div></section>';
+  h += '<section class="card">';
+  if (!all.length) h += '<div class="empty">No drills match these filters.</div>';
+  all.forEach(function (d) {
+    var fav = S.favorites.indexOf(d.id) >= 0;
+    h += '<div class="drill"><div class="drill-top"><div><button class="linkish" data-act="openDrill" data-id="' + d.id + '" style="all:unset;cursor:pointer;font-weight:600">' + esc(d.name) + '</button><div class="tiny muted">' + esc(d.cat) + ' · difficulty ' + d.diff + '/5 · ' + (d.partner ? 'partner or defender' : 'solo') + ' · ' + (d.metric === 'reps' ? 'good reps' : 'attempts & makes') + '</div></div>' +
+      '<button class="star ' + (fav ? 'on' : '') + '" data-act="fav" data-id="' + d.id + '" aria-label="Favorite">★</button></div>' +
+      '<div class="s" style="font-size:13.5px">' + esc(d.objective) + '</div></div>';
+  });
+  h += '</section>';
+  return h;
+}
+
+/* ==================== programs ==================== */
+function rPrograms() {
+  var h = '<section class="card"><div class="card-head"><h3>Training programs</h3><button class="btn sm primary" data-act="newProgram">New program</button></div>';
+  if (!S.programs.length) h += '<div class="empty">No programs yet. A program groups weeks, weekly quotas, milestones and saved workouts toward one goal. Create one to start.</div>';
+  S.programs.forEach(function (p) {
+    var done = p.milestones.filter(function (m) { return m.done; }).length;
+    h += '<button class="li" style="width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;cursor:pointer" data-act="openProgram" data-id="' + p.id + '"><div><div class="t">' + esc(p.name) + '</div><div class="s">' + esc(p.objective) + '</div><div class="tiny muted">' + p.weeks + ' weeks · ' + p.workoutIds.length + ' workouts · ' + done + '/' + p.milestones.length + ' milestones</div></div><span class="pill ' + (p.status === 'active' ? 'ok' : '') + '">' + esc(p.status) + '</span></button>';
+  });
+  h += '</section>';
+  if (UI.progId) {
+    var p = S.programs.find(function (x) { return x.id === UI.progId; });
+    if (p) h += programDetail(p);
+  }
+  return h;
+}
+function programDetail(p) {
+  var h = '<section class="card"><div class="card-head"><div><h3>' + esc(p.name) + '</h3><div class="tiny muted">' + esc(p.objective) + '</div></div><span class="pill">' + esc(p.status) + '</span></div>';
+  h += '<h4 style="font-size:14px;margin:6px 0">Weekly quotas (minutes)</h4>';
+  p.focus.forEach(function (a) {
+    h += '<div class="li"><div class="t">' + esc(a) + '</div><form data-form="progQuota" data-id="' + p.id + '" data-area="' + esc(a) + '" class="row"><input name="min" type="number" min="0" value="' + (p.quotas[a] || 0) + '" style="width:90px"><button class="btn sm" type="submit">Save</button></form></div>';
+  });
+  h += '<h4 style="font-size:14px;margin:12px 0 6px">Milestones</h4>';
+  if (!p.milestones.length) h += '<div class="tiny muted">No milestones yet.</div>';
+  p.milestones.forEach(function (m) {
+    h += '<label class="check" style="padding:6px 0"><input type="checkbox" data-act="msToggle" data-id="' + p.id + '" data-ms="' + m.id + '" ' + (m.done ? 'checked' : '') + '>' + esc(m.text) + '</label>';
+  });
+  h += '<form data-form="progMilestone" data-id="' + p.id + '" class="row" style="margin-top:8px"><input name="text" placeholder="Add a milestone, e.g. 60% from the corner" style="flex:1"><button class="btn sm" type="submit">Add</button></form>';
+  h += '<h4 style="font-size:14px;margin:12px 0 6px">Workouts in this program</h4>';
+  if (!p.workoutIds.length) h += '<div class="tiny muted">None attached yet.</div>';
+  p.workoutIds.forEach(function (wid) { var w = S.workouts.find(function (x) { return x.id === wid; }); if (w) h += '<div class="li"><div class="t">' + esc(w.name) + '</div><button class="btn sm" data-act="progDetachWk" data-id="' + p.id + '" data-wk="' + wid + '">Remove</button></div>'; });
+  var avail = S.workouts.filter(function (w) { return p.workoutIds.indexOf(w.id) < 0; });
+  if (avail.length) h += '<form data-form="progAttach" data-id="' + p.id + '" class="row" style="margin-top:8px"><select name="wk" style="flex:1">' + avail.map(function (w) { return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join('') + '</select><button class="btn sm" type="submit">Attach</button></form>';
+  h += '<div class="row" style="margin-top:14px"><button class="btn sm" data-act="progStatus" data-id="' + p.id + '">' + (p.status === 'active' ? 'Mark complete' : 'Reactivate') + '</button><button class="btn sm danger" data-act="progDelete" data-id="' + p.id + '">Delete program</button></div></section>';
+  return h;
+}
+
+/* ==================== planner ==================== */
+function rPlan() {
+  var anchor = UI.weekAnchor || today(), wk = weekRange(anchor), t = today();
+  var h = '<section class="card"><div class="card-head"><button class="btn sm" data-act="weekShift" data-n="-7">‹ Prev</button><h3>' + fmtDay(wk[0], {month:'short', day:'numeric'}) + ' – ' + fmtDay(wk[1], {month:'short', day:'numeric'}) + '</h3><button class="btn sm" data-act="weekShift" data-n="7">Next ›</button></div>';
+  h += '<div class="week">';
+  for (var i = 0; i < 7; i++) {
+    var d = addDays(wk[0], i);
+    var items = S.plan.filter(function (p) { return p.date === d; });
+    h += '<div class="day ' + (d === t ? 'today' : '') + '"><h4>' + fmtDay(d) + '</h4>';
+    items.forEach(function (p) {
+      var missed = p.status !== 'done' && p.date < t;
+      h += '<div class="pitem ' + (p.status === 'done' ? 'done' : '') + ' ' + (missed ? 'missed' : '') + '">' + esc(p.title) + (missed ? ' <span class="pill warn">missed</span>' : '') +
+        '<div class="row" style="margin-top:4px;gap:4px">' +
+        (p.status === 'done' ? '' : '<button class="btn sm" data-act="logPlan" data-id="' + p.id + '">Log</button><button class="btn sm" data-act="planMove" data-id="' + p.id + '">+1 day</button>') +
+        '<button class="btn sm danger" data-act="planDel" data-id="' + p.id + '">✕</button></div></div>';
+    });
+    h += '</div>';
+  }
+  h += '</div></section>';
+  h += '<section class="card"><div class="card-head"><h3>Schedule a workout</h3></div>';
+  if (!S.workouts.length) h += '<div class="empty">Save a workout in the Builder first.</div>';
+  else h += '<form data-form="planAdd" class="fields"><label>Workout<select name="wk">' + S.workouts.map(function (w) { return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join('') + '</select></label><label>Date<input type="date" name="date" value="' + (UI.planDay || t) + '"></label><div class="full row"><button class="btn primary" type="submit">Add to plan</button></div></form>';
+  h += '</section>';
+  h += '<section class="card"><div class="card-head"><h3>Quota progress this week</h3></div>';
+  var rows = quotaRows(wk[0], wk[1]);
+  if (!rows.length) h += '<div class="empty">No quotas set. Set them in More.</div>';
+  rows.forEach(function (r) { h += quotaHTML(r); });
+  var neglected = rows.filter(function (r) { return r.m === 0; }).map(function (r) { return r.area; });
+  if (neglected.length) h += '<div class="ins warn" style="margin-top:10px">Nothing logged yet this week for: ' + esc(neglected.join(', ')) + '.</div>';
+  h += '</section>';
+  return h;
+}
+
+/* ==================== analytics ==================== */
+function rAnalytics() {
+  var t = today(), h = '<section class="card"><div class="card-head"><h3>Shooting, last 8 weeks</h3></div>';
+  var weeks = [];
+  for (var i = 7; i >= 0; i--) { var a = addDays(weekStart(t), -7 * i); weeks.push([a, addDays(a, 6)]); }
+  var maxAtt = 1; weeks.forEach(function (w) { maxAtt = Math.max(maxAtt, shotTotals(w[0], w[1], 'Shooting').att); });
+  h += '<table class="tbl"><tr><th>Week</th><th>Attempts</th><th>Makes</th><th>%</th></tr>';
+  weeks.forEach(function (w) { var s = shotTotals(w[0], w[1], 'Shooting'); h += '<tr><td>' + fmtDay(w[0], {month:'short', day:'numeric'}) + '</td><td>' + s.att + '</td><td>' + s.made + '</td><td>' + (s.pct == null ? '—' : s.pct + '%') + '</td></tr>'; });
+  h += '</table><div class="bars" style="margin-top:12px">';
+  weeks.forEach(function (w) { var s = shotTotals(w[0], w[1], 'Shooting'); h += '<div class="bcol"><span>' + fmtDay(w[0], {month:'short', day:'numeric'}) + '</span><div class="bar"><i style="width:' + Math.round(s.att / maxAtt * 100) + '%"></i></div><span class="num">' + s.att + '</span></div>'; });
+  h += '</div></section>';
+  var f = shotTotals(addDays(t, -27), t, 'Finishing');
+  var s28 = shotTotals(addDays(t, -27), t, 'Shooting');
+  var m14 = areaMin(addDays(t, -13), t);
+  var tot = 0; AREAS.forEach(function (a) { tot += m14[a] || 0; });
+  h += '<section class="card"><div class="card-head"><h3>Minutes by area, last 14 days</h3></div>';
+  AREAS.forEach(function (a) { var v = m14[a] || 0; h += '<div class="bcol" style="margin:6px 0"><span>' + esc(a) + '</span><div class="bar"><i style="width:' + (tot ? Math.round(v / tot * 100) : 0) + '%"></i></div><span class="num">' + v + '</span></div>'; });
+  h += '</section>';
+  h += '<section class="card"><div class="card-head"><h3>What the numbers say</h3></div>';
+  var lines = [];
+  if (s28.att) lines.push('Shooting: ' + s28.made + '/' + s28.att + ' (' + s28.pct + '%) over 4 weeks. ' + (s28.pct >= 45 ? 'Keep the current shot volume.' : 'Add a shooting block with lower difficulty to build consistency before adding challenge.'));
+  else lines.push('No shooting data in the last 4 weeks. Log a shooting drill to get a percentage.');
+  if (f.att) lines.push('Finishing: ' + f.made + '/' + f.att + ' (' + f.pct + '%) over 4 weeks. ' + (f.pct >= 55 ? 'Add contact or help defense to raise the challenge.' : 'Stay with two-foot and layup-package reps before adding contact.'));
+  var zero = AREAS.filter(function (a) { return S.quotas[a] > 0 && (m14[a] || 0) === 0; });
+  if (zero.length) lines.push('Nothing logged in 14 days: ' + zero.join(', ') + '. These are neglected areas.');
+  if (!S.sessions.length) lines.push('Log your first session to unlock analytics.');
+  lines.forEach(function (l) { h += '<div class="ins" style="margin-bottom:6px">' + esc(l) + '</div>'; });
+  var all = {sessions: S.sessions.length, att: 0, made: 0, mins: 0};
+  S.sessions.forEach(function (s) { s.items.forEach(function (i) { all.mins += i.minutes || 0; if (i.metric === 'makes') { all.att += i.att; all.made += i.made; } }); });
+  h += '<div class="li" style="margin-top:8px"><div class="t">Lifetime</div><div class="num muted">' + all.sessions + ' sessions · ' + all.att + ' attempts · ' + all.made + ' makes · ' + all.mins + ' min</div></div></section>';
+  return h;
+}
+
+/* ==================== philosophy ==================== */
+function rPhil() {
+  var h = '<section class="card"><div class="card-head"><h3>Training philosophy</h3><span class="tiny muted">Editable. The Builder and Planner follow these rules.</span></div>';
+  S.philosophy.forEach(function (p) {
+    h += '<div class="princ"><div class="row-between" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(p.id + '. ' + p.title) + '</b><button class="btn sm" data-act="philEdit" data-id="' + p.id + '">Edit</button></div><p>' + esc(p.body) + '</p></div>';
+  });
+  return h + '</section>';
+}
+
+/* ==================== readiness: check-in, calendar, suggestions ==================== */
+function num(v) { return v === '' || v == null ? null : +v; }
+function ck(date) { S.checkins = S.checkins || {}; return S.checkins[date] || {}; }
+function busyOn(date) { return (S.busy || []).filter(function (b) { return b.date === date; }); }
+function sessionMins(date) { var m = 0; S.sessions.forEach(function (s) { if (s.date === date) s.items.forEach(function (i) { m += i.minutes || 0; }); }); return m; }
+function freeMinutes(date) {
+  var ev = busyOn(date).slice().sort(function (a, b) { return a.start - b.start; });
+  var dayStart = 7 * 60, dayEnd = 22 * 60, cur = dayStart, free = 0;
+  ev.forEach(function (b) { var s = Math.max(b.start, cur); if (s > cur) free += Math.min(s, dayEnd) - cur; cur = Math.max(cur, b.end); });
+  if (dayEnd > cur) free += dayEnd - cur;
+  return Math.max(0, free - 30);
+}
+function readiness(date) {
+  var c = ck(date), notes = [], score = 0;
+  if (c.sleep != null) { if (c.sleep < 7) { score -= 2; notes.push('Sleep under 7 hours.'); } else if (c.sleep >= 8) score += 1; }
+  else notes.push('No sleep logged.');
+  if (c.energy != null) { if (c.energy <= 2) { score -= 2; notes.push('Low energy.'); } else if (c.energy >= 4) score += 1; }
+  if (c.soreness != null && c.soreness >= 4) { score -= 2; notes.push('High soreness.'); }
+  if (c.fuel != null && c.fuel <= 2) { score -= 1; notes.push('Under-fueled. Eat before training.'); }
+  var yest = sessionMins(addDays(date, -1));
+  if (yest >= 120) { score -= 1; notes.push('Heavy session yesterday (' + yest + ' min).'); }
+  var done = sessionMins(date);
+  if (done >= 150) { score -= 2; notes.push('Already ' + done + ' min trained today.'); }
+  var free = c.freeMin != null ? c.freeMin : freeMinutes(date);
+  var planned = S.plan.filter(function (p) { return p.date === date && p.status !== 'done'; }).length;
+  var level = score >= 1 ? 'go' : score >= -1 ? 'easy' : 'rest';
+  var rec;
+  if (level === 'rest') rec = 'Rest or mobility only. Recovery is the priority today.';
+  else if (free < 15) rec = 'Not enough free time for a session. Log what you did and move on.';
+  else rec = (level === 'go' ? 'Good to train. ' : 'Keep it light. ') + 'About ' + free + ' min free. ' +
+    (level === 'go' && free >= 45 ? 'A 45–60 min session fits.' : 'A 15–20 min session fits.') + (planned ? ' You already have ' + planned + ' planned.' : '');
+  return {level: level, notes: notes, free: free, planned: planned, done: done, rec: rec};
+}
+function icsDate(v) {
+  var m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/); if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+}
+function parseICS(text) {
+  var lines = text.replace(/\r/g, '').replace(/\n[ \t]/g, '').split('\n'), out = [], cur = null;
+  lines.forEach(function (l) {
+    if (l === 'BEGIN:VEVENT') cur = {};
+    else if (l === 'END:VEVENT') { if (cur && cur.s) out.push(cur); cur = null; }
+    else if (cur) {
+      var i = l.indexOf(':'); if (i < 0) return;
+      var k = l.slice(0, i).split(';')[0], v = l.slice(i + 1);
+      if (k === 'DTSTART') cur.s = icsDate(v); else if (k === 'DTEND') cur.e = icsDate(v); else if (k === 'SUMMARY') cur.t = v;
+    }
+  });
+  return out;
+}
+function picks0Recent(ids) {
+  var names = allDrills().filter(function (d) { return ids[d.id]; }).map(function (d) { return d.name; });
+  return names.length ? names.slice(0, 4).join(', ') : '';
+}
+function todayCard() {
+  var t = today(), c = ck(t), r = readiness(t), col = {go: 'var(--accent)', easy: 'var(--muted)', rest: 'var(--danger)'}[r.level];
+  var lbl = {go: 'Good to train', easy: 'Keep it light', rest: 'Recover'}[r.level];
+  var events = busyOn(t);
+  var h = '<section class="card"><div class="card-head"><h3>Today</h3><span class="pill" style="color:' + col + '">' + lbl + '</span></div>';
+  h += '<div class="ins" style="margin-bottom:8px">' + esc(r.rec) + '</div>';
+  if (r.notes.length) h += '<div class="tiny muted" style="margin-bottom:8px">' + r.notes.map(esc).join(' ') + '</div>';
+  h += '<div class="tiny muted" style="margin-bottom:10px">Trained today: ' + r.done + ' min · Planned: ' + r.planned + ' · Calendar events: ' + events.length + '</div>';
+  if (events.length) h += '<div class="tiny" style="margin-bottom:10px">' + events.map(function (e) { var f = function (m) { return (Math.floor(m / 60) % 24 + '').padStart(2, '0') + ':' + (m % 60 + '').padStart(2, '0'); }; return esc(f(e.start) + '–' + f(e.end) + ' ' + e.title); }).join('<br>') + '</div>';
+  h += '<form data-form="checkin" class="fields">' +
+    '<label>Sleep last night (hours)<input type="number" step="0.5" min="0" max="14" name="sleep" value="' + (c.sleep ?? '') + '"></label>' +
+    '<label>Energy (1–5)<input type="number" min="1" max="5" name="energy" value="' + (c.energy ?? '') + '"></label>' +
+    '<label>Soreness (0–5)<input type="number" min="0" max="5" name="soreness" value="' + (c.soreness ?? '') + '"></label>' +
+    '<label>Fueled (1–5)<input type="number" min="1" max="5" name="fuel" value="' + (c.fuel ?? '') + '"></label>' +
+    '<label class="full">Nutrition today (meals, water, what you ate before training)<input name="nutrition" value="' + esc(c.nutrition || '') + '"></label>' +
+    '<label class="full">Free minutes today (optional, overrides calendar)<input type="number" min="0" name="freeMin" value="' + (c.freeMin ?? '') + '"></label>' +
+    '<input type="hidden" name="date" value="' + t + '"><div class="full row"><button class="btn primary" type="submit">Save check-in</button></div></form>';
+  h += '<details style="margin-top:12px"><summary class="tiny muted">Import calendar (.ics export)</summary>' +
+    '<form data-form="ics" class="fields" style="margin-top:8px"><label class="full">Paste the .ics text<textarea name="ics" placeholder="BEGIN:VCALENDAR ..."></textarea></label>' +
+    '<div class="full row"><button class="btn sm" type="submit">Load next 14 days</button></div></form></details>';
+  return h + '</section>';
+}
+
+/* ==================== more: profile, quotas, data ==================== */
+function rMore() {
+  var h = '<section class="card"><div class="card-head"><h3>Profile</h3></div><form data-form="profile" class="fields">' +
+    '<label>Name<input name="name" value="' + esc(S.profile.name) + '"></label>' +
+    '<label>Level<input name="level" value="' + esc(S.profile.level) + '"></label>' +
+    '<label>Playing style<input name="style" value="' + esc(S.profile.style) + '"></label>' +
+    '<label>Regular partner<input name="partnerName" value="' + esc(S.profile.partnerName) + '"></label>' +
+    '<div class="full row"><button class="btn primary" type="submit">Save profile</button></div></form></section>';
+  h += '<section class="card"><div class="card-head"><h3>Weekly skill quotas (minutes)</h3><span class="tiny muted">Used for the dashboard and planner.</span></div><form data-form="quotas" class="fields">';
+  AREAS.forEach(function (a) { h += '<label>' + esc(a) + '<input type="number" min="0" name="q_' + slug(a) + '" value="' + (S.quotas[a] || 0) + '"></label>'; });
+  h += '<div class="full row"><button class="btn primary" type="submit">Save quotas</button></div></form></section>';
+  h += '<section class="card"><div class="card-head"><h3>Data</h3></div>';
+  h += '<div class="li"><div><div class="t">Stored on this device</div><div class="s">' + S.sessions.length + ' sessions · ' + S.workouts.length + ' workouts · ' + S.customDrills.length + ' custom drills · ' + S.plan.length + ' planned items · ' + S.programs.length + ' programs</div></div></div>';
+  if (S.migrated) h += '<div class="li"><div><div class="t">Imported from the Training Center</div><div class="s">' + S.migrated.sessions + ' sessions, ' + S.migrated.workouts + ' workouts and ' + S.migrated.customDrills + ' custom drills were copied. The original data was not changed.</div></div></div>';
+  h += '<div class="row" style="margin-top:10px"><button class="btn" data-act="export">Export JSON</button></div></section>';
+  return h;
+}
+function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+/* ==================== dialogs ==================== */
+function sheet(title, body) {
+  var d = $('#dlg');
+  d.innerHTML = '<div class="sheet-in"><div class="sheet-head"><h3>' + esc(title) + '</h3><button class="btn sm" data-act="close">Close</button></div>' + body + '</div>';
+  if (!d.open) d.showModal();
+}
+function closeSheet() { var d = $('#dlg'); if (d.open) d.close(); }
+function drillForm(d) {
+  d = d || {id: '', name: '', cat: 'Shooting', diff: 3, metric: 'makes', min: 8, sets: 3, att: 15, partner: false, zone: '', objective: '', progression: '', custom: true};
+  var sel = function (list, v) { return list.map(function (o) { return '<option ' + (o === v ? 'selected' : '') + '>' + esc(o) + '</option>'; }).join(''); };
+  return '<form data-form="drill" data-id="' + esc(d.id) + '" class="fields">' +
+    '<label class="full">Name<input name="name" required value="' + esc(d.name) + '"></label>' +
+    '<label>Area<select name="cat">' + sel(AREAS, d.cat) + '</select></label>' +
+    '<label>Difficulty (1–5)<input type="number" name="diff" min="1" max="5" value="' + d.diff + '"></label>' +
+    '<label>Measure<select name="metric"><option value="makes"' + (d.metric === 'makes' ? ' selected' : '') + '>Attempts and makes</option><option value="reps"' + (d.metric === 'reps' ? ' selected' : '') + '>Good reps</option></select></label>' +
+    '<label>Minutes<input type="number" name="min" min="1" value="' + d.min + '"></label>' +
+    '<label>Sets<input type="number" name="sets" min="1" value="' + d.sets + '"></label>' +
+    '<label>Attempts or reps per set<input type="number" name="att" min="1" value="' + d.att + '"></label>' +
+    '<label>Zone<input name="zone" value="' + esc(d.zone) + '"></label>' +
+    '<label class="check full"><input type="checkbox" name="partner" ' + (d.partner ? 'checked' : '') + '>Needs a partner or defender</label>' +
+    '<label class="full">Objective<textarea name="objective">' + esc(d.objective) + '</textarea></label>' +
+    '<label class="full">Progression<input name="progression" value="' + esc(d.progression) + '"></label>' +
+    '<div class="full row"><button class="btn primary" type="submit">Save drill</button></div></form>';
+}
+function drillView(d) {
+  var fav = S.favorites.indexOf(d.id) >= 0;
+  return '<div class="ins">' + esc(d.objective) + '</div>' +
+    '<div class="tiny muted">' + esc(d.cat) + ' · difficulty ' + d.diff + '/5 · ' + esc(d.zone || 'no zone') + ' · ' + d.sets + ' sets × ' + d.att + (d.metric === 'reps' ? ' reps' : ' attempts') + ' · ~' + d.min + ' min</div>' +
+    '<div class="s"><b>Solo or partner:</b> ' + (d.partner ? 'Best with a partner or defender. Solo option: use a chair or tackling bag as the defender.' : 'Solo-friendly.') + '</div>' +
+    '<div class="s"><b>Progression:</b> ' + esc(d.progression) + '</div>' +
+    '<div class="s"><b>Purpose:</b> ' + esc(purposeOf(d)) + '</div>' +
+    '<div class="row" style="margin-top:6px"><button class="btn sm" data-act="fav" data-id="' + d.id + '">' + (fav ? 'Remove favorite' : 'Add favorite') + '</button><button class="btn sm" data-act="editDrill" data-id="' + d.id + '">Edit</button>' +
+    (d.custom ? '<button class="btn sm danger" data-act="delDrill" data-id="' + d.id + '">Delete</button>' : '') + '</div>';
+}
+
+/* ==================== actions ==================== */
+function logSheet(opts) {
+  // opts: {workoutId, planId, date, name, items:[{drillId,name,area,metric,minutes}]}
+  var w = opts.workoutId ? S.workouts.find(function (x) { return x.id === opts.workoutId; }) : null;
+  var items = w ? w.items.map(function (it) { var d = drillById(it.drillId); return d ? {drillId: d.id, name: d.name, area: d.cat, metric: d.metric, minutes: d.min} : null; }).filter(Boolean) : (opts.items || []);
+  if (!items.length) {
+    sheet('Log session: ' + (opts.name || 'Session'), '<form data-form="logSession" data-plan="' + (opts.planId || '') + '" data-workout="" data-date="' + (opts.date || today()) + '" class="fields">' +
+      '<div class="full tiny muted">This plan item has no linked workout, so log total minutes and notes.</div>' +
+      '<label>Total minutes<input type="number" min="0" name="minutes" value="20"></label><label>Effort (RPE 1–10)<input type="number" min="1" max="10" name="rpe" value=""></label>' +
+      '<label class="full">Notes<textarea name="notes"></textarea></label><div class="full row"><button class="btn primary" type="submit">Save session</button></div></form>');
+    return;
+  }
+  var body = '<form data-form="logSession" data-plan="' + (opts.planId || '') + '" data-workout="' + (opts.workoutId || '') + '" data-date="' + (opts.date || today()) + '" class="sheet-in" style="padding:0">';
+  items.forEach(function (it, idx) {
+    body += '<div class="li" style="display:grid;gap:6px;grid-template-columns:minmax(0,1fr)"><div><b>' + esc(it.name) + '</b> <span class="tiny muted">' + esc(it.area) + '</span></div>' +
+      '<div class="row"><label style="width:120px">' + (it.metric === 'reps' ? 'Reps' : 'Attempts') + '<input type="number" min="0" name="att_' + idx + '" value=""></label>' +
+      '<label style="width:120px">' + (it.metric === 'reps' ? 'Good reps' : 'Makes') + '<input type="number" min="0" name="made_' + idx + '" value=""></label>' +
+      '<label style="width:100px">Minutes<input type="number" min="0" name="min_' + idx + '" value="' + it.minutes + '"></label></div>' +
+      '<input type="hidden" name="drill_' + idx + '" value="' + it.drillId + '"></div>';
+  });
+  body += '<div class="fields"><label>Total minutes<input type="number" min="0" name="minutes" value="' + items.reduce(function (t, i) { return t + i.minutes; }, 0) + '"></label>' +
+    '<label>Effort (RPE 1–10)<input type="number" min="1" max="10" name="rpe" value=""></label>' +
+    '<label class="full">Notes<textarea name="notes" placeholder="What felt good? What broke down?"></textarea></label></div>' +
+    '<div class="row"><button class="btn primary" type="submit">Save session</button><button class="btn" type="button" data-act="close">Cancel</button></div></form>';
+  sheet('Log session: ' + (opts.name || (w ? w.name : 'Session')), body);
+}
+function formData(form) { var o = {}; new FormData(form).forEach(function (v, k) { o[k] = v; }); return o; }
+function fieldsOf(form) {
+  var o = {}; Array.prototype.forEach.call(form.elements, function (el) {
+    if (!el.name) return;
+    if (el.type === 'checkbox') o[el.name] = el.checked; else o[el.name] = el.value;
+  }); return o;
+}
+
+var ACTS = {
+  tab: function (b) { go(b.dataset.tab); },
+  close: function () { closeSheet(); },
+  buildFor: function (b) { UI.build = {useReady: true, type: b.dataset.type, kind: 'Skill', format: 'Standard', style: 'Standard Skill Development', difficulty: 'Moderate', minutes: 30, setup: 'Solo', objective: ''}; go('build'); },
+  discardPreview: function () { UI.build = null; render(); },
+  logPlan: function (b) { var p = S.plan.find(function (x) { return x.id === b.dataset.id; }); if (!p) return; logSheet({workoutId: p.workoutId, planId: p.id, date: p.date, name: p.title}); },
+  planMove: function (b) { var p = S.plan.find(function (x) { return x.id === b.dataset.id; }); if (!p) return; p.date = addDays(p.date, 1); save(); render(); toast('Moved to ' + fmtDay(p.date)); },
+  planDel: function (b) { S.plan = S.plan.filter(function (x) { return x.id !== b.dataset.id; }); save(); render(); toast('Removed from plan'); },
+  weekShift: function (b) { UI.weekAnchor = addDays(UI.weekAnchor || today(), +b.dataset.n); render(); },
+  fav: function (b) { var id = b.dataset.id, i = S.favorites.indexOf(id); if (i >= 0) S.favorites.splice(i, 1); else S.favorites.push(id); save(); closeSheet(); render(); },
+  drillArea: function (b) { UI.drillArea = b.dataset.area; render(); },
+  drillFav: function () { UI.drillFav = !UI.drillFav; render(); },
+  openDrill: function (b) { var d = drillById(b.dataset.id); if (d) sheet(d.name, drillView(d)); },
+  editDrill: function (b) { var d = drillById(b.dataset.id); if (d) sheet('Edit drill', drillForm(d)); },
+  newDrill: function () { sheet('New drill', drillForm()); },
+  delDrill: function (b) {
+    if (!confirm('Delete this custom drill? Past sessions keep their logged results.')) return;
+    S.customDrills = S.customDrills.filter(function (d) { return d.id !== b.dataset.id; });
+    S.favorites = S.favorites.filter(function (x) { return x !== b.dataset.id; });
+    save(); closeSheet(); render(); toast('Drill deleted');
+  },
+  newProgram: function () { UI.progId = null; sheet('New program', programForm()); },
+  openProgram: function (b) { UI.progId = b.dataset.id; render(); },
+  progStatus: function (b) { var p = S.programs.find(function (x) { return x.id === b.dataset.id; }); if (!p) return; p.status = p.status === 'active' ? 'complete' : 'active'; save(); render(); },
+  progDelete: function (b) { if (!confirm('Delete this program? Workouts and sessions are kept.')) return; S.programs = S.programs.filter(function (x) { return x.id !== b.dataset.id; }); UI.progId = null; save(); render(); toast('Program deleted'); },
+  progDetachWk: function (b) { var p = S.programs.find(function (x) { return x.id === b.dataset.id; }); if (!p) return; p.workoutIds = p.workoutIds.filter(function (x) { return x !== b.dataset.wk; }); save(); render(); },
+  msToggle: function (b) { var p = S.programs.find(function (x) { return x.id === b.dataset.id; }); if (!p) return; var m = p.milestones.find(function (x) { return x.id === b.dataset.ms; }); if (m) m.done = b.checked; save(); render(); },
+  philEdit: function (b) {
+    var p = S.philosophy.find(function (x) { return x.id === b.dataset.id; }); if (!p) return;
+    sheet('Edit principle ' + p.id, '<form data-form="phil" data-id="' + p.id + '" class="fields"><label class="full">Title<input name="title" value="' + esc(p.title) + '"></label><label class="full">Principle<textarea name="body" style="min-height:160px">' + esc(p.body) + '</textarea></label><div class="full row"><button class="btn primary" type="submit">Save principle</button><button class="btn" type="button" data-act="philReset" data-id="' + p.id + '">Restore original</button></div></form>');
+  },
+  philReset: function (b) { var orig = PHIL.find(function (x) { return x.id === b.dataset.id; }); var p = S.philosophy.find(function (x) { return x.id === b.dataset.id; }); if (orig && p) { p.title = orig.title; p.body = orig.body; save(); closeSheet(); render(); toast('Restored'); } },
+  export: function () {
+    var blob = new Blob([JSON.stringify(S, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'basketball-development-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  }
+};
+
+function programForm(p) {
+  p = p || {name: '', objective: '', weeks: 6, focus: [], quotas: {}};
+  return '<form data-form="program" class="fields"><label class="full">Name<input name="name" required value="' + esc(p.name) + '" placeholder="e.g. Separation and Shot Creation"></label>' +
+    '<label class="full">Objective<textarea name="objective">' + esc(p.objective) + '</textarea></label>' +
+    '<label>Duration (weeks)<input type="number" name="weeks" min="1" max="52" value="' + p.weeks + '"></label>' +
+    '<div class="full"><div class="tiny muted" style="margin-bottom:6px">Focus areas</div><div class="row">' +
+    AREAS.map(function (a) { return '<label class="check"><input type="checkbox" name="focus" value="' + esc(a) + '">' + esc(a) + '</label>'; }).join('') +
+    '</div></div><div class="full row"><button class="btn primary" type="submit">Create program</button></div></form>';
+}
+
+var FORMS = {
+  checkin: function (f) { S.checkins = S.checkins || {}; S.checkins[f.date || today()] = {sleep: num(f.sleep), energy: num(f.energy), soreness: num(f.soreness), fuel: num(f.fuel), nutrition: (f.nutrition || '').trim(), freeMin: num(f.freeMin)}; save(); render(); toast('Check-in saved'); },
+  ics: function (f) {
+    var t0 = today(), t1 = addDays(t0, 14), out = [];
+    parseICS(f.ics || '').forEach(function (e) {
+      var d = dayKey(e.s.getTime()); if (d < t0 || d > t1) return;
+      var st = e.s.getHours() * 60 + e.s.getMinutes(), en = e.e && dayKey(e.e.getTime()) === d ? e.e.getHours() * 60 + e.e.getMinutes() : st + 60;
+      out.push({date: d, start: st, end: Math.max(en, st + 15), title: e.t || 'Event'});
+    });
+    S.busy = out; save(); render(); toast('Loaded ' + out.length + ' events');
+  },
+  profile: function (f) { S.profile = {name: f.name, level: f.level, style: f.style, partnerName: f.partnerName}; save(); render(); toast('Profile saved'); },
+  quotas: function (f) { AREAS.forEach(function (a) { S.quotas[a] = Math.max(0, +f['q_' + slug(a)] || 0); }); save(); render(); toast('Quotas saved'); },
+  phil: function (f, form) { var p = S.philosophy.find(function (x) { return x.id === form.dataset.id; }); if (p) { p.title = f.title.trim() || p.title; p.body = f.body; } save(); closeSheet(); render(); toast('Principle saved'); },
+  preview: function (f) {
+    UI.build = {useReady: !!f.useReady, type: f.type, kind: f.kind, format: f.format, constraint: f.constraint, style: f.style, difficulty: f.difficulty, minutes: f.minutes, setup: f.setup, objective: f.objective};
+    UI.build.preview = generate(UI.build);
+    render();
+    setTimeout(function () { var el = $('#main section:last-child'); if (el) el.scrollIntoView({behavior: 'smooth'}); }, 0);
+  },
+  saveWorkout: function (f) {
+    var p = UI.build && UI.build.preview; if (!p) return;
+    if (!p.items.length) { toast('Nothing to save. Adjust the setup.'); return; }
+    S.workouts.push({id: uid(), name: f.name.trim() || p.name, type: p.type, style: p.style, difficulty: p.difficulty, duration: p.duration, setup: p.setup, objective: p.objective, items: p.items, created: Date.now()});
+    save(); UI.build = null; render(); toast('Workout saved. Schedule it in the Planner.');
+  },
+  drill: function (f, form) {
+    var id = form.dataset.id;
+    var rec = {name: f.name.trim(), cat: f.cat, diff: Math.min(5, Math.max(1, +f.diff || 3)), metric: f.metric, min: Math.max(1, +f.min || 8), sets: Math.max(1, +f.sets || 3), att: Math.max(1, +f.att || 10), partner: !!f.partner, zone: f.zone.trim(), objective: f.objective.trim(), progression: f.progression.trim()};
+    if (!rec.name) { toast('Name is required'); return; }
+    var custom = S.customDrills.find(function (d) { return d.id === id; });
+    if (custom) Object.assign(custom, rec);
+    else if (id && id.indexOf('d-') === 0) S.drillEdits[id] = rec;
+    else S.customDrills.push(Object.assign({id: 'c-' + uid(), custom: true}, rec));
+    save(); closeSheet(); render(); toast('Drill saved');
+  },
+  program: function (f) {
+    var focus = []; var list = document.querySelectorAll('#dlg input[name="focus"]:checked'); list.forEach(function (c) { focus.push(c.value); });
+    if (!f.name.trim()) { toast('Name is required'); return; }
+    var p = {id: uid(), name: f.name.trim(), objective: f.objective.trim(), weeks: Math.max(1, +f.weeks || 6), focus: focus, quotas: {}, milestones: [], workoutIds: [], status: 'active', created: Date.now()};
+    focus.forEach(function (a) { p.quotas[a] = S.quotas[a] || 0; });
+    S.programs.push(p); UI.progId = p.id; save(); closeSheet(); go('programs'); toast('Program created');
+  },
+  progQuota: function (f, form) { var p = S.programs.find(function (x) { return x.id === form.dataset.id; }); if (!p) return; p.quotas[form.dataset.area] = Math.max(0, +f.min || 0); save(); render(); toast('Quota saved'); },
+  progMilestone: function (f, form) { var p = S.programs.find(function (x) { return x.id === form.dataset.id; }); if (!p || !f.text.trim()) return; p.milestones.push({id: uid(), text: f.text.trim(), done: false}); save(); render(); },
+  progAttach: function (f, form) { var p = S.programs.find(function (x) { return x.id === form.dataset.id; }); if (!p || !f.wk) return; if (p.workoutIds.indexOf(f.wk) < 0) p.workoutIds.push(f.wk); save(); render(); },
+  planAdd: function (f) {
+    var w = S.workouts.find(function (x) { return x.id === f.wk; }); if (!w || !f.date) return;
+    S.plan.push({id: uid(), date: f.date, title: w.name, workoutId: w.id, status: 'planned'}); UI.planDay = f.date; UI.weekAnchor = f.date; save(); render(); toast('Added to plan');
+  },
+  logSession: function (f, form) {
+    var items = []; var idx = 0;
+    while (f['drill_' + idx] !== undefined) {
+      var d = drillById(f['drill_' + idx]);
+      if (d) items.push({drillId: d.id, name: d.name, area: d.cat, metric: d.metric, att: +f['att_' + idx] || 0, made: +f['made_' + idx] || 0, minutes: +f['min_' + idx] || 0});
+      idx++;
+    }
+    var wk = S.workouts.find(function (w) { return w.id === form.dataset.workout; });
+    var sess = {id: uid(), date: form.dataset.date || today(), name: wk ? wk.name : 'Session', workoutId: form.dataset.workout || null, minutes: +f.minutes || 0, rpe: f.rpe ? +f.rpe : null, notes: f.notes || '', items: items, created: Date.now()};
+    S.sessions.push(sess);
+    if (form.dataset.plan) { var p = S.plan.find(function (x) { return x.id === form.dataset.plan; }); if (p) { p.status = 'done'; p.sessionId = sess.id; } }
+    save(); closeSheet(); render(); toast('Session saved');
+  }
+};
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.tagName === 'INPUT' && b.type === 'checkbox') { ACTS.msToggle(b); return; }
+  var fn = ACTS[b.dataset.act]; if (fn) { e.preventDefault(); fn(b); }
+});
+document.addEventListener('change', function (e) {
+  var b = e.target; if (b.dataset && b.dataset.act === 'msToggle') ACTS.msToggle(b);
+});
+document.addEventListener('input', function (e) {
+  var k = e.target.dataset && e.target.dataset.input;
+  if (k === 'drillQ') { UI.drillQ = e.target.value; var pos = e.target.selectionStart; render(); var el = document.querySelector('[data-input="drillQ"]'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+});
+document.addEventListener('submit', function (e) {
+  var form = e.target; if (!form.dataset || !form.dataset.form) return;
+  e.preventDefault();
+  var f = fieldsOf(form);
+  if (form.dataset.form === 'drill' || form.dataset.form === 'logSession' || form.dataset.form === 'phil') {
+    if (form.dataset.form === 'logSession') { var idx = 0; while (form.elements['drill_' + idx]) { f['drill_' + idx] = form.elements['drill_' + idx].value; f['att_' + idx] = form.elements['att_' + idx] ? form.elements['att_' + idx].value : ''; f['made_' + idx] = form.elements['made_' + idx].value; f['min_' + idx] = form.elements['min_' + idx].value; idx++; } }
+    if (form.dataset.form === 'drill') { var dr = {}; ['name','cat','diff','metric','min','sets','att','zone','objective','progression'].forEach(function (k) { dr[k] = form.elements[k].value; }); dr.partner = form.elements.partner.checked; f = dr; }
+    FORMS[form.dataset.form](f, form); return;
+  }
+  var fn = FORMS[form.dataset.form]; if (fn) fn(f, form);
+});
+
+/* Scroll the Builder preview back in view, and keep the drawer closed when the page changes. */
+/* ==================== THE HUB bridge ====================
+   The Development Center lives in a frame inside THE HUB (same site). It keeps its data in the Hub database
+   (doc hub-bdc), so it is the same on the phone and the Chromebook. What it had saved on this device is
+   merged in once, by id (nothing is deleted). Training logged in the Hub (shooting, skill work, Move of the Day,
+   finishing, live play) shows here too: read from the Hub each time, never copied, marked "From the Hub". */
+var HUB = (function () { try { return window.parent !== window && parent.hubDocPut && parent.doc ? parent : null; } catch (e) { return null; } })();
+var _bdcLoad = load, _bdcSave = save;
+function bdcUnion(a, b) { var seen = {}, out = []; (a || []).concat(b || []).forEach(function (x) { var k = x && x.id; if (k && seen[k]) return; if (k) seen[k] = 1; out.push(x); }); return out; }
+function bdcOwn(s) { var c = JSON.parse(JSON.stringify(s)); c.sessions = (c.sessions || []).filter(function (x) { return !x.hub; }); return c; }
+function bdcHubFeed(s) {
+  if (!HUB || !HUB.bdcHubSessions) return s;
+  var feed = []; try { feed = HUB.bdcHubSessions(180) || []; } catch (e) {}
+  s.sessions = (s.sessions || []).filter(function (x) { return !x.hub; }).concat(JSON.parse(JSON.stringify(feed)));
+  return s;
+}
+load = function () {
+  var local = _bdcLoad();
+  if (!HUB) return local;
+  var s = local;
+  try {
+    var D = HUB.doc('hub-bdc');
+    if (D && D.state) {
+      s = Object.assign(blank(), JSON.parse(JSON.stringify(D.state)));
+      if (!local.hubMerged) ['workouts', 'sessions', 'customDrills', 'plan', 'programs'].forEach(function (k) { s[k] = bdcUnion(s[k], local[k]); });
+    }
+    s.hubMerged = true;
+    HUB.hubDocPut('hub-bdc', {v: 1, state: bdcOwn(s), at: Date.now()});
+    try { localStorage.setItem(KEY, JSON.stringify(bdcOwn(s))); } catch (e) {}
+  } catch (e) {}
+  return bdcHubFeed(s);
+};
+save = function () {
+  var own = bdcOwn(S);
+  try { localStorage.setItem(KEY, JSON.stringify(own)); } catch (e) {}
+  if (HUB) { try { HUB.hubDocPut('hub-bdc', {v: 1, state: own, at: Date.now()}); setSync('Saved to THE HUB'); return; } catch (e) {} }
+  setSync('Saved on this device');
+};
+var _bdcRender = render;
+render = function () {
+  _bdcRender();
+  try {
+    if (!HUB) return;
+    document.querySelectorAll('.li .t').forEach(function (t) {
+      var s = (S.sessions || []).find(function (x) { return x.hub && x.name === t.textContent && !t.dataset.hubTagged; });
+      if (s) { t.dataset.hubTagged = 1; var made = (s.items || []).reduce(function (a, i) { return a + (i.makes || 0); }, 0);
+        var sub = t.parentNode.querySelector('.s'); if (sub && made && sub.textContent.indexOf('makes') < 0) sub.textContent += ' · ' + made + ' makes';
+        t.insertAdjacentHTML('beforeend', ' <span class="pill" style="font-size:11px">From the Hub</span>'); }
+    });
+  } catch (e) {}
+};
+
+/* ==================== My game: how Isaac sees the game (the interview) ==================== */
+var MG_Q = [
+  ['me', 'Your game', 'Describe yourself as a player in 2–3 sentences. What does your coach use you for, and what do you want to be known for by Jan 6?'],
+  ['best', 'Your game', 'Your 3 best skills right now, and the 3 things that cost you the most (minutes, shots, turnovers)?'],
+  ['moves', 'Your game', 'Your go-to moves today: where on the floor, which hand? What move do you wish you had?'],
+  ['catch', 'How you think', 'You catch the ball on the wing in a game. What goes through your head in the first second?'],
+  ['passive', 'How you think', 'What makes you hesitate or play passive?'],
+  ['study', 'How you think', 'Who do you watch or study, and what do you steal from them?'],
+  ['works', 'How you train', 'Which workouts actually make you better, and which just make you tired? A drill you love, one you hate?'],
+  ['setup', 'How you train', 'Over break: solo or with a rebounder or partner? Gym hours, and what equipment (shooting machine, cones, weights)?'],
+  ['shot', 'How you train', 'Catch-and-shoot or off the dribble? Where are you most comfortable, and does anything feel off in your form?'],
+  ['goal', 'Goals', 'What does a successful break look like by Jan 6: minutes, numbers, how you feel?']
+];
+function mgDoc() { S.mygame = S.mygame || {answers: {}, at: 0}; S.mygame.answers = S.mygame.answers || {}; return S.mygame; }
+function mgCount() { var A = mgDoc().answers; return MG_Q.filter(function (q) { return (A[q[0]] || '').trim(); }).length; }
+function mgCard() {
+  var A = mgDoc().answers, n = mgCount(), h = '<section class="card"><div class="card-head"><h3>My game</h3><span class="tiny muted">' + n + ' of ' + MG_Q.length + ' answered</span></div>';
+  h += '<p class="tiny muted" style="margin:0 0 10px">How you see the game, in your own words. The Builder, Break Camp and JARVIS read this, so plans fit how you think.</p>';
+  if (!UI.mgEdit && n) {
+    var g = ''; MG_Q.forEach(function (q) { var a = (A[q[0]] || '').trim(); if (!a) return; if (q[1] !== g) { g = q[1]; h += '<div class="tiny muted" style="margin:12px 0 4px;text-transform:none;font-weight:700">' + esc(g) + '</div>'; }
+      h += '<div class="princ"><b>' + esc(q[2]) + '</b><p style="white-space:pre-wrap">' + esc(a) + '</p></div>'; });
+    return h + '<button class="btn primary" data-act="mgEdit">' + (n < MG_Q.length ? 'Answer the rest' : 'Edit my answers') + '</button></section>';
+  }
+  h += '<form data-form="mygame" class="fields">'; var g2 = '';
+  MG_Q.forEach(function (q) { if (q[1] !== g2) { g2 = q[1]; h += '<div class="full tiny muted" style="margin-top:8px;font-weight:700">' + esc(g2) + '</div>'; }
+    h += '<label class="full">' + esc(q[2]) + '<textarea name="' + q[0] + '" rows="3" placeholder="Type or use the mic on your keyboard">' + esc(A[q[0]] || '') + '</textarea></label>'; });
+  return h + '<div class="full" style="display:flex;gap:8px"><button class="btn primary" type="submit">Save my game</button>' + (n ? '<button class="btn" data-act="mgCancel">Cancel</button>' : '') + '</div></form></section>';
+}
+ACTS.mgEdit = function () { UI.mgEdit = true; render(); };
+ACTS.mgCancel = function () { UI.mgEdit = false; render(); };
+FORMS.mygame = function (f) { var D = mgDoc(); MG_Q.forEach(function (q) { D.answers[q[0]] = String(f[q[0]] || '').trim(); }); D.at = Date.now(); UI.mgEdit = false; save(); render(); toast('Saved: ' + mgCount() + ' of ' + MG_Q.length + ' answered'); };
+var _rPhil = rPhil; rPhil = function () { return mgCard() + _rPhil(); };
+TABS.forEach(function (t) { if (t[0] === 'philosophy') t[1] = 'My game'; });
+
+/* ==================== Break Camp (Dec 17 – Jan 5), the same plan as the Break Camp widget ==================== */
+var BC_FIRST = '2026-12-17', BC_LEN = 20;
+var BC_S = {
+  skill: {name: 'Skill', what: 'Handles, finishing, footwork, Move of the Day'},
+  lift: {name: 'Lift', what: 'Strength, jumps, speed (log it in the Hub)'},
+  shoot: {name: 'Shooting', what: '300 to 400 makes'},
+  light: {name: 'Light', what: 'Form shots, free throws, film, mobility'},
+  prac: {name: 'Team practice', what: 'Practice and team lift'},
+  game: {name: 'Game', what: 'JV game, then sit varsity'},
+  around: {name: 'Tune-up', what: '150 easy makes, stay fresh'},
+  sit: {name: 'Sit varsity', what: 'Watch, learn, stay loose'}
+};
+// built around the team schedule in THE HUB (practices, games); [kind, start minute, minutes]
+function bcT(k, h, m, n) { return [k, h * 60 + m, n]; }
+function bcAMP(h, m) { return [bcT('prac', h || 9, m || 0, 150), bcT('shoot', 15, 0, 75), bcT('light', 19, 30, 30)]; }
+var BC_OPEN = [bcT('skill', 9, 30, 90), bcT('lift', 12, 30, 60), bcT('shoot', 16, 0, 90), bcT('light', 19, 30, 30)], BC_GAME = [bcT('around', 10, 0, 45), bcT('game', 17, 45, 195)];
+var BC_DAYS = [
+  [bcT('skill', 11, 0, 75), bcT('prac', 15, 0, 150), bcT('light', 19, 30, 30)], BC_GAME, [bcT('around', 10, 0, 45)], BC_OPEN, bcAMP(), BC_GAME, bcAMP(),
+  [bcT('prac', 9, 30, 120)], [], bcAMP(), [bcT('skill', 10, 0, 75), bcT('shoot', 14, 0, 60), bcT('sit', 19, 0, 120)],
+  bcAMP(9, 30), bcAMP(), bcAMP(9, 30), bcAMP(9, 30), bcAMP(9, 30), [bcT('light', 19, 30, 30)],
+  [bcT('skill', 10, 0, 60), bcT('shoot', 15, 0, 60)], [bcT('shoot', 10, 30, 45), bcT('prac', 15, 0, 150)], [bcT('skill', 10, 0, 45), bcT('shoot', 15, 0, 45)]
+];
+function bcIndex(d) { return Math.round((keyDate(d) - keyDate(BC_FIRST)) / 86400000); }
+function bcRow(d, id) { var r = (BC_DAYS[bcIndex(d)] || []).find(function (x) { return x[0] === id; }); return r || [id, 0, 0]; }
+function bcClock(m) { var h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + (h < 12 ? ' AM' : ' PM'); }
+function bcAt(d, id) { return bcClock(bcRow(d, id)[1]); }
+function bcPlan(d) { var i = bcIndex(d); if (i < 0 || i >= BC_LEN) return []; return (BC_DAYS[i] || []).map(function (x) { return x[0]; }); }
+// ready-made workouts from the drill library; Lift is not a court workout
+var BC_WK = {
+  skill: {id: 'bc-wk-skill', name: 'Break Camp: Skill', type: 'Comprehensive Development', style: 'Game-Realistic Training', difficulty: 'Challenging', duration: 90, setup: 'Solo', objective: 'Handle under speed, finish through contact, and own the Move of the Day.',
+    items: [['tight-handle', 3, 0, 'Warm-up: low and fast'], ['separation-series', 3, 0, 'Create space for the shot'], ['bh-pullup', 3, 10, 'Handle into a pull-up'], ['layup-package', 3, 8, 'Six spots, both hands'], ['floater-ladder', 3, 8, 'Touch over length'], ['wrong-foot', 3, 6, 'Finishes defenders do not expect'], ['jump-stop-rise', 3, 0, 'Footwork for the Move of the Day']]},
+  shoot: {id: 'bc-wk-shoot', name: 'Break Camp: Shooting', type: 'Shooting', style: 'High-Repetition Training', difficulty: 'Challenging', duration: 90, setup: 'Solo', objective: '400 to 500 makes: rhythm first, then game shots off movement and the dribble.',
+    items: [['form-shots-close', 1, 25, 'Groove the release'], ['cs-5-spots', 4, 25, 'Catch-and-shoot volume'], ['cs-hop-wing', 3, 15, 'Hop into the shot'], ['movement-shooting', 3, 15, 'Shots off movement'], ['off-dribble-threes', 3, 15, 'Off the bounce'], ['midrange-elbows', 3, 10, 'Pull-ups'], ['ft-timed', 2, 10, 'Free throws tired']]},
+  light: {id: 'bc-wk-light', name: 'Break Camp: Light', type: 'Micro Workout', style: 'Feel-Good Shooting', difficulty: 'Easy', duration: 45, setup: 'Solo', objective: 'Easy reps that feel good. No fatigue.',
+    items: [['form-shots-close', 2, 20, 'Easy release'], ['form-shots-3-steps', 2, 20, 'Back up slowly'], ['ft-timed', 2, 10, 'Calm free throws']]}
+};
+BC_WK.around = BC_WK.light;
+function bcWorkout(id) { var W = BC_WK[id]; if (!W) return null;
+  return {id: W.id, name: W.name, type: W.type, style: W.style, difficulty: W.difficulty, duration: W.duration, setup: W.setup, objective: W.objective,
+    items: W.items.filter(function (x) { return drillById('d-' + x[0]); }).map(function (x) { return {drillId: 'd-' + x[0], sets: x[1], att: x[2], rest: 30, constraint: '', why: x[3]}; }), created: Date.now(), breakCamp: true}; }
+function bcAdded() { return (S.plan || []).some(function (p) { return p.breakCamp; }); }
+ACTS.bcAdd = function () {
+  ['skill', 'shoot', 'light'].forEach(function (id) { if (!S.workouts.some(function (w) { return w.id === BC_WK[id].id; })) S.workouts.push(bcWorkout(id)); });
+  var n = 0;
+  for (var i = 0; i < BC_LEN; i++) { var d = addDays(BC_FIRST, i); if (d < today()) continue;
+    bcPlan(d).forEach(function (id) { if (!BC_WK[id]) return; var pid = 'bc-' + d + '-' + id; if (S.plan.some(function (p) { return p.id === pid; })) return;
+      S.plan.push({id: pid, date: d, title: BC_WK[id].name + ' · ' + bcAt(d, id), workoutId: BC_WK[id].id, status: 'planned', breakCamp: true}); n++; }); }
+  save(); render(); toast('Added ' + n + ' sessions to your Planner');
+};
+ACTS.bcLog = function (b) { var id = b.dataset.id, d = today(), p = (S.plan || []).find(function (x) { return x.id === 'bc-' + d + '-' + id; });
+  logSheet({workoutId: BC_WK[id] ? BC_WK[id].id : null, planId: p ? p.id : '', date: d, name: BC_S[id].name}); };
+ACTS.bcPeek = function (b) { var W = bcWorkout(b.dataset.id); if (!W) return;
+  sheet(W.name, '<p class="tiny muted">' + esc(W.objective) + '</p>' + W.items.map(function (it) { var dr = drillById(it.drillId); return '<div class="li"><div><div class="t">' + esc(dr.name) + '</div><div class="s">' + it.sets + ' sets' + (it.att ? ' × ' + it.att : '') + ' · ' + esc(it.why) + '</div></div></div>'; }).join('')); };
+function bcCard() {
+  var t = today(), i = bcIndex(t), ids = bcPlan(t);
+  if (i >= BC_LEN) return '';
+  var head = i < 0 ? 'Break Camp starts ' + fmtDay(BC_FIRST) : 'Break Camp · day ' + (i + 1) + ' of ' + BC_LEN;
+  var h = '<section class="card" style="border:1px solid var(--accent,#e0b44c)"><div class="card-head"><h3>' + esc(head) + '</h3><span class="tiny muted">' + (BC_LEN - Math.max(0, i)) + ' days to Jan 6</span></div>';
+  var show = ids.length ? ids : i < 0 ? bcPlan(BC_FIRST) : [];
+  if (!show.length) h += '<div class="empty">Rest day. Recover, eat, sleep: you come back sharper.</div>';
+  show.forEach(function (id) { var s = {name: BC_S[id].name, what: BC_S[id].what, at: bcAt(t, id)}, done = (S.sessions || []).some(function (x) { return x.date === t && !x.hub && x.workoutId === (BC_WK[id] && BC_WK[id].id); });
+    h += '<div class="li" style="gap:8px"><div style="min-width:0;flex:1"><div class="t">' + esc(s.at + ' · ' + s.name) + (done ? ' <span class="pill ok">Done</span>' : '') + '</div><div class="s">' + esc(s.what) + '</div></div>' +
+      (BC_WK[id] ? '<div style="display:flex;gap:6px;flex-shrink:0"><button class="btn sm" data-act="bcPeek" data-id="' + id + '">Drills</button>' + (ids.length && !done ? '<button class="btn sm primary" data-act="bcLog" data-id="' + id + '">Log</button>' : '') + '</div>' : '') + '</div>'; });
+  if (!bcAdded()) h += '<button class="btn primary" style="margin-top:10px;width:100%" data-act="bcAdd">Add break camp to my Planner</button>';
+  return h + '</section>';
+}
+
+/* ==================== Move of the Day: fast log, saved in THE HUB ==================== */
+function mvCard() {
+  var m = HUB && HUB.bdcMove ? HUB.bdcMove() : null; if (!m) return '';
+  return '<section class="card"><div class="card-head"><h3>Move of the Day</h3><span class="tiny muted">' + m.reps + ' reps today · ' + m.week + ' this week' + (m.streak ? ' · ' + m.streak + '-day streak' : '') + '</span></div>' +
+    '<div class="t" style="font-weight:700;margin-bottom:6px">' + esc(m.name) + '</div>' +
+    '<form data-form="mvLog" class="fields"><label>Reps<input name="reps" type="number" inputmode="numeric" min="1" required placeholder="25"></label><label>Makes<input name="makes" type="number" inputmode="numeric" min="0" placeholder="15"></label><label>Minutes<input name="mins" type="number" inputmode="numeric" min="0" placeholder="15"></label>' +
+    '<div class="full"><button class="btn primary" type="submit">Log reps</button></div></form></section>';
+}
+FORMS.mvLog = function (f) { var r = +f.reps || 0, mk = +f.makes || 0, mn = +f.mins || 0; if (!(r > 0) || !HUB || !HUB.bdcMoveLog) return;
+  if (HUB.bdcMoveLog(r, mk, mn)) { S = bdcHubFeed(S); render(); toast('+' + r + ' reps on your move'); } };
+
+var _rHome = rHome; rHome = function () { return bcCard() + mvCard() + _rHome(); };
+
+S = load();
+render();
+</script>
+</body></html>

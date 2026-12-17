@@ -1,0 +1,6 @@
+// ===== hub107: habit rules that match how things get logged =====
+// 200 shots: makes are shots too, so a session logged as makes only counts them (attempts when known, else makes).
+// Academic work: a 20+ min School/Study block in Time OS, OR 20+ min of school focus sessions, OR a school task finished that day.
+hubSafe(() => { HB_AUTO.shots200[2] = (d) => (exList(d) || []).reduce((a, x) => a + Math.max(hubSafe(() => mkAtt(x), 0) || 0, hubSafe(() => mkEx(x), 0) || 0), 0) >= 200; HB_AUTO.shots200[3] = 'Counts every shot you log (makes count when attempts aren’t logged)'; });
+hubSafe(() => { HB_AUTO.study = ['Focused study block', '📚', (d) => (hubSafe(() => tiDoc().manual, []) || []).some((m) => m.d === d && /school|study/.test(m.dom) && (+m.mins || 0) >= 20) || (hubSafe(() => cfDoc().log, []) || []).filter((f) => f.date === d && /school|study|learn|bio|chem|spanish|math|english|history/i.test(`${f.cat || ''} ${f.cls || ''} ${f.title || ''}`)).reduce((a, f) => a + (+f.mins || 0), 0) >= 20 || (hubSafe(() => tkCore().tasks, []) || []).some((k) => k.done && k.cat === 'school' && k.doneAt && new Date(k.doneAt).toLocaleDateString('en-CA') === d), 'A 20+ min study block, school focus time, or a finished school task'];
+  if (HB_AUTO.academic) HB_AUTO.academic = HB_AUTO.study; });

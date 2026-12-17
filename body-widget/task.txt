@@ -1,0 +1,5 @@
+Summarize today's body numbers in THE HUB, the person's own artifact https://claude.ai/artifact/S1Zf6WYeUUPLCyMZc4Hf62, for their Home Screen widget. Read its database with the ArtifactData tool, action "get", collection "data/users/me" (read only; write nothing there), in America/New_York time:
+1. doc "rl-ready": recovery = days[today].score (null if today is missing).
+2. doc "day-<today YYYY-MM-DD>": kcal = the sum over its lists breakfast, lunch, dinner and snacks of calories x servings (servings 1 if missing); protein = the same sum of protein, in grams; water = its water in oz (0 if none); waterGoal = waterGoal.oz (null if missing).
+3. doc "core": kcalGoal = targets.calories, proteinGoal = targets.protein; if waterGoal is still null, waterGoal = targets.waterOz.
+day = today. Round each number to a whole number. If a doc is missing, use null for its keys (0 for kcal, protein and water when the day doc is missing).

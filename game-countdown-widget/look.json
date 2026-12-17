@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "countdown to the next basketball game: opponent, home or away, day and tip time, JV or varsity; the games after it", "asked": "dark and glowy like the Hub app; next game countdown", "theme": true, "build": "flight",
+ "things": ["arena scoreboard", "shot clock", "game ticket", "court center circle", "jersey", "tip-off jump ball"],
+ "ideas": [
+  {"name": "Shot clock board", "body": "near-black ground, big amber-orange digits like a shot clock, thin orange glow line", "holds": "digits = time to tip; line under = opponent, home/away, time", "detail": "no clock face", "own": false, "ground": "#0B0B10 #FF8A3D #F5EFE6 #2A1A10, dark #0B0B10", "type": "rounded", "rows": "date chip then opponent", "fit": 5, "calm": false},
+  {"name": "Center circle", "body": "orange ring that closes as tip gets near, days in the middle", "holds": "ring = time left of the week, center = days/hours", "detail": "no court lines", "own": false, "ground": "#0E0F16 #FF8A3D #6C7CFF, dark #0E0F16", "type": "rounded", "rows": "date, opponent", "fit": 4, "calm": false},
+  {"name": "Game ticket", "body": "a ticket stub with opponent big and the countdown on the stub", "holds": "stub = days/hours, ticket = opponent and time", "detail": "no barcode", "own": false, "ground": "#12121A #FFB15C #EDE7DC, dark #12121A", "type": "default", "rows": "ticket rows", "fit": 3, "calm": false},
+  {"name": "Plain card", "body": "dark card, white text, orange accent on the countdown", "holds": "countdown, opponent, time", "detail": "no motif", "own": false, "ground": "#111114 #FF8A3D #FFFFFF, dark #111114", "type": "default", "rows": "date and opponent", "fit": 4, "calm": true}
+ ]}
