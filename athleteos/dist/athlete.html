@@ -28631,6 +28631,58 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
   document.addEventListener('click', (e) => { if (justDragged && e.target.closest && e.target.closest('.wc-blk')) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 
+// ===== Task tray: open tasks sit above the week. Drag one onto a day to make a calendar block at that time, sized by its estimate.
+(function () {
+  let dt = null;
+  const esc2 = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function tray(el) {
+    if (!el) return;
+    const list = (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done).slice(0, 14);
+    let box = el.querySelector('.wc-tray');
+    if (!box) {
+      box = document.createElement('div'); box.className = 'wc-tray';
+      box.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin-bottom:6px;align-items:center';
+      el.insertBefore(box, el.firstChild);
+    }
+    box.innerHTML = list.length
+      ? '<span style="font-size:11px;color:var(--mute);white-space:nowrap">Drag a task onto a day</span>' + list.map((x) => `<button class="wc-task" data-tkey="${esc2(x.key)}" style="flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 10px;font:inherit;font-size:12px;color:inherit;cursor:grab;touch-action:none;user-select:none">${esc2(x.title || 'Task')}${x.est ? ' · ' + x.est + 'm' : ''}</button>`).join('')
+      : '<span style="font-size:11px;color:var(--mute)">No open tasks to drag.</span>';
+  }
+  const _wcR = wcRender;
+  wcRender = function (el) { _wcR(el); tray(el); };
+
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest && e.target.closest('.wc-task'); if (!t) return;
+    const task = (hubSafe(() => tkAll(), []) || []).find((x) => String(x.key) === t.dataset.tkey); if (!task) return;
+    const ghost = document.createElement('div'); ghost.textContent = task.title || 'Task';
+    ghost.style.cssText = 'position:fixed;z-index:999;pointer-events:none;padding:6px 10px;border-radius:999px;background:linear-gradient(135deg,#a48bff,#6fb6ff);color:#fff;font-size:12px;box-shadow:0 0 18px rgba(164,139,255,.6);transform:translate(-50%,-50%)';
+    document.body.appendChild(ghost);
+    dt = { task, ghost };
+    e.preventDefault();
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (!dt) return;
+    dt.ghost.style.left = e.clientX + 'px'; dt.ghost.style.top = e.clientY + 'px';
+  }, true);
+  document.addEventListener('pointerup', (e) => {
+    if (!dt) return;
+    const d = dt; dt = null; d.ghost.remove();
+    const col = document.elementFromPoint(e.clientX, e.clientY) && document.elementFromPoint(e.clientX, e.clientY).closest('.wc-col[data-date]');
+    if (!col) return;
+    const r = col.getBoundingClientRect();
+    const snap = 15;
+    let m = Math.round((WC_H0 * 60 + (e.clientY - r.top) / WC_PPM) / snap) * snap;
+    m = Math.max(WC_H0 * 60, Math.min(m, WC_H1 * 60 - snap));
+    const mins = Math.max(15, Math.round((d.task.est || 30) / snap) * snap);
+    const hhmm = (x) => String(Math.floor(x / 60) % 24).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+    const P = plan(); P.events = P.events || [];
+    P.events.push({ id: 'tk' + Date.now().toString(36), date: col.dataset.date, start: hhmm(m), end: hhmm(m + mins), mins, title: d.task.title || 'Task', type: 'work', taskKey: d.task.key });
+    persist('aos-plan');
+    const root = document.querySelector('.wc') && document.querySelector('.wc').parentElement;
+    if (root) wcRender(root);
+  }, true);
+})();
+
 // ---- hub130.js ----
 // ===== hub130: one menu entry per area. A page that belongs to an app (Body, Life, Plan, School, Growth, JARVIS, Money...)
 // is reached from that app's tab strip, not as its own menu line. Pages, data and app homes are unchanged; the menu is shorter.
