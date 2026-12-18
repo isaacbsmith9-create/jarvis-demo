@@ -28262,6 +28262,12 @@ const h2Css = () => { if (document.getElementById('h2-css')) return; const s = d
 .h2.phone{height:calc(100dvh - 282px);min-height:330px;max-width:430px;grid-template-rows:auto auto 1fr;overflow:hidden;padding-bottom:0}
 .h2.phone .h2-top{display:none}
 .h2.phone .h2-m{min-height:0;padding:10px}
+.h2.phone .h2-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.h2.phone .h2-m{min-height:0;padding:9px 8px;gap:2px}
+.h2.phone .h2-m .k{font-size:9px;letter-spacing:.04em}
+.h2.phone .h2-m .v{font-size:19px}
+.h2.phone .h2-m .v small{font-size:10px}
+.h2.phone .h2-m .s{display:none}
 .h2.phone .h2-m .v{font-size:22px}
 .h2.phone .h2-metrics{gap:6px}
 .h2.phone .h2-row{min-height:0}
@@ -28271,7 +28277,7 @@ const h2Css = () => { if (document.getElementById('h2-css')) return; const s = d
 .h2.computer .h2-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 .h2.computer .h2-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 
-`; document.head.appendChild(s); };
+`; document.head.appendChild(s); h2LookCss(); };
 
 const h2Num = (v, unit = '') => (v == null || v === '' || Number.isNaN(+v) ? '—' : `${Math.round(+v * 10) / 10}${unit}`);
 
@@ -28339,8 +28345,7 @@ function h2Render(el) {
     <section class="h2-metrics" aria-label="Today’s numbers">${h2Metrics(t)}</section>
     <div class="h2-row"><section class="h2-card" aria-label="Today’s focus"><h2>Today’s focus</h2>
       <div class="h2-pri">${esc(F.line)}</div>${F.sub ? `<p class="h2-p">${esc(F.sub)}</p>` : ''}
-      <h2 style="margin-top:6px">Inspiration</h2>
-      ${Q ? `<blockquote class="h2-p" style="margin:0">“${esc(Q.text)}”</blockquote><p class="h2-p" style="margin:0">— ${esc(Q.by || '')}</p>` : '<p class="h2-empty">No verified quote yet. Add one you trust, and it will show here.</p>'}
+      ${Q ? `<h2 style="margin-top:6px">Inspiration</h2><blockquote class="h2-p" style="margin:0">“${esc(Q.text)}”</blockquote><p class="h2-p" style="margin:0">— ${esc(Q.by || '')}</p>` : ''}
     </section></div>
     <section class="h2-card" aria-label="Schedule"><h2>Schedule</h2>${h2Pager('schedule', h2Schedule(t))}
       <button type="button" class="h2-b" data-h2planner="1">View planner</button></section>
@@ -28353,6 +28358,48 @@ function h2Render(el) {
 HUB.home2 = (el) => h2Render(el);
 SUBS.hub.push(['home2', 'New home (preview)']);
 H3_I.home2 = APIC.today || APIC.home;
+
+// Look for the new home: deep charcoal, refined purple and blue accents, soft borders, even spacing.
+function h2LookCss() {
+  if (document.getElementById('h2-look-css')) return;
+  const st = document.createElement('style'); st.id = 'h2-look-css';
+  st.textContent = `
+.h2{--h2-bg:#0c0b12;--h2-card:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));--h2-line:rgba(139,123,255,.20);--h2-acc:#8b7bff;--h2-acc2:#5aa9ff;--h2-mute:#a7a4c4;gap:14px;padding:6px 0 120px}
+body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
+.h2-top h1{font-size:28px;font-weight:700;color:#f4f3ff}
+.h2-top small{color:var(--h2-mute);font-size:13px}
+.h2-dev{background:rgba(255,255,255,.03);border-color:var(--h2-line)}
+.h2-dev button.on{background:linear-gradient(135deg,rgba(139,123,255,.35),rgba(90,169,255,.18));color:#fff}
+.h2-metrics{gap:10px}
+.h2-m{background:var(--h2-card);border:1px solid var(--h2-line);border-radius:18px;padding:14px;min-height:104px;gap:6px}
+.h2-m .k{color:var(--h2-mute);letter-spacing:.08em}
+.h2-m .v{color:#f4f3ff;font-size:28px}
+.h2-m .v small{color:var(--h2-mute)}
+.h2-m .s{color:var(--h2-mute)}
+.h2-card{background:var(--h2-card);border:1px solid var(--h2-line);border-radius:18px;padding:16px;gap:10px}
+.h2-card h2{color:var(--h2-acc);letter-spacing:.08em}
+.h2-pri{color:#f4f3ff;font-size:19px}
+.h2-p{color:var(--h2-mute)}
+.h2-b{background:linear-gradient(135deg,rgba(139,123,255,.28),rgba(90,169,255,.16));border-color:var(--h2-line);color:#f4f3ff;border-radius:12px}
+.h2-empty{color:var(--h2-mute)}
+.h2-tabs button.on,.h2-dots button.on{color:#f4f3ff;background:var(--h2-acc)}
+.h2-dots button{background:rgba(255,255,255,.18)}
+.h2-dots button.on{background:var(--h2-acc)}
+.h2-li{padding:8px 0;border-top:1px solid rgba(255,255,255,.07);gap:10px}
+.h2-li span{color:var(--h2-mute)}
+.h2-li b{color:#ecebff;font-weight:500}
+.h2-now b{color:#fff}
+.h2-now{color:#fff}
+.h2.phone{display:flex;flex-direction:column;gap:10px;grid-template-rows:none}
+.h2.phone>.h2-metrics,.h2.phone>.h2-dev,.h2.phone>.h2-top{flex:0 0 auto}
+.h2.phone .h2-row{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;flex-shrink:0;min-height:auto}
+.h2.phone .h2-row>.h2-card{flex:0 0 auto;flex-shrink:0;min-height:auto;overflow:visible}
+.h2.phone>.h2-card{flex:1 1 0;min-height:140px;overflow:auto}
+.h2.phone .h2-row>.h2-card:last-child{flex:1 1 0}
+.h2-li.h2-now{background:linear-gradient(90deg,rgba(139,123,255,.16),transparent);border-radius:10px;padding-left:8px}
+`;
+  document.head.appendChild(st);
+}
 
 // ---- hub129.js ----
 // ===== hub129: drag calendar blocks. Drag a block up or down to move it; drag its top or bottom edge to change its start or
