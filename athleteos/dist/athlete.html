@@ -28238,6 +28238,22 @@ const h2Css = () => { if (document.getElementById('h2-css')) return; const s = d
 .h2-p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
 .h2-b{align-self:flex-start;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
 .h2-empty{color:var(--muted);font-size:13px;margin:0}
+.h2-pg{display:grid;gap:8px;min-width:0}
+.h2-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;overscroll-behavior-x:contain}
+.h2-track::-webkit-scrollbar{display:none}
+.h2-page{flex:0 0 100%;min-width:0;scroll-snap-align:start;max-height:200px;overflow-y:auto;padding-right:2px}
+.h2-dots{display:flex;gap:6px;justify-content:center;align-items:center}
+.h2-dots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:var(--line2,#34405a);cursor:pointer;min-height:7px}
+.h2-dots button.on{background:var(--fg);width:16px;border-radius:4px}
+.h2-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.h2-tabs button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.h2-tabs button.on{color:var(--fg);border-color:var(--fg)}
+.h2-li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
+.h2-li:first-child{border-top:0}
+.h2-li span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.h2-li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2-li.dn b{color:var(--muted);text-decoration:line-through}
+.h2-now{color:var(--fg);font-weight:600}
 .h2-dev{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;align-self:center}
 .h2-dev button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600;font-size:13px;min-height:30px}
 .h2-dev button.on{background:var(--surface-2);color:var(--fg)}
@@ -28279,12 +28295,38 @@ function h2Focus(t) {
   const next = items.find((x) => !x.done);
   if (!items.length) return { line: 'Nothing planned yet. Add the first thing you want to do today.', sub: 'Open the Week calendar to plan the day.' };
   if (!next) return { line: 'Everything planned for today is done.', sub: 'Rest, or pick the next thing.' };
-  return { line: next.title || 'Next item', sub: next.time ? `${hm(next.st)}${next.end ? ' – ' + hm(next.end) : ''}` : '' };
+  return { line: next.title || 'Next item', sub: next.time ? `${wcHm(next.st)}${next.end ? ' – ' + wcHm(next.end) : ''}` : '' };
 }
 // Use only quotes that are already in the Hub. If there are none, the slot says so.
 function h2Quote() {
   const q = hubSafe(() => (typeof DAILY_QUOTES !== 'undefined' ? DAILY_QUOTES : null), null);
   return Array.isArray(q) && q.length ? q[0] : null;
+}
+function h2Schedule(t) {
+  const row = (x) => `<div class="h2-li ${x.done ? 'dn' : ''}"><span>${x.st != null ? wcHm(x.st) : ''}</span><b>${esc(x.title || 'Untitled')}</b><span>${x.en && x.st != null ? wcDur(x.en - x.st) : ''}</span></div>`;
+  const dayItems = (d) => (hubSafe(() => wcEvents(d), []) || []).map((x) => ({ st: x.st, en: x.en, title: x.ev.title, type: x.ev.type, done: x.done }));
+  const today = dayItems(t), tomorrow = dayItems(shiftIso(t, 1));
+  const nowM = nowM_() ;
+  const nextIdx = today.findIndex((x) => x.st >= nowM && !x.done);
+  const todayHtml = today.length ? today.map((x, i) => (i === nextIdx ? row(x).replace('class="h2-li', 'class="h2-li h2-now') : row(x))).join('') : '<p class="h2-empty">Nothing planned today.</p>';
+  const tomorrowHtml = tomorrow.length ? tomorrow.map(row).join('') : '<p class="h2-empty">Nothing planned tomorrow yet.</p>';
+  const week = Array.from({ length: 7 }, (_, i) => { const d = shiftIso(t, i), n = (hubSafe(() => wcEvents(d), []) || []).length; return `<div class="h2-li"><span>${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' })}</span><b>${n ? n + ' planned' : 'Light day'}</b><span>${n >= 5 ? 'busy' : n ? '' : ''}</span></div>`; }).join('');
+  const up = [];
+  for (let i = 0; i < 30 && up.length < 8; i++) { const d = shiftIso(t, i); for (const x of dayItems(d)) up.push({ ...x, d }); }
+  const upHtml = up.length ? up.slice(0, 8).map((x) => `<div class="h2-li"><span>${parseIso(x.d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span><b>${esc(x.title || 'Untitled')}</b><span>${x.st != null ? wcHm(x.st) : ''}</span></div>`).join('') : '<p class="h2-empty">Nothing coming up in the next 30 days.</p>';
+  return [['Today', todayHtml], ['Tomorrow', tomorrowHtml], ['This week', week], ['Upcoming', upHtml]];
+}
+const nowM_ = () => new Date().getHours() * 60 + new Date().getMinutes();
+function h2Pager(id, pages) {
+  return `<div class="h2-pg" data-pg="${id}"><div class="h2-track" tabindex="0" aria-label="${id} pages">${pages.map(([n, html]) => `<section class="h2-page" aria-label="${n}">${html}</section>`).join('')}</div>
+    <div class="h2-dots" role="tablist">${pages.map(([n], i) => `<button type="button" role="tab" aria-label="${n}" data-h2dot="${i}" class="${i === 0 ? 'on' : ''}"></button>`).join('')}</div></div>`;
+}
+function h2Bind(el) {
+  el.querySelectorAll('.h2-pg').forEach((pg) => {
+    const tr = pg.querySelector('.h2-track'), dots = [...pg.querySelectorAll('[data-h2dot]')];
+    dots.forEach((b) => b.onclick = () => { tr.scrollLeft = (+b.dataset.h2dot) * tr.clientWidth; });
+    tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
+  });
 }
 function h2Render(el) {
   h2Css();
@@ -28299,7 +28341,11 @@ function h2Render(el) {
       <h2 style="margin-top:6px">Inspiration</h2>
       ${Q ? `<blockquote class="h2-p" style="margin:0">“${esc(Q.text)}”</blockquote><p class="h2-p" style="margin:0">— ${esc(Q.by || '')}</p>` : '<p class="h2-empty">No verified quote yet. Add one you trust, and it will show here.</p>'}
     </section></div>
+    <section class="h2-card" aria-label="Schedule"><h2>Schedule</h2>${h2Pager('schedule', h2Schedule(t))}
+      <button type="button" class="h2-b" data-h2planner="1">View planner</button></section>
   </div>`;
+  h2Bind(el);
+  el.querySelectorAll('[data-h2planner]').forEach((b) => b.onclick = () => go('hub', 'wcal'));
   el.querySelectorAll('[data-h2back]').forEach((b) => b.onclick = () => HUB.home(el));
   el.querySelectorAll('[data-h2dev]').forEach((b) => b.onclick = () => { try { localStorage.setItem('hub-device', b.dataset.h2dev); } catch {} h2Render(el); });
 }
