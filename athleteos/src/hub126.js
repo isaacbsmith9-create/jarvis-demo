@@ -101,7 +101,7 @@ function wcRender(el) {
     const bl = wcEvents(d).filter(wcVisible).map((x) => { const c = wcCatOfEv(x.ev), cls = WC.view === 'both' ? (x.done ? 'done' : 'dim') : '';
       return `<button class="wc-blk ${cls}" data-id="${wcEvId(x.ev)}" data-date="${d}" style="top:${(x.st - WC_H0 * 60) * WC_PPM}px;height:${Math.max(22, (x.en - x.st) * WC_PPM)}px;background:${c[3]}"><b>${wcEsc(x.ev.title || 'Untitled')}</b><span>${wcHm(x.st)} – ${wcHm(x.en)}</span></button>`; }).join('');
     const now = d === t && nowM >= WC_H0 * 60 && nowM < WC_H1 * 60 ? `<div class="wc-now" style="top:${(nowM - WC_H0 * 60) * WC_PPM}px"></div>` : '';
-    return `<div class="wc-col" style="height:${gridH}px">${slots}${bl}${now}</div>`;
+    return `<div class="wc-col" data-date="${d}" style="height:${gridH}px">${slots}${bl}${now}</div>`;
   }).join('');
   // where the time goes: planned minutes per category for the selected day
   const byCat = {};
