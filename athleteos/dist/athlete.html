@@ -28055,6 +28055,8 @@ function wcRender(el) {
     <p class="wc-p">Tap a slot to add a block. Drag a block to move it. Drag its top or bottom edge to change its start or length.</p>
     <div id="wc-sheet"></div>
   </div>`;
+  // on a phone, the calendar uses the whole screen: the Home panel above it is hidden while this page is open
+  document.body.classList.toggle('wc-full', phone);
   wcBind(el);
   const can = el.querySelector('.wc-canvas');
   if (can && !WC.scrolled) { can.scrollTop = Math.max(0, (new Date().getHours() - WC_H0 - 1) * 60 * WC_PPM); WC.scrolled = true; }
@@ -28134,6 +28136,29 @@ H3_I.wcal = APIC.calendar || APIC.today;
 .wc-sum h2{margin:0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .wc-blk{touch-action:none;user-select:none}
 `; if (!document.getElementById('wc-fit-css')) document.head.appendChild(st); }
+
+// full-screen calendar on a phone: remove the full-screen state when another page opens
+setInterval(() => { if (document.body.classList.contains('wc-full') && !document.querySelector('.wc-phone')) document.body.classList.remove('wc-full'); }, 400);
+{ const st = document.createElement('style'); st.id = 'wc-full-css'; st.textContent = `
+body.wc-full #view-hub > :not(#vbody){display:none!important}
+body.wc-full #vbody{padding-top:4px!important}
+body.wc-full .h3 .nv-panel,body.wc-full .h3 .h3-top,body.wc-full .h3 .topbar header,body.wc-full .h3 header.hub-head{display:none!important}
+body.wc-full #vbody > *:not(.wc){display:none!important}
+body.wc-full #vbody .ap-h,body.wc-full #vbody .ap-bar,body.wc-full #vbody .hub-head,body.wc-full #vbody .subnav{display:none!important}
+body.wc-full #vbody .view{padding-top:0!important}
+.wc-phone .wc-top h1{display:none}
+.wc-phone .wc-top{margin:0}
+.wc-phone .wc-top small{font-size:12px}
+.wc-phone .wc-days{gap:6px}
+.wc-phone .wc-day{padding:4px 2px;gap:1px}
+.wc-phone .wc-day .dn{font-size:14px}
+.wc-phone .wc-day .wc-ring{display:none}
+.wc-phone .wc-day .sub{display:none}
+.wc-phone .wc-leg{display:none}
+.wc-phone .wc-sum{display:none}
+.wc-phone .wc-p{display:none}
+.wc-phone .wc-canvas{max-height:calc(100dvh - 250px);min-height:300px}
+`; if (!document.getElementById('wc-full-css')) document.head.appendChild(st); }
 
 // ---- hub127.js ----
 // ===== hub127: glass menus — frosted side menu, floating glass tab bar with a press effect, and a stretchy highlight.
