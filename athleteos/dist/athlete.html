@@ -27944,7 +27944,7 @@ H3_I.letter = APIC.review || APIC.today;
 // It reads and writes the Hub's own plan (doc aos-plan, events), so every block shows on the Week board and Today too.
 // Plan / Actual / Both: Actual counts only events marked done. Nothing is pre-filled.
 const WC = { weekStart: null, view: 'plan', cat: 'work', editId: null, scrolled: false };
-const WC_CATS = [['work', 'Work / school', 'school', '#4f8cff'], ['train', 'Training', 'train', '#34c77b'], ['food', 'Food', 'meal', '#ff9a3d'], ['study', 'Study', 'focus', '#a78bfa'], ['family', 'Family & friends', 'life', '#f472b6'], ['free', 'Free time', 'free', '#7d8597'], ['sleep', 'Sleep', 'sleep', '#5c6bd6']];
+const WC_CATS = [['work', 'Work / school', 'school', '#4f8cff'], ['practice', 'Practice', 'practice', '#e8590c'], ['train', 'Training', 'train', '#34c77b'], ['drive', 'Driving', 'drive', '#60a5fa'], ['food', 'Food', 'meal', '#ff9a3d'], ['fmeal', 'Family meal', 'familymeal', '#f472b6'], ['chore', 'Cleaning / chores', 'chore', '#94a3b8'], ['church', 'Church', 'church', '#c4b5fd'], ['watch', 'Watching sport', 'watch', '#22c55e'], ['study', 'Study', 'focus', '#a78bfa'], ['family', 'Family & friends', 'life', '#f0abfc'], ['free', 'Free time', 'free', '#7d8597'], ['sleep', 'Sleep', 'sleep', '#5c6bd6']];
 const wcCatOf = (type) => WC_CATS.find((c) => c[2] === type) || ['other', 'Other', type || 'other', '#8b95aa'];
 const WC_H0 = 6, WC_H1 = 24, WC_PPM = 0.9;
 
@@ -28015,32 +28015,44 @@ function wcRender(el) {
   wcCss();
   const t = todayIso();
   if (!WC.weekStart) WC.weekStart = mondayOf(t);
+  if (!WC.day) WC.day = t;
+  const dev = f27Device(), phone = dev === 'phone';
   const days = Array.from({ length: 7 }, (_, i) => shiftIso(WC.weekStart, i));
+  const cols = phone ? [WC.day] : days;
   const first = parseIso(days[0]), last = parseIso(days[6]);
   const dayCards = days.map((d) => {
     const pm = wcPlanned(d), dm = wcDone(d), shown = Math.round((WC.view === 'actual' ? dm : pm) / 1440 * 100);
     const label = WC.view === 'actual' ? (dm ? wcDur(dm) + ' done' : 'Nothing done') : (pm ? wcDur(pm) + ' planned' : 'Nothing planned');
-    return `<div class="wc-day ${d === t ? 'today' : ''}"><span class="dow">${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' })}</span><span class="dn">${parseIso(d).getDate()}</span><div class="wc-ring" style="--p:${shown}"><b>${shown}%</b></div><span class="sub">${label}</span></div>`;
+    return `<button type="button" class="wc-day ${d === t ? 'today' : ''} ${d === WC.day ? 'sel' : ''}" data-wcday="${d}"><span class="dow">${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' })}</span><span class="dn">${parseIso(d).getDate()}</span><div class="wc-ring" style="--p:${shown}"><b>${shown}%</b></div><span class="sub">${label}</span></button>`;
   }).join('');
   const gridH = (WC_H1 - WC_H0) * 60 * WC_PPM;
-  const hdr = days.map((d) => `<div class="wc-hdr ${d === t ? 'today' : ''}">${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' })} ${parseIso(d).getDate()}</div>`).join('');
+  const colW = phone ? 'minmax(0,1fr)' : 'minmax(92px,1fr)';
+  const hdr = cols.map((d) => `<div class="wc-hdr ${d === t ? 'today' : ''}">${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' })} ${parseIso(d).getDate()}</div>`).join('');
   const labels = Array.from({ length: WC_H1 - WC_H0 }, (_, i) => { const h = WC_H0 + i; return `<div class="wc-tl" style="top:${i * 60 * WC_PPM}px">${h % 12 || 12}${h < 12 ? 'am' : 'pm'}</div>`; }).join('');
   const nowM = new Date().getHours() * 60 + new Date().getMinutes();
-  const cols = days.map((d) => {
+  const colsHtml = cols.map((d) => {
     const slots = Array.from({ length: WC_H1 - WC_H0 }, (_, i) => { const m = (WC_H0 + i) * 60; return `<div class="wc-slot" data-date="${d}" data-min="${m}" style="top:${(m - WC_H0 * 60) * WC_PPM}px;height:${60 * WC_PPM}px"></div>`; }).join('');
     const bl = wcEvents(d).filter(wcVisible).map((x) => { const c = wcCatOf(x.ev.type), cls = WC.view === 'both' ? (x.done ? 'done' : 'dim') : '';
       return `<button class="wc-blk ${cls}" data-id="${wcEvId(x.ev)}" data-date="${d}" style="top:${(x.st - WC_H0 * 60) * WC_PPM}px;height:${Math.max(22, (x.en - x.st) * WC_PPM)}px;background:${c[3]}"><b>${wcEsc(x.ev.title || 'Untitled')}</b><span>${wcHm(x.st)} – ${wcHm(x.en)}</span></button>`; }).join('');
     const now = d === t && nowM >= WC_H0 * 60 && nowM < WC_H1 * 60 ? `<div class="wc-now" style="top:${(nowM - WC_H0 * 60) * WC_PPM}px"></div>` : '';
     return `<div class="wc-col" style="height:${gridH}px">${slots}${bl}${now}</div>`;
   }).join('');
-  el.innerHTML = `<div class="wc">
+  // where the time goes: planned minutes per category for the selected day
+  const byCat = {};
+  for (const x of wcEvents(WC.day)) { const k = wcCatOf(x.ev.type)[0]; byCat[k] = (byCat[k] || 0) + (x.en - x.st); }
+  const tot = Object.values(byCat).reduce((a, b) => a + b, 0);
+  const breakdown = tot ? `<div class="wc-bar" role="img" aria-label="Time by category">${WC_CATS.filter(([k]) => byCat[k]).map(([k, , , c]) => `<i style="width:${(byCat[k] / 1440 * 100).toFixed(2)}%;background:${c}"></i>`).join('')}</div>
+      <div class="wc-brk">${WC_CATS.filter(([k]) => byCat[k]).map(([k, n, , c]) => `<div class="wc-row2"><i style="background:${c}"></i><b>${n}</b><span>${wcDur(byCat[k])}</span><span>${Math.round(byCat[k] / 1440 * 100)}%</span></div>`).join('')}<div class="wc-row2 mute"><i style="background:transparent;border:1px solid var(--line)"></i><b>Not planned</b><span>${wcDur(1440 - tot)}</span><span>${Math.round((1440 - tot) / 1440 * 100)}%</span></div></div>`
+    : '<p class="wc-p">Nothing planned on this day. Drag or tap the calendar to add blocks.</p>';
+  el.innerHTML = `<div class="wc ${phone ? 'wc-phone' : 'wc-desk'}">
     <header class="wc-top"><div><h1>Week calendar</h1><small>${first.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${last.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small></div>
       <div class="wc-row"><button class="wc-b" data-wcw="-1" aria-label="Previous week">‹</button><button class="wc-b" data-wcw="1" aria-label="Next week">›</button><button class="wc-b" data-wcw="0">Today</button>
       <div class="wc-seg">${['plan', 'actual', 'both'].map((v) => `<button data-wcv="${v}" class="${WC.view === v ? 'on' : ''}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div></header>
     <section class="wc-days">${dayCards}</section>
     <div class="wc-leg">${WC_CATS.map(([k, n, , c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>
-    <section class="wc-canvas"><div class="wc-grid"><div class="wc-hdr">&nbsp;</div>${hdr}<div style="position:relative;height:${gridH}px">${labels}</div>${cols}</div></section>
-    <p class="wc-p">Tap an empty slot to add a block. Tap a block to edit it. Blocks show on the Week board and Today.</p>
+    <section class="wc-canvas" style="--cols:${cols.length}"><div class="wc-grid" style="grid-template-columns:52px repeat(${cols.length},${colW})"><div class="wc-hdr">&nbsp;</div>${hdr}<div style="position:relative;height:${gridH}px">${labels}</div>${colsHtml}</div></section>
+    <section class="wc-sum" aria-label="Where the time goes"><h2>Where the time goes · ${parseIso(WC.day).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</h2>${breakdown}</section>
+    <p class="wc-p">Tap a slot to add a block. Drag a block to move it. Drag its top or bottom edge to change its start or length.</p>
     <div id="wc-sheet"></div>
   </div>`;
   wcBind(el);
@@ -28085,6 +28097,7 @@ function wcSheet(el, opts) {
 }
 
 function wcBind(el) {
+  el.querySelectorAll('[data-wcday]').forEach((b) => b.onclick = () => { WC.day = b.dataset.wcday; wcRender(el); });
   el.querySelectorAll('[data-wcw]').forEach((b) => b.onclick = () => { WC.weekStart = b.dataset.wcw === '0' ? mondayOf(todayIso()) : shiftIso(WC.weekStart, +b.dataset.wcw * 7); WC.scrolled = false; wcRender(el); });
   el.querySelectorAll('[data-wcv]').forEach((b) => b.onclick = () => { WC.view = b.dataset.wcv; wcRender(el); });
   const g = el.querySelector('.wc-grid');
@@ -28101,6 +28114,26 @@ H3_I.wcal = APIC.calendar || APIC.today;
 
 // Reason line style for the sub-app tiles (hub85).
 { const st = document.createElement('style'); st.id = 'gt-why-css'; st.textContent = '.gt-why{display:block;font-style:normal;font-size:12px;line-height:1.35;color:var(--muted);margin:2px 0 4px}'; if (!document.getElementById('gt-why-css')) document.head.appendChild(st); }
+// Calendar styles for the phone (fits the screen) and the breakdown.
+{ const st = document.createElement('style'); st.id = 'wc-fit-css'; st.textContent = `
+.wc-day{cursor:pointer;font:inherit;color:inherit}
+.wc-day.sel{border-color:var(--fg)}
+.wc-phone .wc-days{grid-template-columns:repeat(7,minmax(54px,1fr))}
+.wc-phone .wc-day{padding:6px 4px}.wc-phone .wc-ring{width:30px;height:30px}.wc-phone .wc-ring b{font-size:9px}.wc-phone .wc-day .sub{display:none}
+.wc-phone .wc-canvas{max-height:calc(100dvh - 430px);min-height:260px}
+.wc-phone .wc-grid{min-width:0}
+.wc-phone .wc-blk{left:4px;right:4px}
+.wc-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0 10px}
+.wc-bar i{display:block;height:100%}
+.wc-brk{display:grid;gap:6px}
+.wc-row2{display:grid;grid-template-columns:12px 1fr auto 44px;gap:8px;align-items:center;font-size:13px}
+.wc-row2 i{width:10px;height:10px;border-radius:50%}
+.wc-row2 span{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.wc-row2.mute{color:var(--muted)}
+.wc-sum{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.wc-sum h2{margin:0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wc-blk{touch-action:none;user-select:none}
+`; if (!document.getElementById('wc-fit-css')) document.head.appendChild(st); }
 
 // ---- hub127.js ----
 // ===== hub127: glass menus — frosted side menu, floating glass tab bar with a press effect, and a stretchy highlight.
@@ -28248,6 +28281,58 @@ function h2Render(el) {
 HUB.home2 = (el) => h2Render(el);
 SUBS.hub.push(['home2', 'New home (preview)']);
 H3_I.home2 = APIC.today || APIC.home;
+
+// ---- hub129.js ----
+// ===== hub129: drag calendar blocks. Drag a block up or down to move it; drag its top or bottom edge to change its start or
+// length. Snaps to 15 minutes and saves into the Hub plan. Repeating events are not dragged (tap them to edit), so a series
+// does not change by accident.
+(function () {
+  let drag = null, justDragged = false;
+  const SNAP = 15;
+  document.addEventListener('pointerdown', (e) => {
+    const blk = e.target.closest && e.target.closest('.wc-grid .wc-blk');
+    if (!blk) return;
+    const ev = (plan().events || []).find((x) => x.id === blk.dataset.id);
+    if (!ev || ev.recur) return;
+    const r = blk.getBoundingClientRect(), y = e.clientY;
+    const mode = (y - r.top) < 12 ? 'top' : (r.bottom - y) < 12 ? 'bottom' : 'move';
+    drag = { blk, ev, mode, startY: y, origTop: parseFloat(blk.style.top), origH: parseFloat(blk.style.height), st: wcMin(ev.start), en: wcMin(ev.end) || wcMin(ev.start) + (ev.mins || 30), dMin: 0, moved: false };
+    try { blk.setPointerCapture(e.pointerId); } catch {}
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dy = e.clientY - drag.startY;
+    if (Math.abs(dy) < 4 && !drag.moved) return;
+    drag.moved = true;
+    let d = Math.round(dy / WC_PPM / SNAP) * SNAP;
+    let st = drag.st, en = drag.en;
+    if (drag.mode === 'move') { st = drag.st + d; en = drag.en + d; }
+    if (drag.mode === 'top') st = Math.min(drag.st + d, en - SNAP);
+    if (drag.mode === 'bottom') en = Math.max(drag.en + d, drag.st + SNAP);
+    st = Math.max(WC_H0 * 60, Math.min(st, WC_H1 * 60 - SNAP)); en = Math.max(st + SNAP, Math.min(en, WC_H1 * 60));
+    drag.nst = st; drag.nen = en;
+    drag.blk.style.top = ((st - WC_H0 * 60) * WC_PPM) + 'px';
+    drag.blk.style.height = Math.max(22, (en - st) * WC_PPM) + 'px';
+    drag.blk.querySelector('span') && (drag.blk.querySelector('span').textContent = wcHm(st) + ' – ' + wcHm(en));
+  }, true);
+  document.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 300);
+    const st = d.nst ?? d.st, en = d.nen ?? d.en;
+    if (st === d.st && en === d.en) return;
+    const P = plan(), x = (P.events || []).find((y) => y.id === d.ev.id);
+    if (!x) return;
+    const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    x.start = hhmm(st); x.end = hhmm(en); x.mins = en - st;
+    persist('aos-plan');
+    const root = document.querySelector('.wc') && document.querySelector('.wc').parentElement;
+    if (root) wcRender(root);
+  }, true);
+  // a drag must not also open the block's editor
+  document.addEventListener('click', (e) => { if (justDragged && e.target.closest && e.target.closest('.wc-blk')) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 
 // ---- main.js ----
 // ===================== boot =====================
