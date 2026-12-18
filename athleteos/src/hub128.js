@@ -40,7 +40,7 @@ const h2Css = () => { if (document.getElementById('h2-css')) return; const s = d
 .h2-dev button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600;font-size:13px;min-height:30px}
 .h2-dev button.on{background:var(--surface-2);color:var(--fg)}
 /* iPhone: the whole home fits one screen, nothing scrolls */
-.h2.phone{height:auto;min-height:0;max-width:430px;grid-template-rows:auto auto 1fr;overflow:hidden;padding-bottom:0}
+.h2.phone{height:auto;min-height:0;max-width:430px;grid-template-rows:auto auto 1fr;overflow:hidden;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .h2.phone .h2-top{display:none}
 .h2.phone .h2-m{min-height:0;padding:10px}
 .h2.phone .h2-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -138,9 +138,9 @@ function h2Dash(t) {
   const ring = `<svg viewBox="0 0 84 84" class="h2-ring" aria-label="Life score"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>${score == null ? '' : `<circle cx="42" cy="42" r="${R}" fill="none" stroke="#8b7bff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 42 42)"/>`}</svg>`;
   const bars = comp.map(([k, v, c]) => `<div class="h2-bar"><span>${k}</span><i><b style="width:${v == null ? 0 : v}%;background:${c}"></b></i><em>${v == null ? '—' : v}</em></div>`).join('');
   const tile = (k, val, sub, arr, col) => `<article class="h2-tile"><div class="h2-th"><span>${k}</span><b>${val}</b></div><small>${sub}</small>${h2Spark(arr, col)}</article>`;
-  const sleepTxt = sleep[i7] == null ? 'not logged' : `${Math.round(sleep[i7] * 10) / 10} h`;
+  const sleepTxt = sleep[i7] == null ? '—' : `${Math.round(sleep[i7] * 10) / 10} h`;
   const tiles = [
-    tile('Sleep', sleepTxt, 'last night · goal 8 h', sleep, '#a78bfa'),
+    tile('Sleep', sleepTxt, sleep[i7] == null ? 'not logged · goal 8 h' : 'last night · goal 8 h', sleep, '#a78bfa'),
     tile('Recovery', ready[i7] == null ? '—' : Math.round(ready[i7]), ready[i7] == null ? 'no check-in today' : 'readiness', ready, '#34d399'),
     tile('Training', train[i7] == null ? '—' : `${train[i7]} min`, train[i7] == null ? 'nothing logged today' : 'today', train, '#60a5fa'),
     tile('Habits', habitPct[i7] == null ? '—' : `${habitPct[i7]}%`, H.length ? `${H.length} habits` : 'no habits yet', habitPct, '#f5b301'),
