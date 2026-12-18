@@ -28180,6 +28180,22 @@ const h2Css = () => { if (document.getElementById('h2-css')) return; const s = d
 .h2-p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
 .h2-b{align-self:flex-start;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
 .h2-empty{color:var(--muted);font-size:13px;margin:0}
+.h2-dev{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;align-self:center}
+.h2-dev button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600;font-size:13px;min-height:30px}
+.h2-dev button.on{background:var(--surface-2);color:var(--fg)}
+/* iPhone: the whole home fits one screen, nothing scrolls */
+.h2.phone{height:calc(100dvh - 282px);min-height:330px;max-width:430px;grid-template-rows:auto auto 1fr;overflow:hidden;padding-bottom:0}
+.h2.phone .h2-top{display:none}
+.h2.phone .h2-m{min-height:0;padding:10px}
+.h2.phone .h2-m .v{font-size:22px}
+.h2.phone .h2-metrics{gap:6px}
+.h2.phone .h2-row{min-height:0}
+.h2.phone .h2-card{overflow:auto;min-height:0;-webkit-overflow-scrolling:touch}
+/* Computer: wide layout, metrics in one row, focus beside them */
+.h2.computer{max-width:1100px;padding-bottom:24px}
+.h2.computer .h2-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.h2.computer .h2-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+
 `; document.head.appendChild(s); };
 
 const h2Num = (v, unit = '') => (v == null || v === '' || Number.isNaN(+v) ? '—' : `${Math.round(+v * 10) / 10}${unit}`);
@@ -28214,19 +28230,20 @@ function h2Quote() {
 }
 function h2Render(el) {
   h2Css();
-  const t = todayIso(), F = h2Focus(t), Q = h2Quote();
-  el.innerHTML = `<div class="h2">
+  const t = todayIso(), F = h2Focus(t), Q = h2Quote(), dev = f27Device();
+  el.innerHTML = `<div class="h2 ${dev}">
+    <div class="h2-dev" role="group" aria-label="Layout" style="align-self:stretch;justify-content:space-between;align-items:center;display:flex"><small style="color:var(--muted);font-size:12px;padding:0 8px">${parseIso(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small>${['phone', 'computer'].map((d) => `<button type="button" class="${d === dev ? 'on' : ''}" data-h2dev="${d}" aria-pressed="${d === dev}">${d === 'phone' ? 'iPhone' : 'Computer'}</button>`).join('')}</div>
     <header class="h2-top"><div><h1>Home</h1><small>${parseIso(t).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</small></div>
       <button type="button" class="h2-b" data-h2back="1">Current home</button></header>
     <section class="h2-metrics" aria-label="Today’s numbers">${h2Metrics(t)}</section>
-    <section class="h2-card" aria-label="Today’s focus"><h2>Today’s focus</h2>
+    <div class="h2-row"><section class="h2-card" aria-label="Today’s focus"><h2>Today’s focus</h2>
       <div class="h2-pri">${esc(F.line)}</div>${F.sub ? `<p class="h2-p">${esc(F.sub)}</p>` : ''}
       <h2 style="margin-top:6px">Inspiration</h2>
       ${Q ? `<blockquote class="h2-p" style="margin:0">“${esc(Q.text)}”</blockquote><p class="h2-p" style="margin:0">— ${esc(Q.by || '')}</p>` : '<p class="h2-empty">No verified quote yet. Add one you trust, and it will show here.</p>'}
-    </section>
-    <p class="h2-p">More sections (Schedule, Habits, Life Balance, Recovery, Quick Actions) come next, one at a time.</p>
+    </section></div>
   </div>`;
   el.querySelectorAll('[data-h2back]').forEach((b) => b.onclick = () => HUB.home(el));
+  el.querySelectorAll('[data-h2dev]').forEach((b) => b.onclick = () => { try { localStorage.setItem('hub-device', b.dataset.h2dev); } catch {} h2Render(el); });
 }
 HUB.home2 = (el) => h2Render(el);
 SUBS.hub.push(['home2', 'New home (preview)']);
