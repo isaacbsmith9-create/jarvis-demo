@@ -91,8 +91,12 @@
 #lx.out{opacity:0}
 #lx .lx-top{display:flex;justify-content:space-between;align-items:center;color:#a7a4c4;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 #lx .lx-x{background:rgba(255,255,255,.06);border:1px solid rgba(139,123,255,.3);color:#f4f3ff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
-#lx .lx-clock{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:18px 0 2px;letter-spacing:-.01em}
-#lx .lx-greet{font-size:22px;font-weight:600;margin:0 0 14px}
+#lx .lx-clock{font-size:50px;font-weight:800;font-variant-numeric:tabular-nums;margin:14px 0 2px;letter-spacing:-.02em;text-shadow:0 0 24px rgba(164,139,255,.6)}
+#lx .lx-greet{font-size:28px;font-weight:700;margin:2px 0 12px;background:linear-gradient(90deg,#fff,#d9ceff 60%,#9fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lx .lx-next{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(139,123,255,.3);border-radius:16px;padding:12px 14px;margin:0 0 4px}
+#lx .lx-next i{width:8px;height:40px;border-radius:6px;background:linear-gradient(180deg,#fb923c,#f59e0b);box-shadow:0 0 12px rgba(251,146,60,.7)}
+#lx .lx-next small{display:block;color:#b9b3e0;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#lx .lx-next b{font-size:16px}
 #lx h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8b7bff;margin:18px 0 8px;font-weight:700}
 #lx .card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(139,123,255,.22);border-radius:16px;padding:12px 14px}
 #lx .lx-day{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -138,6 +142,7 @@
       <div class="lx-top"><span>${now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span><button type="button" class="lx-x" aria-label="Dismiss">×</button></div>
       <div class="lx-clock" id="lx-clock">${now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</div>
       <p class="lx-greet">${greeting(now)}</p>
+      ${(() => { try { const nowM = now.getHours() * 60 + now.getMinutes(); const nx = (wcEvents(t) || []).filter((x) => x.st >= nowM).sort((a, b) => a.st - b.st)[0]; return nx ? `<div class="lx-next"><i></i><div><small>Up next</small><b>${esc(nx.ev.title || 'Untitled')}</b><div style="font-size:12px;color:#b9b3e0">${wcHm(nx.st)} · ${Math.round(nx.en - nx.st)} min</div></div></div>` : ''; } catch (e) { return ''; } })()}
       <h2>Your day so far</h2>
       <div class="lx-day">${daySo_far(t)}</div>
       <h2>Needs your attention</h2>
