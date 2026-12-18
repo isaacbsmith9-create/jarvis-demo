@@ -134,11 +134,9 @@ function h2TimeRing(t) {
     const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
     return `<path d="M${p(r1, a0)} A${r1} ${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 0 0 ${p(r0, a0)} Z" fill="${col || 'rgba(255,255,255,.08)'}"/>`;
   }).join('');
-  const top = Object.entries(byTitle).sort((a, b) => b[1].mins - a[1].mins).slice(0, 3)
-    .map(([k, v]) => `<span style="color:${v.c}">●</span> ${esc(k)} ${Math.floor(v.mins / 60)}h ${v.mins % 60 ? v.mins % 60 + 'm' : ''}`.trim()).join(' · ');
-  return `<button type="button" class="h2-tr" data-h2time="1" aria-label="Where the time goes, open the hour map" style="all:unset;cursor:pointer;display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(139,123,255,.2);border-radius:16px;padding:10px 12px;box-sizing:border-box;width:100%">
-    <svg viewBox="0 0 92 92" width="92" height="92" aria-hidden="true">${segs}<text x="46" y="49" text-anchor="middle" fill="#f4f3ff" font-size="9" font-weight="700">${litN}h</text></svg>
-    <span style="font-size:12px;color:#a7a4c4;line-height:1.45"><span style="display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8b7bff;margin-bottom:4px">Where the time goes</span>${top || 'Nothing planned yet'}<span style="display:block;margin-top:4px;color:#8d8aa8">${24 - litN}h untracked · tap to fill</span></span>
+  return `<button type="button" class="h2-tr" data-h2time="1" aria-label="Time today: ${litN} hours tracked, open the hour map">
+    <svg viewBox="0 0 92 92" width="64" height="64" aria-hidden="true">${segs}</svg>
+    <span class="h2-trt"><b>${litN}h</b> tracked today<small>${24 - litN}h left unlogged</small></span>
   </button>`;
 }
 function h2Dash(t) {
@@ -152,29 +150,36 @@ function h2Dash(t) {
   const planned = days.map((d) => hubSafe(() => wcPlanned(d), 0) || 0), pdone = days.map((d) => hubSafe(() => wcDone(d), 0) || 0);
   const planPct = days.map((d, i) => (planned[i] ? Math.round(pdone[i] / planned[i] * 100) : null));
   const i7 = 6;
-  const comp = [['Sleep', sleep[i7] == null ? null : Math.min(100, Math.round(sleep[i7] / 8 * 100)), '#a78bfa'], ['Recovery', ready[i7], '#34d399'], ['Training', train[i7] == null ? null : Math.min(100, Math.round(train[i7] / 60 * 100)), '#60a5fa'], ['Habits', habitPct[i7], '#f5b301'], ['Plan done', planPct[i7], '#f472b6']];
+  const kcalNow = hubSafe(() => (hasFood(t) ? totalsOf(t).calories : null), null), kcalGoalNow = hubSafe(() => targets(t).calories, 0) || 0;
+  const comp = [['Sleep', sleep[i7] == null ? null : Math.min(100, Math.round(sleep[i7] / 8 * 100)), '#a78bfa'], ['Recovery', ready[i7], '#34d399'], ['Training', train[i7] == null ? null : Math.min(100, Math.round(train[i7] / 60 * 100)), '#60a5fa'], ['Nutrition', kcalNow != null && kcalGoalNow ? Math.min(100, Math.round(kcalNow / kcalGoalNow * 100)) : null, '#f59e0b'], ['Habits', habitPct[i7], '#f5b301'], ['Plan done', planPct[i7], '#f472b6']];
   const have = comp.filter(([, v]) => v != null);
   const score = have.length ? Math.round(have.reduce((a, [, v]) => a + v, 0) / have.length) : null;
   const R = 34, C = 2 * Math.PI * R, dash = score == null ? 0 : C * score / 100;
   const ring = `<svg viewBox="0 0 84 84" class="h2-ring" aria-label="Life score"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>${score == null ? '' : `<circle cx="42" cy="42" r="${R}" fill="none" stroke="#8b7bff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 42 42)"/>`}</svg>`;
   const bars = comp.map(([k, v, c]) => `<div class="h2-bar"><span>${k}</span><i><b style="width:${v == null ? 0 : v}%;background:${c}"></b></i><em>${v == null ? '—' : v}</em></div>`).join('');
-  const tile = (k, val, sub, arr, col) => `<article class="h2-tile"><div class="h2-th"><span>${k}</span><b>${val}</b></div><small>${sub}</small>${h2Spark(arr, col)}</article>`;
+  // Each tile is a circle rating: the ring fills to the day's value, with no trend line.
+  const kcal = hubSafe(() => (hasFood(t) ? totalsOf(t).calories : null), null), kcalGoal = hubSafe(() => targets(t).calories, 0) || 0;
+  const nutPct = kcal != null && kcalGoal ? Math.min(100, Math.round(kcal / kcalGoal * 100)) : null;
+  const tile = (k, val, sub, pct, col) => {
+    const R = 16, C = 2 * Math.PI * R, dash = pct == null ? 0 : C * pct / 100;
+    const ring = `<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>${pct == null ? '' : `<circle cx="22" cy="22" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/>`}</svg>`;
+    return `<article class="h2-tile h2-ring-tile">${ring}<div class="h2-rt"><span>${k}</span><b>${val}</b><small>${sub}</small></div></article>`;
+  };
   const sleepTxt = sleep[i7] == null ? '—' : `${Math.round(sleep[i7] * 10) / 10} h`;
   const tiles = [
-    tile('Sleep', sleepTxt, sleep[i7] == null ? 'not logged · goal 8 h' : 'last night · goal 8 h', sleep, '#a78bfa'),
-    tile('Recovery', ready[i7] == null ? '—' : Math.round(ready[i7]), ready[i7] == null ? 'no check-in today' : 'readiness', ready, '#34d399'),
-    tile('Training', train[i7] == null ? '—' : `${train[i7]} min`, train[i7] == null ? 'nothing logged today' : 'today', train, '#60a5fa'),
-    tile('Habits', habitPct[i7] == null ? '—' : `${habitPct[i7]}%`, H.length ? `${H.length} habits` : 'no habits yet', habitPct, '#f5b301'),
+    tile('Sleep', sleepTxt, sleep[i7] == null ? 'not logged' : 'goal 8 h', sleep[i7] == null ? null : Math.min(100, Math.round(sleep[i7] / 8 * 100)), '#a78bfa'),
+    tile('Recovery', ready[i7] == null ? '—' : Math.round(ready[i7]), ready[i7] == null ? 'no check-in' : 'readiness', ready[i7], '#34d399'),
+    tile('Training', train[i7] == null ? '—' : `${train[i7]} min`, train[i7] == null ? 'nothing today' : 'today', train[i7] == null ? null : Math.min(100, Math.round(train[i7] / 60 * 100)), '#60a5fa'),
+    tile('Nutrition', kcal == null ? '—' : `${Math.round(kcal)}`, kcal == null ? 'not logged' : `of ${kcalGoal} kcal`, nutPct, '#f59e0b'),
+    tile('Habits', habitPct[i7] == null ? '—' : `${habitPct[i7]}%`, H.length ? `${H.length} habits` : 'no habits yet', habitPct[i7], '#f5b301'),
   ].join('');
-  const streakDays = (pred) => days.filter((d, i) => pred(i)).length;
-  const sleepOk = sleep.filter((x) => x != null && x >= 7).length, trainDays = train.filter((x) => x != null).length, habitsFull = habitPct.filter((x) => x === 100).length;
-  const chips = [[trainDays, 'training days'], [sleepOk, 'nights 7 h+'], [habitsFull, 'full habit days']].map(([n, l]) => `<span class="h2-chip"><b>${n}</b> ${l} · 7 days</span>`).join('');
+  const quick = `<div class="h2-quick"><button type="button" class="h2-b" data-h2log="fuel">Log food</button><button type="button" class="h2-b" data-h2log="hours">Log hour</button></div>`;
   const hrows = H.slice(0, 8).map((h) => `<div class="h2-hr"><span>${esc(h.name || h.title || 'Habit')}</span><div class="h2-dots">${days.map((d) => `<i class="${deDone(h, d) ? 'on' : ''}"></i>`).join('')}</div></div>`).join('') || '<p class="h2-empty">No habits yet. Add them on the Habits page.</p>';
   return `<section class="h2-life" aria-label="Life dashboard">
     <div class="h2-lifetop">${ring}<div class="h2-scoretxt"><b>${score == null ? '—' : score}</b><small>${score == null ? 'Log sleep, training or habits to see a score' : 'Average of: ' + have.map(([k]) => k.toLowerCase()).join(', ')}</small></div><div class="h2-bars">${bars}</div></div>
     <div class="h2-tiles">${tiles}</div>
     ${h2TimeRing(t)}
-    <div class="h2-chips">${chips}</div>
+    ${quick}
     <div class="h2-hbox"><h2>Habits · last 7 days</h2>${hrows}</div>
   </section>`;
 }
@@ -195,7 +200,19 @@ function h2HabCss() {
 .h2-hab-pr .d i{width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.08)}
 .h2-hab-pr .d i.on{background:linear-gradient(135deg,#8b7bff,#5aa9ff)}
 .h2-hab-pr .d i.t{box-shadow:0 0 0 1px #8b7bff}
-.h2-hab-sum{font-size:12px;color:#a7a4c4}`;
+.h2-hab-sum{font-size:12px;color:#a7a4c4}
+.h2-tr{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);border:1px solid rgba(139,123,255,.2);border-radius:16px;padding:10px 12px;box-sizing:border-box;width:100%}
+.h2-trt{display:flex;flex-direction:column;font-size:13px;color:#d7d5f2}
+.h2-trt b{font-size:18px;color:#f4f3ff;font-variant-numeric:tabular-nums}
+.h2-trt small{font-size:11px;color:#8d8aa8}
+.h2-tiles .h2-ring-tile{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px;padding:8px 9px}
+.h2-tiles .h2-ring-tile>svg{flex:0 0 44px;width:44px!important;height:44px!important}
+.h2-rt{display:flex;flex-direction:column;min-width:0}
+.h2-rt span{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#a7a4c4}
+.h2-rt b{font-size:15px;color:#f4f3ff;font-variant-numeric:tabular-nums}
+.h2-rt small{font-size:10px;color:#8d8aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h2-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.h2-quick .h2-b{padding:8px 10px;font-size:12px;min-height:36px}`;
   document.head.appendChild(st);
 }
 function h2Habits(t) {
@@ -242,6 +259,7 @@ function h2Render(el) {
   el.querySelectorAll('[data-h2hab]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); hubSafe(() => hbToggle(b.dataset.h2hab, t)); });
   el.querySelectorAll('[data-h2habgo]').forEach((b) => b.onclick = () => go('hub', 'habits'));
   el.querySelectorAll('[data-h2time]').forEach((b) => b.onclick = () => go('hub', 'hours'));
+  el.querySelectorAll('[data-h2log]').forEach((b) => b.onclick = () => go('hub', b.dataset.h2log));
   el.querySelectorAll('[data-h2planner]').forEach((b) => b.onclick = () => go('hub', 'wcal'));
   el.querySelectorAll('[data-h2back]').forEach((b) => b.onclick = () => HUB.home(el));
   el.querySelectorAll('[data-h2dev]').forEach((b) => b.onclick = () => { try { localStorage.setItem('hub-device', b.dataset.h2dev); } catch {} h2Render(el); });
