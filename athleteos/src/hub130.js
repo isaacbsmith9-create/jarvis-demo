@@ -50,3 +50,12 @@
   const _r = render;
   render = function () { _r(); try { ensure(); } catch {} };
 })();
+
+// ===== "Right now" card: once tonight's check-in is saved, it stops asking you to do the night check-in.
+(function () {
+  const doneTonight = () => !!hubSafe(() => rfDoc().days[todayIso()], null);
+  const _now = r3Now;
+  r3Now = function () { const L = _now(); return doneTonight() ? L.filter((x) => x.act !== 'night') : L; };
+  const _card = r3NowCard;
+  r3NowCard = function () { if (!r3Now().length) return ''; return _card(); };
+})();
