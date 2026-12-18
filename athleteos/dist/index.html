@@ -28351,6 +28351,27 @@ function h2Bind(el) {
 // ---- first page: the life dashboard (real data only; a missing value shows "not logged") ----
 const h2Pts = (arr) => { const v = arr.map((x) => (x == null ? null : +x)); const ok = v.filter((x) => x != null); if (ok.length < 2) return null; const lo = Math.min(...ok), hi = Math.max(...ok), span = hi - lo || 1; const W = 100, H = 30; return v.map((x, i) => (x == null ? null : `${(i / (v.length - 1)) * W},${H - ((x - lo) / span) * (H - 4) - 2}`)).filter(Boolean).join(' '); };
 const h2Spark = (arr, col) => { const pts = h2Pts(arr); return pts ? `<svg viewBox="0 0 100 30" preserveAspectRatio="none" class="h2-sp"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : `<div class="h2-sp-none">not logged</div>`; };
+// 24-hour ring for the day: each hour lights in the color of the calendar block that covers it; untracked hours stay dark.
+function h2TimeRing(t) {
+  const lit = Array(24).fill(null), byTitle = {};
+  for (const x of hubSafe(() => wcEvents(t), []) || []) {
+    const c = wcCatOfEv(x.ev);
+    for (let m = x.st; m < x.en; m += 60) { const h = Math.floor(m / 60); if (h >= 0 && h < 24) lit[h] = c[3]; }
+    const k = x.ev.title || c[1]; byTitle[k] = { mins: (byTitle[k]?.mins || 0) + (x.en - x.st), c: c[3] };
+  }
+  const litN = lit.filter(Boolean).length, NS = 'http://www.w3.org/2000/svg', cx = 46, cy = 46, r0 = 30, r1 = 42;
+  const segs = lit.map((col, h) => {
+    const a0 = (h / 24) * 2 * Math.PI - Math.PI / 2 + 0.03, a1 = ((h + 1) / 24) * 2 * Math.PI - Math.PI / 2 - 0.03;
+    const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+    return `<path d="M${p(r1, a0)} A${r1} ${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 0 0 ${p(r0, a0)} Z" fill="${col || 'rgba(255,255,255,.08)'}"/>`;
+  }).join('');
+  const top = Object.entries(byTitle).sort((a, b) => b[1].mins - a[1].mins).slice(0, 3)
+    .map(([k, v]) => `<span style="color:${v.c}">●</span> ${esc(k)} ${Math.floor(v.mins / 60)}h ${v.mins % 60 ? v.mins % 60 + 'm' : ''}`.trim()).join(' · ');
+  return `<button type="button" class="h2-tr" data-h2time="1" aria-label="Where the time goes, open the hour map" style="all:unset;cursor:pointer;display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(139,123,255,.2);border-radius:16px;padding:10px 12px;box-sizing:border-box;width:100%">
+    <svg viewBox="0 0 92 92" width="92" height="92" aria-hidden="true">${segs}<text x="46" y="49" text-anchor="middle" fill="#f4f3ff" font-size="9" font-weight="700">${litN}h</text></svg>
+    <span style="font-size:12px;color:#a7a4c4;line-height:1.45"><span style="display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8b7bff;margin-bottom:4px">Where the time goes</span>${top || 'Nothing planned yet'}<span style="display:block;margin-top:4px;color:#8d8aa8">${24 - litN}h untracked · tap to fill</span></span>
+  </button>`;
+}
 function h2Dash(t) {
   const days = Array.from({ length: 7 }, (_, i) => shiftIso(t, -6 + i));
   const sleep = days.map((d) => hubSafe(() => rb_slOf(d), null));
@@ -28383,6 +28404,7 @@ function h2Dash(t) {
   return `<section class="h2-life" aria-label="Life dashboard">
     <div class="h2-lifetop">${ring}<div class="h2-scoretxt"><b>${score == null ? '—' : score}</b><small>${score == null ? 'Log sleep, training or habits to see a score' : 'Average of: ' + have.map(([k]) => k.toLowerCase()).join(', ')}</small></div><div class="h2-bars">${bars}</div></div>
     <div class="h2-tiles">${tiles}</div>
+    ${h2TimeRing(t)}
     <div class="h2-chips">${chips}</div>
     <div class="h2-hbox"><h2>Habits · last 7 days</h2>${hrows}</div>
   </section>`;
@@ -28450,6 +28472,7 @@ function h2Render(el) {
   h2Bind(el);
   el.querySelectorAll('[data-h2hab]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); hubSafe(() => hbToggle(b.dataset.h2hab, t)); });
   el.querySelectorAll('[data-h2habgo]').forEach((b) => b.onclick = () => go('hub', 'habits'));
+  el.querySelectorAll('[data-h2time]').forEach((b) => b.onclick = () => go('hub', 'hours'));
   el.querySelectorAll('[data-h2planner]').forEach((b) => b.onclick = () => go('hub', 'wcal'));
   el.querySelectorAll('[data-h2back]').forEach((b) => b.onclick = () => HUB.home(el));
   el.querySelectorAll('[data-h2dev]').forEach((b) => b.onclick = () => { try { localStorage.setItem('hub-device', b.dataset.h2dev); } catch {} h2Render(el); });
