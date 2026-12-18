@@ -147,10 +147,11 @@ const f27SetView = (v) => { try { localStorage.setItem('hub-view', v); } catch {
 // The bright Hub home stays the default; the flow view is one tap away.
 const f27HubTop = (el) => {
   const n = hubSafe(() => (typeof wcEvents === 'function' ? wcEvents(todayIso()).length : 0), 0);
-  const bar = `<div class="f27-allbar" style="margin:4px 0 10px"><button type="button" class="f27-b pri" data-f27flow="1">Flow view</button><button type="button" class="f27-b" data-f27cal="1">Week calendar · ${n} today</button></div>`;
+  const bar = `<div class="f27-allbar" style="margin:4px 0 10px"><button type="button" class="f27-b pri" data-f27flow="1">Flow view</button><button type="button" class="f27-b" data-f27cal="1">Week calendar · ${n} today</button><button type="button" class="f27-b" data-h2open="1">New home (preview)</button></div>`;
   el.insertAdjacentHTML('afterbegin', bar);
   el.querySelectorAll('[data-f27flow]').forEach((b) => b.onclick = () => { f27SetView('flow'); F27.all = false; HUB.home(el); });
   el.querySelectorAll('[data-f27cal]').forEach((b) => b.onclick = () => { go('hub', 'wcal'); });
+  el.querySelectorAll('[data-h2open]').forEach((b) => b.onclick = () => { go('hub', 'home2'); });
 };
 const f27Home = (el) => {
   f27Css();
