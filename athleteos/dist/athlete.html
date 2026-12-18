@@ -28243,8 +28243,8 @@ const h2Css = () => { if (document.getElementById('h2-css')) return; const s = d
 .h2-track::-webkit-scrollbar{display:none}
 .h2-page{flex:0 0 100%;min-width:0;scroll-snap-align:start;max-height:200px;overflow-y:auto;padding-right:2px}
 .h2-dots{display:flex;gap:6px;justify-content:center;align-items:center}
-.h2-dots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:var(--line2,#34405a);cursor:pointer;min-height:7px}
-.h2-dots button.on{background:var(--fg);width:16px;border-radius:4px}
+.h2-dots span{display:block;width:7px;height:7px;border-radius:50%;background:var(--line2,#34405a);cursor:pointer;padding:6px;background-clip:content-box}
+.h2-dots span.on{background-color:var(--fg);width:16px;border-radius:4px}
 .h2-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .h2-tabs button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .h2-tabs button.on{color:var(--fg);border-color:var(--fg)}
@@ -28325,12 +28325,12 @@ function h2Schedule(t) {
 const nowM_ = () => new Date().getHours() * 60 + new Date().getMinutes();
 function h2Pager(id, pages) {
   return `<div class="h2-pg" data-pg="${id}"><div class="h2-track" tabindex="0" aria-label="${id} pages">${pages.map(([n, html]) => `<section class="h2-page" aria-label="${n}">${html}</section>`).join('')}</div>
-    <div class="h2-dots" role="tablist">${pages.map(([n], i) => `<button type="button" role="tab" aria-label="${n}" data-h2dot="${i}" class="${i === 0 ? 'on' : ''}"></button>`).join('')}</div></div>`;
+    <div class="h2-dots" role="tablist">${pages.map(([n], i) => `<span role="tab" tabindex="0" aria-label="${n}" data-h2dot="${i}" class="${i === 0 ? 'on' : ''}"></span>`).join('')}</div></div>`;
 }
 function h2Bind(el) {
   el.querySelectorAll('.h2-pg').forEach((pg) => {
     const tr = pg.querySelector('.h2-track'), dots = [...pg.querySelectorAll('[data-h2dot]')];
-    dots.forEach((b) => b.onclick = () => { tr.scrollLeft = (+b.dataset.h2dot) * tr.clientWidth; });
+    dots.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); tr.scrollLeft = (+b.dataset.h2dot) * tr.clientWidth; }));
     tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
   });
 }
@@ -28381,9 +28381,9 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
 .h2-p{color:var(--h2-mute)}
 .h2-b{background:linear-gradient(135deg,rgba(139,123,255,.28),rgba(90,169,255,.16));border-color:var(--h2-line);color:#f4f3ff;border-radius:12px}
 .h2-empty{color:var(--h2-mute)}
-.h2-tabs button.on,.h2-dots button.on{color:#f4f3ff;background:var(--h2-acc)}
-.h2-dots button{background:rgba(255,255,255,.18)}
-.h2-dots button.on{background:var(--h2-acc)}
+.h2-tabs button.on{color:#f4f3ff;background:var(--h2-acc)}
+.h2-dots span{background:rgba(255,255,255,.18)}
+.h2-dots span.on{background:var(--h2-acc)}
 .h2-li{padding:8px 0;border-top:1px solid rgba(255,255,255,.07);gap:10px}
 .h2-li span{color:var(--h2-mute)}
 .h2-li b{color:#ecebff;font-weight:500}
