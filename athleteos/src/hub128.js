@@ -156,8 +156,52 @@ function h2Dash(t) {
     <div class="h2-hbox"><h2>Habits · last 7 days</h2>${hrows}</div>
   </section>`;
 }
+// ---- Habits widget: Today (check off, saved through the existing habit store) and Progress (last 7 days) ----
+function h2HabCss() {
+  if (document.getElementById('h2-hab-css')) return;
+  const st = document.createElement('style'); st.id = 'h2-hab-css';
+  st.textContent = `.h2-hab{display:flex;flex-direction:column;gap:8px}
+.h2-hab-row{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;box-sizing:border-box;color:#ecebff;font:inherit;text-align:left}
+.h2-hab-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2-hab-row .ck{width:24px;height:24px;border-radius:8px;border:1.5px solid rgba(139,123,255,.6);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:14px;color:#fff}
+.h2-hab-row.on .ck{background:linear-gradient(135deg,#8b7bff,#5aa9ff);border-color:transparent}
+.h2-hab-row.on .nm{color:#a7a4c4;text-decoration:line-through}
+.h2-hab-row.auto{cursor:default}
+.h2-hab-row .tag{font-size:10px;color:#8d8aa8;text-transform:uppercase;letter-spacing:.06em}
+.h2-hab-pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:13px;color:#d7d5f2}
+.h2-hab-pr .d{display:flex;gap:3px}
+.h2-hab-pr .d i{width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.08)}
+.h2-hab-pr .d i.on{background:linear-gradient(135deg,#8b7bff,#5aa9ff)}
+.h2-hab-pr .d i.t{box-shadow:0 0 0 1px #8b7bff}
+.h2-hab-sum{font-size:12px;color:#a7a4c4}`;
+  document.head.appendChild(st);
+}
+function h2Habits(t) {
+  const H = (hubSafe(() => hbDoc().list, []) || []);
+  if (!H.length) return h2Pager('habits', [
+    ['Today', `<p class="h2-p" style="margin:0">No habits yet. Pick 3–5 daily habits on the Habits page.</p><button type="button" class="h2-b" data-h2habgo="1">Pick habits</button>`],
+    ['Progress', `<p class="h2-p" style="margin:0">Your last 7 days show here once you have habits.</p>`]]);
+  const done = H.filter((h) => hubSafe(() => hbDone(h, t), false)).length;
+  const today = H.map((h) => {
+    const on = !!hubSafe(() => hbDone(h, t), false), auto = !!h.auto;
+    return `<button type="button" class="h2-hab-row ${on ? 'on' : ''} ${auto ? 'auto' : ''}" ${auto ? 'disabled' : `data-h2hab="${esc(h.id)}"`} aria-pressed="${on}"><span class="ck">${on ? '✓' : ''}</span><span class="nm">${esc(h.name || 'Habit')}</span>${auto ? '<span class="tag">auto</span>' : ''}</button>`;
+  }).join('');
+  const days = Array.from({ length: 7 }, (_, i) => shiftIso(t, -6 + i));
+  const rows = H.map((h) => {
+    const cells = days.map((d) => (hubSafe(() => deDone(h, d), false) ? 1 : 0));
+    const n = cells.filter(Boolean).length;
+    return `<div class="h2-hab-pr"><span>${esc(h.name || 'Habit')}</span><b style="font-variant-numeric:tabular-nums">${n}/7</b><div class="d" style="grid-column:1/3">${cells.map((c, i) => `<i class="${c ? 'on' : ''} ${i === 6 ? 't' : ''}"></i>`).join('')}</div></div>`;
+  }).join('');
+  const weekPct = Math.round(H.reduce((a, h) => a + days.filter((d) => hubSafe(() => deDone(h, d), false)).length, 0) / (H.length * 7) * 100);
+  return h2Pager('habits', [
+    ['Today', `<div class="h2-hab">${today}</div><div class="h2-hab-sum">${done}/${H.length} done today</div>`],
+    ['Progress', `<div class="h2-hab">${rows}</div><div class="h2-hab-sum">Last 7 days: ${weekPct}% of check-offs</div>`],
+  ]);
+}
+
 function h2Render(el) {
   h2Css();
+  h2HabCss();
   const t = todayIso(), F = h2Focus(t), Q = h2Quote(), dev = f27Device();
   el.innerHTML = `<div class="h2 ${dev}">
     <div class="h2-dev" role="group" aria-label="Layout" style="align-self:stretch;justify-content:space-between;align-items:center;display:flex"><small style="color:var(--muted);font-size:12px;padding:0 8px">${parseIso(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small>${['phone', 'computer'].map((d) => `<button type="button" class="${d === dev ? 'on' : ''}" data-h2dev="${d}" aria-pressed="${d === dev}">${d === 'phone' ? 'iPhone' : 'Computer'}</button>`).join('')}</div>
@@ -170,8 +214,11 @@ function h2Render(el) {
     </section></div>
     <section class="h2-card" aria-label="Schedule"><h2>Schedule</h2>${h2Pager('schedule', h2Schedule(t))}
       <button type="button" class="h2-b" data-h2planner="1">View planner</button></section>
+    <section class="h2-card" aria-label="Habits"><h2>Habits</h2>${h2Habits(t)}</section>
   </div>`;
   h2Bind(el);
+  el.querySelectorAll('[data-h2hab]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); hubSafe(() => hbToggle(b.dataset.h2hab, t)); });
+  el.querySelectorAll('[data-h2habgo]').forEach((b) => b.onclick = () => go('hub', 'habits'));
   el.querySelectorAll('[data-h2planner]').forEach((b) => b.onclick = () => go('hub', 'wcal'));
   el.querySelectorAll('[data-h2back]').forEach((b) => b.onclick = () => HUB.home(el));
   el.querySelectorAll('[data-h2dev]').forEach((b) => b.onclick = () => { try { localStorage.setItem('hub-device', b.dataset.h2dev); } catch {} h2Render(el); });
