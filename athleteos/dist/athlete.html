@@ -28902,6 +28902,26 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
     document.head.appendChild(st);
   }
 
+
+  // Life score card: the average of the parts that have real data today. Unlogged parts are left out, not counted as zero.
+  function lifeCard(t) {
+    const sleepH = L(() => rb_slOf(t), null);
+    const rec = L(() => hpReady(t), null);
+    const trainMin = (L(() => exList(t), []) || []).reduce((a, x) => a + (+x.mins || 0), 0);
+    const H = L(() => hbDoc().list, []) || [];
+    const habitPct = H.length ? Math.round(H.filter((h) => L(() => hbDone(h, t), false)).length / H.length * 100) : null;
+    const all = L(() => tkAll(), []) || [];
+    const doneT = all.filter((x) => x.done && x.doneAt && dayOf(x.doneAt) === t).length, openT = all.filter((x) => !x.done).length;
+    const taskPct = (doneT + openT) ? Math.round(doneT / (doneT + openT) * 100) : null;
+    const parts = [['Sleep', sleepH == null ? null : Math.min(100, Math.round(sleepH / 8 * 100)), '#a78bfa'], ['Recovery', rec == null ? null : Math.round(rec), '#34d399'], ['Training', trainMin ? Math.min(100, Math.round(trainMin / 60 * 100)) : null, '#60a5fa'], ['Habits', habitPct, '#8b7bff'], ['Tasks', taskPct, '#f472b6']];
+    const have = parts.filter(([, v]) => v != null);
+    const score = have.length ? Math.round(have.reduce((a, [, v]) => a + v, 0) / have.length) : null;
+    const R = 40, C = 2 * Math.PI * R;
+    const ring = `<svg viewBox="0 0 96 96" width="104" height="104" aria-label="Life score ${score == null ? 'not logged' : score}"><circle cx="48" cy="48" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>${score == null ? '' : `<circle cx="48" cy="48" r="${R}" fill="none" stroke="#8b7bff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * score / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)" style="filter:drop-shadow(0 0 6px rgba(139,123,255,.9))"/>`}<text x="48" y="50" text-anchor="middle" fill="#f4f3ff" font-size="24" font-weight="700">${score == null ? '—' : score}</text><text x="48" y="64" text-anchor="middle" fill="#b9b3e0" font-size="7" letter-spacing="1">LIFE SCORE</text></svg>`;
+    const bars = parts.map(([k, v, c]) => `<div style="display:grid;grid-template-columns:62px minmax(0,1fr) 30px;gap:6px;align-items:center;font-size:11px;color:#b9b3e0"><span>${k}</span><span style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden"><i style="display:block;height:100%;width:${v || 0}%;background:${c};box-shadow:0 0 8px ${c};border-radius:99px"></i></span><em style="font-style:normal;text-align:right;color:#f4f3ff">${v == null ? '—' : v}</em></div>`).join('');
+    return `<div style="display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(139,123,255,.3);border-radius:18px;padding:12px 14px;margin:8px 0">${ring}<div style="display:grid;gap:5px">${bars}</div></div>`;
+  }
+
   function close() {
     const el = document.getElementById('lx'); if (!el) return;
     el.classList.add('out'); setTimeout(() => el.remove(), 260);
@@ -28919,6 +28939,7 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
       <div class="lx-clock" id="lx-clock">${now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</div>
       <p class="lx-greet">${greeting(now)}</p>
       ${(() => { try { const nowM = now.getHours() * 60 + now.getMinutes(); const nx = (wcEvents(t) || []).filter((x) => x.st >= nowM).sort((a, b) => a.st - b.st)[0]; return nx ? `<div class="lx-next"><i></i><div><small>Up next</small><b>${esc(nx.ev.title || 'Untitled')}</b><div style="font-size:12px;color:#b9b3e0">${wcHm(nx.st)} · ${Math.round(nx.en - nx.st)} min</div></div></div>` : ''; } catch (e) { return ''; } })()}
+      ${lifeCard(t)}
       <h2>Your day so far</h2>
       <div class="lx-day">${daySo_far(t)}</div>
       <h2>Needs your attention</h2>
@@ -28958,6 +28979,25 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
     HubApps.register({ id: 'ghab', kind: 'app', name: 'Habits', icon: 'goals', color: '#4cc26e', home: 'habits', version: '3.0',
       desc: 'Daily habits, routines and how they are going.', tabs: ['habits', 'routines'], pages: ['habits', 'routines'],
       owns: ['hub-habits'], reads: ['hub-habits'], directors: [], events: [] });
+    hubSafe(() => hubSyncApps());
+  };
+  queueMicrotask(() => hubSafe(apply));
+})();
+
+// ---- hub134.js ----
+// ===== hub134: Plan is its own app. The planner and tasks leave Life, so they live in one place: Planning.
+// Nothing is deleted; the pages and data are unchanged.
+(function () {
+  const apply = () => {
+    const L = HubApps.get('glife'), P = HubApps.get('gplan'); if (!L || !P) return;
+    if (L.__planSplit) return; L.__planSplit = true;
+    const out = (xs) => (xs || []).filter((p) => p !== 'planner' && p !== 'tasks');
+    L.tabs = out(L.tabs); L.pages = out(L.pages);
+    const want = ['planner', 'calendar', 'week', 'weekplan', 'tasks', 'inbox', 'command', 'tdash'];
+    const have = (P.pages || []).concat(P.__pages || []);
+    P.tabs = want.filter((p) => have.includes(p) || ['planner', 'calendar', 'tasks', 'tdash'].includes(p));
+    P.name = 'Plan';
+    P.desc = 'Calendar, day planner, week plan, tasks and time stats.';
     hubSafe(() => hubSyncApps());
   };
   queueMicrotask(() => hubSafe(apply));
