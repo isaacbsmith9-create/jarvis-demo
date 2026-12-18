@@ -28602,6 +28602,39 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
   queueMicrotask(() => hubSafe(() => { const T = nvTree(); H3_GROUPS.length = 0; for (const [, l, , ps] of T) H3_GROUPS.push([l, ps]); }));
 })();
 
+// ===== Phone / Computer toggle, next to the "Synced" status in the top bar. Saves the same 'hub-device' setting the
+// new home and calendar already read, then redraws the page.
+(function () {
+  const KEY = 'hub-device';
+  const current = () => { try { const v = localStorage.getItem(KEY); if (v === 'phone' || v === 'computer') return v; } catch {} return matchMedia('(pointer: coarse)').matches ? 'phone' : 'computer'; };
+  const ensure = () => {
+    const sync = document.getElementById('sync'); if (!sync) return;
+    let box = document.getElementById('dv-tog');
+    if (!box) {
+      box = document.createElement('span'); box.id = 'dv-tog'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Layout');
+      box.style.cssText = 'display:inline-flex;gap:2px;padding:2px;margin-left:6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);vertical-align:middle';
+      box.innerHTML = ['phone', 'computer'].map((d) => `<button type="button" data-dv="${d}" style="border:0;border-radius:999px;padding:3px 9px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;background:none;color:#a7a4c4"></button>`).join('');
+      box.querySelectorAll('button').forEach((b) => b.textContent = b.dataset.dv === 'phone' ? 'Phone' : 'Computer');
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-dv]'); if (!b) return;
+        e.stopPropagation();
+        try { localStorage.setItem(KEY, b.dataset.dv); } catch {}
+        refresh();
+      }, true);
+      sync.insertAdjacentElement('afterend', box);
+    }
+    const on = current();
+    box.querySelectorAll('button').forEach((b) => {
+      const sel = b.dataset.dv === on;
+      b.setAttribute('aria-pressed', String(sel));
+      b.style.background = sel ? 'linear-gradient(135deg,rgba(139,123,255,.45),rgba(90,169,255,.25))' : 'none';
+      b.style.color = sel ? '#fff' : '#a7a4c4';
+    });
+  };
+  const _r = render;
+  render = function () { _r(); try { ensure(); } catch {} };
+})();
+
 // ---- main.js ----
 // ===================== boot =====================
 $('#tabbar').innerHTML = `<div class="tabbar-inner">${VIEWS.filter((v) => !v[3]).map(([k, l, i]) => `<button type="button" class="tab" data-view="${k}">${ICONS[i]}${l}</button>`).join('')}</div>`;
