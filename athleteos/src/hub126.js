@@ -2,7 +2,7 @@
 // It reads and writes the Hub's own plan (doc aos-plan, events), so every block shows on the Week board and Today too.
 // Plan / Actual / Both: Actual counts only events marked done. Nothing is pre-filled.
 const WC = { weekStart: null, view: 'plan', cat: 'work', editId: null, scrolled: false, mode: 'week' };
-const WC_CATS = [['work', 'School / work', 'school', '#3b82f6'], ['practice', 'Practice', 'practice', '#f97316'], ['train', 'Training', 'train', '#22c55e'], ['drive', 'Driving', 'drive', '#06b6d4'], ['food', 'Food', 'meal', '#f59e0b'], ['fmeal', 'Family meal', 'familymeal', '#ec4899'], ['chore', 'Cleaning / chores', 'chore', '#a3e635'], ['church', 'Church', 'church', '#a78bfa'], ['watch', 'Film / watching sport', 'watch', '#f43f5e'], ['study', 'Study', 'focus', '#8b5cf6'], ['family', 'Family & friends', 'life', '#f0abfc'], ['free', 'Free time', 'free', '#64748b'], ['sleep', 'Sleep', 'sleep', '#4338ca']];
+const WC_CATS = [['work', 'School / work', 'school', '#3b82f6'], ['practice', 'Practice', 'practice', '#f97316'], ['train', 'Training', 'train', '#22c55e'], ['drive', 'Driving', 'drive', '#06b6d4'], ['food', 'Food', 'meal', '#f59e0b'], ['fmeal', 'Family meal', 'familymeal', '#ec4899'], ['chore', 'Cleaning / chores', 'chore', '#a3e635'], ['church', 'Church', 'church', '#a78bfa'], ['watch', 'Watch college basketball', 'watch', '#f43f5e'], ['study', 'Study', 'focus', '#8b5cf6'], ['family', 'Family & friends', 'life', '#f0abfc'], ['free', 'Free time', 'free', '#64748b'], ['sleep', 'Sleep', 'sleep', '#4338ca']];
 const wcCatOf = (type) => WC_CATS.find((c) => c[2] === type) || ['other', 'Other', type || 'other', '#8b95aa'];
 // by type first; if the type is unknown, read the title
 const WC_KEYS = [[/\b(drive|driving|commute)\b/i, 'drive'], [/\b(watch|film|game film|film study)\b/i, 'watch'], [/\b(eat|lunch|dinner|breakfast|snack|meal prep)\b/i, 'food'], [/\b(practice|pre-game|game|scrimmage)\b/i, 'practice'], [/\b(lift|gym|train|workout|shoot|shooting)\b/i, 'train'], [/\b(church|service|sunday school)\b/i, 'church'], [/\b(clean|chore|laundry|dishes|vacuum)\b/i, 'chore'], [/\b(school|class|homework|study hall|test)\b/i, 'work'], [/\b(sleep|bed|wind[- ]?down)\b/i, 'sleep'], [/\b(family|dinner with|mom|dad)\b/i, 'fmeal']];
@@ -68,6 +68,10 @@ function wcEvents(d) {
     return { ev: e, st, en: en > st ? en : st + (e.mins || 30), done: !!(e.done || (e.checks && e.checks[d])) };
   }).filter((x) => x.en > x.st).sort((a, b) => a.st - b.st);
 }
+// Did you watch the college game on a day? Set from the top of the Hub (doc hub-film).
+const filmDoc = () => doc('hub-film') || (cache['hub-film'] = { v: 1, days: {} });
+const filmOn = (d) => !!(filmDoc().days || {})[d];
+const filmSet = (d, on) => { const F = filmDoc(); F.days = { ...(F.days || {}), [d]: !!on }; persist('hub-film'); };
 const wcPlanned = (d) => wcEvents(d).reduce((a, x) => a + (x.en - x.st), 0);
 const wcDone = (d) => wcEvents(d).filter((x) => x.done).reduce((a, x) => a + (x.en - x.st), 0);
 const wcVisible = (x) => WC.view === 'plan' || (WC.view === 'actual' ? x.done : true);
@@ -103,9 +107,10 @@ function wcRender(el) {
   const byCat = {};
   for (const x of wcEvents(WC.day)) { const k = wcCatOfEv(x.ev)[0]; byCat[k] = (byCat[k] || 0) + (x.en - x.st); }
   const tot = Object.values(byCat).reduce((a, b) => a + b, 0);
+  const filmRow = `<div class="wc-row2"><i style="background:#f43f5e"></i><b>Watched college basketball</b><span>${filmOn(WC.day) ? 'Yes' : 'No'}</span><span></span></div>`;
   const breakdown = tot ? `<div class="wc-bar" role="img" aria-label="Time by category">${WC_CATS.filter(([k]) => byCat[k]).map(([k, , , c]) => `<i style="width:${(byCat[k] / 1440 * 100).toFixed(2)}%;background:${c}"></i>`).join('')}</div>
-      <div class="wc-brk">${WC_CATS.filter(([k]) => byCat[k]).map(([k, n, , c]) => `<div class="wc-row2"><i style="background:${c}"></i><b>${n}</b><span>${wcDur(byCat[k])}</span><span>${Math.round(byCat[k] / 1440 * 100)}%</span></div>`).join('')}<div class="wc-row2 mute"><i style="background:transparent;border:1px solid var(--line)"></i><b>Not planned</b><span>${wcDur(1440 - tot)}</span><span>${Math.round((1440 - tot) / 1440 * 100)}%</span></div></div>`
-    : '<p class="wc-p">Nothing planned on this day. Drag or tap the calendar to add blocks.</p>';
+      <div class="wc-brk">${filmRow}${WC_CATS.filter(([k]) => byCat[k]).map(([k, n, , c]) => `<div class="wc-row2"><i style="background:${c}"></i><b>${n}</b><span>${wcDur(byCat[k])}</span><span>${Math.round(byCat[k] / 1440 * 100)}%</span></div>`).join('')}<div class="wc-row2 mute"><i style="background:transparent;border:1px solid var(--line)"></i><b>Not planned</b><span>${wcDur(1440 - tot)}</span><span>${Math.round((1440 - tot) / 1440 * 100)}%</span></div></div>`
+    : `<div class="wc-brk">${filmRow}</div><p class="wc-p">Nothing planned on this day. Drag or tap the calendar to add blocks.</p>`;
   el.innerHTML = `<div class="wc ${phone ? 'wc-phone' : 'wc-desk'}">
     <header class="wc-top"><div><h1>Week calendar</h1><small>${first.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${last.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small></div>
       <div class="wc-row"><button class="wc-b" data-wcw="-1" aria-label="Previous week">‹</button><button class="wc-b" data-wcw="1" aria-label="Next week">›</button><button class="wc-b" data-wcw="0">This week</button>
