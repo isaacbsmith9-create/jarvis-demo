@@ -40,7 +40,7 @@ const h2Css = () => { if (document.getElementById('h2-css')) return; const s = d
 .h2-dev button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600;font-size:13px;min-height:30px}
 .h2-dev button.on{background:var(--surface-2);color:var(--fg)}
 /* iPhone: the whole home fits one screen, nothing scrolls */
-.h2.phone{height:calc(100dvh - 282px);min-height:330px;max-width:430px;grid-template-rows:auto auto 1fr;overflow:hidden;padding-bottom:0}
+.h2.phone{height:auto;min-height:0;max-width:430px;grid-template-rows:auto auto 1fr;overflow:hidden;padding-bottom:0}
 .h2.phone .h2-top{display:none}
 .h2.phone .h2-m{min-height:0;padding:10px}
 .h2.phone .h2-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -116,6 +116,46 @@ function h2Bind(el) {
     tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
   });
 }
+
+// ---- first page: the life dashboard (real data only; a missing value shows "not logged") ----
+const h2Pts = (arr) => { const v = arr.map((x) => (x == null ? null : +x)); const ok = v.filter((x) => x != null); if (ok.length < 2) return null; const lo = Math.min(...ok), hi = Math.max(...ok), span = hi - lo || 1; const W = 100, H = 30; return v.map((x, i) => (x == null ? null : `${(i / (v.length - 1)) * W},${H - ((x - lo) / span) * (H - 4) - 2}`)).filter(Boolean).join(' '); };
+const h2Spark = (arr, col) => { const pts = h2Pts(arr); return pts ? `<svg viewBox="0 0 100 30" preserveAspectRatio="none" class="h2-sp"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : `<div class="h2-sp-none">not logged</div>`; };
+function h2Dash(t) {
+  const days = Array.from({ length: 7 }, (_, i) => shiftIso(t, -6 + i));
+  const sleep = days.map((d) => hubSafe(() => rb_slOf(d), null));
+  const ready = days.map((d) => hubSafe(() => hpReady(d), null));
+  const minsOn = (d) => (exList(d) || []).reduce((a, x) => a + (+x.mins || 0), 0);
+  const train = days.map((d) => { const m = minsOn(d); return m ? m : null; });
+  const H = hbDoc().list || [];
+  const habitPct = days.map((d) => (H.length ? Math.round(H.filter((h) => deDone(h, d)).length / H.length * 100) : null));
+  const planned = days.map((d) => hubSafe(() => wcPlanned(d), 0) || 0), pdone = days.map((d) => hubSafe(() => wcDone(d), 0) || 0);
+  const planPct = days.map((d, i) => (planned[i] ? Math.round(pdone[i] / planned[i] * 100) : null));
+  const i7 = 6;
+  const comp = [['Sleep', sleep[i7] == null ? null : Math.min(100, Math.round(sleep[i7] / 8 * 100)), '#a78bfa'], ['Recovery', ready[i7], '#34d399'], ['Training', train[i7] == null ? null : Math.min(100, Math.round(train[i7] / 60 * 100)), '#60a5fa'], ['Habits', habitPct[i7], '#f5b301'], ['Plan done', planPct[i7], '#f472b6']];
+  const have = comp.filter(([, v]) => v != null);
+  const score = have.length ? Math.round(have.reduce((a, [, v]) => a + v, 0) / have.length) : null;
+  const R = 34, C = 2 * Math.PI * R, dash = score == null ? 0 : C * score / 100;
+  const ring = `<svg viewBox="0 0 84 84" class="h2-ring" aria-label="Life score"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>${score == null ? '' : `<circle cx="42" cy="42" r="${R}" fill="none" stroke="#8b7bff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 42 42)"/>`}</svg>`;
+  const bars = comp.map(([k, v, c]) => `<div class="h2-bar"><span>${k}</span><i><b style="width:${v == null ? 0 : v}%;background:${c}"></b></i><em>${v == null ? '—' : v}</em></div>`).join('');
+  const tile = (k, val, sub, arr, col) => `<article class="h2-tile"><div class="h2-th"><span>${k}</span><b>${val}</b></div><small>${sub}</small>${h2Spark(arr, col)}</article>`;
+  const sleepTxt = sleep[i7] == null ? 'not logged' : `${Math.round(sleep[i7] * 10) / 10} h`;
+  const tiles = [
+    tile('Sleep', sleepTxt, 'last night · goal 8 h', sleep, '#a78bfa'),
+    tile('Recovery', ready[i7] == null ? '—' : Math.round(ready[i7]), ready[i7] == null ? 'no check-in today' : 'readiness', ready, '#34d399'),
+    tile('Training', train[i7] == null ? '—' : `${train[i7]} min`, train[i7] == null ? 'nothing logged today' : 'today', train, '#60a5fa'),
+    tile('Habits', habitPct[i7] == null ? '—' : `${habitPct[i7]}%`, H.length ? `${H.length} habits` : 'no habits yet', habitPct, '#f5b301'),
+  ].join('');
+  const streakDays = (pred) => days.filter((d, i) => pred(i)).length;
+  const sleepOk = sleep.filter((x) => x != null && x >= 7).length, trainDays = train.filter((x) => x != null).length, habitsFull = habitPct.filter((x) => x === 100).length;
+  const chips = [[trainDays, 'training days'], [sleepOk, 'nights 7 h+'], [habitsFull, 'full habit days']].map(([n, l]) => `<span class="h2-chip"><b>${n}</b> ${l} · 7 days</span>`).join('');
+  const hrows = H.slice(0, 8).map((h) => `<div class="h2-hr"><span>${esc(h.name || h.title || 'Habit')}</span><div class="h2-dots">${days.map((d) => `<i class="${deDone(h, d) ? 'on' : ''}"></i>`).join('')}</div></div>`).join('') || '<p class="h2-empty">No habits yet. Add them on the Habits page.</p>';
+  return `<section class="h2-life" aria-label="Life dashboard">
+    <div class="h2-lifetop">${ring}<div class="h2-scoretxt"><b>${score == null ? '—' : score}</b><small>${score == null ? 'Log sleep, training or habits to see a score' : 'Average of: ' + have.map(([k]) => k.toLowerCase()).join(', ')}</small></div><div class="h2-bars">${bars}</div></div>
+    <div class="h2-tiles">${tiles}</div>
+    <div class="h2-chips">${chips}</div>
+    <div class="h2-hbox"><h2>Habits · last 7 days</h2>${hrows}</div>
+  </section>`;
+}
 function h2Render(el) {
   h2Css();
   const t = todayIso(), F = h2Focus(t), Q = h2Quote(), dev = f27Device();
@@ -123,7 +163,7 @@ function h2Render(el) {
     <div class="h2-dev" role="group" aria-label="Layout" style="align-self:stretch;justify-content:space-between;align-items:center;display:flex"><small style="color:var(--muted);font-size:12px;padding:0 8px">${parseIso(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small>${['phone', 'computer'].map((d) => `<button type="button" class="${d === dev ? 'on' : ''}" data-h2dev="${d}" aria-pressed="${d === dev}">${d === 'phone' ? 'iPhone' : 'Computer'}</button>`).join('')}</div>
     <header class="h2-top"><div><h1>Home</h1><small>${parseIso(t).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</small></div>
       <button type="button" class="h2-b" data-h2back="1">Current home</button></header>
-    <section class="h2-metrics" aria-label="Today’s numbers">${h2Metrics(t)}</section>
+    ${h2Dash(t)}
     <div class="h2-row"><section class="h2-card" aria-label="Today’s focus"><h2>Today’s focus</h2>
       <div class="h2-pri">${esc(F.line)}</div>${F.sub ? `<p class="h2-p">${esc(F.sub)}</p>` : ''}
       ${Q ? `<h2 style="margin-top:6px">Inspiration</h2><blockquote class="h2-p" style="margin:0">“${esc(Q.text)}”</blockquote><p class="h2-p" style="margin:0">— ${esc(Q.by || '')}</p>` : ''}
@@ -171,6 +211,36 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
 .h2-li b{color:#ecebff;font-weight:500}
 .h2-now b{color:#fff}
 .h2-now{color:#fff}
+
+.h2-life{width:100%;box-sizing:border-box;writing-mode:horizontal-tb;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(139,123,255,.2);border-radius:18px;padding:14px;display:grid;gap:12px}
+.h2-lifetop{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}
+.h2-ring{width:84px;height:84px}
+.h2-scoretxt{position:absolute;display:none}
+.h2-lifetop{position:relative}
+.h2-bars{display:grid;gap:5px;min-width:0}
+.h2-bar{display:grid;grid-template-columns:70px 1fr 26px;gap:6px;align-items:center;font-size:11px;color:#a7a4c4}
+.h2-bar i{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.h2-bar b{display:block;height:100%;border-radius:99px}
+.h2-bar em{font-style:normal;text-align:right;color:#ecebff;font-variant-numeric:tabular-nums}
+.h2-tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+.h2-tile{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;box-sizing:border-box;writing-mode:horizontal-tb}
+.h2-tile>*{width:100%;max-width:100%;margin:0;writing-mode:horizontal-tb;white-space:normal}
+.h2-tile small{display:block}
+.h2-th{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.h2-th span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#a7a4c4}
+.h2-th b{font-size:17px;color:#f4f3ff;font-variant-numeric:tabular-nums}
+.h2-tile small{font-size:11px;color:#8d8aa8}
+.h2-sp{width:100%;height:30px;display:block}
+.h2-sp-none{font-size:10px;color:#6c6a86;height:30px;display:flex;align-items:center}
+.h2-chips{display:flex;gap:6px;flex-wrap:wrap}
+.h2-chip{font-size:11px;color:#a7a4c4;border:1px solid rgba(139,123,255,.25);border-radius:99px;padding:4px 9px}
+.h2-chip b{color:#f4f3ff}
+.h2-hbox h2{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8b7bff}
+.h2-hr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:#d7d5f2}
+.h2-hr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.h2-dots{display:flex;gap:4px}
+.h2-dots i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.1);display:block}
+.h2-dots i.on{background:#5aa9ff}
 .h2.phone{display:flex;flex-direction:column;gap:10px;grid-template-rows:none}
 .h2.phone>.h2-metrics,.h2.phone>.h2-dev,.h2.phone>.h2-top{flex:0 0 auto}
 .h2.phone .h2-row{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;flex-shrink:0;min-height:auto}
