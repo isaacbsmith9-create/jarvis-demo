@@ -28923,6 +28923,24 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
     return `<div style="display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(139,123,255,.3);border-radius:18px;padding:12px 14px;margin:8px 0">${ring}<div style="display:grid;gap:5px">${bars}</div></div>`;
   }
 
+
+  // Habits for the last 7 days, one row per habit, from the same habit log the Habits app uses.
+  function habitDotsCard(t) {
+    const H = L(() => hbDoc().list, []) || [];
+    if (!H.length) return '';
+    const days = [0, 1, 2, 3, 4, 5, 6].map((i) => shiftIso(t, i - 6));
+    const rows = H.slice(0, 8).map((h) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.icon || '')} ${esc(h.name)}</span><span style="font-size:11px;color:#a48bff;font-weight:600">${days.filter((d) => L(() => hbDone(h, d), false)).length}/7</span><div style="grid-column:1/3;display:grid;grid-template-columns:repeat(7,1fr);gap:6px">${days.map((d, i) => `<i style="height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.2);${L(() => hbDone(h, d), false) ? 'background:linear-gradient(135deg,#a48bff,#6fb6ff);border-color:transparent;box-shadow:0 0 6px rgba(164,139,255,.9)' : ''}${i === 6 ? ';outline:1px solid #6fb6ff;outline-offset:2px' : ''}"></i>`).join('')}</div></div>`).join('');
+    return `<h2>Habits · last 7 days</h2><div class="card">${rows}</div>`;
+  }
+  // Director messages: open recommendations only, each with its director's name.
+  function directorCard() {
+    const D = L(() => doc('aos-directors'), null) || {};
+    const names = Object.fromEntries((D.directors || []).map((d) => [d.id, d.name]));
+    const recs = (D.recs || []).filter((r) => r.status === 'new' || r.status === 'open').slice(0, 3);
+    if (!recs.length) return '';
+    return `<h2>From your directors</h2><div class="card">${recs.map((r) => `<div class="lx-dm"><small>${esc(names[r.dir] || 'Director')}</small><b>${esc(r.title || '')}</b><span>${esc(r.desc || '')}</span></div>`).join('')}</div>`;
+  }
+
   function close() {
     const el = document.getElementById('lx'); if (!el) return;
     el.classList.add('out'); setTimeout(() => el.remove(), 260);
@@ -28943,6 +28961,8 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
       ${lifeCard(t)}
       <h2>Your day so far</h2>
       <div class="lx-day">${daySo_far(t)}</div>
+      ${habitDotsCard(t)}
+      ${directorCard()}
       <h2>Needs your attention</h2>
       <div class="card">${attention.length ? `<ul class="lx-att">${attention.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p class="lx-quiet">Nothing needs attention right now.</p>'}</div>
       <h2>Life balance</h2>
