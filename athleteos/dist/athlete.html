@@ -29474,7 +29474,9 @@ queueMicrotask(() => hubSafe(() => {
     const nxt = (hubSafe(() => wcEvents(t), []) || []).find((x) => x.st >= now);
     if (!nxt) return '<div class="dg-next dg-next-none"><span>Up next</span><b>Nothing else planned today</b></div>';
     const c = wcCatOfEv(nxt.ev);
-    return `<div class="dg-next" style="--c:${c[3]}"><span>Up next</span><b>${wcEsc(nxt.ev.title || 'Untitled')}</b><small>${wcHm(nxt.st)} · ${wcDur(nxt.en - nxt.st)}</small></div>`;
+    const isPlay = ['practice', 'train'].includes(nxt.ev.type), mins = nxt.en - nxt.st;
+    const act = nxt.ev.done ? '<span class="dg-ok">Done</span>' : `<button type="button" class="btn sm primary" data-upnext="${nxt.ev.id}" data-play="${isPlay ? 1 : 0}" data-mins="${mins}">${isPlay ? 'Log ' + wcDur(mins) : 'Mark done'}</button>`;
+    return `<div class="dg-next" style="--c:${c[3]}"><span>Up next</span><b>${wcEsc(nxt.ev.title || 'Untitled')}</b><small>${wcHm(nxt.st)} · ${wcDur(mins)}</small><div class="dg-act">${act}</div></div>`;
   };
 
   const dayTiles = (t) => {
@@ -29505,11 +29507,24 @@ queueMicrotask(() => hubSafe(() => {
       ${topTime.length ? `<div class="dg-chips">${topTime.map(([k, m]) => `<span>${wcEsc(k)} ${wcDur(m)}</span>`).join('')}</div>` : '<p class="small">Nothing tracked yet. Start a timer in Time.</p>'}</section>`;
   };
 
+  // Up next: one tap logs it. A practice or training block logs its minutes and is marked done.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-upnext]'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const id = b.dataset.upnext, t = todayIso();
+    const P = plan(); const ev = (P.events || []).find((x) => x.id === id);
+    if (ev) {
+      if (b.dataset.play === '1') wlAdd(t, [{ name: ev.title || 'Basketball practice', type: 'skill', mins: +b.dataset.mins || 60 }], 'blk:' + id);
+      ev.done = true; persist('aos-plan');
+    }
+    if (typeof render === 'function') render();
+  }, true);
+
   // the whole day block (used at the top of the opening page and on the Day page)
   window.DayView = (t, opts = {}) => {
     const life = hubSafe(() => LXHero.lifeCard(t), '') || '';
     const habits = hubSafe(() => LXHero.habitDotsCard(t), '') || '<section class="card"><p class="small">No habits yet. Add them in Habits.</p></section>';
-    return `${opts.clock !== false ? upNext(t) : ''}
+    return `${opts.clock !== false ? upNext(t) : ''}${window.DayExtra ? window.DayExtra(t) : ''}
       <section class="card dg-life">${life}</section>
       <p class="dg-kick">Your day so far</p>
       ${dayTiles(t)}
@@ -29538,7 +29553,7 @@ queueMicrotask(() => hubSafe(() => {
   st.textContent = `.dg-h .dg-date{margin:0;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--mute)}.dg-h h1{margin:2px 0 12px}
 .dg-next{border:1px solid var(--line);border-left:4px solid var(--c,#8b7bff);border-radius:16px;padding:12px 14px;margin:0 0 12px;display:grid;gap:2px}
 .dg-next span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}.dg-next b{font-size:17px}.dg-next small{color:var(--mute)}
-.dg-life{padding:14px;margin-bottom:12px}.dg-kick{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:14px 2px 4px}
+.dg-act{margin-top:6px}.dg-ok{color:var(--good);font-weight:600;font-size:13px}.dg-life{padding:14px;margin-bottom:12px}.dg-kick{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:14px 2px 4px}
 .dg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
 .dg-tile{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:2px;background:var(--surface)}
 .dg-lab{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
@@ -29547,6 +29562,54 @@ queueMicrotask(() => hubSafe(() => {
 .dg-time{padding:14px;margin-bottom:12px}.dg-tt{display:flex;align-items:baseline;gap:8px}.dg-tt b{font-size:26px}.dg-tt span{color:var(--mute)}
 .dg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dg-chips span{border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px}`;
   if (!document.getElementById('dg-css')) document.head.appendChild(st);
+})();
+
+// ---- hub145.js ----
+// ===== hub145: opening-page extras and a merge. Next game (from Season), the Sunday review card, and Time analytics sits under Time.
+(function () {
+  const daysBetween = (a, b) => Math.round((parseIso(b) - parseIso(a)) / 86400000);
+  const card = (kicker, big, sub, btn) => `<section class="card dx-card"><span class="dx-k">${kicker}</span><b>${big}</b><small>${sub}</small>${btn ? `<button type="button" class="btn sm" data-goto="${btn[1]}">${btn[0]}</button>` : ''}</section>`;
+
+  window.DayExtra = (t) => {
+    const ng = hubSafe(() => aos().profile?.nextGame, null);
+    let out = '';
+    if (ng && ng >= t) {
+      const n = daysBetween(t, ng), when = parseIso(ng).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      out += card('Next game', n === 0 ? 'Game day' : `in ${n} day${n === 1 ? '' : 's'}`, when, ['Open Season', 'season']);
+    } else {
+      out += card('Next game', 'No game scheduled', 'Add your next game in Season.', ['Open Season', 'season']);
+    }
+    if (parseIso(t).getDay() === 0) {
+      const wk = mondayOf(t), D = hubSafe(() => doc('plan27'), null) || {}, saved = !!(D.reviews || {})[wk];
+      out += card('Sunday review', saved ? 'Review saved' : 'Your week, in five minutes', saved ? 'You can edit it in the 2027 Planner.' : 'What you nailed, what slipped, and one focus.', ['Open review', 'plan27']);
+    }
+    return out;
+  };
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-goto]'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); go('hub', b.dataset.goto);
+  }, true);
+
+  // Time analytics goes under Time, and leaves the menu (its page still works)
+  const hide = ['tanal'];
+  const strip = (arr) => (arr || []).filter((p) => !hide.includes(p));
+  const cleanTree = (L) => (L || []).filter((n) => typeof n === 'string' ? !hide.includes(n) : true).map((n) => (typeof n === 'string' || !n.k) ? n : { ...n, k: cleanTree(n.k) });
+  hubSafe(() => {
+    for (const a of HubApps.list) { a.tabs = strip(a.tabs); a.pages = strip(a.pages); if (a.__pages) a.__pages = strip(a.__pages); }
+    for (const g of Object.keys(GR_TREE)) GR_TREE[g] = cleanTree(GR_TREE[g]);
+    const _td = HUB.tdash;
+    HUB.tdash = (el) => {
+      _td(el);
+      const wrap = document.createElement('div'); wrap.className = 'td-merged';
+      wrap.innerHTML = '<h2 class="dx-sec">Time analytics</h2><div class="td-anal"></div>';
+      el.appendChild(wrap);
+      hubSafe(() => HUB.tanal(wrap.querySelector('.td-anal')));
+    };
+  });
+  const st = document.createElement('style'); st.id = 'hub145-css';
+  st.textContent = `.dx-card{margin:12px 0;display:grid;gap:4px;justify-items:start}.dx-k{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}.dx-card b{font-size:20px}.dx-card small{color:var(--mute)}.dx-card .btn{margin-top:6px}.td-merged{margin-top:16px}.dx-sec{font-size:15px;margin:16px 0 8px}`;
+  if (!document.getElementById('hub145-css')) document.head.appendChild(st);
 })();
 
 // ---- main.js ----

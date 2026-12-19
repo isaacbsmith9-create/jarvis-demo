@@ -11,7 +11,9 @@
     const nxt = (hubSafe(() => wcEvents(t), []) || []).find((x) => x.st >= now);
     if (!nxt) return '<div class="dg-next dg-next-none"><span>Up next</span><b>Nothing else planned today</b></div>';
     const c = wcCatOfEv(nxt.ev);
-    return `<div class="dg-next" style="--c:${c[3]}"><span>Up next</span><b>${wcEsc(nxt.ev.title || 'Untitled')}</b><small>${wcHm(nxt.st)} · ${wcDur(nxt.en - nxt.st)}</small></div>`;
+    const isPlay = ['practice', 'train'].includes(nxt.ev.type), mins = nxt.en - nxt.st;
+    const act = nxt.ev.done ? '<span class="dg-ok">Done</span>' : `<button type="button" class="btn sm primary" data-upnext="${nxt.ev.id}" data-play="${isPlay ? 1 : 0}" data-mins="${mins}">${isPlay ? 'Log ' + wcDur(mins) : 'Mark done'}</button>`;
+    return `<div class="dg-next" style="--c:${c[3]}"><span>Up next</span><b>${wcEsc(nxt.ev.title || 'Untitled')}</b><small>${wcHm(nxt.st)} · ${wcDur(mins)}</small><div class="dg-act">${act}</div></div>`;
   };
 
   const dayTiles = (t) => {
@@ -42,11 +44,24 @@
       ${topTime.length ? `<div class="dg-chips">${topTime.map(([k, m]) => `<span>${wcEsc(k)} ${wcDur(m)}</span>`).join('')}</div>` : '<p class="small">Nothing tracked yet. Start a timer in Time.</p>'}</section>`;
   };
 
+  // Up next: one tap logs it. A practice or training block logs its minutes and is marked done.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-upnext]'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const id = b.dataset.upnext, t = todayIso();
+    const P = plan(); const ev = (P.events || []).find((x) => x.id === id);
+    if (ev) {
+      if (b.dataset.play === '1') wlAdd(t, [{ name: ev.title || 'Basketball practice', type: 'skill', mins: +b.dataset.mins || 60 }], 'blk:' + id);
+      ev.done = true; persist('aos-plan');
+    }
+    if (typeof render === 'function') render();
+  }, true);
+
   // the whole day block (used at the top of the opening page and on the Day page)
   window.DayView = (t, opts = {}) => {
     const life = hubSafe(() => LXHero.lifeCard(t), '') || '';
     const habits = hubSafe(() => LXHero.habitDotsCard(t), '') || '<section class="card"><p class="small">No habits yet. Add them in Habits.</p></section>';
-    return `${opts.clock !== false ? upNext(t) : ''}
+    return `${opts.clock !== false ? upNext(t) : ''}${window.DayExtra ? window.DayExtra(t) : ''}
       <section class="card dg-life">${life}</section>
       <p class="dg-kick">Your day so far</p>
       ${dayTiles(t)}
@@ -75,7 +90,7 @@
   st.textContent = `.dg-h .dg-date{margin:0;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--mute)}.dg-h h1{margin:2px 0 12px}
 .dg-next{border:1px solid var(--line);border-left:4px solid var(--c,#8b7bff);border-radius:16px;padding:12px 14px;margin:0 0 12px;display:grid;gap:2px}
 .dg-next span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}.dg-next b{font-size:17px}.dg-next small{color:var(--mute)}
-.dg-life{padding:14px;margin-bottom:12px}.dg-kick{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:14px 2px 4px}
+.dg-act{margin-top:6px}.dg-ok{color:var(--good);font-weight:600;font-size:13px}.dg-life{padding:14px;margin-bottom:12px}.dg-kick{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:14px 2px 4px}
 .dg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
 .dg-tile{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:2px;background:var(--surface)}
 .dg-lab{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
