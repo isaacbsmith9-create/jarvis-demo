@@ -29324,8 +29324,8 @@ queueMicrotask(() => hubSafe(() => {
 // a Sunday review, and a February check-in. It only holds what you type here (doc "plan27"); nothing is filled in for you.
 (function () {
   const YEAR = '2027';
-  const plan27 = () => doc('plan27') || (cache.plan27 = { focus: {}, reviews: {} });
-  const save27 = (fn) => { const D = plan27(); fn(D); persist('plan27'); };
+  const plan27 = () => doc('plan27') || (cache.plan27 = { focus: {}, reviews: {}, daily: {} });
+  const save27 = (fn) => { const D = plan27(); D.daily = D.daily || {}; fn(D); persist('plan27'); };
   const esc27 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const daysBetween = (a, b) => Math.round((parseIso(b) - parseIso(a)) / 86400000);
 
@@ -29362,12 +29362,30 @@ queueMicrotask(() => hubSafe(() => {
       <p class="p27-s">Weekly reviews saved so far: <b>${Object.keys(D.reviews).length}</b></p></section>`;
   };
 
+
+  // Daily check-in: one tap a day (1 to 5 and a line). Reminder: a recurring 9 pm event you add yourself.
+  const dailyHtml = () => {
+    const t = todayIso(), D = plan27(), today = (D.daily || {})[t], n = Object.keys(D.daily || {}).length;
+    const has = (plan().events || []).some((e) => e.title === 'Daily check-in' && e.recur);
+    const radios = [1, 2, 3, 4, 5].map((v) => '<label><input type="radio" name="score" value="' + v + '"' + (today && today.score === v ? ' checked' : '') + '><span>' + v + '</span></label>').join('');
+    return '<section class="card p27-c"><h3>Daily check-in</h3>'
+      + '<p class="p27-s">' + (today ? 'Done for today. Change it any time.' : 'How did today go? One tap is enough.') + ' Days checked in so far: <b>' + n + '</b></p>'
+      + '<form class="p27-form" data-p27="daily"><div class="p27-scale">' + radios + '</div>'
+      + '<input name="note" maxlength="120" placeholder="One line (optional)" value="' + esc27(today ? today.note || '' : '') + '"><button type="submit" class="btn sm primary">Save check-in</button></form>'
+      + '<p class="p27-s">' + (has ? 'Daily reminder is on: a 9 pm check-in in your calendar.' : 'Reminder: add a 9 pm check-in to your calendar. It pops up while the Hub is open. For your lock screen, use Add to phone calendar.') + '</p>'
+      + (has ? '' : '<button type="button" class="btn sm" data-p27="reminder">Add 9 pm daily reminder</button>')
+      + '</section>';
+  };
+  const _render27 = HUB.plan27;
+  HUB.plan27 = (el) => { _render27(el); el.insertAdjacentHTML('beforeend', dailyHtml()); };
+
   // save handlers (delegated, so the form works after every re-render)
   document.addEventListener('submit', (e) => {
     const f = e.target; const kind = f && f.dataset && f.dataset.p27; if (!kind) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const wk = mondayOf(todayIso());
     if (kind === 'focus') save27((D) => { D.focus[wk] = [f.f0.value.trim(), f.f1.value.trim(), f.f2.value.trim()]; });
+    if (kind === 'daily' && f.score.value) save27((D) => { D.daily[todayIso()] = { score: +f.score.value, note: f.note.value.trim() }; });
     if (kind === 'review') save27((D) => { D.reviews[wk] = { nailed: f.nailed.value.trim(), slipped: f.slipped.value.trim(), next: f.next.value.trim() }; });
     if (typeof render === 'function') render();
   }, true);
@@ -29379,10 +29397,18 @@ queueMicrotask(() => hubSafe(() => {
     if (P) { if (!P.pages.includes('plan27')) P.pages.unshift('plan27'); if (!P.tabs.includes('plan27')) P.tabs.unshift('plan27'); P.home = 'plan27'; }
   }));
 
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-p27="reminder"]'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const P = plan(); P.events = P.events || [];
+    if (!P.events.some((x) => x.title === 'Daily check-in' && x.recur)) P.events.push({ id: uid('e'), remind: 10, date: todayIso(), start: '21:00', end: '21:10', mins: 10, title: 'Daily check-in', type: 'personal', notes: '', done: false, recur: { days: [0, 1, 2, 3, 4, 5, 6] } });
+    persist('aos-plan'); if (typeof render === 'function') render();
+  }, true);
   const st = document.createElement('style'); st.id = 'p27-css';
   st.textContent = `.p27-h h1{margin:0}.p27-h p{margin:4px 0 14px;color:var(--mute)}
 .p27-c{margin:12px 0}.p27-c h3{margin:0 0 4px}.p27-big{font-size:26px;font-weight:700}
 .p27-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}.p27-bar i{display:block;height:100%;background:var(--accent,#7c6cff)}
+.p27-scale{display:flex;gap:8px}.p27-scale label{flex:1;position:relative}.p27-scale input{position:absolute;opacity:0;pointer-events:none}.p27-scale span{display:grid;place-items:center;height:40px;border:1px solid var(--line);border-radius:10px;font-weight:600}.p27-scale input:checked + span{background:var(--accent,#7c6cff);color:#fff;border-color:transparent}
 .p27-s{color:var(--mute);font-size:13px;margin:4px 0 10px}
 .p27-form{display:grid;gap:8px}.p27-in{display:flex;align-items:center;gap:8px}.p27-in span{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px}
 .p27-in input,.p27-form textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
