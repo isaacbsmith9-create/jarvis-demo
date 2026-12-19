@@ -59,3 +59,67 @@
 .wc-ag .ag-none{display:block;color:var(--mute)}`;
   if (!document.getElementById('wc-h140-css')) document.head.appendChild(st);
 })();
+
+// ===== Sleep: Sleep coach holds Sleep and Sleep plan (their own pages still work, just not in the menu) =====
+// ===== Notes: the Journal sits on the Notes page (its own page is out of the menu) =====
+// ===== Training home: a Basketball card with today's practice and a one-tap log =====
+(function () {
+  const renderSleep = HUB.rsleep, renderJournal = HUB.rjournal; // Sleep plan is already the Sleep coach page (hub115 points rplan at sleep)
+  const drop = (ids) => {
+    const strip = (arr) => (arr || []).filter((p) => !ids.includes(p));
+    for (const a of HubApps.list) { a.tabs = strip(a.tabs); a.pages = strip(a.pages); if (a.__pages) a.__pages = strip(a.__pages); }
+    const clean = (L) => (L || []).filter((n) => typeof n === 'string' ? !ids.includes(n) : true).map((n) => (typeof n === 'string' || !n.k) ? n : { ...n, k: clean(n.k) }).filter((n) => typeof n === 'string' || !n.k || n.k.length);
+    for (const g of Object.keys(GR_TREE)) GR_TREE[g] = clean(GR_TREE[g]).map((n) => (typeof n === 'string' || !n.k) ? n : { ...n, k: clean(n.k) });
+  };
+  hubSafe(() => {
+    drop(['rsleep', 'rplan', 'rjournal']);
+    const _sl = HUB.sleep;
+    HUB.sleep = (el) => {
+      _sl(el);
+      const wrap = document.createElement('div'); wrap.className = 'sl-merged';
+      wrap.innerHTML = '<h2 class="sl-sec">Sleep record</h2><div class="sl-rec"></div>';
+      el.appendChild(wrap);
+      hubSafe(() => renderSleep(wrap.querySelector('.sl-rec')));
+    };
+    const _nt = HUB.notes;
+    HUB.notes = (el) => {
+      _nt(el);
+      const wrap = document.createElement('div'); wrap.className = 'nt-journal';
+      wrap.innerHTML = '<h2 class="sl-sec">Journal</h2><div class="nt-jbox"></div>';
+      el.appendChild(wrap);
+      hubSafe(() => renderJournal(wrap.querySelector('.nt-jbox')));
+    };
+  });
+
+  // Training home: Basketball card
+  const isBB = (x) => ['practice', 'train'].includes(x.ev.type);
+  const bbHtml = (t) => {
+    const plans = wcEvents(t).filter(isBB);
+    const rows = plans.map((x) => {
+      const mins = x.en - x.st, done = wlLogged(t, x.ev.id);
+      return `<div class="bbq-row"><div><b>${wcEsc(x.ev.title || 'Basketball')}</b><small>${wcHm(x.st)} – ${wcHm(x.en)} · ${wcDur(mins)}</small></div>${done ? '<span class="bbq-ok">Logged</span>' : `<button type="button" class="btn sm primary" data-bbq="${x.ev.id}" data-mins="${mins}">Log ${wcDur(mins)}</button>`}</div>`;
+    }).join('');
+    const total = exList(t).reduce((a, w) => a + (w.mins || 0), 0);
+    return `<section class="card bbq"><h3>Basketball today</h3>${rows || '<p class="small">Nothing basketball planned today.</p>'}<div class="bbq-foot"><button type="button" class="btn sm" data-bbq="free" data-mins="60">Log 60 min practice</button><span class="tiny">${total} min logged today</span></div></section>`;
+  };
+  const _gd = gr_dash;
+  gr_dash = function (el, g, D) {
+    _gd(el, g, D);
+    if (g.id !== 'gstr') return;
+    el.querySelector('.gr-hero')?.insertAdjacentHTML('afterend', bbHtml(todayIso()));
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-bbq]'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const t = todayIso(), id = b.dataset.bbq, mins = +b.dataset.mins || 60;
+    wlAdd(t, [{ name: 'Basketball practice', type: 'skill', mins }], id === 'free' ? 'bbq:' + Date.now().toString(36) : 'blk:' + id);
+    if (typeof render === 'function') render();
+  }, true);
+
+  const st = document.createElement('style'); st.id = 'h140-merge-css';
+  st.textContent = `.sl-merged,.nt-journal{margin-top:16px}.sl-sec{font-size:15px;margin:16px 0 8px}
+.bbq{margin:12px 0}.bbq h3{margin:0 0 8px}.bbq-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.bbq-row small{display:block;color:var(--mute);font-size:12px}.bbq-ok{color:var(--good);font-weight:600;font-size:13px}
+.bbq-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}`;
+  if (!document.getElementById('h140-merge-css')) document.head.appendChild(st);
+})();

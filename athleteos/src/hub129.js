@@ -1,6 +1,6 @@
 // ===== hub129: drag calendar blocks. Drag a block up or down to move it; drag its top or bottom edge to change its start or
-// length. Snaps to 15 minutes and saves into the Hub plan. Repeating events are not dragged (tap them to edit), so a series
-// does not change by accident. A block can also be dragged to another day's column.
+// length. Snaps to 15 minutes and saves into the Hub plan. Dragging a repeating block moves only that one day: that day is skipped in the series and the block is saved as a one-off (the rest of the series does not change).
+// A block can also be dragged to another day's column.
 (function () {
   let drag = null, justDragged = false;
   const SNAP = 15;
@@ -8,7 +8,7 @@
     const blk = e.target.closest && e.target.closest('.wc-grid .wc-blk');
     if (!blk) return;
     const ev = (plan().events || []).find((x) => x.id === blk.dataset.id);
-    if (!ev || ev.recur) return;
+    if (!ev) return;
     const r = blk.getBoundingClientRect(), y = e.clientY;
     const mode = (y - r.top) < 12 ? 'top' : (r.bottom - y) < 12 ? 'bottom' : 'move';
     drag = { blk, ev, mode, startY: y, startX: e.clientX, origTop: parseFloat(blk.style.top), origH: parseFloat(blk.style.height), st: wcMin(ev.start), en: wcMin(ev.end) || wcMin(ev.start) + (ev.mins || 30), dMin: 0, moved: false };
@@ -28,9 +28,9 @@
     drag.nst = st; drag.nen = en;
     if (drag.mode === 'move') {
       const col = [...document.querySelectorAll('.wc-grid .wc-col[data-date]')].find((c) => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; });
-      drag.nDate = col ? col.dataset.date : drag.ev.date;
+      drag.nDate = col ? col.dataset.date : (drag.blk.dataset.date || drag.ev.date);
       document.querySelectorAll('.wc-col.drop').forEach((c) => c.classList.remove('drop'));
-      if (col && drag.nDate !== drag.ev.date) col.classList.add('drop');
+      if (col && drag.nDate !== (drag.blk.dataset.date || drag.ev.date)) col.classList.add('drop');
     }
     drag.blk.style.top = ((st - WC_H0 * 60) * WC_PPM) + 'px';
     drag.blk.style.height = Math.max(22, (en - st) * WC_PPM) + 'px';
@@ -42,12 +42,22 @@
     if (!d.moved) return;
     justDragged = true; setTimeout(() => { justDragged = false; }, 300);
     const st = d.nst ?? d.st, en = d.nen ?? d.en;
-    const newDate = d.nDate && d.nDate !== d.ev.date ? d.nDate : null;
+    const occDate = d.blk.dataset.date || d.ev.date;
+    const newDate = d.nDate && d.nDate !== occDate ? d.nDate : null;
     document.querySelectorAll('.wc-col.drop').forEach((c) => c.classList.remove('drop'));
     if (st === d.st && en === d.en && !newDate) return;
     const P = plan(), x = (P.events || []).find((y) => y.id === d.ev.id);
     if (!x) return;
     const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    if (x.recur) {
+      // a repeating block: this one occurrence moves out of the series; the rest of the series stays put
+      x.skip = [...(x.skip || []), occDate];
+      P.events.push({ id: uid('e'), remind: null, date: newDate || occDate, start: hhmm(st), end: hhmm(en), mins: en - st, title: x.title, type: x.type, notes: x.notes || '', done: false });
+      persist('aos-plan');
+      const root = document.querySelector('.wc') && document.querySelector('.wc').parentElement;
+      if (root) wcRender(root);
+      return;
+    }
     x.start = hhmm(st); x.end = hhmm(en); x.mins = en - st;
     if (newDate) x.date = newDate;
     persist('aos-plan');

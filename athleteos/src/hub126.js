@@ -2,11 +2,14 @@
 // It reads and writes the Hub's own plan (doc aos-plan, events), so every block shows on the Week board and Today too.
 // Plan / Actual / Both: Actual counts only events marked done. Nothing is pre-filled.
 const WC = { weekStart: null, view: 'plan', cat: 'work', editId: null, scrolled: false, mode: 'week' };
-const WC_CATS = [['work', 'School / work', 'school', '#3b82f6'], ['practice', 'Practice', 'practice', '#f97316'], ['train', 'Training', 'train', '#22c55e'], ['drive', 'Driving', 'drive', '#06b6d4'], ['food', 'Food', 'meal', '#f59e0b'], ['fmeal', 'Family meal', 'familymeal', '#ec4899'], ['chore', 'Cleaning / chores', 'chore', '#a3e635'], ['church', 'Church', 'church', '#a78bfa'], ['watch', 'Watch college basketball', 'watch', '#f43f5e'], ['study', 'Study', 'focus', '#8b5cf6'], ['family', 'Family & friends', 'life', '#f0abfc'], ['free', 'Free time', 'free', '#64748b'], ['sleep', 'Sleep', 'sleep', '#4338ca']];
-const wcCatOf = (type) => WC_CATS.find((c) => c[2] === type) || ['other', 'Other', type || 'other', '#8b95aa'];
+const WC_CATS_RAW = [['work', 'School & study', 'school', '#3b82f6'], ['practice', 'Practice', 'practice', '#f97316'], ['train', 'Training', 'train', '#22c55e'], ['drive', 'Driving', 'drive', '#06b6d4'], ['food', 'Food & family meals', 'meal', '#f59e0b'], ['chore', 'Cleaning / chores', 'chore', '#a3e635'], ['church', 'Church', 'church', '#a78bfa'], ['watch', 'Watch college basketball', 'watch', '#f43f5e'], ['family', 'Family & friends', 'life', '#f0abfc'], ['free', 'Free time', 'free', '#64748b'], ['sleep', 'Sleep', 'sleep', '#4338ca'], ['personal', 'Personal', 'personal', '#94a3b8']];
+// merged categories: older blocks saved as familymeal / focus still show under their new category
+const WC_ALIAS = { familymeal: 'meal', focus: 'school' };
+const WC_CATS = WC_CATS_RAW;
+const wcCatOf = (type) => { const t = WC_ALIAS[type] || type; return WC_CATS.find((c) => c[2] === t) || WC_CATS.find((c) => c[0] === 'personal'); };
 // by type first; if the type is unknown, read the title
 const WC_KEYS = [[/\b(drive|driving|commute)\b/i, 'drive'], [/\b(watch|film|game film|film study)\b/i, 'watch'], [/\b(eat|lunch|dinner|breakfast|snack|meal prep)\b/i, 'food'], [/\b(practice|pre-game|game|scrimmage)\b/i, 'practice'], [/\b(lift|gym|train|workout|shoot|shooting)\b/i, 'train'], [/\b(church|service|sunday school)\b/i, 'church'], [/\b(clean|chore|laundry|dishes|vacuum)\b/i, 'chore'], [/\b(school|class|homework|study hall|test)\b/i, 'work'], [/\b(sleep|bed|wind[- ]?down)\b/i, 'sleep'], [/\b(family|dinner with|mom|dad)\b/i, 'fmeal']];
-const wcCatOfEv = (ev) => { const byType = WC_CATS.find((c) => c[2] === ev.type); if (byType) return byType; const hit = WC_KEYS.find(([re]) => re.test(ev.title || '')); const k = hit ? hit[1] : null; return WC_CATS.find((c) => c[0] === k) || ['other', 'Other', ev.type || 'other', '#8b95aa']; };
+const wcCatOfEv = (ev) => { const t = WC_ALIAS[ev.type] || ev.type; const byType = WC_CATS.find((c) => c[2] === t); if (byType) return byType; const hit = WC_KEYS.find(([re]) => re.test(ev.title || '')); const k = hit ? hit[1] : null; return WC_CATS.find((c) => c[0] === k) || WC_CATS.find((c) => c[0] === 'personal'); };
 const WC_H0 = 6, WC_H1 = 24, WC_PPM = 0.9;
 
 function wcCss() { if (document.getElementById('wc-css')) return; const s = document.createElement('style'); s.id = 'wc-css'; s.textContent = `
@@ -156,7 +159,7 @@ function wcSheet(el, opts) {
     const s = wcMin(f.start.value), n = wcMin(f.end.value), err = sheet.querySelector('#wc-err');
     if (!f.title.value.trim()) return;
     if (!(n > s)) { err.textContent = 'End must be after start.'; return; }
-    const type = WC_CATS.find((c) => c[0] === WC.cat)?.[2] || 'other';
+    const type = WC_CATS.find((c) => c[0] === WC.cat)?.[2] || 'personal';
     const P = plan(); P.events = P.events || [];
     const rec = { date: f.date.value, start: f.start.value, end: f.end.value, mins: n - s, title: f.title.value.trim().slice(0, 60), type, notes: '', done: f.done.checked };
     if (opts.id) { const x = P.events.find((y) => y.id === opts.id); if (x) Object.assign(x, rec); }
