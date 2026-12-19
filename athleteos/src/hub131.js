@@ -208,4 +208,6 @@
 
   // Show on each fresh load of the Hub, once the app has rendered.
   setTimeout(() => hubSafe(show), 400);
+  // shared with the opening page (hub143): the same greeting, life score and habit dots
+  window.LXHero = { greeting, lifeCard, habitDotsCard };
 })();
