@@ -29145,6 +29145,12 @@ queueMicrotask(() => hubSafe(() => {
   const picks = ['gplan', 'gstr', 'gbody', 'ghab'].map(pick).filter(Boolean);
   if (picks.length) { H3_MOBILE.length = 0; H3_MOBILE.push(...picks); }
 }));
+// Body overview: the leftover "Athlete OS" tile goes. Its pages already live in Training (hub135), so the box only repeated them.
+queueMicrotask(() => hubSafe(() => {
+  const gb = GR_DEF.find((x) => x.id === 'gbody'); if (gb) gb.parts = gb.parts.filter((p) => p !== 'athlete');
+  const B = HubApps.get('gbody'); if (B && B.parts) B.parts = B.parts.filter((p) => p !== 'athlete');
+  if (GR_TREE.gbody) GR_TREE.gbody = GR_TREE.gbody.filter((n) => n.id !== 'athlete');
+}));
 
 // ---- main.js ----
 // ===================== boot =====================
