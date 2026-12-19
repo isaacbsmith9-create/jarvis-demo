@@ -29424,10 +29424,14 @@ queueMicrotask(() => hubSafe(() => {
 // (the same cards as the launch screen). The empty "All clear" card is shorter. Nothing is removed from the page.
 (function () {
   const hero = (el, t) => {
-    if (!window.LXHero || el.querySelector('.hm-hero')) return;
+    if (!window.LXHero || !window.DayView || el.querySelector('.hm-hero')) return;
+    const clock = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     const box = document.createElement('section');
     box.className = 'hm-hero';
-    box.innerHTML = `<h2 class="hm-greet">${LXHero.greeting(new Date())}</h2>${LXHero.lifeCard(t)}${LXHero.habitDotsCard(t)}<button type="button" class="btn sm hm-go" data-go27="1">Day at a glance →</button>`;
+    box.innerHTML = '<div class="hm-top"><span class="hm-clock">' + clock + '</span></div>'
+      + '<h2 class="hm-greet">' + LXHero.greeting(new Date()) + '</h2>'
+      + window.DayView(t)
+      + '<button type="button" class="btn sm hm-go" data-go27="1">Full day view →</button>';
     el.prepend(box);
   };
   const tidyEmpty = (el) => {
@@ -29445,44 +29449,72 @@ queueMicrotask(() => hubSafe(() => {
   const st = document.createElement('style'); st.id = 'hm143-css';
   st.textContent = `.hm-hero{padding:14px 4px 6px}
 .hm-date{margin:0;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--mute)}
-.hm-greet{margin:4px 0 12px;font-size:28px;line-height:1.15;font-weight:700;color:var(--fg)}
+.hm-top{display:flex;justify-content:space-between;align-items:baseline}.hm-clock{font-size:44px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);line-height:1}.hm-greet{margin:6px 0 12px;font-size:20px;line-height:1.2;font-weight:600;color:var(--mute)}.hm-go{margin:8px 0 12px}
 .hm-hero .card{margin-top:10px}`;
   if (!document.getElementById('hm143-css')) document.head.appendChild(st);
 })();
 
 // ---- hub144.js ----
-// ===== hub144: Day at a glance — the one-screen day: life score ring, the day's numbers, the time ring and the 7-day habit dots.
+// ===== hub144: the day view. One block shows the day: the clock and greeting, Up next, the life score ring, the day's tiles,
+// the time ring and the 7-day habit dots. It is the top of the opening page and the whole of "Day at a glance".
 // Every number comes from what is logged. Nothing logged shows "not logged", never a zero or a guess.
 (function () {
   const fmtH = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
   const tile = (label, big, sub, color) => `<div class="dg-tile" style="--c:${color}"><span class="dg-lab">${label}</span><b>${big}</b><small>${sub}</small></div>`;
-  HUB.day27 = (el) => {
-    const t = todayIso();
+
+  // the next thing on today's plan, after the current time
+  const upNext = (t) => {
+    const now = new Date().getHours() * 60 + new Date().getMinutes();
+    const nxt = (hubSafe(() => wcEvents(t), []) || []).find((x) => x.st >= now);
+    if (!nxt) return '<div class="dg-next dg-next-none"><span>Up next</span><b>Nothing else planned today</b></div>';
+    const c = wcCatOfEv(nxt.ev);
+    return `<div class="dg-next" style="--c:${c[3]}"><span>Up next</span><b>${wcEsc(nxt.ev.title || 'Untitled')}</b><small>${wcHm(nxt.st)} · ${wcDur(nxt.en - nxt.st)}</small></div>`;
+  };
+
+  const dayTiles = (t) => {
     const sleepH = hubSafe(() => rb_slOf(t), null);
     const rec = hubSafe(() => hpReady(t), null);
     const trainMin = (hubSafe(() => exList(t), []) || []).reduce((a, x) => a + (+x.mins || 0), 0);
-    const food = hubSafe(() => entriesOf(t).length, 0) ? hubSafe(() => totalsOf(t), null) : null;
+    const hasFood = hubSafe(() => entriesOf(t).length, 0) > 0;
+    const food = hasFood ? hubSafe(() => totalsOf(t), null) : null;
     const kcalGoal = hubSafe(() => targets(t).calories, 2400);
     const tasks = hubSafe(() => tkAll(), []) || [];
-    const strain = hubSafe(() => rb_strainOf(t), 0) || 0;
     const done = tasks.filter((x) => x.done).length, open = tasks.filter((x) => !x.done).length;
+    const strain = hubSafe(() => rb_strainOf(t), 0) || 0;
+    return `<div class="dg-grid">
+      ${tile('Sleep', sleepH == null ? 'not logged' : fmtH(sleepH), 'last night', '#8b7bff')}
+      ${tile('Recovery', rec == null ? 'not logged' : `${Math.round(rec)}%`, 'today', '#3fd69b')}
+      ${tile('Training', trainMin ? `${trainMin} min` : 'not logged', 'logged today', '#4da3ff')}
+      ${tile('Nutrition', food ? food.calories.toLocaleString() : 'not logged', food ? `of ${Math.round(kcalGoal).toLocaleString()} kcal` : 'logged today', '#f2b33d')}
+      ${tile('Tasks', done + open ? `${done} done` : 'not logged', done + open ? `${open} open` : 'no tasks yet', '#f472b6')}
+      ${tile('Strain', strain ? strain.toFixed(1) : 'not logged', strain ? 'of 21 today' : 'no sessions logged', '#ff6b7a')}
+    </div>`;
+  };
+
+  const timeCard = (t) => {
     const A = hubSafe(() => tmDay(t), []) || [], B = hubSafe(() => tmBy(A), {}) || {};
     const timeMin = Object.values(B).reduce((a, b) => a + b, 0);
     const topTime = Object.entries(B).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    const date = parseIso(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-    el.innerHTML = `<header class="dg-h"><h1>Day at a glance</h1><p>${date}</p></header>
-      <section class="card dg-life">${LXHero.lifeCard(t)}</section>
-      <div class="dg-grid">
-        ${tile('Sleep', sleepH == null ? 'not logged' : fmtH(sleepH), sleepH == null ? 'last night' : 'last night', '#8b7bff')}
-        ${tile('Recovery', rec == null ? 'not logged' : `${Math.round(rec)}%`, 'today', '#3fd69b')}
-        ${tile('Training', trainMin ? `${trainMin} min` : 'not logged', 'logged today', '#4da3ff')}
-        ${tile('Nutrition', food ? food.calories.toLocaleString() : 'not logged', food ? `of ${Math.round(kcalGoal).toLocaleString()} kcal` : 'logged today', '#f2b33d')}
-        ${tile('Strain', strain ? strain.toFixed(1) : 'not logged', strain ? 'of 21 today' : 'no sessions logged', '#ff6b7a')}
-        ${tile('Tasks', done + open ? `${done} done` : 'not logged', done + open ? `${open} open` : 'no tasks yet', '#f472b6')}
-      </div>
-      <section class="card dg-time"><div class="dg-tt"><b>${timeMin ? fmtH(timeMin / 60) : 'not logged'}</b><span>tracked today</span></div>
-        ${topTime.length ? `<div class="dg-chips">${topTime.map(([k, m]) => `<span>${wcEsc(k)} ${wcDur(m)}</span>`).join('')}</div>` : '<p class="small">Nothing tracked yet. Start a timer in Time.</p>'}</section>
-      ${LXHero.habitDotsCard(t) || '<section class="card"><p class="small">No habits yet. Add them in Habits.</p></section>'}`;
+    return `<section class="card dg-time"><div class="dg-tt"><b>${timeMin ? fmtH(timeMin / 60) : 'not logged'}</b><span>tracked today</span></div>
+      ${topTime.length ? `<div class="dg-chips">${topTime.map(([k, m]) => `<span>${wcEsc(k)} ${wcDur(m)}</span>`).join('')}</div>` : '<p class="small">Nothing tracked yet. Start a timer in Time.</p>'}</section>`;
+  };
+
+  // the whole day block (used at the top of the opening page and on the Day page)
+  window.DayView = (t, opts = {}) => {
+    const life = hubSafe(() => LXHero.lifeCard(t), '') || '';
+    const habits = hubSafe(() => LXHero.habitDotsCard(t), '') || '<section class="card"><p class="small">No habits yet. Add them in Habits.</p></section>';
+    return `${opts.clock !== false ? upNext(t) : ''}
+      <section class="card dg-life">${life}</section>
+      <p class="dg-kick">Your day so far</p>
+      ${dayTiles(t)}
+      ${timeCard(t)}
+      ${habits}`;
+  };
+
+  HUB.day27 = (el) => {
+    const t = todayIso();
+    const date = parseIso(t).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    el.innerHTML = `<header class="dg-h"><p class="dg-date">${date}</p><h1>Day at a glance</h1></header>${window.DayView(t, { clock: false })}`;
   };
   SUBS.hub.push(['day27', 'Day at a glance']);
   HAPP_LBL.day27 = 'Day at a glance';
@@ -29495,13 +29527,16 @@ queueMicrotask(() => hubSafe(() => {
     const b = e.target.closest && e.target.closest('[data-go27]'); if (!b) return;
     e.preventDefault(); e.stopImmediatePropagation(); go('hub', 'day27');
   }, true);
+
   const st = document.createElement('style'); st.id = 'dg-css';
-  st.textContent = `.dg-h h1{margin:0}.dg-h p{margin:2px 0 12px;color:var(--mute)}
-.dg-life{padding:14px}.dg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+  st.textContent = `.dg-h .dg-date{margin:0;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--mute)}.dg-h h1{margin:2px 0 12px}
+.dg-next{border:1px solid var(--line);border-left:4px solid var(--c,#8b7bff);border-radius:16px;padding:12px 14px;margin:0 0 12px;display:grid;gap:2px}
+.dg-next span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}.dg-next b{font-size:17px}.dg-next small{color:var(--mute)}
+.dg-life{padding:14px;margin-bottom:12px}.dg-kick{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:14px 2px 4px}
+.dg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
 .dg-tile{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:2px;background:var(--surface)}
-.dg-tile:first-child{grid-column:span 2}
 .dg-lab{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
-.dg-tile b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--c)}
+.dg-tile b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--c)}
 .dg-tile small{color:var(--mute);font-size:12px}
 .dg-time{padding:14px;margin-bottom:12px}.dg-tt{display:flex;align-items:baseline;gap:8px}.dg-tt b{font-size:26px}.dg-tt span{color:var(--mute)}
 .dg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dg-chips span{border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px}`;

@@ -2,10 +2,14 @@
 // (the same cards as the launch screen). The empty "All clear" card is shorter. Nothing is removed from the page.
 (function () {
   const hero = (el, t) => {
-    if (!window.LXHero || el.querySelector('.hm-hero')) return;
+    if (!window.LXHero || !window.DayView || el.querySelector('.hm-hero')) return;
+    const clock = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     const box = document.createElement('section');
     box.className = 'hm-hero';
-    box.innerHTML = `<h2 class="hm-greet">${LXHero.greeting(new Date())}</h2>${LXHero.lifeCard(t)}${LXHero.habitDotsCard(t)}<button type="button" class="btn sm hm-go" data-go27="1">Day at a glance →</button>`;
+    box.innerHTML = '<div class="hm-top"><span class="hm-clock">' + clock + '</span></div>'
+      + '<h2 class="hm-greet">' + LXHero.greeting(new Date()) + '</h2>'
+      + window.DayView(t)
+      + '<button type="button" class="btn sm hm-go" data-go27="1">Full day view →</button>';
     el.prepend(box);
   };
   const tidyEmpty = (el) => {
@@ -23,7 +27,7 @@
   const st = document.createElement('style'); st.id = 'hm143-css';
   st.textContent = `.hm-hero{padding:14px 4px 6px}
 .hm-date{margin:0;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--mute)}
-.hm-greet{margin:4px 0 12px;font-size:28px;line-height:1.15;font-weight:700;color:var(--fg)}
+.hm-top{display:flex;justify-content:space-between;align-items:baseline}.hm-clock{font-size:44px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);line-height:1}.hm-greet{margin:6px 0 12px;font-size:20px;line-height:1.2;font-weight:600;color:var(--mute)}.hm-go{margin:8px 0 12px}
 .hm-hero .card{margin-top:10px}`;
   if (!document.getElementById('hm143-css')) document.head.appendChild(st);
 })();
