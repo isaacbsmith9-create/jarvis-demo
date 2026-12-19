@@ -29463,6 +29463,7 @@ queueMicrotask(() => hubSafe(() => {
     const food = hubSafe(() => entriesOf(t).length, 0) ? hubSafe(() => totalsOf(t), null) : null;
     const kcalGoal = hubSafe(() => targets(t).calories, 2400);
     const tasks = hubSafe(() => tkAll(), []) || [];
+    const strain = hubSafe(() => rb_strainOf(t), 0) || 0;
     const done = tasks.filter((x) => x.done).length, open = tasks.filter((x) => !x.done).length;
     const A = hubSafe(() => tmDay(t), []) || [], B = hubSafe(() => tmBy(A), {}) || {};
     const timeMin = Object.values(B).reduce((a, b) => a + b, 0);
@@ -29475,6 +29476,7 @@ queueMicrotask(() => hubSafe(() => {
         ${tile('Recovery', rec == null ? 'not logged' : `${Math.round(rec)}%`, 'today', '#3fd69b')}
         ${tile('Training', trainMin ? `${trainMin} min` : 'not logged', 'logged today', '#4da3ff')}
         ${tile('Nutrition', food ? food.calories.toLocaleString() : 'not logged', food ? `of ${Math.round(kcalGoal).toLocaleString()} kcal` : 'logged today', '#f2b33d')}
+        ${tile('Strain', strain ? strain.toFixed(1) : 'not logged', strain ? 'of 21 today' : 'no sessions logged', '#ff6b7a')}
         ${tile('Tasks', done + open ? `${done} done` : 'not logged', done + open ? `${open} open` : 'no tasks yet', '#f472b6')}
       </div>
       <section class="card dg-time"><div class="dg-tt"><b>${timeMin ? fmtH(timeMin / 60) : 'not logged'}</b><span>tracked today</span></div>
