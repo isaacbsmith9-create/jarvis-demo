@@ -31350,8 +31350,10 @@ queueMicrotask(() => hubSafe(() => {
   };
 
   // the Execution page gets the summary, the triage and the tiered list, above its existing sections
-  hubSafe(() => { const _pg = HUB.exec; if (!_pg) return; HUB.exec = (el) => { _pg(el); hubSafe(() => el.insertAdjacentHTML('afterbegin', section(todayIso()))); }; });
+  hubSafe(() => { const _pg = HUB.exec; if (!_pg) return; HUB.exec = (el) => { _pg(el); hubSafe(() => el.insertAdjacentHTML('afterbegin', section(todayIso()))); hubSafe(() => el.insertAdjacentHTML('beforeend', focusTodayHtml(todayIso()))); }; });
 
+  // today's focus, read from the same log that Focus Operations (Life Systems > Focus) reads. Not a second log.
+  const focusTodayHtml = (t) => { const L = (cfDoc().log || []).filter((x) => x.date === t); if (!L.length) return '<section class="card ex-c"><h3>Focus today</h3><p class="ex-s">No focus sessions yet today. Start one from a task.</p></section>'; const mins = L.reduce((a, x) => a + (+x.mins || 0), 0), fin = L.filter((x) => x.done === true).length, rec = L.filter((x) => typeof x.done === 'boolean').length; return `<section class="card ex-c"><h3>Focus today</h3><div class="ex6-nums"><div><b>${fmtDur(mins)}</b><span>focus time</span></div><div><b>${L.length}</b><span>sessions</span></div></div><p class="ex-s">${rec ? fin + ' of ' + rec + ' recorded sessions finished.' : 'Finished: not recorded for these sessions.'}</p><button type="button" class="btn sm" data-goto="lso">Open focus analytics</button></section>`; };
   // actions
   document.addEventListener('click', (e) => {
     const dis = e.target.closest && e.target.closest('[data-ex-dismiss]'), tri = e.target.closest && e.target.closest('[data-ex-tri]'), und = e.target.closest && e.target.closest('[data-ex-undo]');
