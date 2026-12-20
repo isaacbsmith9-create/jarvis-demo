@@ -1,58 +1,50 @@
-// ===== hub150: goal execution, first slice. Every 2027 goal shows its next action. "Needs attention" lists goals that
-// need a step or a decision. These are plain rules on data that already exists (goal steps and the Sunday review snapshots),
-// not AI analysis, and nothing is changed until you do it yourself.
+// ===== hub150: open time inside the phone agenda. Between the day's agenda rows, an "Open" row shows each gap
+// (same rules as hub149: blocks and routines both count as busy, 7 AM to 10 PM, 15 minutes or more).
+// Tap an Open row to add a block that starts there. Nothing is saved until you save that block.
 (function () {
-  const goals = () => (hubSafe(() => g27Doc().goals, []) || []);
-  // the next thing to do for a goal, or what is missing
-  const nextAction = (g) => {
-    const S = g.steps || [];
-    if (!S.length) return { kind: 'missing', text: 'Add the first step' };
-    const open = S.find((x) => !x.done);
-    if (!open) return { kind: 'done', text: 'All steps done. Mark the goal complete or add the next step' };
-    return { kind: 'next', text: open.text };
-  };
-  // area stalled: its average did not move across the last three saved reviews
-  const areaStalled = (area) => {
-    const snaps = (hubSafe(() => doc('plan27'), null) || {}).goalSnaps || {};
-    const keys = Object.keys(snaps).sort().slice(-3);
-    if (keys.length < 3) return false;
-    const vals = keys.map((k) => snaps[k][area]);
-    return vals.every((v) => v != null) && vals.every((v) => v === vals[0]);
-  };
-  const AREA = { basketball: 'Basketball', body: 'Body', school: 'School', life: 'Life' };
-  const attention = () => {
-    const out = [];
-    for (const g of goals()) {
-      const n = nextAction(g);
-      if (n.kind === 'missing') out.push(`${g.title || 'A goal'}: add steps so it has a next action.`);
-      if (n.kind === 'done') out.push(`${g.title || 'A goal'}: all steps are done. Close it or set the next step.`);
+  const FROM = 7 * 60, TO = 22 * 60, MIN = 15;
+  const busyOn = (day) => (hubSafe(() => itemsOn(day), []) || []).filter((x) => x.time && x.type !== 'testing').map((x) => {
+    const st = wcMin(x.time); const en = x.end ? wcMin(x.end) : st + (x.mins || 30);
+    return { st, en: en > st ? en : st + (x.mins || 30) };
+  }).sort((a, b) => a.st - b.st);
+  const gapsOn = (day) => {
+    const out = []; let cur = FROM;
+    for (const b of busyOn(day)) {
+      if (b.en <= cur) continue;
+      if (b.st > cur) { const e = Math.min(b.st, TO); if (e - cur >= MIN) out.push([cur, e]); }
+      cur = Math.max(cur, b.en); if (cur >= TO) break;
     }
-    for (const [k, label] of Object.entries(AREA)) if (goals().some((g) => g.area === k) && areaStalled(k)) out.push(`${label} has not moved in the last three reviews.`);
+    if (cur < TO && TO - cur >= MIN) out.push([cur, TO]);
     return out;
   };
 
-  // opening page: the card, after the other extras
-  const _extra = window.DayExtra;
-  window.DayExtra = (t) => {
-    const base = _extra ? _extra(t) : '';
-    if (t !== todayIso()) return base;
-    const items = attention();
-    const body = items.length ? items.slice(0, 4).map((x) => `<li>${wcEsc(x)}</li>`).join('') : '';
-    return base + (items.length ? `<section class="card dx-card"><span class="dx-k">Needs attention · rules, not AI</span><ul class="wc-openl">${body}</ul><button type="button" class="btn sm" data-goto="g27">Open 2027 Goals</button></section>` : '');
+  const _r = wcRender;
+  wcRender = function (el) {
+    _r(el);
+    hubSafe(() => {
+      const root = el.querySelector('.wc'), ul = root && root.querySelector('.wc-ag ul'); if (!ul) return;
+      const d = WC.day, ev = wcEvents(d);
+      if (!ev.length) return;
+      const rows = [
+        ...ev.map((x) => { const c = wcCatOfEv(x.ev); return { t: x.st, k: 1, h: `<li><span class="ag-t">${wcHm(x.st)}</span><i style="background:${c[3]}"></i><b>${wcEsc(x.ev.title || 'Untitled')}</b><small>${wcDur(x.en - x.st)}${x.done ? ' · done' : ''}</small></li>` }; }),
+        ...gapsOn(d).map(([a, b]) => ({ t: a, k: 0, h: `<li class="ag-gap" data-wcgap="${d}|${a}" role="button" tabindex="0"><span class="ag-t">${wcHm(a)}</span><i></i><b>Open</b><small>${wcDur(b - a)} · until ${wcHm(b)}</small></li>` })),
+      ].sort((p, q) => p.t - q.t || p.k - q.k);
+      ul.innerHTML = rows.map((r) => r.h).join('');
+    });
   };
 
-  // planner: each goal's next action, under the goals card
-  hubSafe(() => {
-    const _p = HUB.plan27;
-    HUB.plan27 = (el) => {
-      _p(el);
-      const rows = goals().map((g) => { const n = nextAction(g); return `<li><b>${wcEsc(g.title || 'Goal')}</b><small>${wcEsc(AREA[g.area] || g.area || '')} · next: ${wcEsc(n.text)}</small></li>`; }).join('');
-      if (!rows) return;
-      const card = document.createElement('section');
-      card.className = 'card dx-card';
-      card.innerHTML = `<span class="dx-k">Next actions</span><ul class="wc-openl">${rows}</ul>`;
-      const goalsCard = [...el.querySelectorAll('.card')].find((c) => /2027 goals/.test(c.querySelector('h3')?.textContent || ''));
-      if (goalsCard) goalsCard.after(card); else el.appendChild(card);
-    };
-  });
+  const open = (t) => {
+    const [d, m] = t.dataset.wcgap.split('|'); const root = document.querySelector('.wc'); if (!root) return;
+    wcSheet(root.parentElement, { date: d, start: +m });
+    root.querySelector('#wc-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-wcgap]'); if (t) { e.preventDefault(); open(t); } }, true);
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; const t = e.target.closest && e.target.closest('[data-wcgap]'); if (t) { e.preventDefault(); open(t); } }, true);
+
+  const st = document.createElement('style'); st.id = 'hub150-css';
+  st.textContent = `.wc-ag li.ag-gap{border-style:dashed;border-color:rgba(124,108,255,.35);background:repeating-linear-gradient(135deg,rgba(124,108,255,.08) 0 6px,transparent 6px 12px);cursor:pointer}
+.wc-ag li.ag-gap i{border:1px dashed rgba(124,108,255,.6);background:transparent}
+.wc-ag li.ag-gap b{font-weight:500;color:var(--mute)}`;
+  if (!document.getElementById('hub150-css')) document.head.appendChild(st);
 })();
+
