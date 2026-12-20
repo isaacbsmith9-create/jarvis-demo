@@ -30181,6 +30181,7 @@ queueMicrotask(() => hubSafe(() => {
   const page = (el) => {
     const t = todayIso(), P = priorities(t), N = nextTasks(t), W = weekThree(t).filter(Boolean);
     const att = hubSafe(() => accountabilityItems(t), []) || [];
+    const MS = hubSafe(() => window.MissionsNow ? window.MissionsNow(t) : null, null);
     const pickList = P.C.map((c) => `<label class="ex-pick"><input type="checkbox" data-ex-pick="${wcEsc(c.id)}" ${P.list.some((x) => x.id === c.id) ? 'checked' : ''}><span>${wcEsc(c.title)}</span><small>${wcEsc(c.why)}</small></label>`).join('');
     el.innerHTML = `<header class="ex-h"><p class="ex-date">${parseIso(t).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p><h1>Execution</h1></header>
       <section class="card ex-c"><h3>Today's three</h3><p class="ex-s">${P.pinned ? 'Chosen by you.' : 'Chosen by rules: overdue first, then due today, then goal steps.'}</p>
@@ -30188,6 +30189,7 @@ queueMicrotask(() => hubSafe(() => {
         <details class="ex-change"><summary>Change these</summary><div class="ex-picks">${pickList || '<p class="ex-s">No candidates yet.</p>'}</div><button type="button" class="btn sm primary" data-ex-save="1">Save my three</button> ${P.pinned ? '<button type="button" class="btn sm" data-ex-reset="1">Go back to rules</button>' : ''}</details>
       </section>
       <section class="card ex-c"><h3>Next up</h3>${N.length ? `<ul class="ex-ul">${N.map((x) => `<li><b>${wcEsc(x.title)}</b><small>${x.due ? (x.due < t ? `due ${fmtD(x.due)}, not done` : `due ${fmtD(x.due)}`) : 'no due date'}</small></li>`).join('')}</ul>` : '<p class="ex-s">No open tasks.</p>'}</section>
+      ${MS ? `<section class="card ex-c"><h3>This week's missions</h3><ul class="ex-ul">${MS.map((m) => `<li><span>${wcEsc(m.text)}</span> <small>${wcEsc(m.label)}</small></li>`).join('')}</ul><p class="ex-s">Progress is from your logs.</p></section>` : ''}
       <section class="card ex-c"><h3>Focus session</h3><p class="ex-s">Uses the focus timer: pick a task, set the minutes, and it tracks elapsed time and asks for a note when you finish.</p>
         <div class="ex-focus"><select id="ex-task">${N.map((x) => `<option value="${wcEsc(x.key)}">${wcEsc(x.title)}</option>`).join('') || '<option value="">No tasks</option>'}</select>
         <select id="ex-mins">${[25, 45, 60, 90].map((m) => `<option value="${m}">${m} min</option>`).join('')}</select>
@@ -30438,7 +30440,7 @@ queueMicrotask(() => hubSafe(() => {
   const progress = (m, mon, t) => {
     const D = days(mon, 7), past = D.filter((d) => d <= t);
     if (m.kind === 'train') { const n = past.filter((d) => (hubSafe(() => exList(d), []) || []).length).length; return n ? { v: n, label: `${n} of ${m.target} days` } : { v: 0, label: 'not logged yet' }; }
-    if (m.kind === 'habits') { const H = hbDoc(), HL = (H.list || []).filter((h) => !h.auto); const poss = HL.length * past.length; if (!poss) return { v: 0, label: 'not logged yet' }; const done = past.reduce((a, d) => a + HL.filter((h) => H.log?.[d]?.[h.id]).length, 0); const pct = Math.round(done / poss * 100); return { v: pct, label: `${pct}% so far` }; }
+    if (m.kind === 'habits') { const H = hbDoc(), HL = (H.list || []).filter((h) => !h.auto); const poss = HL.length * past.length; if (!poss) return { v: 0, label: 'not logged yet' }; const done = past.reduce((a, d) => a + HL.filter((h) => H.log?.[d]?.[h.id]).length, 0); if (!done) return { v: 0, label: 'not logged yet' }; const pct = Math.round(done / poss * 100); return { v: pct, label: `${pct}% so far` }; }
     if (m.kind === 'makes') { const s = hubSafe(() => shWeek(mon), null); if (!s || !s.shots) return { v: 0, label: 'not logged yet' }; return { v: s.makes, label: `${s.makes} made` }; }
     return { v: 0, label: 'not logged yet' };
   };
@@ -30470,6 +30472,9 @@ queueMicrotask(() => hubSafe(() => {
     else M.declined[nm] = true;
     persist(MS); if (typeof render === 'function') render();
   }, true);
+
+  // read by the Execution Center (hub154): this week's approved missions with progress, or null
+  window.MissionsNow = (t) => { const mon = mondayOf(t), A = ms().weeks[mon]; if (!A) return null; return A.items.map((m) => ({ text: m.text, label: progress(m, mon, t).label })); };
 
   const _extra = window.DayExtra;
   window.DayExtra = (t) => (_extra ? _extra(t) : '') + card(t);

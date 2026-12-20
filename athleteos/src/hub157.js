@@ -32,7 +32,7 @@
   const progress = (m, mon, t) => {
     const D = days(mon, 7), past = D.filter((d) => d <= t);
     if (m.kind === 'train') { const n = past.filter((d) => (hubSafe(() => exList(d), []) || []).length).length; return n ? { v: n, label: `${n} of ${m.target} days` } : { v: 0, label: 'not logged yet' }; }
-    if (m.kind === 'habits') { const H = hbDoc(), HL = (H.list || []).filter((h) => !h.auto); const poss = HL.length * past.length; if (!poss) return { v: 0, label: 'not logged yet' }; const done = past.reduce((a, d) => a + HL.filter((h) => H.log?.[d]?.[h.id]).length, 0); const pct = Math.round(done / poss * 100); return { v: pct, label: `${pct}% so far` }; }
+    if (m.kind === 'habits') { const H = hbDoc(), HL = (H.list || []).filter((h) => !h.auto); const poss = HL.length * past.length; if (!poss) return { v: 0, label: 'not logged yet' }; const done = past.reduce((a, d) => a + HL.filter((h) => H.log?.[d]?.[h.id]).length, 0); if (!done) return { v: 0, label: 'not logged yet' }; const pct = Math.round(done / poss * 100); return { v: pct, label: `${pct}% so far` }; }
     if (m.kind === 'makes') { const s = hubSafe(() => shWeek(mon), null); if (!s || !s.shots) return { v: 0, label: 'not logged yet' }; return { v: s.makes, label: `${s.makes} made` }; }
     return { v: 0, label: 'not logged yet' };
   };
@@ -64,6 +64,9 @@
     else M.declined[nm] = true;
     persist(MS); if (typeof render === 'function') render();
   }, true);
+
+  // read by the Execution Center (hub154): this week's approved missions with progress, or null
+  window.MissionsNow = (t) => { const mon = mondayOf(t), A = ms().weeks[mon]; if (!A) return null; return A.items.map((m) => ({ text: m.text, label: progress(m, mon, t).label })); };
 
   const _extra = window.DayExtra;
   window.DayExtra = (t) => (_extra ? _extra(t) : '') + card(t);

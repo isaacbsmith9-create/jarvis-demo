@@ -28,6 +28,7 @@
   const page = (el) => {
     const t = todayIso(), P = priorities(t), N = nextTasks(t), W = weekThree(t).filter(Boolean);
     const att = hubSafe(() => accountabilityItems(t), []) || [];
+    const MS = hubSafe(() => window.MissionsNow ? window.MissionsNow(t) : null, null);
     const pickList = P.C.map((c) => `<label class="ex-pick"><input type="checkbox" data-ex-pick="${wcEsc(c.id)}" ${P.list.some((x) => x.id === c.id) ? 'checked' : ''}><span>${wcEsc(c.title)}</span><small>${wcEsc(c.why)}</small></label>`).join('');
     el.innerHTML = `<header class="ex-h"><p class="ex-date">${parseIso(t).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p><h1>Execution</h1></header>
       <section class="card ex-c"><h3>Today's three</h3><p class="ex-s">${P.pinned ? 'Chosen by you.' : 'Chosen by rules: overdue first, then due today, then goal steps.'}</p>
@@ -35,6 +36,7 @@
         <details class="ex-change"><summary>Change these</summary><div class="ex-picks">${pickList || '<p class="ex-s">No candidates yet.</p>'}</div><button type="button" class="btn sm primary" data-ex-save="1">Save my three</button> ${P.pinned ? '<button type="button" class="btn sm" data-ex-reset="1">Go back to rules</button>' : ''}</details>
       </section>
       <section class="card ex-c"><h3>Next up</h3>${N.length ? `<ul class="ex-ul">${N.map((x) => `<li><b>${wcEsc(x.title)}</b><small>${x.due ? (x.due < t ? `due ${fmtD(x.due)}, not done` : `due ${fmtD(x.due)}`) : 'no due date'}</small></li>`).join('')}</ul>` : '<p class="ex-s">No open tasks.</p>'}</section>
+      ${MS ? `<section class="card ex-c"><h3>This week's missions</h3><ul class="ex-ul">${MS.map((m) => `<li><span>${wcEsc(m.text)}</span> <small>${wcEsc(m.label)}</small></li>`).join('')}</ul><p class="ex-s">Progress is from your logs.</p></section>` : ''}
       <section class="card ex-c"><h3>Focus session</h3><p class="ex-s">Uses the focus timer: pick a task, set the minutes, and it tracks elapsed time and asks for a note when you finish.</p>
         <div class="ex-focus"><select id="ex-task">${N.map((x) => `<option value="${wcEsc(x.key)}">${wcEsc(x.title)}</option>`).join('') || '<option value="">No tasks</option>'}</select>
         <select id="ex-mins">${[25, 45, 60, 90].map((m) => `<option value="${m}">${m} min</option>`).join('')}</select>
