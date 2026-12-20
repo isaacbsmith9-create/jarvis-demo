@@ -28955,6 +28955,29 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
     return `<h2>From your directors</h2><div class="card">${recs.map((r) => `<div class="lx-dm"><small>${esc(names[r.dir] || 'Director')}</small><b>${esc(r.title || '')}</b><span>${esc(r.desc || '')}</span></div>`).join('')}</div>`;
   }
 
+  // the new briefing sections: each one shows only what is there
+  const PROTECT_L = ['practice', 'train', 'game', 'school', 'sleep', 'meal'];
+  function upcomingHtml(t) {
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+    const ev = (L(() => wcEvents(t), []) || []).filter((x) => x.st >= nowM && !x.done).slice(0, 3);
+    if (!ev.length) return '<p class="lx-quiet">Nothing else on the calendar today.</p>';
+    return ev.map((x) => `<div class="lx-row"><b>${esc(x.ev.title || 'Untitled')}</b><small>${wcHm(x.st)}${PROTECT_L.includes(x.ev.type) ? ' · protected' : ''}</small></div>`).join('');
+  }
+  function deadlinesHtml(t) {
+    const end = shiftIso(t, 2);
+    const tasks = (L(() => tkAll(), []) || []).filter((x) => !x.done && x.due && x.due >= t && x.due <= end).map((x) => ({ title: x.title, due: x.due }));
+    const school = (L(() => doc('life-school')?.items, []) || []).filter((x) => !x.done && x.due && x.due >= t && x.due <= end).map((x) => ({ title: x.title, due: x.due }));
+    const all = [...school, ...tasks].sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4);
+    if (!all.length) return '<p class="lx-quiet">No deadlines in the next three days.</p>';
+    return all.map((x) => `<div class="lx-row"><b>${esc(x.title)}</b><small>due ${fmtD(x.due)}</small></div>`).join('');
+  }
+  function suggestion(t, attention) {
+    if (attention.length) return `Start with: ${attention[0]}`;
+    const p = (window.ExecPriorities ? window.ExecPriorities(t) : [])[0];
+    if (p) return `Start with “${p.title}”.`;
+    return 'Nothing urgent. A good time to plan tomorrow.';
+  }
+
   function close() {
     const el = document.getElementById('lx'); if (!el) return;
     el.classList.add('out'); setTimeout(() => el.remove(), 260);
@@ -28972,17 +28995,20 @@ body:has(.h2) , .h2-wrap{background:var(--h2-bg)}
       <div class="lx-clock" id="lx-clock">${now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</div>
       <p class="lx-greet">${greeting(now)}</p>
       ${(() => { try { const nowM = now.getHours() * 60 + now.getMinutes(); const nx = (wcEvents(t) || []).filter((x) => x.st >= nowM).sort((a, b) => a.st - b.st)[0]; return nx ? `<div class="lx-next"><i></i><div><small>Up next</small><b>${esc(nx.ev.title || 'Untitled')}</b><div style="font-size:12px;color:#b9b3e0">${wcHm(nx.st)} · ${Math.round(nx.en - nx.st)} min</div></div></div>` : ''; } catch (e) { return ''; } })()}
-      ${lifeCard(t)}
-      <h2>Your day so far</h2>
+      <h2>Today’s priorities</h2>
+      <div class="card">${(window.ExecPriorities ? window.ExecPriorities(t) : []).slice(0, 3).map((p, i) => `<div class="lx-row"><b>${i + 1}. ${esc(p.title)}</b><small>${esc(p.why || '')}</small></div>`).join('') || '<p class="lx-quiet">Nothing ranks yet. Add a task or a goal step.</p>'}</div>
+      <h2>Coming up</h2>
+      <div class="card">${upcomingHtml(t)}</div>
+      <h2>Progress today</h2>
       <div class="lx-day">${daySo_far(t)}</div>
-      ${habitDotsCard(t)}
-      ${directorCard()}
+      <h2>Deadlines</h2>
+      <div class="card">${deadlinesHtml(t)}</div>
+      <h2>Life overview</h2>
+      ${lifeCard(t)}
       <h2>Needs your attention</h2>
       <div class="card">${attention.length ? `<ul class="lx-att">${attention.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p class="lx-quiet">Nothing needs attention right now.</p>'}</div>
-      <h2>Life balance</h2>
-      <div class="lx-lbs">${lifeBalance(t)}</div>
-      <h2>Director intelligence</h2>
-      <div class="card">${directorMessages()}</div>
+      <h2>Suggested next step</h2>
+      <div class="card"><p class="lx-quiet">${esc(suggestion(t, attention))}</p></div>
       <h2>Quick actions</h2>
       <div class="lx-act">${ACTIONS.map(([l, p]) => `<button type="button" data-lx-page="${p}">${esc(l)}</button>`).join('')}</div>
       <button type="button" class="lx-enter" data-lx-enter="1">ENTER HUB →</button>`;
