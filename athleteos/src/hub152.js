@@ -122,4 +122,6 @@
   st.textContent = `.fu-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fu-it{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px}.fu-it small{color:var(--mute)}.fu-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .fu-hist{margin-top:10px}.fu-hist summary{cursor:pointer;color:var(--mute);font-size:13px}.fu-hist ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;font-size:13px}.fu-hist span{color:var(--mute)}.fu-undo{border:0;background:none;color:var(--accent,#7c6cff);text-decoration:underline;cursor:pointer;font:inherit;padding:0 4px}`;
   if (!document.getElementById('fu-css')) document.head.appendChild(st);
+  // read by the Execution Center (hub154)
+  window.FollowThrough = { items };
 })();
