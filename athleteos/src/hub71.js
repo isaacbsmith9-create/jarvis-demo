@@ -69,11 +69,12 @@ let apsT = null; const apsSave = () => { clearTimeout(apsT); apsT = setTimeout((
 
 // ---------- shell: 5-destination nav (phone dock / computer rail) + right context panel ----------
 const AP_SHORT = { recovery: 'Recovery', student: 'Student', iq: 'IQ Lab', btc: 'Training', projects: 'Projects', intel: 'Insights' };
-const NAV5 = [['home', 'Home'], ['gplan', 'Plan'], ['gstr', 'Training'], ['gbody', 'Body'], ['applib', 'Apps']];
+const NAV5 = [['home', 'Home'], ['gplan', 'Plan'], ['g27', 'Goals'], ['day27', 'Track'], ['applib', 'Apps']];
+const NAV_SUB = { g27: 'goals', day27: 'log' }; // Goals and Track are pages of the Hub, not apps
 const RAIL5 = ['home', 'applib', 'jarvis', 'directors', 'settings'];
 { const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const cur = h3Active(), a = HubApps.get(happOn) || HubApps.get('home'), sys = (a.kind === 'system' || NAV5.some(([k]) => k === a.id)) ? a.id : 'applib';
   document.documentElement.style.setProperty('--apc', a.color); document.documentElement.classList.toggle('ap-home', cur === 'home');
-  const tab = document.querySelector('.h3-tab'); if (tab) tab.innerHTML = NAV5.map(([k, l]) => `<button type="button" class="${(k === 'home' ? cur === 'home' : k === sys && cur !== 'home') ? 'on' : ''}" data-nav5="${k}">${apIco(HubApps.get(k).icon)}<span>${l}</span></button>`).join('');
+  const tab = document.querySelector('.h3-tab'); if (tab) tab.innerHTML = NAV5.map(([k, l]) => { const on = NAV_SUB[k] ? cur === k : (k === 'home' ? cur === 'home' : k === sys && cur !== 'home'); const ic = NAV_SUB[k] ? NAV_SUB[k] : HubApps.get(k).icon; return NAV_SUB[k] ? `<button type="button" class="${on ? 'on' : ''}" data-goto="${k}">${apIco(ic)}<span>${l}</span></button>` : `<button type="button" class="${on ? 'on' : ''}" data-nav5="${k}">${apIco(ic)}<span>${l}</span></button>`; }).join('');
   const side = document.querySelector('.h3-side nav'); if (side) { const row = (x) => { const on = x.id === a.id && cur !== 'home', b = hubSafe(() => apBadge2(x.id), 0);
       return `<button type="button" class="ap-rl${on ? ' on' : ''}" style="--c:${x.color}" data-app-open="${x.id}"><i>${apIco(x.icon)}</i><span>${esc(x.name)}</span>${b ? `<em>${b}</em>` : ''}</button>${on && x.pages.length > 1 ? `<div class="ap-sub">${x.pages.filter((p) => SUBS.hub.some((s) => s[0] === p)).map((p) => `<button type="button" class="${p === cur ? 'on' : ''}" data-h3go="${p}">${esc(HAPP_LBL[p] || nvLbl(p))}</button>`).join('')}</div>` : ''}`; };
     side.innerHTML = `<div class="ap-rail">${RAIL5.map((k) => row(HubApps.get(k))).join('')}<small class="ap-rh">Applications</small>${HubApps.apps().map(row).join('')}</div>`; }

@@ -22588,11 +22588,12 @@ let apsT = null; const apsSave = () => { clearTimeout(apsT); apsT = setTimeout((
 
 // ---------- shell: 5-destination nav (phone dock / computer rail) + right context panel ----------
 const AP_SHORT = { recovery: 'Recovery', student: 'Student', iq: 'IQ Lab', btc: 'Training', projects: 'Projects', intel: 'Insights' };
-const NAV5 = [['home', 'Home'], ['gplan', 'Plan'], ['gstr', 'Training'], ['gbody', 'Body'], ['applib', 'Apps']];
+const NAV5 = [['home', 'Home'], ['gplan', 'Plan'], ['g27', 'Goals'], ['day27', 'Track'], ['applib', 'Apps']];
+const NAV_SUB = { g27: 'goals', day27: 'log' }; // Goals and Track are pages of the Hub, not apps
 const RAIL5 = ['home', 'applib', 'jarvis', 'directors', 'settings'];
 { const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const cur = h3Active(), a = HubApps.get(happOn) || HubApps.get('home'), sys = (a.kind === 'system' || NAV5.some(([k]) => k === a.id)) ? a.id : 'applib';
   document.documentElement.style.setProperty('--apc', a.color); document.documentElement.classList.toggle('ap-home', cur === 'home');
-  const tab = document.querySelector('.h3-tab'); if (tab) tab.innerHTML = NAV5.map(([k, l]) => `<button type="button" class="${(k === 'home' ? cur === 'home' : k === sys && cur !== 'home') ? 'on' : ''}" data-nav5="${k}">${apIco(HubApps.get(k).icon)}<span>${l}</span></button>`).join('');
+  const tab = document.querySelector('.h3-tab'); if (tab) tab.innerHTML = NAV5.map(([k, l]) => { const on = NAV_SUB[k] ? cur === k : (k === 'home' ? cur === 'home' : k === sys && cur !== 'home'); const ic = NAV_SUB[k] ? NAV_SUB[k] : HubApps.get(k).icon; return NAV_SUB[k] ? `<button type="button" class="${on ? 'on' : ''}" data-goto="${k}">${apIco(ic)}<span>${l}</span></button>` : `<button type="button" class="${on ? 'on' : ''}" data-nav5="${k}">${apIco(ic)}<span>${l}</span></button>`; }).join('');
   const side = document.querySelector('.h3-side nav'); if (side) { const row = (x) => { const on = x.id === a.id && cur !== 'home', b = hubSafe(() => apBadge2(x.id), 0);
       return `<button type="button" class="ap-rl${on ? ' on' : ''}" style="--c:${x.color}" data-app-open="${x.id}"><i>${apIco(x.icon)}</i><span>${esc(x.name)}</span>${b ? `<em>${b}</em>` : ''}</button>${on && x.pages.length > 1 ? `<div class="ap-sub">${x.pages.filter((p) => SUBS.hub.some((s) => s[0] === p)).map((p) => `<button type="button" class="${p === cur ? 'on' : ''}" data-h3go="${p}">${esc(HAPP_LBL[p] || nvLbl(p))}</button>`).join('')}</div>` : ''}`; };
     side.innerHTML = `<div class="ap-rail">${RAIL5.map((k) => row(HubApps.get(k))).join('')}<small class="ap-rh">Applications</small>${HubApps.apps().map(row).join('')}</div>`; }
@@ -30771,20 +30772,28 @@ queueMicrotask(() => hubSafe(() => {
     const ev = (hubSafe(() => wcEvents(t), []) || []).filter((x) => x.en > nowMin() && !x.done).slice(0, 3);
     const schoolSoon = (doc('life-school')?.items || []).filter((x) => !x.done && x.due && x.due <= shiftIso(t, 1)).slice(0, 2);
     const H = window.HubCore ? window.HubCore : null;
-    const behind = H ? H.recoveryState(t).overdue.length + H.recoveryState(t).missedBlocks.length : 0;
+    const rs = H ? H.recoveryState(t) : { overdue: [], missedBlocks: [] };
+    const behind = rs.overdue.length + rs.missedBlocks.length;
     const status = behind >= 2 ? { label: 'Behind', cls: 'hh-behind' } : (R || P.length ? { label: 'On track', cls: 'hh-ok' } : { label: 'Nothing planned', cls: 'hh-none' });
     const hpr = hubSafe(() => hpReady(t), null);
     const G = hubSafe(() => g27Doc().goals, []) || [];
-    const goalPct = G.length ? Math.round(G.reduce((a, g) => a + (hubSafe(() => g27Prog(g).pct, 0) || 0), 0) / G.length) : null;
-    const areas = [rb_slOf(t) != null, hpr != null, (exList(t) || []).length > 0, (entriesOf(t) || []).length > 0, Object.keys(hbDoc().log?.[t] || {}).length > 0];
-    const attention = (hubSafe(() => window.FollowThrough.items(t), []) || []);
-    const coming = H ? H.comingUp(t) : [];
-    const intel = attention.length ? { text: `${attention[0].title}`, why: attention[0].why, go: 'exec' } : (behind >= 2 ? { text: `${behind} things are behind. Build a recovery plan.`, why: 'Recovery plan', go: 'exec' } : (coming.length ? { text: coming[0].text, why: coming[0].when, go: 'plan27' } : null));
     const sec = (h, body, cls = '', col = '#8b7bff') => `<section class="hh-card ${cls}" style="--c:${col}"><h3>${h}</h3>${body}</section>`;
+    const sub = (h, body) => `<div class="hh-sub"><span class="hh-k">${h}</span>${body}</div>`;
+    // 1. Today: the current block (or the next one), the top three, and the rest of today's schedule
     const rightHtml = R ? `<div class="hh-now"><span class="hh-k">${wcEsc(R.mode)}</span><b>${wcEsc(R.title)}</b><small>${wcEsc(R.cat)} · ${wcEsc(R.time)}${R.mins ? ' · ' + hrs(R.mins) : ''}</small><div class="hh-acts"><button type="button" class="btn primary" data-hh="start" data-hhid="${wcEsc(R.id)}">Start</button>${R.cur || R.kind ? `<button type="button" class="btn" data-hh="done" data-hhid="${wcEsc(R.id)}">Complete</button>` : ''}</div></div>` : '<p class="hh-s">Nothing scheduled. Add a block or a task to get a recommendation.</p>';
-    const topHtml = P.length ? `<ol class="hh-list">${P.map((p) => `<li><button type="button" class="hh-check" data-hh="done" data-hhid="${wcEsc(p.id)}" aria-label="Complete ${wcEsc(p.title)}"></button><span><b>${wcEsc(p.title)}</b><small>${wcEsc(p.kind === 'goal' ? 'Goal step' : 'Task')} · ${wcEsc(p.why)}</small></span></li>`).join('')}</ol>` : '<p class="hh-s">Nothing ranks yet. Add a task or a goal step.</p>';
+    const topHtml = P.length ? `<ol class="hh-list">${P.slice(0, 3).map((p) => `<li><button type="button" class="hh-check" data-hh="done" data-hhid="${wcEsc(p.id)}" aria-label="Complete ${wcEsc(p.title)}"></button><span><b>${wcEsc(p.title)}</b><small>${wcEsc(p.kind === 'goal' ? 'Goal step' : 'Task')} · ${wcEsc(p.why)}</small></span></li>`).join('')}</ol>` : '<p class="hh-s">Nothing ranks yet. Add a task or a goal step.</p>';
     const schedHtml = `${ev.length ? `<ul class="hh-tl">${ev.map((x) => `<li><span class="hh-tt">${hmTime(x.st)}</span><span>${wcEsc(x.ev.title || 'Untitled')}${PROTECT.includes(x.ev.type) ? ' <i class="hh-prot">protected</i>' : ''}</span></li>`).join('')}</ul>` : '<p class="hh-s">No more blocks today.</p>'}${schoolSoon.length ? `<p class="hh-s">Due soon: ${schoolSoon.map((x) => wcEsc(x.title)).join(', ')}</p>` : ''}<button type="button" class="btn" data-goto="wcal">Open full planner</button>`;
-    // life tracker: each area is a colored bar, filled only from logged data; unlogged shows "not logged" with no fill
+    const todayHtml = `<div class="hh-when"><span class="hh-clock">${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span><span class="hh-status ${status.cls}">${status.label}</span></div><h2 class="hh-greet">${greet(new Date())}</h2>${sub('Right now', rightHtml)}${sub('Top three', topHtml)}${sub('Schedule', schedHtml)}`;
+    // 2. Life overview: what today looks like in numbers. Only logged data; "not logged" otherwise.
+    const doneToday = (tkCore().tasks || []).filter((x) => x.done && x.doneAt && isoDate(new Date(x.doneAt)) === t).length;
+    const openToday = (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done && x.due === t).length;
+    const overview = `<div class="hh-ov"><div><b>${doneToday}</b><span>tasks done today</span></div><div><b>${openToday}</b><span>tasks due today</span></div><div><b>${ev.length}</b><span>blocks left</span></div><div><b>${hpr == null ? 'not logged' : Math.round(hpr) + '%'}</b><span>readiness</span></div></div><p class="hh-s">${behind ? behind + ' item' + (behind === 1 ? '' : 's') + ' behind. Open Hub intelligence for the way back.' : 'Nothing behind.'}</p>`;
+    // 3. Goals and missions: real goal progress and this week's approved missions
+    const goalsRows = G.length ? G.slice(0, 4).map((g) => { const p = hubSafe(() => g27Prog(g).pct, 0) || 0; const next = (g.steps || []).find((s) => !s.done); return `<div class="hh-goal"><div><b>${wcEsc(g.title || 'Goal')}</b><small>${next ? 'Next: ' + wcEsc(next.text || 'step') : 'No open step. Add the next one.'}</small></div><span>${p}%</span><div class="hh-track"><i style="width:${p}%"></i></div></div>`; }).join('') : '<p class="hh-s">No goals yet. Set them in 2027 Goals.</p>';
+    const MN = hubSafe(() => window.MissionsNow ? window.MissionsNow(t) : null, null);
+    const missionRows = MN && MN.length ? `<ul class="hh-ms">${MN.map((m) => `<li><span>${wcEsc(m.text)}</span><small>${wcEsc(m.label || '')}</small></li>`).join('')}</ul>` : '<p class="hh-s">No missions this week. Sunday review proposes them.</p>';
+    const goalsHtml = `${sub('Goals', goalsRows)}${sub('This week’s missions', missionRows)}<button type="button" class="btn" data-goto="g27">Open 2027 Goals</button>`;
+    // 4. Life tracking: each area is a bar filled only from logs; unlogged reads "not logged"
     const trainT = 60, sleepT = 8, calT = Math.max(1, Math.round(hubSafe(() => targets(t).calories, 2400)));
     const food = hubSafe(() => (entriesOf(t) || []).length, 0) ? hubSafe(() => totalsOf(t), null) : null;
     const HB = hbDoc(), HBL = (HB.list || []).filter((h) => !h.auto);
@@ -30798,22 +30807,25 @@ queueMicrotask(() => hubSafe(() => {
       ['Habits', habPct, habPct == null ? null : habPct + '%', habPct == null ? 0 : habPct / 100, '#f472b6'],
     ];
     const bar = (lab, v, txt, frac, col) => `<div class="hh-life"><span class="hh-lab">${lab}</span><div class="hh-track"><i style="width:${Math.round(frac * 100)}%;background:${col}"></i></div><b style="color:${txt ? col : 'var(--mute)'}">${txt || 'not logged'}</b></div>`;
-    // the week: each day that has anything logged (training, food, habits, or a finished task)
     const wkStart = mondayOf(t), wk = Array.from({ length: 7 }, (_, i) => shiftIso(wkStart, i));
     const doneTasks = (tkCore().tasks || []).filter((x) => x.done && x.doneAt).map((x) => isoDate(new Date(x.doneAt)));
-    const dots = wk.map((d) => { const any = (hubSafe(() => exList(d), []) || []).length || (hubSafe(() => (entriesOf(d) || []).length, 0)) || Object.keys(HB.log?.[d] || {}).length || doneTasks.includes(d); const future = d > t; return `<span class="hh-dot ${future ? 'fut' : any ? 'on' : 'off'}" title="${fmtD(d)}"></span>`; }).join('');
-    const loggedDays = wk.filter((d) => d <= t).filter((d) => (hubSafe(() => exList(d), []) || []).length || (hubSafe(() => (entriesOf(d) || []).length, 0)) || Object.keys(HB.log?.[d] || {}).length || doneTasks.includes(d)).length;
-    const statusHtml = `<div class="hh-life-wrap">${areasRows.map((r) => bar(...r)).join('')}</div><div class="hh-week"><div class="hh-dots">${dots}</div><small>${loggedDays} of ${wk.filter((d) => d <= t).length} days this week have something logged</small></div><button type="button" class="btn" data-goto="day27">Open life tracker</button>`;
-    const intelHtml = intel ? `<p class="hh-i"><b>${wcEsc(intel.text)}</b><small>${wcEsc(intel.why || '')}</small></p><button type="button" class="btn" data-goto="${intel.go}">Open</button> <button type="button" class="btn" data-goto="jarvis">Directors</button>` : '<p class="hh-s">Nothing needs attention right now.</p><button type="button" class="btn" data-goto="jarvis">Directors</button>';
-    const quick = [['Inbox', 'inbox'], ['Planner', 'wcal'], ['Goals', 'g27'], ['Training', 'gstr'], ['Recovery', 'recov'], ['School', 'gschoold'], ['Directors', 'jarvis'], ['App shelf', 'applib']].map(([l, g]) => `<button type="button" class="hh-q" data-goto="${g}">${l}</button>`).join('');
-    const ctx = phase() === 'morning' ? 'Your priorities and the day ahead.' : phase() === 'afternoon' ? 'What is next, and what is left.' : 'What is unfinished and tomorrow.';
-    return `<section class="hh-top"><div class="hh-when"><span class="hh-clock">${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span><span class="hh-status ${status.cls}">${status.label}</span></div><h2 class="hh-greet">${greet(new Date())}</h2><p class="hh-s">${ctx}</p></section>
-      <div class="hh-grid">
-        ${sec('Right now', rightHtml, 'hh-wide', '#f2b33d')}
-        ${sec('Today’s top three', topHtml, '', '#8b7bff')}
-        ${sec('Today’s schedule', schedHtml, '', '#4da3ff')}
-        ${sec('Life tracker', statusHtml, 'hh-life-card hh-wide', '#3fd69b')}
-        ${intel ? sec('Hub intelligence', intelHtml, '', '#f472b6') : ''}
+    const dayAny = (d) => (hubSafe(() => exList(d), []) || []).length || (hubSafe(() => (entriesOf(d) || []).length, 0)) || Object.keys(HB.log?.[d] || {}).length || doneTasks.includes(d);
+    const dots = wk.map((d) => { const future = d > t; return `<span class="hh-dot ${future ? 'fut' : dayAny(d) ? 'on' : 'off'}" title="${fmtD(d)}"></span>`; }).join('');
+    const loggedDays = wk.filter((d) => d <= t).filter(dayAny).length;
+    const trackHtml = `<div class="hh-life-wrap">${areasRows.map((r) => bar(...r)).join('')}</div><div class="hh-week"><div class="hh-dots">${dots}</div><small>${loggedDays} of ${wk.filter((d) => d <= t).length} days this week have something logged</small></div><button type="button" class="btn" data-goto="day27">Open life tracker</button>`;
+    // 5. Hub intelligence: up to three real items, each with its reason. Hidden when nothing needs attention.
+    const intel = [];
+    (hubSafe(() => window.FollowThrough.items(t), []) || []).slice(0, 2).forEach((a) => intel.push({ text: a.title, why: a.why, go: 'exec' }));
+    if (behind >= 2) intel.push({ text: `${behind} things are behind`, why: 'Build a recovery plan to reschedule them.', go: 'exec' });
+    ((H ? H.comingUp(t) : []) || []).slice(0, 2).forEach((c) => intel.push({ text: c.text, why: c.when, go: 'plan27' }));
+    const intelHtml = intel.slice(0, 3).map((i) => `<p class="hh-i"><b>${wcEsc(i.text)}</b><small>${wcEsc(i.why || '')}</small> <button type="button" class="btn" data-goto="${i.go}">Open</button></p>`).join('');
+    const quick = [['Inbox', 'inbox'], ['Planner', 'wcal'], ['Directors', 'jarvis'], ['App shelf', 'applib']].map(([l, g]) => `<button type="button" class="hh-q" data-goto="${g}">${l}</button>`).join('');
+    return `<div class="hh-grid">
+        ${sec('Today', todayHtml, 'hh-wide', '#f2b33d')}
+        ${sec('Life overview', overview, '', '#8b7bff')}
+        ${sec('Goals &amp; missions', goalsHtml, '', '#4da3ff')}
+        ${sec('Life tracking', trackHtml, 'hh-life-card hh-wide', '#3fd69b')}
+        ${intel.length ? sec('Hub intelligence', intelHtml, 'hh-wide', '#f472b6') : ''}
         ${sec('Quick access', `<div class="hh-qs">${quick}</div>`, 'hh-wide', '#ff6b7a')}
         ${deskCards(t)}
       </div>`;
