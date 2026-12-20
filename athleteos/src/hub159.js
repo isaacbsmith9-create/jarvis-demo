@@ -80,7 +80,7 @@
         ${sec('Today’s top three', topHtml, '', '#8b7bff')}
         ${sec('Today’s schedule', schedHtml, '', '#4da3ff')}
         ${sec('Life tracker', statusHtml, 'hh-life-card', '#3fd69b')}
-        ${sec('Hub intelligence', intelHtml, '', '#f472b6')}
+        ${intel ? sec('Hub intelligence', intelHtml, '', '#f472b6') : ''}
         ${sec('Quick access', `<div class="hh-qs">${quick}</div>`, 'hh-wide', '#ff6b7a')}
       </div>`;
   };
