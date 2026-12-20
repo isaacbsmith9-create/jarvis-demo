@@ -30195,6 +30195,7 @@ queueMicrotask(() => hubSafe(() => {
     return [...taskC, ...goalC];
   };
   const priorities = (t) => {
+    if (window.ExecRank) return window.ExecRank(t);
     const C = candidates(t), pins = (exDoc().pins || {})[t];
     if (pins && pins.length) { const picked = pins.map((id) => C.find((c) => c.id === id)).filter(Boolean); if (picked.length) return { list: picked.slice(0, 3), pinned: true, C }; }
     return { list: C.slice(0, 3), pinned: false, C };
@@ -30780,7 +30781,7 @@ queueMicrotask(() => hubSafe(() => {
     const sub = (h, body) => `<div class="hh-sub"><span class="hh-k">${h}</span>${body}</div>`;
     // 1. Today: the current block (or the next one), the top three, and the rest of today's schedule
     const rightHtml = R ? `<div class="hh-now"><span class="hh-k">${wcEsc(R.mode)}</span><b>${wcEsc(R.title)}</b><small>${wcEsc(R.cat)} · ${wcEsc(R.time)}${R.mins ? ' · ' + hrs(R.mins) : ''}</small><div class="hh-acts"><button type="button" class="btn primary" data-hh="start" data-hhid="${wcEsc(R.id)}">Start</button>${R.cur || R.kind ? `<button type="button" class="btn" data-hh="done" data-hhid="${wcEsc(R.id)}">Complete</button>` : ''}</div></div>` : '<p class="hh-s">Nothing scheduled. Add a block or a task to get a recommendation.</p>';
-    const topHtml = P.length ? `<ol class="hh-list">${P.slice(0, 3).map((p) => `<li><button type="button" class="hh-check" data-hh="done" data-hhid="${wcEsc(p.id)}" aria-label="Complete ${wcEsc(p.title)}"></button><span><b>${wcEsc(p.title)}</b><small>${wcEsc(p.kind === 'goal' ? 'Goal step' : 'Task')} · ${wcEsc(p.why)}</small></span></li>`).join('')}</ol>` : '<p class="hh-s">Nothing ranks yet. Add a task or a goal step.</p>';
+    const topHtml = P.length ? `<ol class="hh-list">${P.slice(0, 3).map((p) => `<li><button type="button" class="hh-check" data-hh="done" data-hhid="${wcEsc(p.id)}" aria-label="Complete ${wcEsc(p.title)}"></button><span><b>${wcEsc(p.title)}</b><small>${wcEsc(p.kind === 'goal' ? 'Goal step' : 'Task')} · ${wcEsc(p.why)}</small></span><button type="button" class="hh-dis" data-ex-dismiss="${wcEsc(p.id)}">Dismiss</button></li>`).join('')}</ol>` : '<p class="hh-s">Nothing ranks yet. Add a task or a goal step.</p>';
     const schedHtml = `${ev.length ? `<ul class="hh-tl">${ev.map((x) => `<li><span class="hh-tt">${hmTime(x.st)}</span><span>${wcEsc(x.ev.title || 'Untitled')}${PROTECT.includes(x.ev.type) ? ' <i class="hh-prot">protected</i>' : ''}</span></li>`).join('')}</ul>` : '<p class="hh-s">No more blocks today.</p>'}${schoolSoon.length ? `<p class="hh-s">Due soon: ${schoolSoon.map((x) => wcEsc(x.title)).join(', ')}</p>` : ''}<button type="button" class="btn" data-goto="wcal">Open full planner</button>`;
     const todayHtml = `<div class="hh-when"><span class="hh-clock">${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span><span class="hh-status ${status.cls}">${status.label}</span></div><h2 class="hh-greet">${greet(new Date())}</h2>${sub('Right now', rightHtml)}${sub('Top three', topHtml)}${sub('Schedule', schedHtml)}`;
     // 2. Life overview: what today looks like in numbers. Only logged data; "not logged" otherwise.
@@ -30901,7 +30902,7 @@ queueMicrotask(() => hubSafe(() => {
 .hh-greet{margin:4px 0 2px;font-size:22px;font-weight:600;color:var(--fg)}.hh-s{color:var(--mute);font-size:13px;margin:4px 0 8px}
 .hh-grid{display:grid;gap:10px;grid-template-columns:1fr}.hh-card{border:1px solid color-mix(in srgb, var(--c) 28%, transparent);border-radius:16px;padding:14px;background:linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, var(--surface)) 0%, var(--surface) 60%)}.hh-card h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--c);font-weight:700;display:flex;align-items:center;gap:8px}.hh-card h3::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .hh-now b{display:block;font-size:20px;margin:2px 0}.hh-now small{color:var(--mute)}.hh-k{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}.hh-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.hh-list,.hh-tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.hh-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}.hh-list small{display:block;color:var(--mute);font-size:12px}
+.hh-list,.hh-tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.hh-list li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}.hh-list small{display:block;color:var(--mute);font-size:12px}.hh-dis{background:none;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:2px 8px;font:inherit;font-size:11px;cursor:pointer;align-self:start}
 .hh-check{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:transparent;cursor:pointer;margin-top:2px;padding:0}.hh-check:hover{border-color:var(--accent,#7c6cff)}
 .hh-tl li{display:grid;grid-template-columns:72px 1fr;gap:8px;font-size:14px}.hh-tt{color:var(--mute);font-variant-numeric:tabular-nums}.hh-prot{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 6px;color:var(--mute);margin-left:4px}
 .hh-life-wrap{display:grid;gap:10px}.hh-life{display:grid;grid-template-columns:64px minmax(30px,1fr) auto;gap:6px;align-items:center;font-size:13px}.hh-lab{color:var(--mute)}.hh-track{height:8px;min-width:40px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}.hh-track i{display:block;height:100%;border-radius:99px;box-shadow:0 0 8px currentColor}.hh-life b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;white-space:nowrap}.hh-week{margin:12px 0 10px;display:grid;gap:6px}.hh-dots{display:flex;gap:5px;flex-wrap:nowrap}.hh-dot{width:18px;height:18px;border-radius:6px;flex:0 0 auto;background:color-mix(in srgb, var(--fg) 8%, transparent)}.hh-dot.on{background:#3fd69b;box-shadow:0 0 10px rgba(63,214,155,.6)}.hh-dot.fut{border:1px dashed color-mix(in srgb, var(--fg) 25%, transparent);background:none}.hh-week small{color:var(--mute);font-size:12px}
@@ -31285,6 +31286,112 @@ queueMicrotask(() => hubSafe(() => {
   const st = document.createElement('style'); st.id = 'hh163-css';
   st.textContent = `.hh-ask{margin:0 0 12px;padding:16px 18px;border-radius:18px;border:1px solid color-mix(in srgb, #8b7bff 45%, transparent);background:linear-gradient(135deg, color-mix(in srgb, #8b7bff 22%, var(--surface)) 0%, var(--surface) 70%);box-shadow:0 0 0 1px color-mix(in srgb, #8b7bff 12%, transparent) inset}.hh-ask h3{margin:0 0 4px;font-size:17px;font-weight:650;letter-spacing:-.01em;color:var(--fg);text-transform:none;display:flex;align-items:center;gap:10px}.hh-ask h3::before{content:'';width:10px;height:10px;border-radius:50%;background:#8b7bff;box-shadow:0 0 12px #8b7bff;flex:0 0 auto}.hh-ask .hh-s{margin:2px 0 0 20px;font-size:14px;line-height:1.45;color:var(--mute)}.ask-acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0 20px}.ask-acts .btn{min-height:40px;padding:0 16px;border-radius:12px;font-weight:600}.ask-acts .btn.primary{background:#8b7bff;color:#fff;border:0}.ask-acts .btn:not(.primary){background:transparent;border:1px solid color-mix(in srgb, var(--fg) 20%, transparent);color:var(--fg)}`;
   if (!document.getElementById('hh163-css')) document.head.appendChild(st);
+})();
+
+// ---- hub164.js ----
+// ===== hub164: execution engine on the Execution Center. Priority tiers (MUST / SHOULD / OPTIONAL) from rules, with a manual
+// override you can change. Dismiss for the day. Nothing that needs more time than the gap before your next block is recommended.
+// End-of-day triage for unfinished tasks: Tomorrow, Later this week, Remove (archived in Execution, not deleted), or a new tier.
+// Every triage change is logged and can be undone. Nothing moves unless you press a button. Rules, not AI.
+(function () {
+  const EXD = 'exec';
+  const xd = () => { const d = doc(EXD) || (cache[EXD] = { pins: {} }); d.pins = d.pins || {}; d.tiers = d.tiers || {}; d.dismissed = d.dismissed || {}; d.archived = d.archived || {}; d.tri = d.tri || []; return d; };
+  const saveX = () => persist(EXD);
+  const nowM = () => new Date().getHours() * 60 + new Date().getMinutes();
+  const TIERS = ['MUST', 'SHOULD', 'OPTIONAL'];
+  const TLBL = { MUST: 'Must do', SHOULD: 'Should do', OPTIONAL: 'Optional' };
+  const RANK = { MUST: 0, SHOULD: 1, OPTIONAL: 2 };
+  const sundayOf = (t) => shiftIso(mondayOf(t), 6);
+  const gtask = (key) => (tkCore().tasks || []).find((y) => 'gp:' + y.id === key);
+
+  // candidates: open tasks (today's tasks, school items and tasks) and the next open step of each goal
+  const taskCands = (t) => { const D = xd(), dis = D.dismissed[t] || []; return (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done && !D.archived[x.key] && !dis.includes(x.key)).map((x) => ({ key: x.key, id: x.key, title: x.title, due: x.due || null, est: x.est ? +x.est : null, pri: x.pri, cat: x.cat, proj: x.proj, src: x.src, kind: 'task' })); };
+  const goalCands = (t) => { const D = xd(), dis = D.dismissed[t] || []; return (hubSafe(() => g27Doc().goals, []) || []).map((g) => { const open = (g.steps || []).find((s) => !s.done); return open ? { key: 'goal:' + g.id, id: 'goal:' + g.id, title: open.text, due: null, est: null, goal: g.title || 'a goal', src: 'goal', kind: 'goal' } : null; }).filter((c) => c && !D.archived[c.key] && !dis.includes(c.key)); };
+
+  // tiers: a manual choice wins; otherwise rules (deadline within 2 days or high priority = MUST; goal, medium, project, basketball or school = SHOULD)
+  const autoTier = (x, t) => { if (x.due && x.due <= shiftIso(t, 2)) return 'MUST'; if (x.pri === 'high') return 'MUST'; if (x.kind === 'goal' || x.pri === 'medium' || x.proj || x.cat === 'basketball' || x.cat === 'school') return 'SHOULD'; return 'OPTIONAL'; };
+  const tierOf = (x, t) => { const m = xd().tiers[x.key]; return TIERS.includes(m) ? m : autoTier(x, t); };
+  // time: minutes until the next block that is not done (null when nothing is scheduled after now)
+  const gap = (t) => { const now = nowM(), ev = (hubSafe(() => wcEvents(t), []) || []).filter((e) => !e.done && e.st >= now); const next = ev.length ? Math.min(...ev.map((e) => e.st)) : null; return { next, mins: next == null ? null : next - now }; };
+  const ranked = (t) => {
+    const g = gap(t);
+    const all = [...taskCands(t), ...goalCands(t)].map((x) => ({ ...x, tier: tierOf(x, t), fits: x.est == null || g.mins == null || x.est <= g.mins })).sort((a, b) => RANK[a.tier] - RANK[b.tier] || (a.due || 'z').localeCompare(b.due || 'z'));
+    return { all, ok: all.filter((x) => x.fits), tooLong: all.filter((x) => !x.fits), gap: g };
+  };
+  const why = (x, t) => [TLBL[x.tier], x.est ? x.est + ' min' : 'no estimate', x.due ? (x.due < t ? 'overdue since ' + fmtD(x.due) : x.due === t ? 'due today' : 'due ' + fmtD(x.due)) : (x.goal ? 'goal: ' + x.goal : null)].filter(Boolean).join(' · ');
+  const top3 = (t) => { const R = ranked(t), pins = xd().pins[t]; if (pins && pins.length) { const picked = pins.map((id) => R.all.find((c) => c.id === id)).filter(Boolean); if (picked.length) return { list: picked.slice(0, 3), pinned: true, R }; } return { list: R.ok.slice(0, 3), pinned: false, R }; };
+
+  // the Execution Center and the home screen read these (the Center's pick list uses ExecRank)
+  window.ExecRank = (t) => { const T = top3(t); return { list: T.list.map((x) => ({ id: x.id, title: x.title, why: why(x, t), kind: x.kind === 'goal' ? 'goal' : 'task' })), pinned: T.pinned, C: T.R.all.map((x) => ({ id: x.id, title: x.title, why: why(x, t), kind: x.kind === 'goal' ? 'goal' : 'task' })) }; };
+  window.ExecPriorities = (t) => top3(t).list.map((x) => ({ id: x.id, title: x.title, why: why(x, t), kind: x.kind === 'goal' ? 'goal' : 'task', tier: x.tier, est: x.est }));
+
+  const tierSelect = (x, t) => { const cur = TIERS.includes(xd().tiers[x.key]) ? xd().tiers[x.key] : ''; const opts = [['', 'Auto'], ...TIERS.map((k) => [k, TLBL[k]])]; return `<select data-ex-tier="${wcEsc(x.key)}" aria-label="Priority for ${wcEsc(x.title)}">${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>`; };
+  const pickRow = (x, t) => `<li class="ex6-row"><div><b>${wcEsc(x.title)}</b><small>${wcEsc(why(x, t))}</small></div><div class="ex6-acts">${tierSelect(x, t)}<button type="button" class="btn sm" data-ex-dismiss="${wcEsc(x.key)}">Dismiss</button></div></li>`;
+
+  const section = (t) => {
+    const R = ranked(t), D = xd(), now = nowM();
+    const groups = TIERS.map((tr) => { const items = R.ok.filter((x) => x.tier === tr); return `<div class="ex6-g"><h4>${TLBL[tr]} <small>${items.length}${items.reduce((a, x) => a + (x.est || 0), 0) ? ' · ' + items.reduce((a, x) => a + (x.est || 0), 0) + ' min' : ''}</small></h4>${items.length ? `<ul class="ex6-ul">${items.slice(0, 8).map((x) => pickRow(x, t)).join('')}${items.length > 8 ? `<li class="ex-s">and ${items.length - 8} more</li>` : ''}</ul>` : '<p class="ex-s">None.</p>'}</div>`; }).join('');
+    const tooLong = R.tooLong.length ? `<p class="ex-s">Not recommended right now: ${R.tooLong.length} need more time than the ${R.gap.mins} min before your next block (${R.tooLong.slice(0, 2).map((x) => wcEsc(x.title)).join(', ')}).</p>` : '';
+    const endOfDay = 21 * 60 + 30;
+    const busy = (hubSafe(() => wcEvents(t), []) || []).filter((e) => !e.done && e.en > now).reduce((a, e) => a + Math.max(0, e.en - Math.max(e.st, now)), 0);
+    const freeMins = Math.max(0, endOfDay - now - busy);
+    const freeTxt = now >= endOfDay ? 'past 9:30 PM' : `about ${Math.floor(freeMins / 60)} h ${freeMins % 60} min`;
+    const musts = R.all.filter((x) => x.tier === 'MUST');
+    const mustMins = musts.reduce((a, x) => a + (x.est || 0), 0), noEst = musts.filter((x) => !x.est).length;
+    const doneToday = (tkCore().tasks || []).filter((x) => x.done && x.doneAt && isoDate(new Date(x.doneAt)) === t).length;
+    const leftToday = (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done && x.due && x.due <= t).length;
+    const summary = `<section class="card ex-c ex6-sum"><h3>Today in numbers</h3><div class="ex6-nums"><div><b>${doneToday}</b><span>tasks done</span></div><div><b>${leftToday}</b><span>left, due or overdue</span></div><div><b>${mustMins ? mustMins + ' min' : 'not estimated'}</b><span>must-do time${noEst ? ' · ' + noEst + ' without estimate' : ''}</span></div><div><b>${freeTxt}</b><span>free, from calendar (rough)</span></div></div></section>`;
+    const unfinished = (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done && x.src === 'gp' && x.due && x.due <= t && !D.archived[x.key]);
+    const later = shiftIso(t, 2) <= sundayOf(t);
+    const triRows = unfinished.map((x) => `<li class="ex6-row"><div><b>${wcEsc(x.title)}</b><small>${x.due < t ? 'overdue since ' + fmtD(x.due) : 'due today'}${x.est ? ' · ' + x.est + ' min' : ''}</small></div><div class="ex6-acts"><button type="button" class="btn sm" data-ex-tri="tomorrow" data-ex-key="${wcEsc(x.key)}">Tomorrow</button>${later ? `<button type="button" class="btn sm" data-ex-tri="week" data-ex-key="${wcEsc(x.key)}">Later this week</button>` : ''}<button type="button" class="btn sm" data-ex-tri="remove" data-ex-key="${wcEsc(x.key)}">Remove</button>${tierSelect(x, t)}</div></li>`).join('');
+    const last = D.tri[0];
+    const triage = unfinished.length || last ? `<section class="card ex-c ex6-tri"><h3>${now >= 17 * 60 ? 'End of day' : 'Unfinished from before'}</h3><p class="ex-s">Nothing moves until you press a button. Pick one for each: tomorrow, later this week, remove, or a new priority.</p>${unfinished.length ? `<ul class="ex6-ul">${triRows}</ul>` : '<p class="ex-s">Nothing unfinished.</p>'}${last ? `<div class="ex6-undo"><button type="button" class="btn sm" data-ex-undo="1">Undo last change</button><small>${wcEsc(last.note)}</small></div>` : ''}</section>` : '';
+    return summary + triage + `<section class="card ex-c ex6-pri"><h3>Priorities</h3><p class="ex-s">Rules set the tier. Change any of them. Dismiss hides an item for today only.</p>${tooLong}${groups}</section>`;
+  };
+
+  // the Execution page gets the summary, the triage and the tiered list, above its existing sections
+  hubSafe(() => { const _pg = HUB.exec; if (!_pg) return; HUB.exec = (el) => { _pg(el); hubSafe(() => el.insertAdjacentHTML('afterbegin', section(todayIso()))); }; });
+
+  // actions
+  document.addEventListener('click', (e) => {
+    const dis = e.target.closest && e.target.closest('[data-ex-dismiss]'), tri = e.target.closest && e.target.closest('[data-ex-tri]'), und = e.target.closest && e.target.closest('[data-ex-undo]');
+    if (!dis && !tri && !und) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const t = todayIso(), D = xd();
+    if (dis) { const k = dis.dataset.exDismiss; D.dismissed[t] = [...(D.dismissed[t] || []), k]; saveX(); }
+    if (tri) {
+      const k = tri.dataset.exKey, act = tri.dataset.exTri, x = gtask(k);
+      if (act === 'remove') { D.archived[k] = t; D.tri.unshift({ act: 'archive', key: k, note: 'Removed from Execution (still in your task list)', at: Date.now() }); saveX(); }
+      else if (x) {
+        const prev = x.due || null, nd = act === 'tomorrow' ? shiftIso(t, 1) : shiftIso(t, 2);
+        x.due = nd; persist('gp-core');
+        D.tri.unshift({ act: 'due', key: k, prev, note: `${x.title}: due ${fmtD(nd)} (was ${prev ? fmtD(prev) : 'no date'})`, at: Date.now() }); saveX();
+      }
+      D.tri = D.tri.slice(0, 20); saveX();
+    }
+    if (und) {
+      const last = D.tri.shift();
+      if (last) {
+        if (last.act === 'archive') delete D.archived[last.key];
+        if (last.act === 'due') { const x = gtask(last.key); if (x) { x.due = last.prev; persist('gp-core'); } }
+        saveX();
+      }
+    }
+    if (typeof render === 'function') render();
+  }, true);
+  document.addEventListener('change', (e) => {
+    const s = e.target.closest && e.target.closest('[data-ex-tier]'); if (!s) return;
+    const D = xd(), k = s.dataset.exTier;
+    if (s.value && TIERS.includes(s.value)) D.tiers[k] = s.value; else delete D.tiers[k];
+    saveX(); if (typeof render === 'function') render();
+  });
+
+  const st = document.createElement('style'); st.id = 'ex6-css';
+  st.textContent = `.ex6-row{display:grid;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.ex6-row:last-child{border-bottom:0}.ex6-row small{display:block;color:var(--mute);font-size:12px}.ex6-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ex6-acts select{font:inherit;font-size:12px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.ex6-g h4{margin:12px 0 4px;font-size:13px;color:var(--fg)}.ex6-g h4 small{color:var(--mute);font-weight:400}.ex6-ul{list-style:none;margin:0;padding:0}
+.ex6-nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ex6-nums div{display:grid;gap:2px}.ex6-nums b{font-size:18px;font-variant-numeric:tabular-nums}.ex6-nums span{font-size:12px;color:var(--mute)}
+.ex6-undo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.ex6-undo small{color:var(--mute)}`;
+  if (!document.getElementById('ex6-css')) document.head.appendChild(st);
 })();
 
 // ---- main.js ----

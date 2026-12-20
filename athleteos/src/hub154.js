@@ -16,6 +16,7 @@
     return [...taskC, ...goalC];
   };
   const priorities = (t) => {
+    if (window.ExecRank) return window.ExecRank(t);
     const C = candidates(t), pins = (exDoc().pins || {})[t];
     if (pins && pins.length) { const picked = pins.map((id) => C.find((c) => c.id === id)).filter(Boolean); if (picked.length) return { list: picked.slice(0, 3), pinned: true, C }; }
     return { list: C.slice(0, 3), pinned: false, C };
