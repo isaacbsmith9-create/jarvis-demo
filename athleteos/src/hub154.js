@@ -20,6 +20,7 @@
     if (pins && pins.length) { const picked = pins.map((id) => C.find((c) => c.id === id)).filter(Boolean); if (picked.length) return { list: picked.slice(0, 3), pinned: true, C }; }
     return { list: C.slice(0, 3), pinned: false, C };
   };
+  window.ExecPriorities = (t) => priorities(t).list.map((x) => ({ id: x.id, title: x.title, why: x.why, kind: x.kind }));
   const nextTasks = (t) => (hubSafe(() => tkAll(), []) || []).filter((x) => !x.done).slice(0, 5);
   const weekThree = (t) => { const D = hubSafe(() => doc('plan27'), null) || {}; return (D.focus || {})[mondayOf(t)] || []; };
   const attentionCount = (t) => (hubSafe(() => accountabilityItems(t), []) || []).length;

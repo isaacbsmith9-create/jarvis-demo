@@ -126,7 +126,9 @@
     return out.slice(0, 3);
   };
 
-  // ---- 6. System health: only what is actually there ----
+  window.HubCore = { comingUp, recoveryState, buildPlan };
+
+  // ---- 6. System health  // ---- 6. System health: only what is actually there ----
   const health = (t) => {
     const lastDate = (fn) => { for (let i = 0; i < 14; i++) { const d = shiftIso(t, -i); if (hubSafe(fn.bind(null, d), null)) return d; } return null; };
     const src = [
