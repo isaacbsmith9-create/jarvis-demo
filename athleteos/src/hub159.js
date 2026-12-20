@@ -82,6 +82,7 @@
         ${sec('Life tracker', statusHtml, 'hh-life-card hh-wide', '#3fd69b')}
         ${intel ? sec('Hub intelligence', intelHtml, '', '#f472b6') : ''}
         ${sec('Quick access', `<div class="hh-qs">${quick}</div>`, 'hh-wide', '#ff6b7a')}
+        ${deskCards(t)}
       </div>`;
   };
 
@@ -116,6 +117,31 @@
   const _r = render;
   render = function () { _r(); hubSafe(() => { const k = h3Active(); const vb = document.querySelector('#view-hub #vbody'); if (vb && (k === 'home' || k === 'today')) place(vb); }); };
 
+
+  // ---- desktop bento cards (from logs only; "not logged" when empty) ----
+  const deskCards = (t) => {
+    const wk = mondayOf(t), D = Array.from({ length: 7 }, (_, i) => shiftIso(wk, i));
+    const dn = (d) => parseIso(d).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 3);
+    const tasks = (hubSafe(() => tkAll(), []) || []);
+    const bars = D.map((d) => { const due = tasks.filter((x) => x.due === d), done = (hubSafe(() => tkCore().tasks, []) || []).filter((x) => x.done && x.due === d).length; const total = due.length + done; return { d, total, done }; });
+    const tasksCard = `<section class="hh-card hh-s2" style="--c:#8b7bff"><h3>Tasks this week</h3>${bars.some((b) => b.total) ? `<div class="dk-bars">${bars.map((b) => `<div class="dk-col"><div class="dk-bar"><i style="height:${Math.min(100, b.total * 22)}%"><em style="height:${b.total ? Math.round(b.done / b.total * 100) : 0}%"></em></i></div><small>${dn(b.d)}</small><b>${b.total ? b.done + '/' + b.total : 'none'}</b></div>`).join('')}</div>` : '<p class="hh-s">No tasks due this week.</p>'}</section>`;
+    const HB = hbDoc(), HL = (HB.list || []).filter((h) => !h.auto);
+    const habRows = HL.slice(0, 5).map((h) => `<div class="dk-hrow"><span>${wcEsc(h.name || 'Habit')}</span><div class="dk-dots">${D.map((d) => `<i class="${d > t ? 'fut' : HB.log?.[d]?.[h.id] ? 'on' : 'off'}" title="${fmtD(d)}"></i>`).join('')}</div></div>`).join('');
+    const habitsCard = `<section class="hh-card hh-s2" style="--c:#f472b6"><h3>Habits this week</h3>${HL.length ? habRows : '<p class="hh-s">No habits yet. Add them in Habits.</p>'}</section>`;
+    const energy = D.map((d) => ({ d, v: hubSafe(() => hpReady(d), null) }));
+    const energyCard = `<section class="hh-card hh-s1" style="--c:#3fd69b"><h3>Energy this week</h3><div class="dk-bars sm">${energy.map((e) => `<div class="dk-col"><div class="dk-bar"><i style="height:${e.v == null ? 0 : Math.round(e.v)}%"></i></div><small>${dn(e.d)}</small><b>${e.v == null ? '—' : Math.round(e.v)}</b></div>`).join('')}</div><p class="hh-s">${energy.some((e) => e.v != null) ? 'Readiness score from your logs.' : 'Not logged this week.'}</p></section>`;
+    const G = hubSafe(() => g27Doc().goals, []) || [];
+    const goalsCard = `<section class="hh-card hh-s1" style="--c:#4da3ff"><h3>Goals of the year</h3>${G.length ? G.slice(0, 5).map((g) => { const p = hubSafe(() => g27Prog(g).pct, 0) || 0; return `<div class="dk-goal"><span>${wcEsc(g.title || 'Goal')}</span><b>${p}%</b><div class="dk-track"><i style="width:${p}%"></i></div></div>`; }).join('') : '<p class="hh-s">No goals yet. Set them in 2027 Goals.</p>'}</section>`;
+    const y0 = '2027-01-01', y1 = '2027-12-31', past = t >= y0 ? Math.min(52, Math.floor((parseIso(t) - parseIso(y0)) / 604800000)) : 0;
+    const left = t < y0 ? 52 : Math.max(0, Math.ceil((parseIso(y1) - parseIso(t)) / 604800000));
+    const cells = Array.from({ length: 52 }, (_, i) => `<i class="${i < past ? 'done' : i === past ? 'now' : ''}"></i>`).join('');
+    const weeksCard = `<section class="hh-card hh-s1" style="--c:#f2b33d"><h3>2027 weeks left</h3><div class="dk-weeks">${cells}</div><p class="hh-s">${t < y0 ? 'The year starts Jan 1. ' : ''}${left} week${left === 1 ? '' : 's'} left in 2027.</p></section>`;
+    const tasks27 = (hubSafe(() => tkCore().tasks, []) || []).filter((x) => x.done && x.doneAt && new Date(x.doneAt).getFullYear() === 2027).length;
+    const trainDays27 = (() => { let n = 0; for (let d = y0; d <= t && d <= y1; d = shiftIso(d, 1)) if ((hubSafe(() => exList(d), []) || []).length) n++; return n; })();
+    const numbers = `<section class="hh-card hh-s2" style="--c:#ff6b7a"><h3>2027 in numbers</h3><div class="dk-nums"><div><b>${t < y0 ? 'not started' : tasks27}</b><span>tasks done</span></div><div><b>${t < y0 ? 'not started' : (trainDays27 || 'not logged')}</b><span>training days</span></div><div><b>${left}</b><span>weeks left</span></div></div></section>`;
+    return tasksCard + habitsCard + energyCard + goalsCard + weeksCard + numbers;
+  };
+
   // ---- actions (all real) ----
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-hh]'); if (!b) return;
@@ -142,6 +168,15 @@
 .td-cols:has(.hh-home){grid-template-columns:minmax(0,1fr)!important}
 .td-cols:has(.hh-home) > .td-side:empty{display:none!important}
 .hh-home{width:100%;max-width:1040px}
+/* desktop bento: colored cards in a 4-column grid, like the dashboards you showed me */
+.dk-bars{display:flex;gap:8px;align-items:flex-end;height:120px}.dk-bars.sm{height:90px}.dk-col{flex:1;display:grid;justify-items:center;gap:4px;align-content:end;height:100%}.dk-bar{width:100%;max-width:26px;height:80px;border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:flex-end;overflow:hidden}.dk-bars.sm .dk-bar{height:60px}.dk-bar i{display:block;width:100%;min-height:4px;border-radius:8px;background:var(--c);position:relative;overflow:hidden}.dk-bar em{display:block;position:absolute;left:0;bottom:0;width:100%;background:rgba(255,255,255,.35)}.dk-col small{color:var(--mute);font-size:11px}.dk-col b{font-size:12px;font-variant-numeric:tabular-nums}
+.dk-hrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}.dk-dots{display:flex;gap:5px}.dk-dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.08)}.dk-dots i.on{background:var(--c,#f472b6);box-shadow:0 0 8px var(--c,#f472b6)}.dk-dots i.fut{border:1px dashed rgba(255,255,255,.2);background:none}
+.dk-goal{display:grid;gap:4px;padding:6px 0}.dk-goal span{font-size:13px}.dk-goal b{font-size:12px;color:var(--c);justify-self:end;margin-top:-22px}.dk-track{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.dk-track i{display:block;height:100%;background:var(--c);border-radius:99px}
+.dk-weeks{display:grid;grid-template-columns:repeat(13,1fr);gap:4px}.dk-weeks i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.08)}.dk-weeks i.done{background:var(--c)}.dk-weeks i.now{outline:2px solid var(--c);outline-offset:1px}
+.dk-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dk-nums div{display:grid;gap:2px}.dk-nums b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--c)}.dk-nums span{font-size:12px;color:var(--mute)}
+@media (min-width: 1100px){.hh-home{max-width:none}.hh-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.hh-grid .hh-s2{grid-column:span 2}.hh-grid .hh-s1{grid-column:span 1}.hh-grid .hh-wide{grid-column:1 / -1}.hh-card{min-height:0}.hh-life-card{grid-column:1 / -1}}
+@media (max-width: 1099px){.hh-grid .hh-card.hh-s1,.hh-grid .hh-card.hh-s2{grid-column:auto}}
+@media (max-width: 899px){.hh-grid .hh-card.hh-s1,.hh-grid .hh-card.hh-s2{display:none}}
 @media (min-width: 900px){.hh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.hh-life-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;align-items:start}.hh-life-card h3{grid-column:1 / -1}.hh-life-card .hh-life-wrap{grid-column:1}.hh-life-card .hh-week{grid-column:2;margin:0}.hh-life-card .btn{grid-column:2;justify-self:start}.hh-wide{grid-column:1 / -1}.hh-qs{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}}
 .hh-grid .hh-card h3{font-family:inherit}.hh-card .btn{font-family:inherit}`;
   if (!document.getElementById('hh-css')) document.head.appendChild(st);
