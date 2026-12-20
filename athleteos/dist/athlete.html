@@ -30769,20 +30769,23 @@ queueMicrotask(() => hubSafe(() => {
         ${sec('Today’s schedule', schedHtml)}
         ${sec('Daily status', statusHtml)}
         ${sec('Hub intelligence', intelHtml)}
-        ${sec('Quick access', `<div class="hh-qs">${quick}</div>`)}
+        ${sec('Quick access', `<div class="hh-qs">${quick}</div>`, 'hh-wide')}
       </div>`;
   };
 
   // ---- the layout: new top section, old content folded into "Everything else" ----
   const place = (el) => {
     const t = todayIso();
-    el.querySelectorAll(':scope > .hh-home').forEach((n) => n.remove());
-    const keep = (n) => n.classList.contains('hf-tabs') || n.classList.contains('hm-more') || n.tagName === 'NAV' || n.classList.contains('hh-home');
-    const old = [...el.children].filter((n) => !keep(n) && !n.classList.contains('hm-hero-old'));
+    document.querySelectorAll('#view-hub .hh-home').forEach((n) => n.remove());
+    const keep = (n) => n.classList.contains('hf-tabs') || n.tagName === 'NAV' || n.classList.contains('hh-home') || n.classList.contains('hm-more') || n.tagName === 'SCRIPT' || n.tagName === 'STYLE';
+    const prev = el.querySelector(':scope > .hm-more');
+    const prevKids = prev ? [...prev.querySelector('.hm-more-b').children].filter((n) => !n.classList.contains('hh-home')) : [];
+    if (prev) prev.remove();
+    const old = [...el.children].filter((n) => !keep(n));
     const more = document.createElement('details'); more.className = 'hm-more';
     more.innerHTML = '<summary><b>Everything else</b><span>Habits, analytics, activity, details</span></summary><div class="hm-more-b"></div>';
     const holder = more.querySelector('.hm-more-b');
-    for (const n of old) holder.appendChild(n);
+    for (const n of [...prevKids, ...old]) holder.appendChild(n);
     const home = document.createElement('div'); home.className = 'hh-home';
     home.innerHTML = build(t);
     const tabs = el.querySelector(':scope > .hf-tabs') || el.querySelector(':scope > nav');
@@ -30796,6 +30799,10 @@ queueMicrotask(() => hubSafe(() => {
       HUB[k] = (el) => { _h(el); hubSafe(() => place(el)); };
     }
   });
+
+  // after every render: the home layout is applied last, so nothing added later can sit above it
+  const _r = render;
+  render = function () { _r(); hubSafe(() => { const k = h3Active(); const vb = document.querySelector('#view-hub #vbody'); if (vb && (k === 'home' || k === 'today')) place(vb); }); };
 
   // ---- actions (all real) ----
   document.addEventListener('click', (e) => {
@@ -30815,10 +30822,11 @@ queueMicrotask(() => hubSafe(() => {
 .hh-list,.hh-tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.hh-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}.hh-list small{display:block;color:var(--mute);font-size:12px}
 .hh-check{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:transparent;cursor:pointer;margin-top:2px;padding:0}.hh-check:hover{border-color:var(--accent,#7c6cff)}
 .hh-tl li{display:grid;grid-template-columns:72px 1fr;gap:8px;font-size:14px}.hh-tt{color:var(--mute);font-variant-numeric:tabular-nums}.hh-prot{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 6px;color:var(--mute);margin-left:4px}
-.hh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hh-stat{background:none;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;color:var(--fg);cursor:pointer;font:inherit;display:grid;gap:2px}.hh-stat span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}.hh-stat b{font-size:17px;font-variant-numeric:tabular-nums}
-.hh-i b{display:block;font-size:15px;font-weight:500}.hh-i small{color:var(--mute)}.hh-qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hh-q{border:1px solid var(--line);background:none;color:var(--fg);border-radius:12px;padding:10px 6px;font:inherit;font-size:13px;cursor:pointer}
+.hh-stats{display:grid;gap:6px}.hh-stat{background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;text-align:left;color:var(--fg);cursor:pointer;font-family:inherit;display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%}.hh-stat:last-child{border-bottom:0}.hh-stat span{font-size:13px;color:var(--mute)}.hh-stat b{font-family:inherit;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.hh-i b{display:block;font-size:15px;font-weight:500}.hh-i small{color:var(--mute)}.hh-qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hh-q{border:1px solid var(--line);background:none;color:var(--fg);border-radius:12px;padding:12px 8px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hh-q:hover{border-color:var(--accent,#7c6cff)}
 .hm-more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.hm-more>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;padding:8px 2px;color:var(--mute)}.hm-more>summary b{color:var(--fg);font-weight:600}.hm-more>summary span{font-size:12px}.hm-more-b{display:grid;gap:12px;margin-top:8px}
-@media (min-width: 900px){.hh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hh-wide{grid-column:1 / -1}.hh-qs{grid-template-columns:repeat(7,minmax(0,1fr))}}`;
+@media (min-width: 900px){.hh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hh-wide{grid-column:1 / -1}.hh-qs{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.hh-grid .hh-card h3{font-family:inherit}.hh-card .btn{font-family:inherit}`;
   if (!document.getElementById('hh-css')) document.head.appendChild(st);
 })();
 
