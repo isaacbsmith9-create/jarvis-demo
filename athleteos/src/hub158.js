@@ -10,8 +10,10 @@
     { id: 'fixed', cat: 'Scheduling', text: 'Preserve fixed commitments: calendar blocks are never moved by recovery', enabled: true, priority: 5, enforced: true },
     { id: 'transition', cat: 'Scheduling', text: 'Leave 10 minutes between a block and the next task', enabled: true, priority: 6, enforced: true },
     { id: 'workouts', cat: 'Training', text: 'Avoid demanding workouts back-to-back', enabled: false, priority: 7, enforced: false },
+    { id: 'automove', cat: 'Task management', text: 'Move flexible tasks automatically when the day falls behind (school work and calendar blocks always need your approval)', enabled: true, priority: 8, enforced: true },
   ] });
-  const on = (id) => (rules().list.find((r) => r.id === id) || {}).enabled !== false;
+  const RL = () => { const L = rules(); if (!L.list.some((r) => r.id === 'automove')) { L.list.push({ id: 'automove', cat: 'Task management', text: 'Move flexible tasks automatically when the day falls behind (school work and calendar blocks always need your approval)', enabled: true, priority: 8, enforced: true }); persist(RU); } return L; };
+  const on = (id) => (RL().list.find((r) => r.id === id) || {}).enabled !== false;
   const decs = () => doc(DEC) || (cache[DEC] = { list: [] });
   const today = () => todayIso();
   const stamp = () => new Date().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -91,6 +93,25 @@
     log({ type: 'undo', action: `Undid: ${e.action}`, reason: 'You asked to undo it', filter: e.filter, undoable: false });
   };
 
+  // automatic: flexible tasks only (never school work, calendar blocks, or deletions), once per day, each move logged and undoable
+  const autoRun = (t) => {
+    if (!on('automove')) return;
+    const A = doc('auto') || (cache.auto = { days: {} });
+    if (A.days[t]) return;
+    A.days[t] = stamp(); persist('auto');
+    const P = buildPlan(t);
+    const flexible = P.moves.filter((m) => m.x.src === 'gp' && m.x.cls !== 'disposable');
+    for (const m of flexible) {
+      try {
+        const task = (tkCore().tasks || []).find((y) => 'gp:' + y.id === m.x.key);
+        if (!task) { log({ type: 'recovery', action: `Could not move “${m.x.title}”`, reason: 'Not found as a task', status: 'failed', filter: 'automation', auto: true, undoable: false }); continue; }
+        const before = { due: task.due, moves: task.moves || 0 };
+        task.due = m.day; task.moves = (task.moves || 0) + 1; persist('gp-core');
+        log({ type: 'recovery', action: `Auto-moved “${m.x.title}” to ${m.day === t ? 'today' : 'tomorrow'} at ${hm(m.start)}`, reason: m.x.cls === 'urgent' ? 'Automatic: overdue, so it needed a time today' : 'Automatic: important flexible task', target: m.x.key, auto: true, undoable: true, filter: 'recovery', undo: { type: 'task', id: task.id, prev: before } });
+      } catch (e) { log({ type: 'recovery', action: `Failed to auto-move “${m.x.title}”`, reason: String((e && e.message) || e), status: 'failed', filter: 'automation', auto: true, undoable: false }); }
+    }
+  };
+
   // ---- 4. Coming Up ----
   const comingUp = (t) => {
     const out = [];
@@ -164,7 +185,7 @@
   });
   // the opening page: a recovery suggestion when the day falls behind (suggestion only; nothing changes)
   const _extra = window.DayExtra;
-  window.DayExtra = (t) => { const base = _extra ? _extra(t) : ''; if (t !== todayIso()) return base; const S = recoveryState(t); const behind = S.overdue.length + S.missedBlocks.length >= 2; return base + (behind ? `<section class="card dx-card ei-alert"><span class="dx-k">Behind schedule</span><b>${S.overdue.length + S.missedBlocks.length} things need a plan</b><small>Build a recovery plan. Nothing changes until you approve it.</small><div class="ei-row"><button type="button" class="btn sm primary" data-goto="exec">Open recovery plan</button></div></section>` : ''); };
+  window.DayExtra = (t) => { const base = _extra ? _extra(t) : ''; if (t !== todayIso()) return base; hubSafe(() => autoRun(t)); const S = recoveryState(t); const behind = S.overdue.length + S.missedBlocks.length >= 2; return base + (behind ? `<section class="card dx-card ei-alert"><span class="dx-k">Behind schedule</span><b>${S.overdue.length + S.missedBlocks.length} things need a plan</b><small>Build a recovery plan. Nothing changes until you approve it.</small><div class="ei-row"><button type="button" class="btn sm primary" data-goto="exec">Open recovery plan</button></div></section>` : ''); };
 
   // approvals and rules
   document.addEventListener('click', (e) => {
