@@ -31173,7 +31173,8 @@ queueMicrotask(() => hubSafe(() => {
     render = function () { _r(); hubSafe(() => {
       const k = h3Active(); if (k !== 'home' && k !== 'today') return;
       const home = document.querySelector('#view-hub #vbody .hh-home'); if (!home || home.querySelector('.hr-card')) return;
-      const grid = home.querySelector('.hh-grid'); if (grid) grid.insertAdjacentHTML('beforebegin', strip(todayIso()));
+      // the 24-hour strip is off on the home screen (not logged hours are never required); the Hour map page still works
+      const SHOW_HOURS = false; const grid = home.querySelector('.hh-grid'); if (SHOW_HOURS && grid) grid.insertAdjacentHTML('beforebegin', strip(todayIso()));
     }); };
   });
 
