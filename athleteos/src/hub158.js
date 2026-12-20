@@ -87,6 +87,7 @@
   const undoDecision = (id) => {
     const D = decs(), i = D.list.findIndex((x) => x.id === id), e = D.list[i]; if (!e || !e.undo) return;
     const C = tkCore(), u = e.undo;
+    if (u.type === 'inbox-route' && window.InboxUndo) window.InboxUndo(u.itemId);
     if (u.type === 'rule') { const r = rules().list.find((x) => x.id === u.id); if (r) { r.enabled = u.prev; persist(RU); } }
     if (u.type === 'task') { const x = (C.tasks || []).find((y) => y.id === u.id); if (x) { x.due = u.prev.due; x.moves = u.prev.moves; persist('gp-core'); } }
     D.list.splice(i, 1); persist(DEC);
