@@ -41,6 +41,9 @@
     const train = (L(() => exList(t), []) || []).reduce((a, x) => a + (+x.mins || 0), 0);
     if (!train) out.push('No training logged today yet');
     if (!L(() => hasFood(t), false)) out.push('No food logged today yet');
+    if (L(() => rb_slOf(t), null) == null) out.push('Sleep not logged for last night');
+    if (L(() => hpReady(t), null) == null) out.push('Readiness not logged today');
+    if (!(Number(L(() => dayDoc(t)?.water, 0)) > 0)) out.push('Water not logged today');
     return out;
   }
 
