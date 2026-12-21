@@ -40,12 +40,13 @@
 
   // destination renderers
   HUB.planner = (el) => host(el, 'planner', [['planner', 'Day'], ['calendar', 'Week and calendar']], 'planner');
-  HUB.execution = (el) => host(el, 'execution', [['exec', 'Big 3 and focus'], ['tasks', 'Tasks'], ['inbox', 'Inbox'], ['decisions', 'Decisions'], ['cmact', 'Action center'], ['activity', 'Activity']], 'exec');
+  HUB.execution = (el) => host(el, 'execution', [['exec', 'Big 3 and focus'], ['tasks', 'Tasks'], ['inbox', 'Inbox'], ['decisions', 'Decisions'], ['cmact', 'Action center'], ['activity', 'Activity'], ['deadlines', 'Deadlines']], 'exec');
   HUB.tintel = (el) => {
     const t27 = () => window.t27 && window.t27.section ? window.t27.section() : '';
-    el.innerHTML = `<div class="pl-dest">${seg('tintel', [['tdash', 'This week'], ['time', 'Time records'], ['t27', 'Where my time went']], (window.plSeg || {}).tintel || 'tdash')}<div class="pl-host"></div></div>`;
+    el.innerHTML = `<div class="pl-dest">${seg('tintel', [['tdash', 'This week'], ['time', 'Time records'], ['t27', 'Where my time went'], ['forecast', 'Forecast']], (window.plSeg || {}).tintel || 'tdash')}<div class="pl-host"></div></div>`;
     const cur = (window.plSeg || {}).tintel || 'tdash', h = el.querySelector('.pl-host');
     if (cur === 't27') h.innerHTML = t27() || '<p class="pl-q">Time allocation is not available.</p>';
+    else if (cur === 'forecast') { if (window.t172Forecast) window.t172Forecast(h); }
     else hubSafe(() => { const fn = RAW[cur] || HUB[cur]; if (fn) fn(h); });
   };
 
