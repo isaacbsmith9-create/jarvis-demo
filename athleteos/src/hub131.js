@@ -10,6 +10,7 @@
   }
 
   function daySo_far(t) {
+    if (window.hvProgress) return window.hvProgress(t);
     const all = L(() => tkAll(), []) || [];
     const doneToday = all.filter((x) => x.done && x.doneAt && dayOf(x.doneAt) === t).length;
     const open = all.filter((x) => !x.done).length;
