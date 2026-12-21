@@ -84,6 +84,25 @@
     ['Log habit', 'habits'], ['Add task or reminder', 'tasks'], ['Director HQ', 'directors'],
   ];
 
+  const ACT_ICON = {
+    dumbbell: '<svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+    repeat: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v4h-4M20 12a8 8 0 0 1-14 5l-2-2M4 20v-4h4"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+  };
+  const ACT_META = {
+    'Log workout': { c: '#a78bfa', i: 'dumbbell', cat: 'Training' },
+    'Update nutrition': { c: '#3cc4b4', i: 'leaf', cat: 'Nutrition' },
+    'Complete task': { c: '#818cf8', i: 'check', cat: 'Tasks' },
+    'Open schedule': { c: '#f0b45a', i: 'calendar', cat: 'Plan' },
+    'Log habit': { c: '#60a5fa', i: 'repeat', cat: 'Habits' },
+    'Add task or reminder': { c: '#d98fb0', i: 'plus', cat: 'Capture' },
+    'Director HQ': { c: '#9b7fe0', i: 'shield', cat: 'Directors' },
+    default: { c: '#a78bfa', i: 'check', cat: 'Hub' }
+  };
   function css() {
     if (document.getElementById('lx-css')) return;
     const st = document.createElement('style'); st.id = 'lx-css';
@@ -120,8 +139,16 @@
 #lx .lx-dm small{font-size:10px;color:#8b7bff;text-transform:uppercase;letter-spacing:.06em}
 #lx .lx-dm b{font-size:14px}
 #lx .lx-dm span{font-size:12px;color:#a7a4c4}
-#lx .lx-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#lx .lx-act button{background:linear-gradient(135deg,rgba(139,123,255,.26),rgba(90,169,255,.14));border:1px solid rgba(139,123,255,.3);color:#f4f3ff;border-radius:12px;padding:11px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+#lx .lx-act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lx .lx-act button{--ac:#a78bfa;position:relative;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:12px;text-align:left;min-height:66px;padding:12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 26%,rgba(255,255,255,.06));background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 13%,#15131f) 0%,#0d0b15 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px -16px rgba(0,0,0,.9);color:#f1efff;font:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,border-color .25s ease,background .25s ease}
+#lx .lx-act button:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac) 52%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 30px -18px color-mix(in srgb,var(--ac) 55%,transparent)}
+#lx .lx-act button:active{transform:translateY(0) scale(.98);transition-duration:.08s}
+#lx .lx-act button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+#lx .lx-act .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 32%,transparent)}
+#lx .lx-act .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lx .lx-act .cat{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8e8aa8;font-weight:600}
+#lx .lx-act .nm{display:block;font-size:14px;font-weight:650;letter-spacing:-.005em;margin-top:2px;color:#f6f5ff}
+@media (prefers-reduced-motion:reduce){#lx .lx-act button{transition:none}#lx .lx-act button:hover{transform:none}}
 #lx .lx-enter{position:sticky;bottom:0;margin-top:20px;width:100%;padding:16px;border-radius:16px;border:0;background:linear-gradient(135deg,#8b7bff,#5aa9ff);color:#fff;font:inherit;font-size:16px;font-weight:700;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 24px rgba(139,123,255,.45)}
 @media (prefers-reduced-motion:reduce){#lx{transition:none}}`;
     document.head.appendChild(st);
@@ -220,7 +247,7 @@
       <h2>Suggested next step</h2>
       <div class="card"><p class="lx-quiet">${esc(suggestion(t, attention))}</p></div>
       <h2>Quick actions</h2>
-      <div class="lx-act">${ACTIONS.map(([l, p]) => `<button type="button" data-lx-page="${p}">${esc(l)}</button>`).join('')}</div>
+      <div class="lx-act">${ACTIONS.map(([l, p]) => { const m = ACT_META[l] || ACT_META.default; return `<button type="button" data-lx-page="${p}" style="--ac:${m.c}"><span class="ic">${ACT_ICON[m.i]}</span><span><span class="cat">${m.cat}</span><span class="nm">${esc(l)}</span></span></button>`; }).join('')}</div>
       <button type="button" class="lx-enter" data-lx-enter="1">ENTER HUB →</button>`;
     document.body.appendChild(el);
     el.querySelector('.lx-x').onclick = close;
