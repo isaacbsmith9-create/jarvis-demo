@@ -69,8 +69,8 @@ let apsT = null; const apsSave = () => { clearTimeout(apsT); apsT = setTimeout((
 
 // ---------- shell: 5-destination nav (phone dock / computer rail) + right context panel ----------
 const AP_SHORT = { recovery: 'Recovery', student: 'Student', iq: 'IQ Lab', btc: 'Training', projects: 'Projects', intel: 'Insights' };
-const NAV5 = [['home', 'Home'], ['gplan', 'Plan'], ['g27', 'Goals'], ['day27', 'Track'], ['applib', 'Apps']];
-const NAV_SUB = { g27: 'goals', day27: 'log' }; // Goals and Track are pages of the Hub, not apps
+const NAV5 = [['home', 'Home'], ['y27', '2027'], ['gplan', 'Plan'], ['g27', 'Goals'], ['day27', 'Track'], ['applib', 'Apps']];
+const NAV_SUB = { y27: 'y27', g27: 'goals', day27: 'log' }; // Goals and Track are pages of the Hub, not apps
 const RAIL5 = ['home', 'applib', 'jarvis', 'directors', 'settings'];
 { const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub') return; const cur = h3Active(), a = HubApps.get(happOn) || HubApps.get('home'), sys = (a.kind === 'system' || NAV5.some(([k]) => k === a.id)) ? a.id : 'applib';
   document.documentElement.style.setProperty('--apc', a.color); document.documentElement.classList.toggle('ap-home', cur === 'home');
