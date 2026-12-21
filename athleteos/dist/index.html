@@ -31651,6 +31651,10 @@ queueMicrotask(() => hubSafe(() => {
   };
   hubSafe(() => { HUB.y27 = page; });
 
+  // desktop side menu: 2027 directly after Home, before Apps (the side menu has its own list, separate from the tab bar)
+  const _rr = render;
+  render = function () { _rr(); hubSafe(() => { const rail = document.querySelector('.h3-side .ap-rail'); if (!rail || rail.querySelector('[data-y27-rail]')) return; const home = rail.querySelector('.ap-rl'); const html = '<button type="button" class="ap-rl" data-y27-rail="1" data-goto="y27" style="--c:#a78bfa"><i>' + apIco('y27') + '</i><span>2027</span></button>'; if (home) home.insertAdjacentHTML('afterend', html); else rail.insertAdjacentHTML('afterbegin', html); }); };
+
   const style = document.createElement('style'); style.id = 'y27-css';
   style.textContent = `.y27{display:grid;gap:14px;max-width:1040px;margin:0 auto}
 .y27-h h1{margin:2px 0 4px;font-size:34px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(90deg,#f4f1ff,${LAV});-webkit-background-clip:text;background-clip:text;color:transparent}
