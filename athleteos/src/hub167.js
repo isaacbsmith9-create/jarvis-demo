@@ -58,7 +58,7 @@
     const rows = CATS.map(([k, n, c]) => { const pl = W.planned[k], tr = W.tracked[k], diff = tr - pl, dp = P.tracked[k]; const delta = tr - dp; return `<tr><td><i style="background:${c}"></i>${esc(n)}</td><td>${pl ? hrs(pl) : '—'}</td><td>${tr ? hrs(tr) : '—'}</td><td class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${pl || tr ? (diff > 0 ? '+' : diff < 0 ? '−' : '') + (diff ? hrs(Math.abs(diff)) : 'on plan') : '—'}</td><td class="${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${prevTotal || tr ? (delta > 0 ? '+' : delta < 0 ? '−' : '') + (delta ? hrs(Math.abs(delta)) : 'same') : '—'}</td></tr>`; }).join('');
     const legend = CATS.map(([k, n, c]) => `<span><i style="background:${c}"></i>${esc(n)} <b>${W.tracked[k] ? hrs(W.tracked[k]) : '—'}</b></span>`).join('');
     // monthly trend: the last six months, total tracked per month (only days that have any record count)
-    const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const first = isoDate(d), last = isoDate(new Date(d.getFullYear(), d.getMonth() + 1, 0)); const endM = last > t ? t : last; const dd = span(first, endM).filter((x) => x.hasRecord); months.push({ label: d.toLocaleDateString(undefined, { month: 'short' }), total: dd.reduce((a, x) => a + x.total, 0), recDays: dd.length, days: span(first, endM).length }); }
+    const months = []; const yNow = new Date().getFullYear(), mNow = new Date().getMonth(); for (let m = 0; m <= mNow; m++) { const d = new Date(yNow, m, 1); const first = isoDate(d), last = isoDate(new Date(d.getFullYear(), d.getMonth() + 1, 0)); const endM = last > t ? t : last; const dd = span(first, endM).filter((x) => x.hasRecord); months.push({ label: d.toLocaleDateString(undefined, { month: 'short' }), total: dd.reduce((a, x) => a + x.total, 0), recDays: dd.length, days: span(first, endM).length }); }
     const mMax = Math.max(1, ...months.map((m) => m.total));
     const monthBars = months.map((m) => `<div class="t27-bc"><div class="t27-bt"><i style="height:${(m.total / mMax * 100).toFixed(1)}%;background:#a78bfa"></i></div><small>${m.label}</small><b>${m.recDays ? hrs(m.total) : 'not logged'}</b></div>`).join('');
     // year to date, by category, for the current calendar year
@@ -72,7 +72,7 @@
           <span class="y27-k2" style="margin-top:12px">Planned</span><b class="y27-big">${hrs(plannedTotal)}</b><small>on the calendar this week</small></div></div>
       <div class="t27-card"><span class="y27-k2">Daily breakdown</span><div class="t27-bars">${bars}</div></div>
       <div class="t27-card"><span class="y27-k2">Planned against tracked, and against last week</span><table class="t27-tb"><thead><tr><th>Category</th><th>Planned</th><th>Tracked</th><th>vs plan</th><th>vs last week</th></tr></thead><tbody>${rows}</tbody></table><small>Tracked is the larger of a completed block and a logged entry for the same category and day.</small></div>
-      <div class="t27-two"><div class="t27-card"><span class="y27-k2">Last six months</span><div class="t27-bars t27-mb">${monthBars}</div></div>
+      <div class="t27-two"><div class="t27-card"><span class="y27-k2">Months this year, ${t.slice(0, 4)}</span><div class="t27-bars t27-mb">${monthBars}</div></div>
         <div class="t27-card"><span class="y27-k2">Year to date, ${t.slice(0, 4)}</span><div class="t27-yl">${yRows}</div><small>Total ${hrs(yTotal)} tracked from ${YD.filter((x) => x.hasRecord).length} day${YD.filter((x) => x.hasRecord).length === 1 ? '' : 's'} with a record.</small></div></div>
     </section>`;
   };
