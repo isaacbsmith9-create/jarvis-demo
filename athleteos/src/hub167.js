@@ -77,6 +77,9 @@
     </section>`;
   };
 
+  // shared with the rest of 2027 (weekly performance, life balance, reviews)
+  window.t27 = { day, span, CATS, KEYS, hrs };
+
   const _p = HUB.y27;
   HUB.y27 = (el) => { if (_p) _p(el); hubSafe(() => el.insertAdjacentHTML('beforeend', timeHtml())); };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-t27w]'); if (!b) return; e.preventDefault(); const s = +b.dataset.t27w; window.t27Week = Math.max(0, window.t27Week + s); if (typeof render === 'function') render(); }, true);
