@@ -25,6 +25,9 @@
     }
     return out;
   };
+  // last night: from the logged bedtime to midnight, on the day before
+  const prevNight = (t) => { const out = {}; const bd = L(() => rb_bdDay(t), {}) || {}; const bed = bd.bed ? rb_hm2m(bd.bed) : null; if (bed != null && bed >= 18 * 60) { const D = hrDoc(), y = shiftIso(t, -1), row = D.days[y] || [], Q = (D.q && D.q[y]) || []; for (let h = Math.floor(bed / 60); h < 24; h++) if (!row[h] && !Q.slice(h * 4, h * 4 + 4).some(Boolean)) out[h] = 'sleep'; } return out; };
+  window.hfPrevNight = prevNight;
   const fill = (t, map) => {
     const D = hrDoc(), row = D.days[t] || (D.days[t] = Array(24).fill(null)), Q = (D.q = D.q || {})[t] || (D.q[t] = Array(96).fill(null));
     let n = 0;
@@ -41,17 +44,20 @@
       if (window.APP_MODE !== 'hub' || h3Active() !== 'home') return;
       const card = document.querySelector('#view-hub .hq-card'); if (!card) return;
       document.querySelectorAll('.hf-banner').forEach((n) => n.remove());
-      const map = suggest(todayIso()), hours = Object.keys(map).map(Number).sort((a, b) => a - b);
-      if (!hours.length) return;
+      const map = suggest(todayIso()), prev = prevNight(todayIso()), hours = Object.keys(map).map(Number).sort((a, b) => a - b), prevHours = Object.keys(prev).map(Number).sort((a, b) => a - b);
+      if (!hours.length && !prevHours.length) return;
       const groups = {}; for (const h of hours) (groups[map[h]] = groups[map[h]] || []).push(h);
       const names = { sleep: 'Sleep', training: 'Training', school: 'School' };
-      const text = Object.entries(groups).map(([c, hs]) => `${names[c] || c} ${hr(hs[0])}–${hr(hs[hs.length - 1] + 1)}`).join(' · ');
-      card.insertAdjacentHTML('afterend', `<section class="hf-banner"><div><span class="hf-k">From your records</span><p>${esc(text)}</p><small>Only empty hours are filled.</small></div><button type="button" data-hf-fill="1">Fill ${hours.length} hour${hours.length === 1 ? '' : 's'}</button></section>`);
+      const parts = [];
+      if (prevHours.length) parts.push(`Last night: sleep ${hr(prevHours[0])}–12a`);
+      if (hours.length) parts.push(Object.entries(groups).map(([c, hs]) => `${names[c] || c} ${hr(hs[0])}–${hr(hs[hs.length - 1] + 1)}`).join(' · '));
+      const text = parts.join(' · ');
+      card.insertAdjacentHTML('afterend', `<section class="hf-banner"><div><span class="hf-k">From your records</span><p>${esc(text)}</p><small>Only empty hours are filled.</small></div><button type="button" data-hf-fill="1">Fill ${hours.length + prevHours.length} hour${hours.length + prevHours.length === 1 ? '' : 's'}</button></section>`);
     });
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-hf-fill]'); if (!b) return;
-    e.preventDefault(); const t = todayIso(); fill(t, suggest(t)); if (typeof render === 'function') render();
+    e.preventDefault(); const t = todayIso(); fill(t, suggest(t)); fill(shiftIso(t, -1), prevNight(t)); if (typeof render === 'function') render();
   }, true);
 
   const st = document.createElement('style'); st.id = 'hf177-css';
