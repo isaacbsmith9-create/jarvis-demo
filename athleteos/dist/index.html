@@ -31492,7 +31492,9 @@ queueMicrotask(() => hubSafe(() => {
     return `<div class="hv-plan">${marks}${blocks}${nowLine}${ev.length ? '' : '<p class="hv-none hv-pe">Nothing scheduled today.</p>'}</div>`;
   };
   const bars = (vals, max, col) => `<div class="hv-bars">${vals.map((v) => `<div class="hv-bc"><div class="hv-bt"><i style="height:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></div><small>${v}</small></div>`).join('')}</div>`;
-  const spark = (vals, col) => { const max = Math.max(1, ...vals), W = 260, H = 60, pts = vals.map((v, i) => [i / Math.max(1, vals.length - 1) * W, H - (v / max) * (H - 8) - 4]); const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '); return `<svg class="hv-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H} Z" fill="${col}" opacity=".16"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/></svg>`; };
+  const spark = (vals, col) => { const max = Math.max(1, ...vals), W = 260, H = 64, n = vals.length, pts = vals.map((v, i) => [n > 1 ? i / (n - 1) * W : W / 2, H - (v / max) * (H - 12) - 6]); const seg = (a, b) => { const mx = (a[0] + b[0]) / 2; return 'C' + mx.toFixed(1) + ' ' + a[1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + b[1].toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); }; const d = pts.map((p, i) => (i ? seg(pts[i - 1], p) : 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1))).join(' '); const gid = 'sg' + Math.random().toString(36).slice(2, 7); const last = pts[pts.length - 1]; return '<svg class="hv-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".38"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs><path d="' + d + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="url(#' + gid + ')"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round"/>' + pts.map((p, i) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === n - 1 ? 3.6 : 2) + '" fill="' + (i === n - 1 ? col : 'var(--card-bg,#17151f)') + '" stroke="' + col + '" stroke-width="1.4"/>').join('') + '</svg>'; };
+
+  const topHtml = (t) => { const all = L(() => tkAll(), []) || [], doneN = (L(() => tkCore().tasks, []) || []).filter((x) => x.done && x.doneAt && dayOfMs(x.doneAt) === t).length, openN = all.filter((x) => !x.done && x.due === t).length, tot = doneN + openN, f = tot ? doneN / tot : 0, C = 2 * Math.PI * 26; const pr = (L(() => window.ExecPriorities ? window.ExecPriorities(t) : [], []) || [])[0]; const hr = new Date().getHours(); const g = hr < 12 ? 'Good morning, Isaac.' : hr < 17 ? 'Good afternoon, Isaac.' : 'Good evening, Isaac.'; const d = parseIso(t).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); return '<div class="hv-top"><div class="hv-tt"><span class="hv-kick">' + esc(d) + '</span><h2 class="hv-greet">' + esc(g) + '</h2>' + (pr ? '<p class="hv-focus"><span>Focus</span> ' + esc(pr.title) + '</p>' : '<p class="hv-focus hv-quiet">Nothing ranks first yet.</p>') + '</div><div class="hv-day" title="Tasks done of tasks due today"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" opacity=".12" stroke-width="6"/>' + (tot ? '<circle cx="32" cy="32" r="26" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 32 32)"/>' : '') + '</svg><b>' + (tot ? doneN + '/' + tot : '—') + '</b><small>' + (tot ? 'done today' : 'nothing due') + '</small></div></div>'; };
 
   const homeGrid = (t) => {
     const H = L(() => hbDoc().list, []) || [];
@@ -31517,15 +31519,15 @@ queueMicrotask(() => hubSafe(() => {
     const trackRows = (() => { const sl = L(() => rb_slOf(t), null), hp = L(() => hpReady(t), null), tr = (L(() => exList(t), []) || []).reduce((a, x) => a + (+x.mins || 0), 0), food = L(() => hasFood(t) ? totalsOf(t).calories : null, null); return [['Sleep', sl, sl == null ? null : sl.toFixed(1) + ' h', GOLD], ['Recovery', hp, hp == null ? null : Math.round(hp) + '%', GREEN], ['Training', tr || null, tr ? tr + ' min' : null, BLUE], ['Nutrition', food, food == null ? null : food.toLocaleString() + ' kcal', TEAL]].map(([n, v, txt, c]) => `<div class="hv-tr"><span>${n}</span><div class="hv-tk"><i style="width:${v == null ? 0 : Math.min(100, Math.round(n === 'Sleep' ? v / 8 * 100 : n === 'Recovery' ? v : n === 'Training' ? v / 60 * 100 : v / 2400 * 100))}%;background:${c}"></i></div><b>${txt || 'not logged'}</b></div>`).join(''); })();
     const todayNums = `<div class="hv-kpi"><div><b>${doneOn(t)}</b><span>done today</span></div><div><b>${dueOn(t)}</b><span>open today</span></div><div><b>${H.filter((h) => L(() => hbDone(h, t), false)).length}/${H.length || 0}</b><span>habits today</span></div><div><b>${behind ? behind : 'none'}</b><span>behind</span></div></div>`;
     return `
-      ${card('hv-wide', PURPLE, 'Today', `<div class="hv-today"><div class="hv-tl">
+      ${card('hv-wide hv-hero', '#a78bfa', 'Today', `<div class="hv-today"><div class="hv-tl">
           <div class="hv-sub">Top three</div>
           ${P.length ? `<ol class="hv-top">${P.map((p) => `<li><button type="button" class="hh-check" data-hh="done" data-hhid="${esc(p.id)}" aria-label="Complete ${esc(p.title)}"></button><span><b>${esc(p.title)}</b><small>${esc(p.why)}</small></span><button type="button" class="hv-dis" data-ex-dismiss="${esc(p.id)}">Dismiss</button></li>`).join('')}</ol>` : '<p class="hv-none">Nothing ranks yet. Add a task or a goal step.</p>'}
           ${todayNums}
         </div><div class="hv-tr2"><div class="hv-sub">Planner</div>${planner(t)}</div></div>`)}
       ${card('', GOLD, 'Life overview', `${todayNums.replace('hv-kpi', 'hv-kpi hv-kpi2')}<div class="hv-sub" style="margin-top:12px">Tasks done, last 7 days</div>${spark(doneWk, GREEN)}<div class="hv-days">${wk.map((d) => `<span>${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</span>`).join('')}</div>`)}
-      ${card('', PURPLE, 'Goals and missions', `${goalsHtml}<div class="hv-sub" style="margin-top:10px">This week's missions</div>${missions}`)}
-      ${card('hv-wide', TEAL, 'Life tracking', `<div class="hv-tr-wrap">${trackRows}</div>`)}
-      ${intel.length ? card('hv-wide', CORAL, 'Hub intelligence', intel.slice(0, 3).map((i) => `<p class="hv-int"><b>${esc(i.title)}</b><small>${esc(i.why || '')}</small></p>`).join('')) : ''}
+      ${card('', '#9b7fe0', 'Goals and missions', `${goalsHtml}<div class="hv-sub" style="margin-top:10px">This week's missions</div>${missions}`)}
+      ${card('hv-wide', '#3fb8a8', 'Life tracking', `<div class="hv-tr-wrap">${trackRows}</div>`)}
+      ${intel.length ? card('hv-wide', '#e0766f', 'Hub intelligence', intel.slice(0, 3).map((i) => `<p class="hv-int"><b>${esc(i.title)}</b><small>${esc(i.why || '')}</small></p>`).join('')) : ''}
       ${card('', GREEN, 'Tasks this week', `${wk.some((d, i) => doneWk[i] || openWk[i]) ? bars(doneWk.map((d, i) => d + openWk[i] ? d : 0), Math.max(1, ...doneWk.map((d, i) => d + openWk[i])), GREEN) : ''}<ul class="hv-tw">${wk.map((d, i) => `<li><span>${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' })}</span><b style="color:${GREEN}">${doneWk[i]} done</b><b style="color:${openWk[i] ? PINK : 'var(--mute)'}">${openWk[i]} open</b></li>`).join('')}</ul><small class="hv-none">Done is what you finished that day. Open is what is due that day and still not done.</small>`)}
       ${card('', PINK, 'Habits this week', H.length ? `<div class="hv-hwk"><div class="hv-hr2 hv-head"><span></span><div class="hv-dd">${wk.map((d) => `<i class="lbl">${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 1)}</i>`).join('')}</div><b></b></div>${habitRows}</div>` : '<p class="hv-none">No habits yet. Add them in Habits.</p>')}
       ${card('', BLUE, 'Energy this week', `${energyVals.length ? bars(energy.map((e) => (e.v == null ? 0 : Math.round(e.v))), 100, BLUE) : '<p class="hv-none">Not logged this week.</p>'}<div class="hv-days">${wk.map((d) => `<span>${parseIso(d).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</span>`).join('')}</div>`)}
@@ -31554,6 +31556,36 @@ queueMicrotask(() => hubSafe(() => {
 .hv-int{margin:0 0 8px}.hv-int b{display:block;font-weight:600}.hv-int small{color:var(--mute)}`;
   if (!document.getElementById('hv165-css')) document.head.appendChild(style);
 
+  const theme = document.createElement('style'); theme.id = 'hv165-theme';
+  theme.textContent = `.hh-home{position:relative;isolation:isolate}
+.hh-home::before{content:"";position:absolute;left:-18px;right:-18px;top:-28px;height:620px;z-index:-1;pointer-events:none;background:radial-gradient(55% 58% at 16% 0%,rgba(139,108,246,.20),transparent 72%),radial-gradient(38% 48% at 94% 6%,rgba(155,127,224,.12),transparent 70%),radial-gradient(70% 38% at 50% 100%,rgba(63,184,168,.05),transparent 80%)}
+.hv-card{background:linear-gradient(165deg,color-mix(in srgb,var(--c) 11%,rgba(255,255,255,.035)) 0%,rgba(255,255,255,.012) 55%,rgba(0,0,0,.2) 100%);border:1px solid color-mix(in srgb,var(--c) 24%,rgba(255,255,255,.06));border-radius:18px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -26px rgba(0,0,0,.85);transition:border-color .3s ease,box-shadow .3s ease,transform .3s ease}
+.hv-card:hover{border-color:color-mix(in srgb,var(--c) 42%,rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 22px 44px -28px color-mix(in srgb,var(--c) 40%,rgba(0,0,0,.9))}
+.hv-card h3{letter-spacing:.14em;font-size:11px}
+.hv-card h3:before{width:7px;height:7px}
+.hv-hero{padding:18px}
+.hv-top{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin:4px 2px 2px}
+.hv-kick{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa;font-weight:650}
+.hv-greet{margin:4px 0 6px;font-size:26px;font-weight:650;letter-spacing:-.02em;line-height:1.15}
+.hv-focus{margin:0;font-size:15px;color:var(--fg)}
+.hv-focus span{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#a78bfa;border:1px solid rgba(167,139,250,.4);border-radius:99px;padding:1px 8px;margin-right:6px;vertical-align:2px}
+.hv-quiet{color:var(--mute)}
+.hv-day{position:relative;width:76px;height:76px;display:grid;place-items:center;align-content:center;color:#a78bfa}
+.hv-day svg{position:absolute;inset:0;width:76px;height:76px}
+.hv-day svg circle+circle{transition:stroke-dasharray .7s cubic-bezier(.2,.7,.2,1)}
+.hv-day b{position:relative;font-size:15px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.hv-day small{position:absolute;bottom:-18px;font-size:10px;color:var(--mute);white-space:nowrap}
+.hv-hero .hv-top li:first-child b{font-size:17px}
+.hv-ring svg circle+circle,.hv-goal svg circle+circle{transition:stroke-dasharray .7s cubic-bezier(.2,.7,.2,1)}
+.hv-tk i,.hv-bt i{transition:width .7s cubic-bezier(.2,.7,.2,1),height .7s cubic-bezier(.2,.7,.2,1)}
+.hv-kpi div{border:1px solid color-mix(in srgb,var(--c,#a78bfa) 14%,transparent)}
+.hv-kpi b{font-weight:650}
+.hv-top li button,.hv-dis{transition:background .2s ease,border-color .2s ease,color .2s ease}
+.hv-dis:hover{border-color:#a78bfa;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.hv-card,.hv-day svg circle+circle,.hv-ring svg circle+circle,.hv-goal svg circle+circle,.hv-tk i,.hv-bt i{transition:none}}
+`;
+  if (!document.getElementById('hv165-theme')) document.head.appendChild(theme);
+
   // the first page: rebuild the home grid after every render (the top greeting stays as it was)
   const _r = render;
   render = function () {
@@ -31562,6 +31594,7 @@ queueMicrotask(() => hubSafe(() => {
       if (window.APP_MODE !== 'hub' || h3Active() !== 'home') return;
       const g = document.querySelector('#view-hub .hh-home .hh-grid');
       if (g) g.innerHTML = homeGrid(todayIso());
+      let tp = document.querySelector('#view-hub .hh-home .hh-top'); if (!tp && g) { g.insertAdjacentHTML('beforebegin', '<section class="hh-top"></section>'); tp = document.querySelector('#view-hub .hh-home .hh-top'); } if (tp) tp.innerHTML = topHtml(todayIso());
     });
   };
 })();
