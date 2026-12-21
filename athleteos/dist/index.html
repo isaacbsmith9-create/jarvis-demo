@@ -32049,7 +32049,7 @@ queueMicrotask(() => hubSafe(() => {
       <div class="bd-grid">
         ${metric('Sleep', sleep == null ? 'not logged' : sleep.toFixed(1) + ' h', 'last night', '#4da3ff', pct(sleep, 8))}
         ${metric('Recovery', ready == null ? 'not logged' : Math.round(ready) + '%', 'readiness', '#7cc4f0', ready == null ? null : Math.round(ready))}
-        ${metric('Strain', train ? train + ' min' : 'not logged', 'training today', '#5fd3e6', pct(train, 60))}
+        ${metric('Training load', train ? train + ' min' : 'not logged', 'minutes logged today', '#5fd3e6', pct(train, 60))}
         ${metric('Nutrition', tot ? tot.calories.toLocaleString() + ' kcal' : 'not logged', tot ? `protein ${Math.round(tot.protein)} g` : 'no food logged today', '#6fbf8e', pct(tot && tot.calories, tg.calories))}
         ${metric('Energy', 'Check in', 'from Recovery', '#7cc4f0', null)}
       </div>
@@ -32065,16 +32065,20 @@ queueMicrotask(() => hubSafe(() => {
   hubSafe(() => { if (!SUBS.hub.some((x) => x[0] === 'bodyov')) SUBS.hub.push(['bodyov', 'Overview']); });
   hubSafe(() => { HAPP_LBL.bodyov = 'Overview'; });
 
+  // Body palette and nav: applied only while a Body destination is open (removed when you leave), so the rest of the Hub is unchanged
+  const _rb = render;
+  render = function () { _rb(); hubSafe(() => { const k = h3Active(), inBody = ['bodyov', 'recov', 'fuel', 'growth'].includes(k); const root = document.documentElement; root.classList.toggle('bd-on', inBody); ['bodyov', 'recov', 'fuel', 'growth'].forEach((x) => root.classList.toggle('bd-' + x, inBody && k === x)); }); };
+
   const st = document.createElement('style'); st.id = 'bd170-css';
-  st.textContent = `.bd-ov{display:grid;gap:12px;max-width:1040px;margin:0 auto;--bd:#5fd3e6}
+  st.textContent = `:root.bd-on{--accent:#5fd3e6 !important}:root.bd-on.bd-recov{--accent:#4da3ff !important}:root.bd-on.bd-fuel{--accent:#6fbf8e !important}:root.bd-on.bd-growth{--accent:#e0a94a !important}:root.bd-on .ap-sub{display:none!important}.bd-ov{display:grid;gap:12px;max-width:1040px;margin:0 auto;--bd:#5fd3e6}
 .bd-status{background:linear-gradient(165deg,rgba(95,211,230,.10),rgba(255,255,255,.012) 60%,rgba(0,0,0,.2));border:1px solid rgba(95,211,230,.22);border-radius:18px;padding:18px;display:grid;gap:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -26px rgba(0,0,0,.85)}
 .bd-k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);font-weight:650}.bd-st{margin:0;font-size:26px;font-weight:650}.bd-status p{margin:0;color:var(--mute);font-size:14px}
 .bd-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bd-ring{display:grid;justify-items:center;gap:4px;position:relative;color:var(--c,#5fd3e6)}.bd-ring svg{width:76px;height:76px}.bd-ring div{display:grid;justify-items:center;text-align:center}.bd-ring b{font-size:12px;font-variant-numeric:tabular-nums;color:var(--fg)}.bd-ring small{font-size:10px;color:var(--mute)}
-.bd-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:900px){.bd-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.bd-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.bd-grid>.bd-m:last-child:nth-child(odd){grid-column:1/-1}@media (min-width:900px){.bd-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .bd-m{background:linear-gradient(165deg,color-mix(in srgb,var(--c) 8%,transparent),rgba(255,255,255,.01));border:1px solid color-mix(in srgb,var(--c) 22%,transparent);border-radius:14px;padding:12px;display:grid;gap:3px;min-width:0}.bd-m span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.bd-m b{font-size:18px;font-variant-numeric:tabular-nums}.bd-m small{font-size:12px;color:var(--mute)}
 .bd-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px}.bd-bar i{display:block;height:100%;background:var(--c);border-radius:99px}
 .bd-two{display:grid;gap:10px}@media (min-width:900px){.bd-two{grid-template-columns:1fr 1fr}}
-.bd-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}.bd-card h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:650}
+.bd-card{background:linear-gradient(165deg,rgba(95,211,230,.06),rgba(255,255,255,.012) 60%,rgba(0,0,0,.2));border:1px solid rgba(95,211,230,.16);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}.bd-card h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:650}
 .bd-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}.bd-l li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.06);padding:7px 0;font-size:14px}.bd-l small{color:var(--mute);font-size:12px}.bd-q{margin:0;color:var(--mute);font-size:13px}
 .bd-links{display:flex;gap:8px;flex-wrap:wrap}.bd-links button{font:inherit;font-size:13px;color:#bfeaf3;background:rgba(95,211,230,.1);border:1px solid rgba(95,211,230,.35);border-radius:99px;padding:8px 14px;cursor:pointer}
 .bd-sub{margin-top:18px;border-top:1px solid color-mix(in srgb,var(--c) 30%,transparent);padding-top:12px;display:grid;gap:8px}.bd-sub>h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:700}`;
