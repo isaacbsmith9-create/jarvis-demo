@@ -78,7 +78,7 @@
   };
 
   // shared with the rest of 2027 (weekly performance, life balance, reviews)
-  window.t27 = { day, span, CATS, KEYS, hrs };
+  window.t27 = { day, span, CATS, KEYS, hrs, section: () => timeHtml() };
 
   const _p = HUB.y27;
   HUB.y27 = (el) => { if (_p) _p(el); hubSafe(() => el.insertAdjacentHTML('beforeend', timeHtml())); };
