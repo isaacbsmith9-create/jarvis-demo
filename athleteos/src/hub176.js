@@ -6,7 +6,8 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hr = (h) => `${(h % 12) || 12}${h < 12 ? 'a' : 'p'}`;
   const hm = (h, q) => `${hr(h)}:${String(q * 15).padStart(2, '0')}`;
-  const COLORS = ['#c084fc', '#22d3ee', '#f59e0b', '#f472b6', '#84cc16', '#94a3b8'];
+  // 24 colours, all bright enough for the dark ink on coloured hour cells.
+  const COLORS = ['#c084fc', '#a78bfa', '#818cf8', '#60a5fa', '#38bdf8', '#22d3ee', '#2dd4bf', '#34d399', '#4ade80', '#a3e635', '#84cc16', '#facc15', '#fbbf24', '#f59e0b', '#fb923c', '#f97316', '#f87171', '#fb7185', '#f472b6', '#e879f9', '#94a3b8', '#cbd5e1', '#a8a29e', '#d6d3d1'];
   const SCOPES = [['all', 'Whole hour', [0, 1, 2, 3]], ['h1', '1st half', [0, 1]], ['h2', '2nd half', [2, 3]], ['q0', ':00', [0]], ['q1', ':15', [1]], ['q2', ':30', [2]], ['q3', ':45', [3]]];
   window.hqScope = window.hqScope || { h: null, s: 'all' };
 
