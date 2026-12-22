@@ -1,0 +1,176 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hour tracker</title>
+<style>
+:root{--bg:#f6f5f2;--fg:#1d1c1a;--mute:#6f6b63;--surface:#ffffff;--line:#e3e0d8;--accent:#b8862b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121110;--fg:#f2efe8;--mute:#9b968c;--surface:#1c1b19;--line:#2e2c28;--accent:#d9a441;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121110;--fg:#f2efe8;--mute:#9b968c;--surface:#1c1b19;--line:#2e2c28;--accent:#d9a441;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,"Inter",sans-serif}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+main{max-width:520px;margin:0 auto;display:grid;gap:14px}
+h1{font-size:22px;margin:0;font-weight:650}
+.mute{color:var(--mute);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:36px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1a1409;font-weight:600}
+button:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.hr{border:1px solid var(--line);border-radius:10px;min-height:52px;padding:4px 2px;background:transparent;color:var(--fg);display:grid;justify-items:center;align-content:center;font-size:12px;font-variant-numeric:tabular-nums}
+.hr small{font-size:10px;color:var(--mute)}
+.hr.sel{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;min-height:32px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{display:grid;gap:2px}
+.stats b{font-size:18px;font-variant-numeric:tabular-nums}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week button{min-height:44px;padding:4px 0;font-size:12px;display:grid;justify-items:center;gap:2px}
+.week button.on{border-color:var(--accent)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.note{font-size:13px;color:var(--mute);padding:10px;border-radius:12px;border:1px dashed var(--line)}
+</style>
+<main>
+  <header class="row">
+    <div><h1>Hour tracker</h1><div class="mute" id="sub">Every hour, one category.</div></div>
+  </header>
+
+  <section class="card" id="daycard">
+    <div class="row"><button id="prev" aria-label="Previous day">‹</button><b id="daylabel"></b><button id="next" aria-label="Next day">›</button></div>
+    <div class="grid" id="hours" style="margin-top:12px"></div>
+    <p class="mute" style="margin:10px 0 6px">Tap hours to select them, then pick a category. Clear removes it.</p>
+    <div class="chips" id="cats"></div>
+    <div class="row" style="margin-top:10px"><button id="clear">Clear selected</button><button id="none">Clear selection</button></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><b>This day</b><span class="mute" id="daytot"></span></div>
+    <div class="bar" id="daybar" style="margin:10px 0"></div>
+    <div class="chips" id="daylegend"></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><b>Week</b><span class="mute" id="wk"></span></div>
+    <div class="week" id="week" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <b>Year to date</b>
+    <div class="stats" id="ytd" style="margin-top:10px"></div>
+    <p class="mute" id="ytdnote" style="margin:10px 0 0"></p>
+  </section>
+
+  <p class="note" id="status" hidden></p>
+</main>
+<script type="module">
+const CATS = [['sleep','Sleep','#7c8cff'],['train','Training','#4da3ff'],['study','School & study','#3fd69b'],['work','Work & money','#f2b33d'],['life','Life & food','#f472b6'],['other','Other','#9aa0a6']];
+const COL = Object.fromEntries(CATS.map(c => [c[0], c[2]]));
+const LBL = Object.fromEntries(CATS.map(c => [c[0], c[1]]));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const parse = (s) => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const shift = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const hrLabel = (h) => (h % 12 || 12) + (h < 12 ? 'a' : 'p');
+
+let day = iso(new Date());
+let byDate = {};          // date -> { "0".."23": category }
+let selected = new Set();
+let db = null, ready = false;
+const status = (msg) => { const el = $('status'); el.hidden = !msg; el.textContent = msg || ''; };
+
+function hoursOf(d) { return byDate[d] || {}; }
+function loggedCount(d) { return Object.values(hoursOf(d)).filter(Boolean).length; }
+
+function renderDay() {
+  $('daylabel').textContent = parse(day).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + (day === iso(new Date()) ? ' · today' : '');
+  const H = hoursOf(day);
+  $('hours').innerHTML = Array.from({ length: 24 }, (_, h) => {
+    const c = H[String(h)], sel = selected.has(h);
+    const style = c ? `background:${COL[c]}22;border-color:${COL[c]}` : '';
+    return `<button class="hr${sel ? ' sel' : ''}" data-h="${h}" style="${style}" aria-label="${hrLabel(h)} ${c ? LBL[c] : 'not logged'}"><b>${hrLabel(h)}</b><small>${c ? esc(LBL[c]) : 'not logged'}</small></button>`;
+  }).join('');
+  $('cats').innerHTML = CATS.map(([k, l, c]) => `<button class="chip" data-cat="${k}"><span class="dot" style="background:${c}"></span>${esc(l)}</button>`).join('');
+  const n = loggedCount(day);
+  $('daytot').textContent = `${n} of 24 hours logged · ${24 - n} not logged`;
+  const counts = {}; for (const c of Object.values(H)) if (c) counts[c] = (counts[c] || 0) + 1;
+  $('daybar').innerHTML = CATS.filter(([k]) => counts[k]).map(([k, , c]) => `<i style="width:${counts[k] / 24 * 100}%;background:${c}"></i>`).join('') || '';
+  $('daylegend').innerHTML = CATS.filter(([k]) => counts[k]).map(([k, l, c]) => `<span class="chip"><span class="dot" style="background:${c}"></span>${esc(l)} ${counts[k]} h</span>`).join('') || '<span class="mute">Nothing logged for this day yet.</span>';
+  $('daycard').toggleAttribute('data-ready', ready);
+}
+
+function renderWeek() {
+  const end = day, start = shift(day, -6);
+  let total = 0;
+  $('week').innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const d = shift(start, i), n = loggedCount(d); total += n;
+    return `<button class="${d === day ? 'on' : ''}" data-day="${d}"><span>${parse(d).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</span><b>${n ? n + ' h' : '—'}</b></button>`;
+  }).join('');
+  $('wk').textContent = `${total} h logged in the last 7 days`;
+}
+
+function renderYear() {
+  const y = day.slice(0, 4), totals = {}; let logged = 0, days = 0;
+  for (const [d, H] of Object.entries(byDate)) {
+    if (!d.startsWith(y) || d > iso(new Date())) continue;
+    let any = false;
+    for (const c of Object.values(H)) if (c) { totals[c] = (totals[c] || 0) + 1; logged++; any = true; }
+    if (any) days++;
+  }
+  const elapsedDays = Math.floor((new Date() - new Date(+y, 0, 1)) / 86400000) + 1;
+  $('ytd').innerHTML = CATS.map(([k, l, c]) => `<div><span class="mute">${esc(l)}</span><b style="color:${c}">${totals[k] ? totals[k] + ' h' : 'not logged'}</b></div>`).join('');
+  $('ytdnote').textContent = `${logged} hours logged on ${days} of ${elapsedDays} days so far in ${y}. Unlogged hours are not counted as zero.`;
+}
+
+function renderAll() { renderDay(); renderWeek(); renderYear(); }
+
+async function save(date, changes) {
+  // changes: { "7": "sleep" } or { "7": null } to clear; written as one nested merge
+  const ref = db.doc('days/' + date);
+  const snap = await ref.get();
+  if (snap.exists) await ref.update({ hours: changes });
+  else {
+    const hours = {};
+    for (const [h, c] of Object.entries(changes)) if (c) hours[h] = c;
+    await ref.set({ hours });
+  }
+}
+
+function wire() {
+  $('prev').onclick = () => { day = shift(day, -1); selected.clear(); renderAll(); };
+  $('next').onclick = () => { day = shift(day, 1); selected.clear(); renderAll(); };
+  $('hours').onclick = (e) => { const b = e.target.closest('[data-h]'); if (!b) return; const h = +b.dataset.h; selected.has(h) ? selected.delete(h) : selected.add(h); renderDay(); };
+  $('none').onclick = () => { selected.clear(); renderDay(); };
+  $('week').onclick = (e) => { const b = e.target.closest('[data-day]'); if (!b) return; day = b.dataset.day; selected.clear(); renderAll(); };
+  const apply = async (cat) => {
+    if (!db || !ready || !selected.size) return;
+    const changes = {}; for (const h of selected) changes[String(h)] = cat;
+    const before = { ...(byDate[day] || {}) };
+    byDate[day] = { ...before, ...Object.fromEntries(Object.entries(changes).map(([h, c]) => [h, c || undefined])) };
+    for (const h of selected) if (!cat) delete byDate[day][String(h)];
+    renderAll();
+    try { await save(day, changes); status(''); }
+    catch (err) { byDate[day] = before; renderAll(); status(err?.code === 'quota_exceeded' ? 'The shared store is full. Nothing was saved.' : 'That did not save. Try again.'); }
+  };
+  $('cats').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b && selected.size) { apply(b.dataset.cat); selected.clear(); } };
+  $('clear').onclick = () => { if (selected.size) { apply(null); selected.clear(); } };
+}
+
+async function start() {
+  wire(); renderAll();
+  const cap = await claude.use('db').catch(() => null);
+  if (!cap) { status('Shared data is not available in this view, so nothing can be saved or read here.'); return; }
+  db = cap;
+  let got = false;
+  const timer = setTimeout(() => { if (!got) status('Can’t reach the shared data yet. What you see may be out of date.'); }, 10000);
+  db.collection('days').onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) { got = true; clearTimeout(timer); }
+    const next = {};
+    for (const d of snap.docs) if (d.exists) next[d.id] = d.data()?.hours || {};
+    byDate = next; ready = true; status(''); renderAll();
+  }, (err) => { clearTimeout(timer); status(err?.code === 'revoked' ? 'Access to this page was turned off.' : 'Shared data stopped loading.'); });
+}
+start();
+</script>

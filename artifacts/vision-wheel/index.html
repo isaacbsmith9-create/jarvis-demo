@@ -1,0 +1,171 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vision wheel</title>
+<style>
+:root{--bg:#f6f5f2;--fg:#1d1c1a;--mute:#6f6b63;--surface:#ffffff;--line:#e3e0d8;--accent:#8a6fd6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121016;--fg:#f1eef7;--mute:#9e97ad;--surface:#1c1a23;--line:#2f2b3a;--accent:#b8a4f0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121016;--fg:#f1eef7;--mute:#9e97ad;--surface:#1c1a23;--line:#2f2b3a;--accent:#b8a4f0;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,"Inter",sans-serif}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+main{max-width:520px;margin:0 auto;display:grid;gap:14px}
+h1{font-size:22px;margin:0;font-weight:650}
+h2{font-size:17px;margin:0 0 8px;font-weight:650}
+.mute{color:var(--mute);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:36px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#120e1f;font-weight:600}
+input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;box-sizing:border-box}
+textarea{min-height:110px;resize:vertical}
+.wheel{display:grid;place-items:center}
+.wheel svg{width:min(300px,80vw);height:auto;display:block}
+.wedge{fill:var(--surface);stroke:var(--line);stroke-width:1;cursor:pointer}
+.wedge.on{fill:var(--accent)}
+.wedge:focus{outline:none}
+.wlbl{font-size:12px;fill:var(--fg);pointer-events:none;text-anchor:middle;dominant-baseline:middle;font-weight:600}
+.wedge.on + .wlbl{fill:#120e1f}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list li span{flex:1}
+.check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--mute);background:transparent;padding:0;flex:none;min-height:24px}
+.check.done{background:var(--accent);border-color:var(--accent)}
+.streak{font-size:12px;color:var(--mute);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);padding:10px;border-radius:12px;border:1px dashed var(--line)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+</style>
+<main>
+  <header><h1>Vision wheel</h1><div class="mute">Six sections. Tap a slice.</div></header>
+
+  <nav class="card wheel" aria-label="Sections">
+    <svg viewBox="-150 -150 300 300" id="svg" role="tablist"></svg>
+  </nav>
+
+  <section class="card" id="panel"></section>
+
+  <p class="note" id="status" hidden></p>
+</main>
+<script type="module">
+const SECTIONS = [['vision','Vision'],['today','Today'],['habits','Habits'],['todo','To-do'],['goals','Goals'],['journal','Journal']];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const TODAY = iso(new Date());
+const state = { vision: '', habits: [], todos: [], goals: [], journal: [] };
+let current = 'vision';
+let db = null, loaded = {};
+const status = (m) => { const el = $('status'); el.hidden = !m; el.textContent = m || ''; };
+const fail = (err) => status(err?.code === 'quota_exceeded' ? 'The shared store is full. Nothing was saved.' : 'That did not save. Try again.');
+
+function drawWheel() {
+  const n = SECTIONS.length, r = 140, ir = 52;
+  const pt = (deg, rad) => { const a = (deg - 90) * Math.PI / 180; return [Math.cos(a) * rad, Math.sin(a) * rad]; };
+  $('svg').innerHTML = SECTIONS.map(([k, label], i) => {
+    const a0 = i * 360 / n, a1 = (i + 1) * 360 / n, mid = (a0 + a1) / 2;
+    const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r), [x2, y2] = pt(a1, ir), [x3, y3] = pt(a0, ir);
+    const d = `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${ir} ${ir} 0 0 0 ${x3} ${y3} Z`;
+    const [lx, ly] = pt(mid, (r + ir) / 2);
+    return `<g role="tab" tabindex="0" aria-selected="${k === current}" aria-label="${label}" data-sec="${k}">
+      <path class="wedge${k === current ? ' on' : ''}" d="${d}"/>
+      <text class="wlbl" x="${lx}" y="${ly}">${label}</text></g>`;
+  }).join('') + `<circle r="${ir - 4}" fill="var(--bg)" stroke="var(--line)"/><text class="wlbl" y="2" font-size="11">${esc(new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}</text>`;
+}
+
+function streakOf(h) {
+  // consecutive ticked days ending today (or yesterday if today is not ticked yet)
+  const days = h.days || {}; let d = new Date(); let n = 0;
+  if (!days[iso(d)]) d.setDate(d.getDate() - 1);
+  while (days[iso(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function panel() {
+  const P = $('panel');
+  if (current === 'vision') {
+    P.innerHTML = `<h2>Vision</h2><p class="mute">Write it the way you want to live it. Saved when you leave the box.</p><textarea id="vtext" aria-label="Vision">${esc(state.vision)}</textarea>`;
+    $('vtext').onblur = async (e) => { const v = e.target.value; if (v === state.vision) return; const before = state.vision; state.vision = v; try { await db.doc('vision/main').set({ text: v }); status(''); } catch (err) { state.vision = before; fail(err); } };
+    return;
+  }
+  if (current === 'today') {
+    const todos = state.todos.filter(t => !t.done || t.doneDate === TODAY).slice(0, 12);
+    const habits = state.habits;
+    P.innerHTML = `<h2>Today · ${esc(new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))}</h2>
+      <h2 style="margin-top:12px">To-do</h2>
+      ${todos.length ? `<ul class="list">${todos.map(t => `<li><button class="check${t.done ? ' done' : ''}" data-todo="${t.id}" aria-label="${t.done ? 'Undo' : 'Done'}: ${esc(t.title)}"></button><span>${esc(t.title)}</span></li>`).join('')}</ul>` : '<p class="mute">Nothing on the list. Add one in To-do.</p>'}
+      <h2 style="margin-top:12px">Habits</h2>
+      ${habits.length ? `<ul class="list">${habits.map(h => `<li><button class="check${h.days?.[TODAY] ? ' done' : ''}" data-habit="${h.id}" aria-label="${esc(h.name)} today"></button><span>${esc(h.name)}</span><em class="streak">${streakOf(h)} day streak</em></li>`).join('')}</ul>` : '<p class="mute">No habits yet. Add them in Habits.</p>'}`;
+    return;
+  }
+  if (current === 'habits') {
+    P.innerHTML = `<h2>Habits</h2><div class="row"><input id="nh" placeholder="New habit" aria-label="New habit"><button class="primary" id="addh">Add</button></div>
+      ${state.habits.length ? `<ul class="list" style="margin-top:10px">${state.habits.map(h => `<li><span>${esc(h.name)}</span><em class="streak">${streakOf(h)} day streak</em><button data-hdel="${h.id}" aria-label="Remove ${esc(h.name)}">Remove</button></li>`).join('')}</ul>` : '<p class="mute" style="margin-top:10px">Add a habit, then tick it on Today.</p>'}`;
+    $('addh').onclick = () => addItem('habits', { name: $('nh').value.trim(), days: {} }, $('nh'));
+    return;
+  }
+  if (current === 'todo') {
+    P.innerHTML = `<h2>To-do</h2><div class="row"><input id="nt" placeholder="New to-do" aria-label="New to-do"><button class="primary" id="addt">Add</button></div>
+      ${state.todos.length ? `<ul class="list" style="margin-top:10px">${state.todos.map(t => `<li><button class="check${t.done ? ' done' : ''}" data-todo="${t.id}" aria-label="${t.done ? 'Undo' : 'Done'}: ${esc(t.title)}"></button><span>${esc(t.title)}</span><button data-tdel="${t.id}" aria-label="Remove ${esc(t.title)}">Remove</button></li>`).join('')}</ul>` : '<p class="mute" style="margin-top:10px">Nothing here yet.</p>'}`;
+    $('addt').onclick = () => addItem('todos', { title: $('nt').value.trim(), done: false, doneDate: null }, $('nt'));
+    return;
+  }
+  if (current === 'goals') {
+    P.innerHTML = `<h2>Goals</h2><div class="row"><input id="ng" placeholder="New goal" aria-label="New goal"><button class="primary" id="addg">Add</button></div>
+      ${state.goals.length ? state.goals.map(g => { const S = g.steps || []; const done = S.filter(s => s.done).length; return `<div style="margin-top:12px"><div class="row"><b>${esc(g.title)}</b><span class="mute">${S.length ? `${done} of ${S.length} steps` : 'no steps yet'}</span></div>
+        ${S.length ? `<div class="bar" style="margin:6px 0"><i style="width:${done / S.length * 100}%"></i></div>` : ''}
+        <ul class="list">${S.map((s, i) => `<li><button class="check${s.done ? ' done' : ''}" data-step="${g.id}:${i}" aria-label="${s.done ? 'Undo' : 'Done'}: ${esc(s.text)}"></button><span>${esc(s.text)}</span></li>`).join('')}</ul>
+        <div class="row"><input data-stepin="${g.id}" placeholder="Add a step" aria-label="Add a step to ${esc(g.title)}"><button data-addstep="${g.id}">Add step</button></div></div>`; }).join('') : '<p class="mute" style="margin-top:10px">Add a goal, then its steps.</p>'}`;
+    $('addg').onclick = () => addItem('goals', { title: $('ng').value.trim(), steps: [] }, $('ng'));
+    return;
+  }
+  if (current === 'journal') {
+    const mine = state.journal.find(j => j.id === TODAY);
+    const past = state.journal.filter(j => j.id !== TODAY).sort((a, b) => b.id.localeCompare(a.id)).slice(0, 10);
+    P.innerHTML = `<h2>Journal · today</h2><textarea id="jtext" aria-label="Today's journal">${esc(mine?.text || '')}</textarea>
+      <div class="row" style="margin-top:8px"><span class="mute">Saved when you leave the box.</span></div>
+      ${past.length ? `<h2 style="margin-top:14px">Recent</h2><ul class="list">${past.map(j => `<li style="display:block"><b class="mute">${esc(j.id)}</b><p style="margin:4px 0 0">${esc(j.text)}</p></li>`).join('')}</ul>` : ''}`;
+    $('jtext').onblur = async (e) => { const v = e.target.value; if (v === (mine?.text || '')) return; try { await db.doc('journal/' + TODAY).set({ text: v }); status(''); } catch (err) { fail(err); } };
+  }
+}
+
+async function addItem(coll, data, input) {
+  const v = (data.name ?? data.title ?? '').trim();
+  if (!v) { input.focus(); return; }
+  input.value = '';
+  try { await db.collection(coll).add(data); status(''); } catch (err) { fail(err); }
+}
+
+function render() { drawWheel(); panel(); }
+
+document.addEventListener('click', async (e) => {
+  const w = e.target.closest('[data-sec]'); if (w) { current = w.dataset.sec; render(); return; }
+  if (!db) return;
+  const t = e.target.closest('[data-todo]');
+  if (t) { const x = state.todos.find(y => y.id === t.dataset.todo); if (!x) return; const next = !x.done; try { await db.collection('todos').doc(x.id).update({ done: next, doneDate: next ? TODAY : null }); } catch (err) { fail(err); } return; }
+  const hb = e.target.closest('[data-habit]');
+  if (hb) { const x = state.habits.find(y => y.id === hb.dataset.habit); if (!x) return; const on = !x.days?.[TODAY]; try { await db.collection('habits').doc(x.id).update({ days: { [TODAY]: on ? true : null } }); } catch (err) { fail(err); } return; }
+  const hd = e.target.closest('[data-hdel]'); if (hd) { try { await db.collection('habits').doc(hd.dataset.hdel).delete(); } catch (err) { fail(err); } return; }
+  const td = e.target.closest('[data-tdel]'); if (td) { try { await db.collection('todos').doc(td.dataset.tdel).delete(); } catch (err) { fail(err); } return; }
+  const st = e.target.closest('[data-step]');
+  if (st) { const [gid, idx] = st.dataset.step.split(':'); const g = state.goals.find(y => y.id === gid); if (!g) return; const steps = (g.steps || []).map((s, i) => i === +idx ? { ...s, done: !s.done } : s); try { await db.collection('goals').doc(gid).update({ steps }); } catch (err) { fail(err); } return; }
+  const as = e.target.closest('[data-addstep]');
+  if (as) { const gid = as.dataset.addstep, inp = document.querySelector(`[data-stepin="${gid}"]`), v = (inp?.value || '').trim(); const g = state.goals.find(y => y.id === gid); if (!v || !g) return; const steps = [...(g.steps || []), { text: v, done: false }]; inp.value = ''; try { await db.collection('goals').doc(gid).update({ steps }); } catch (err) { fail(err); } }
+});
+
+drawWheel(); panel();
+const cap = await claude.use('db').catch(() => null);
+if (!cap) { status('Shared data is not available in this view, so nothing can be saved or read here.'); }
+else {
+  db = cap;
+  const timer = setTimeout(() => { if (!Object.keys(loaded).length) status('Can’t reach the shared data yet. What you see may be out of date.'); }, 10000);
+  const listen = (coll, key, map, single) => db.collection(coll).onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) { loaded[key] = true; clearTimeout(timer); }
+    if (single) { const d = snap.docs.find(x => x.exists); state[key] = d ? (d.data()?.text || '') : ''; }
+    else state[key] = snap.docs.filter(x => x.exists).map(x => ({ id: x.id, ...x.data() }));
+    if (key === 'journal') state.journal = snap.docs.filter(x => x.exists).map(x => ({ id: x.id, text: x.data()?.text || '' }));
+    render();
+  }, (err) => { clearTimeout(timer); status(err?.code === 'revoked' ? 'Access to this page was turned off.' : 'Shared data stopped loading.'); });
+  listen('habits', 'habits'); listen('todos', 'todos'); listen('goals', 'goals'); listen('journal', 'journal');
+  db.collection('vision').onSnapshot((snap) => { if (!snap.metadata.fromCache) loaded.vision = true; const d = snap.docs.find(x => x.id === 'main' && x.exists); state.vision = d?.data()?.text || ''; render(); }, () => {});
+}
+</script>

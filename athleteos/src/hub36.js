@@ -1,0 +1,27 @@
+// ===================== Training mix: minutes per training type, per week =====================
+// From logged workouts (dayDoc(d).exercise, the same log trainingOf / Recovery Lens / Athlete OS use). Planned blocks don't
+// count until they're logged. Shows: week picker, total + sessions vs last week, minutes per type (bars + change),
+// category totals (Basketball / Strength / Conditioning / Other) and the last 8 weeks stacked by category.
+let tmOff = 0;
+const TM_CAT_C = { hoops: '#f08a3c', strength: '#6c7cff', cond: '#f2b33d', other: '#2fbf9b' };
+const tmTypeC = (t) => (typeof VB_EV !== 'undefined' && VB_EV[t]) || { handles: '#e86a92', finishing: '#22c3a5', run: '#f2b33d', bike: '#e8cc45', speed: '#fb923c', walk: '#8a97b0', other: '#8a97b0' }[t] || '#8a97b0';
+const tmLbl = (t) => EX_TYPES.find((x) => x[0] === t)?.[1] || (t ? t[0].toUpperCase() + t.slice(1) : 'Other');
+function tmWeek(mon, upto = 7) { const t = todayIso(), by = {}, cat = { hoops: 0, strength: 0, cond: 0, other: 0 }; let n = 0;
+  for (let i = 0; i < upto; i++) { const d = shiftIso(mon, i); if (d > t) break; for (const x of exList(d)) { const m = Number(x.mins) || 0; if (!m) continue; const k = x.type || 'other'; by[k] = (by[k] || 0) + m; cat[catOf(k)] += m; n++; } }
+  return { by, cat, n, tot: Object.values(by).reduce((a, b) => a + b, 0) }; }
+const tmDur = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
+function tmCard() { const mon = shiftIso(mondayOf(todayIso()), 7 * tmOff), W = tmWeek(mon), P = tmWeek(shiftIso(mon, -7)), sd = tmOff === 0 ? daysBetween(mon, todayIso()) + 1 : 7, PS = sd < 7 ? tmWeek(shiftIso(mon, -7), sd) : P, keys = [...new Set([...Object.keys(W.by), ...Object.keys(P.by)])].sort((a, b) => (W.by[b] || 0) - (W.by[a] || 0) || (P.by[b] || 0) - (P.by[a] || 0));
+  const mx = Math.max(1, ...keys.map((k) => Math.max(W.by[k] || 0, P.by[k] || 0))), dl = (a, b) => { const d = a - b; return !b && !a ? '' : d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${tmDur(Math.abs(d))}</em>` : '<em>same</em>'; };
+  const weeks = Array.from({ length: 8 }, (_, i) => shiftIso(mondayOf(todayIso()), -7 * (7 - i))), WK = weeks.map(tmWeek), wmx = Math.max(60, ...WK.map((w) => w.tot));
+  const lbl = tmOff === 0 ? 'This week' : tmOff === -1 ? 'Last week' : `Week of ${fmtD(mon)}`;
+  return `<section class="card tm-card"><div class="st-ch"><div><h3>🏋️ Training mix</h3><small>${lbl} · ${fmtD(mon)}–${fmtD(shiftIso(mon, 6))} · from your logged workouts</small></div>
+    <div class="tm-nav"><button type="button" class="btn sm" data-tmw="-1" aria-label="Previous week">‹</button><button type="button" class="btn sm" data-tmw="0"${tmOff ? '' : ' disabled data-why="Already on this week"'}>Now</button><button type="button" class="btn sm" data-tmw="1"${tmOff < 0 ? '' : ' disabled data-why="Can’t go past this week"'} aria-label="Next week">›</button></div></div>
+    <div class="tm-top"><div class="tm-tot"><b>${tmDur(W.tot)}</b><small>${W.n} session${W.n === 1 ? '' : 's'}</small>${dl(W.tot, PS.tot)}${sd < 7 ? `<small class="tm-vs">vs same ${sd} day${sd > 1 ? 's' : ''} last week</small>` : ''}</div>
+      <div class="tm-cats">${CATS.map(([k, l]) => `<span style="--c:${TM_CAT_C[k]}"><i></i>${l}<b>${tmDur(W.cat[k])}</b></span>`).join('')}</div></div>
+    ${keys.length ? `<ul class="tm-rows">${keys.map((k) => { const a = W.by[k] || 0, b = P.by[k] || 0; return `<li style="--c:${tmTypeC(k)}"><span class="tm-l">${esc(tmLbl(k))}</span><span class="tm-b"><i style="width:${a / mx * 100}%"></i><u style="left:${b / mx * 100}%" title="Last week ${tmDur(b)}"></u></span><b>${a ? tmDur(a) : '—'}</b>${dl(a, PS.by[k] || 0)}</li>`; }).join('')}</ul><p class="tiny muted" style="margin:6px 0 0">Bar = this week · white tick = all of the week before${sd < 7 ? ' · +/− compares the same days' : ''}.</p>`
+      : '<p class="small muted">No workouts logged this week. Log practice, lifts, shooting or yoga and they show up here by type.</p>'}
+    <div class="tm-hist"><b>Last 8 weeks</b><div class="tm-cols">${WK.map((w, i) => `<div class="tm-col${weeks[i] === mon ? ' on' : ''}" title="${fmtD(weeks[i])}: ${tmDur(w.tot)}"><div class="tm-stk" style="height:${w.tot / wmx * 100}%">${['other', 'cond', 'strength', 'hoops'].map((c) => (w.cat[c] ? `<i style="height:${w.cat[c] / Math.max(1, w.tot) * 100}%;background:${TM_CAT_C[c]}"></i>` : '')).join('')}</div><small>${tmDur(w.tot)}</small><em>${weeks[i].slice(5).replace('-', '/')}</em></div>`).join('')}</div></div></section>`; }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-tmw]'); if (!b) return; const v = Number(b.dataset.tmw); tmOff = v === 0 ? 0 : Math.min(0, tmOff + v); document.querySelectorAll('.tm-card').forEach((c) => { c.outerHTML = tmCard(); }); });
+{ const _b = HUB.body; HUB.body = (el) => { _b(el); hubSafe(() => { el.querySelector('.tm-card')?.remove(); const a = el.querySelector('.pg-card') || el.querySelector('.h5-sum'); a ? a.insertAdjacentHTML('afterend', tmCard()) : el.insertAdjacentHTML('beforeend', tmCard()); }); }; }
+{ const _r = render; render = function () { _r(); hubSafe(() => { if (window.APP_MODE !== 'hub' || state.view !== 'hub' || h3Active() !== 'insights') return; const vb = document.querySelector('#view-hub #vbody'); if (!vb || vb.querySelector('.tm-card')) return; vb.querySelector('.st-glass')?.insertAdjacentHTML('afterend', tmCard()); }); }; }
+window.Ecosystem = { ...(window.Ecosystem || {}), training: { week: tmWeek } };

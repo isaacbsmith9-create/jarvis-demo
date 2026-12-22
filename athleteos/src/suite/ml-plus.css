@@ -1,0 +1,41 @@
+/* ===== MacroLens polish (Hub build only) ===== */
+/* alerts: a slim note above the tab bar, never covering the header */
+#reminder{top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;width:min(520px,calc(100vw - 24px))!important;background:rgba(22,24,31,.94)!important;color:#eef0f4!important;border:1px solid rgba(255,255,255,.1)!important;border-left:4px solid #f2b33d!important;border-radius:16px!important;padding:10px 12px!important;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:mlpUp .35s ease}
+#reminder b{color:#f2b33d!important;font-size:14px}#reminder .small{color:#c9ccd2!important;font-size:13px;line-height:1.4}#reminder .icon-btn{color:#c9ccd2!important;border-color:rgba(255,255,255,.15)!important;width:30px;height:30px;flex:none}
+@keyframes mlpUp{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+/* Today: what you use most comes first; deep analytics fold into Insights */
+#view-today:not([hidden]){display:flex;flex-direction:column}
+#view-today>.card.summary{order:1}#view-today>#alert-card{order:2}#view-today>#meals{order:3}#view-today>#water-card{order:4}#view-today>#favs-card{order:5}#view-today>#timing-card{order:6}#view-today>#exercise-card{order:7}#view-today>#ontrack-card{order:8}#view-today>#fix-card{order:9}
+#view-today>.mlp-more{order:20}#view-today>#donut-card,#view-today>#breakdown,#view-today>#scores-card,#view-today>#spread-card,#view-today>#nutr-fold{order:21}
+#view-today:not(.mlp-open)>#donut-card,#view-today:not(.mlp-open)>#breakdown,#view-today:not(.mlp-open)>#scores-card,#view-today:not(.mlp-open)>#spread-card,#view-today:not(.mlp-open)>#nutr-fold{display:none!important}
+#view-today>*:not(:last-child){margin-bottom:12px}
+.mlp-more{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;cursor:pointer;background:linear-gradient(120deg,rgba(139,123,255,.16),rgba(34,195,238,.08));border:1px solid rgba(139,123,255,.35)}
+.mlp-more b{display:block;font:700 15px Sora,Inter,system-ui,sans-serif}.mlp-more small{display:block;color:#9aa0a6;font-size:12.5px}.mlp-more i{margin-left:auto;font-style:normal;font-size:20px;transition:transform .2s}#view-today.mlp-open .mlp-more i{transform:rotate(90deg)}
+/* hero */
+#view-today .card.summary{position:relative;overflow:hidden;border-radius:24px!important;border:1px solid rgba(242,179,61,.28)!important;background:radial-gradient(120% 90% at 0% 0%,rgba(242,179,61,.16),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(139,123,255,.12),transparent 60%),#12141a!important;box-shadow:0 24px 50px -32px rgba(242,179,61,.5)}
+.summary .ring-fg{filter:drop-shadow(0 0 8px rgba(242,179,61,.55))}.summary .ring-bg{stroke:rgba(255,255,255,.07)!important}
+.summary-top{grid-template-columns:140px 1fr!important}.summary .ring-wrap{width:140px!important;height:140px!important}
+.summary .ring-center b,.summary .ring-wrap b{font-family:Sora,Inter,system-ui,sans-serif!important;letter-spacing:-.02em}
+.summary-top dl,.summary-top .stat-list{font-variant-numeric:tabular-nums}
+#macro-bars{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+#macro-bars svg circle:last-child{filter:drop-shadow(0 0 5px currentColor)}
+.summary .nv-open{border-radius:14px!important;background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.08)!important}
+/* cards */
+#view-today .card{border-radius:20px!important;border-color:rgba(255,255,255,.08)!important;background:#14161c!important}
+#view-today .card h2,#view-today .card h3,.meal-head b,.meal-head h3{font-family:Sora,Inter,system-ui,sans-serif}
+/* meals */
+.card.meal{padding-bottom:6px!important}.card.meal .meal-macros{color:#8b93a1!important;font-size:12.5px}
+.card.meal .entry{border-radius:14px!important;margin:2px 8px!important;width:calc(100% - 16px)!important;padding:10px 12px!important;transition:background .15s}
+.card.meal .entry:hover{background:rgba(255,255,255,.04)!important}
+.card.meal .entry-name{font-weight:600}.card.meal .entry-sub{color:#8b93a1!important;font-size:12.5px}.card.meal .entry-kcal{font:700 15px Sora,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card.meal .add-row,.card.meal .add-food{color:#f2b33d!important;font-weight:700}
+.gp{border-radius:6px!important}
+/* quick add: one swipeable row */
+#favs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding-bottom:4px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}#favs::-webkit-scrollbar{display:none}
+#favs .fav{flex:none;max-width:200px;border-radius:14px!important;text-align:left}#favs .fav b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* water */
+#water-card .water-row button{border-radius:99px!important}
+#water-card #elec-note{display:none}
+/* alert card in the flow: calmer */
+#alert-card .alert{border-radius:16px!important}
+#view-today>.section-label{display:none!important}

@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "today's recovery score, makes, water, habits done, next calendar item; updated twice a day from THE HUB", "asked": "", "theme": true, "build": "digest",
+ "things": ["scoreboard", "shot clock", "basketball court lines", "jersey number", "box score sheet", "rim and net"],
+ "ideas": [
+  {"name": "Arena scoreboard", "body": "dark navy board, big amber digits for recovery %, small stat cells under it", "holds": "hero digits = recovery %, cells = makes, water, habits; bottom strip = next event", "detail": "no shine, no bulbs", "own": false, "ground": "#0E1526 #F2B33D #E8ECF5 #3A4766, dark #0E1526", "type": "rounded", "rows": "stat label over number, in a 3 cell grid", "fit": 5, "calm": false},
+  {"name": "Shot clock ring", "body": "orange ring that fills with recovery %, number inside", "holds": "ring = recovery, side rows = makes, water, next", "detail": "no clock face", "own": true, "ground": "#FFFFFF #E8632B #1B1B1F, dark #16110E", "type": "rounded", "rows": "icon, value, label", "fit": 4, "calm": false},
+  {"name": "Box score", "body": "white sheet, stat columns like a box score", "holds": "columns REC MAKES WATER HAB", "detail": "no team names", "own": false, "ground": "#F7F7F5 #1C1C1E #2A6FDB, dark #151517", "type": "default", "rows": "2 rows of numbers", "fit": 3, "calm": false},
+  {"name": "Plain card", "body": "white card, ink text, one blue accent for the recovery number", "holds": "big recovery %, 3 small stats, next event", "detail": "no motif", "own": false, "ground": "#FFFFFF #1C1C1E #2A6FDB, dark #121214", "type": "default", "rows": "label and value", "fit": 4, "calm": true}
+ ]}

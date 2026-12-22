@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Week</title>
+<style>
+:root{--bg:#0b0e13;--panel:#131821;--panel2:#1a2130;--line:#232b3b;--line2:#34405a;--text:#eef1f7;--muted:#8b95aa;--faint:#5b6578;--accent:#f5b301;--now:#ff5d5d;
+  --c-work:#4f8cff;--c-train:#34c77b;--c-food:#ff9a3d;--c-free:#7d8597;--c-study:#a78bfa;--c-sleep:#5c6bd6;--c-family:#f472b6;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f3f5f9;--panel:#fff;--panel2:#f0f3f8;--line:#dde2eb;--line2:#c8d0dd;--text:#131821;--muted:#5a6478;--faint:#8a93a5;--accent:#c98a00;--now:#d63b3b}}
+:root[data-theme="light"]{--bg:#f3f5f9;--panel:#fff;--panel2:#f0f3f8;--line:#dde2eb;--line2:#c8d0dd;--text:#131821;--muted:#5a6478;--faint:#8a93a5;--accent:#c98a00;--now:#d63b3b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.top small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;min-height:34px}
+.btn.on{background:var(--panel2);border-color:var(--line2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#16130a;font-weight:600}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{background:none;border:0;color:var(--muted);padding:6px 11px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px}
+.seg button.on{background:var(--panel2);color:var(--text)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(84px,1fr));gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.day.today{border-color:var(--accent)}
+.day .dow{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.day .dn{font-size:16px;font-weight:700}
+.ring{width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative;margin:2px 0}
+.ring::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--panel)}
+.ring b{position:relative;z-index:1;font-size:11px;font-variant-numeric:tabular-nums}
+.day .sub{font-size:11px;color:var(--muted);text-align:center;white-space:normal;line-height:1.25;min-height:28px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:0 0 10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
+.canvas{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:auto;max-height:70vh;position:relative;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:52px repeat(7,minmax(92px,1fr));position:relative;min-width:700px}
+.hdr{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 6px;font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+.hdr.today{color:var(--accent)}
+.tlabel{position:relative;font-size:11px;color:var(--faint);text-align:right;padding-right:8px;font-variant-numeric:tabular-nums;transform:translateY(-6px)}
+.col{position:relative;border-left:1px solid var(--line)}
+.slot{position:absolute;left:0;right:0;border-top:1px solid var(--line);cursor:pointer}
+.slot:hover{background:rgba(127,140,170,.07)}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--now);z-index:2;pointer-events:none}
+.now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--now)}
+.blk{position:absolute;left:4px;right:4px;border-radius:9px;padding:5px 7px;font-size:12px;cursor:pointer;overflow:hidden;color:#fff;border:0;text-align:left;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);z-index:1}
+.blk.done{opacity:.45}
+.blk.dim{opacity:.35}
+.blk b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk span{display:block;font-size:11px;opacity:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px;width:min(520px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
+.card h2{margin:0;font-size:17px}
+.card label{display:grid;gap:4px;color:var(--muted);font-size:12px}
+.card input,.card select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0;width:100%}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cat{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 11px;cursor:pointer;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.cat i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.cat.on{border-color:var(--text);background:var(--panel2)}
+.frow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text)}
+.note{color:var(--muted);font-size:12px;margin:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="title">Week</h1>
+    <small id="range"></small>
+  </div>
+  <div class="row">
+    <button class="btn" id="prev" aria-label="Previous week">‹</button>
+    <button class="btn" id="next" aria-label="Next week">›</button>
+    <button class="btn" id="nowBtn">Today</button>
+    <div class="seg" role="tablist" aria-label="View">
+      <button data-v="plan" class="on">Plan</button>
+      <button data-v="actual">Actual</button>
+      <button data-v="both">Both</button>
+    </div>
+  </div>
+</header>
+
+<section class="days" id="days" aria-label="Days this week"></section>
+<div class="legend" id="legend"></div>
+
+<section class="canvas" id="canvas" aria-label="Time canvas">
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <form class="card" id="form">
+    <h2 id="sh-title">New block</h2>
+    <label>Title<input name="title" maxlength="60" required placeholder="e.g. Practice"></label>
+    <label>Category</label>
+    <div class="cats" id="catPick"></div>
+    <label>Date<input type="date" name="date" required></label>
+    <label>Start<input type="time" name="start" required></label>
+    <label>End<input type="time" name="end" required></label>
+    <label class="check"><input type="checkbox" name="done" style="width:auto"> Done (counts in Actual)</label>
+    <p class="note" id="formErr"></p>
+    <div class="frow">
+      <button type="button" class="btn" id="del" hidden>Delete</button>
+      <button type="button" class="btn" id="cancel">Cancel</button>
+      <button type="submit" class="btn pri">Save</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(() => {
+  const KEY = 'week-app-v1';
+  const CATS = [['work','Work / school','var(--c-work)'],['train','Training','var(--c-train)'],['food','Food','var(--c-food)'],['study','Study','var(--c-study)'],['family','Family & friends','var(--c-family)'],['free','Free time','var(--c-free)'],['sleep','Sleep','var(--c-sleep)']];
+  const CAT = Object.fromEntries(CATS.map(([k,n,c]) => [k,{name:n,color:c}]));
+  const H0 = 6, H1 = 24, PPM = 0.9;           // 6 AM to midnight, 54 px an hour
+  const DAY_MIN = 1440;
+  const S = { weekStart: null, view: 'plan', cat: 'work', editId: null };
+
+  // ---------- storage (this device only; a failed read starts empty) ----------
+  function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && Array.isArray(d.blocks) ? d : { v: 1, blocks: [] }; } catch { return { v: 1, blocks: [] }; } }
+  function save(D) { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} }
+  let D = load();
+
+  // ---------- dates ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const mondayOf = (s) => { const d = parse(s), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return iso(d); };
+  const todayIso = () => iso(new Date());
+  const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const hm = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; const ap = h < 12 ? 'AM' : 'PM'; return ((h % 12) || 12) + ':' + pad(mm) + ' ' + ap; };
+  const fmtDur = (m) => { const h = Math.floor(m / 60), mm = m % 60; return (h ? h + 'h' : '') + (mm ? (h ? ' ' : '') + mm + 'm' : ''); };
+
+  // ---------- derived ----------
+  const blocksOn = (d) => D.blocks.filter((b) => b.date === d).sort((a, b) => a.start - b.start);
+  const plannedMin = (d) => blocksOn(d).reduce((a, b) => a + (b.end - b.start), 0);
+  const doneMin = (d) => blocksOn(d).filter((b) => b.done).reduce((a, b) => a + (b.end - b.start), 0);
+  const visible = (b) => S.view === 'plan' || (S.view === 'actual' ? b.done : true);
+
+  // ---------- render ----------
+  function render() {
+    const today = todayIso(), days = Array.from({ length: 7 }, (_, i) => addDays(S.weekStart, i));
+    const first = parse(days[0]), last = parse(days[6]);
+    document.getElementById('title').textContent = 'Week';
+    document.getElementById('range').textContent = first.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + last.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+    document.getElementById('days').innerHTML = days.map((d) => {
+      const pm = plannedMin(d), dm = doneMin(d), p = Math.round(pm / DAY_MIN * 100);
+      const label = S.view === 'actual' ? (dm ? fmtDur(dm) + ' done' : 'Nothing done') : (pm ? fmtDur(pm) + ' planned' : 'Nothing planned');
+      const pctShown = S.view === 'actual' ? Math.round(dm / DAY_MIN * 100) : p;
+      return `<div class="day ${d === today ? 'today' : ''}"><span class="dow">${parse(d).toLocaleDateString(undefined, { weekday: 'short' })}</span><span class="dn">${parse(d).getDate()}</span><div class="ring" style="--p:${pctShown}"><b>${pctShown}%</b></div><span class="sub">${label}</span></div>`;
+    }).join('');
+
+    document.getElementById('legend').innerHTML = CATS.map(([k, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('');
+
+    const hours = [];
+    for (let h = H0; h < H1; h++) hours.push(h);
+    const gridH = (H1 - H0) * 60 * PPM;
+    const hdr = days.map((d) => `<div class="hdr ${d === today ? 'today' : ''}">${parse(d).toLocaleDateString(undefined, { weekday: 'short' })} ${parse(d).getDate()}</div>`).join('');
+    const labels = hours.map((h) => `<div class="tlabel" style="top:${(h - H0) * 60 * PPM}px;height:${60 * PPM}px">${((h % 12) || 12)}${h < 12 ? 'am' : 'pm'}</div>`).join('');
+    const cols = days.map((d) => {
+      const slots = hours.map((h) => `<div class="slot" data-date="${d}" data-min="${h * 60}" style="top:${(h - H0) * 60 * PPM}px;height:${60 * PPM}px" role="button" aria-label="Add a block at ${hm(h * 60)} on ${d}"></div>`).join('');
+      const bl = blocksOn(d).filter(visible).map((b) => {
+        const top = (b.start - H0 * 60) * PPM, h = Math.max(22, (b.end - b.start) * PPM), c = CAT[b.cat] || CAT.free;
+        const cls = S.view === 'both' && !b.done ? 'dim' : (S.view === 'both' && b.done ? 'done' : '');
+        return `<button class="blk ${cls}" data-id="${b.id}" style="top:${top}px;height:${h}px;background:${c.color}" aria-label="${escapeHtml(b.title)}, ${hm(b.start)} to ${hm(b.end)}"><b>${escapeHtml(b.title)}</b><span>${hm(b.start)} – ${hm(b.end)}</span></button>`;
+      }).join('');
+      return `<div class="col" style="height:${gridH}px">${slots}${bl}</div>`;
+    }).join('');
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+    const nowLine = nowM >= H0 * 60 && nowM < H1 * 60 ? `<div class="now" style="top:${(nowM - H0 * 60) * PPM}px"></div>` : '';
+    document.getElementById('grid').innerHTML = `<div class="hdr" style="background:var(--panel)">&nbsp;</div>${hdr}<div style="position:relative;height:${gridH}px">${labels}</div>${cols}`;
+    document.querySelectorAll('.col').forEach((c, i) => { if (days[i] === today && nowLine) c.insertAdjacentHTML('beforeend', nowLine); });
+
+    const body = document.querySelector('.canvas');
+    const scrollTo = days.includes(today) ? Math.max(0, (new Date().getHours() - H0 - 1) * 60 * PPM) : 0;
+    if (!S._scrolled) { body.scrollTop = scrollTo; S._scrolled = true; }
+  }
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  // ---------- sheet ----------
+  const sheet = document.getElementById('sheet'), form = document.getElementById('form');
+  function openSheet({ id = null, date, start = 9 * 60 } = {}) {
+    S.editId = id;
+    const b = id ? D.blocks.find((x) => x.id === id) : null;
+    document.getElementById('sh-title').textContent = b ? 'Edit block' : 'New block';
+    form.title.value = b ? b.title : '';
+    form.date.value = b ? b.date : date;
+    form.start.value = pad(Math.floor((b ? b.start : start) / 60)) + ':' + pad((b ? b.start : start) % 60);
+    const end = b ? b.end : start + 60;
+    form.end.value = pad(Math.floor(end / 60) % 24) + ':' + pad(end % 60);
+    form.done.checked = !!(b && b.done);
+    S.cat = b ? b.cat : S.cat;
+    document.getElementById('catPick').innerHTML = CATS.map(([k, n, c]) => `<button type="button" class="cat ${S.cat === k ? 'on' : ''}" data-cat="${k}" style="--c:${c}"><i></i>${n}</button>`).join('');
+    document.getElementById('del').hidden = !b;
+    document.getElementById('formErr').textContent = '';
+    sheet.classList.add('open');
+    form.title.focus();
+  }
+  function closeSheet() { sheet.classList.remove('open'); S.editId = null; }
+
+  document.getElementById('catPick').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; S.cat = b.dataset.cat; document.querySelectorAll('#catPick .cat').forEach((x) => x.classList.toggle('on', x === b)); });
+  document.getElementById('cancel').onclick = closeSheet;
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+  document.getElementById('del').onclick = () => { D.blocks = D.blocks.filter((x) => x.id !== S.editId); save(D); closeSheet(); render(); };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const start = toMin(form.start.value), end = toMin(form.end.value);
+    if (!form.title.value.trim()) return;
+    if (!(end > start)) { document.getElementById('formErr').textContent = 'End must be after start.'; return; }
+    const rec = { title: form.title.value.trim().slice(0, 60), date: form.date.value, start, end, cat: S.cat, done: form.done.checked };
+    if (S.editId) Object.assign(D.blocks.find((x) => x.id === S.editId), rec);
+    else D.blocks.push({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...rec });
+    save(D); closeSheet(); render();
+  });
+
+  // ---------- interactions ----------
+  document.getElementById('grid').addEventListener('click', (e) => {
+    const blk = e.target.closest('[data-id]');
+    if (blk) { openSheet({ id: blk.dataset.id }); return; }
+    const slot = e.target.closest('.slot');
+    if (slot) openSheet({ date: slot.dataset.date, start: +slot.dataset.min });
+  });
+  document.getElementById('prev').onclick = () => { S.weekStart = addDays(S.weekStart, -7); render(); };
+  document.getElementById('next').onclick = () => { S.weekStart = addDays(S.weekStart, 7); render(); };
+  document.getElementById('nowBtn').onclick = () => { S.weekStart = mondayOf(todayIso()); S._scrolled = false; render(); };
+  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { S.view = b.dataset.v; document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
+
+  S.weekStart = mondayOf(todayIso());
+  render();
+  setInterval(() => { const n = new Date(); if (n.getMinutes() === 0) render(); }, 60000);
+})();
+</script>
+</body>
+</html>

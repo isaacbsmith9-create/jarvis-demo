@@ -1,0 +1,6 @@
+Summarize today in THE HUB, the person's own artifact https://claude.ai/artifact/S1Zf6WYeUUPLCyMZc4Hf62, for their Home Screen widget. Read its database with the ArtifactData tool, action "get", collection "data/users/me" (read only; write nothing there), in America/New_York time:
+1. doc "rl-ready": days[today].score is recovery (null if today is missing).
+2. doc "day-<today YYYY-MM-DD>": water = its water in oz (0 if none). makes = the sum over its exercise list of made, or btc.makes, or reps of makes (0 if none).
+3. doc "hub-habits": the habits in list without "auto" are habitsTotal; habitsDone = how many of their ids have a true or positive value in log[today].
+4. doc "aos-plan": events from now through the next 2 days, sorted by date and start. An event with recur {days: [weekdays, 0 = Sunday], until} also happens on those weekdays from its date until "until", except dates in skip. upcoming: up to 8, each day (YYYY-MM-DD), time (start HH:MM, "" if none) and title.
+day = today. Keep the event titles as written. If a doc is missing, use 0, null or [] for its keys.

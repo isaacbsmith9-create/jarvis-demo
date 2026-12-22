@@ -1,0 +1,28 @@
+// ===== hub98: JARVIS DOES MORE — the Command Inbox can log food, finish tasks, move calendar events and log sessions with strain; a water + protein pace bar in Quick log =====
+// Each action writes to the app that owns the data and is checked by reading it back, as in hub94.
+const CM_MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'];
+const cm_mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snacks'; };
+const cm_find = (L, q) => { const s = String(q || '').toLowerCase().trim(); return s ? (L.find((x) => String(x.title || '').toLowerCase() === s) || L.find((x) => String(x.title || '').toLowerCase().includes(s)) || L.find((x) => s.includes(String(x.title || '').toLowerCase())) || (() => { const W = s.split(/\W+/).filter((w) => w.length > 2); return W.length ? L.find((x) => W.every((w) => String(x.title || '').toLowerCase().includes(w))) : null; })()) : null; };
+let CM_MORE = ' · log_food{meal breakfast|lunch|dinner|snacks, name, calories, protein, carbs, fat: the WHOLE amount eaten as 1 entry; estimate when not given and say so in why} · complete_task{title as on the task list} · move_event{title, date YYYY-MM-DD, time HH:MM, mins} (a one-time calendar event) · log_session{type practice|game|shooting|skill|lift|conditioning|recovery, what, mins, rpe 1-10, time HH:MM}';
+hubSafe(() => Object.assign(CM_ACT, {
+  log_food: { app: 'Body · Macro Lens', label: (a) => `Log ${a.name}: ${Math.round(+a.calories || 0)} kcal${a.protein ? `, ${Math.round(+a.protein)} g protein` : ''} (${CM_MEALS.includes(a.meal) ? a.meal : cm_mealNow()})`,
+    run: (a) => { const t = todayIso(), D = dayDoc(t, true), m = CM_MEALS.includes(a.meal) ? a.meal : cm_mealNow(), id = uid('cmf'); D[m] = D[m] || [];
+      D[m].push({ id, addedAt: Date.now(), name: String(a.name || 'Food').slice(0, 80), servings: 1, serving: String(a.serving || '1 portion').slice(0, 60), calories: Math.round(+a.calories || 0), protein: Math.round(+a.protein || 0), carbs: Math.round(+a.carbs || 0), fat: Math.round(+a.fat || 0), confidence: 'low', source: 'JARVIS estimate' }); persist('day-' + t);
+      return () => (dayDoc(t)[m] || []).some((x) => x.id === id); } },
+  complete_task: { app: 'Planning · Planner', label: (a) => `Mark done: “${a.title}”`,
+    run: (a) => { const k = cm_find((tkCore().tasks || []).filter((x) => !x.done), a.title); if (!k) throw new Error('No open task with that name'); k.done = true; k.doneAt = Date.now(); persist('gp-core'); return () => !!tkCore().tasks.find((x) => x.id === k.id)?.done; } },
+  move_event: { app: 'Planning · Calendar', label: (a) => `Move “${a.title}” to ${a.date ? fmtD(a.date) + ' ' : ''}${a.time || ''}`,
+    run: (a) => { const P = plan(), d = a.date || todayIso(), L = (P?.events || []).filter((e) => !e.recur && (e.date === d || e.date === todayIso())), e = cm_find(L, a.title); if (!e) throw new Error('No one-time event with that name on that day'); if (!/^\d{1,2}:\d{2}$/.test(a.time || '')) throw new Error('Needs a time like 17:30');
+      const [h, mi] = a.time.split(':').map(Number), st = h * 60 + mi, mins = +a.mins || +e.mins || 60, en = Math.min(1439, st + mins); Object.assign(e, { date: d, start: `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`, end: `${String(Math.floor(en / 60)).padStart(2, '0')}:${String(en % 60).padStart(2, '0')}`, mins }); persist('aos-plan');
+      return () => { const x = (plan().events || []).find((y) => y.id === e.id); return x && x.date === d && x.start === e.start; }; } },
+  log_session: { app: 'Body · Athlete OS', label: (a) => `Log ${a.what || a.type}: ${a.mins} min${a.rpe ? `, RPE ${a.rpe}` : ''}${a.time ? ` at ${a.time}` : ''}`,
+    run: (a) => { const t = todayIso(), D = dayDoc(t, true), id = uid('ex'), r = Math.max(1, Math.min(10, +a.rpe || 5)); D.exercise = D.exercise || [];
+      D.exercise.push({ id, type: String(a.type || 'skill'), name: String(a.what || a.type || 'Workout').slice(0, 60), mins: Math.round(+a.mins || 0), rpe: r, intensity: r >= 9 ? 'max' : r >= 7 ? 'hard' : r >= 5 ? 'moderate' : 'easy', time: /^\d{1,2}:\d{2}$/.test(a.time || '') ? a.time : '', source: 'command-inbox' }); persist('day-' + t);
+      return () => (dayDoc(t).exercise || []).some((x) => x.id === id); } },
+}));
+// pace: where water and protein should be by now, from wake-up to bedtime
+function pc_pace(t = todayIso()) { const W = hubSafe(() => dy_wake(t), 480), B = hubSafe(() => dy_bed(t), 1350), n = nowM(), f = Math.max(0, Math.min(1, (n - W) / Math.max(60, B - W))), T = hubSafe(() => targets(t), {}) || {}, tot = hubSafe(() => totalsOf(t), {}) || {};
+  return [['Water', +(dayDoc(t)?.water || 0), +T.waterOz || 100, 'oz', '#38bdf8'], ['Protein', Math.round(+tot.protein || 0), Math.round(+T.protein || 140), 'g', '#f472b6']].map(([n2, v, g, u, c]) => ({ n: n2, v, g, u, c, due: Math.round(g * f), f })); }
+function pc_paceHtml() { const P = pc_pace(); if (P[0].f <= 0) return '';
+  return `<div class="pp">${P.map((p) => { const d = p.v - p.due, w = Math.min(100, p.v / p.g * 100), m = Math.min(100, p.due / p.g * 100); return `<div class="pp-r" style="--c:${p.c}"><div class="pp-h"><b>${p.n}</b><span>${p.v} / ${p.g} ${p.u}</span><em class="${d < -p.g * 0.1 ? 'lo' : 'ok'}">${p.v >= p.g ? 'Goal hit' : d >= 0 ? 'On pace' : `${-d} ${p.u} behind`}</em></div><div class="pp-bar"><i style="width:${w.toFixed(1)}%"></i><s style="left:${m.toFixed(1)}%" title="Where you should be by now"></s></div></div>`; }).join('')}</div>`; }
+hubSafe(() => { const _q = ql_card; ql_card = function (...a) { const h = _q(...a), p = hubSafe(pc_paceHtml, ''); if (!p) return h; const i = h.indexOf('</div>', h.indexOf('ql-h')); return i < 0 ? p + h : h.slice(0, i + 6) + p + h.slice(i + 6); }; });
