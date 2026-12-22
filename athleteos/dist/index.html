@@ -32773,6 +32773,17 @@ setInterval(() => { if (todayIso() !== lastDay) { lastDay = todayIso(); refresh(
 :root:root.lifeos-on .big { font-family: var(--f-display); }
 :root:root.lifeos-on .seg button.on { background: var(--accent); color: var(--accent-ink); }
 :root:root.lifeos-on .topbar, :root:root.lifeos-on .tabbar, :root:root.lifeos-on .subnav { background: rgba(29, 21, 56, .86); }
+/* Dashboard layer for the Home: tighter grid, card headers, cream stat tiles (same timed skin) */
+:root:root.lifeos-on .hh-grid { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; gap: 14px !important; }
+:root:root.lifeos-on .hh-grid > * { grid-column: span 12; min-width: 0; }
+@media (min-width: 900px) {
+  :root:root.lifeos-on .hh-grid > * { grid-column: span 6; }
+  :root:root.lifeos-on .hh-grid > .hh-wide { grid-column: span 12; }
+}
+:root:root.lifeos-on .hh-card { background: linear-gradient(160deg, #4d3d86, #2f2556) !important; border: 1px solid rgba(233, 222, 255, .16) !important; border-radius: 22px !important; box-shadow: 0 10px 30px rgba(10, 6, 30, .35) !important; }
+:root:root.lifeos-on .hh-s, :root:root.lifeos-on .hh-stat { background: #f3ecd9 !important; color: #2a1f45 !important; border-radius: 16px !important; }
+:root:root.lifeos-on .hh-s *, :root:root.lifeos-on .hh-stat * { color: #2a1f45 !important; }
+:root:root.lifeos-on .hh-k { color: #c4b8e6 !important; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
 
 </style>
 <script>
