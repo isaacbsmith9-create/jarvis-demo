@@ -32673,4 +32673,53 @@ setInterval(() => { if (todayIso() !== lastDay) { lastDay = todayIso(); refresh(
 
 </script>
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Life OS purple skin for the Hub (temporary, timed by lifeos.js). Scoped to html.lifeos-on so it changes nothing else. */
+:root:root.lifeos-on {
+  --bg: #1d1538; --surface: #3a2d66; --surface-2: #4a3b7d; --line: rgba(233, 222, 255, .18);
+  --fg: #f6f1e4; --muted: #c4b8e6; --accent: #f1dfae; --accent-ink: #2a1f45; --accent-soft: rgba(241, 223, 174, .16);
+  --f-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 22px;
+  color-scheme: dark;
+}
+:root:root.lifeos-on body {
+  background: radial-gradient(1200px 700px at 80% -10%, #5b4aa0 0%, rgba(91, 74, 160, 0) 60%), radial-gradient(900px 600px at -10% 110%, #7a4f8f 0%, rgba(122, 79, 143, 0) 55%), #1d1538 !important;
+  background-attachment: fixed !important;
+  color: var(--fg) !important;
+}
+:root:root.lifeos-on h1, :root:root.lifeos-on h2, :root:root.lifeos-on h3, :root:root.lifeos-on h4 { font-family: var(--f-display); font-weight: 600; letter-spacing: -.01em; }
+:root:root.lifeos-on .card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #4d3d86, #2f2556) !important;
+  border: 1px solid rgba(233, 222, 255, .16) !important; border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(10, 6, 30, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+/* Stat numbers sit on cream tiles, as in the Life OS reference */
+:root:root.lifeos-on .kpi { background: #f3ecd9 !important; color: #2a1f45 !important; border-radius: 16px; }
+:root:root.lifeos-on .kpi b, :root:root.lifeos-on .kpi span, :root:root.lifeos-on .kpi small { color: #2a1f45; }
+:root:root.lifeos-on .big { font-family: var(--f-display); }
+:root:root.lifeos-on .seg button.on { background: var(--accent); color: var(--accent-ink); }
+:root:root.lifeos-on .topbar, :root:root.lifeos-on .tabbar, :root:root.lifeos-on .subnav { background: rgba(29, 21, 56, .86); }
+
+</style>
+<script>
+// Life OS purple skin for one hour. The first time this build loads in a browser, the skin turns on and a timestamp
+// is saved (per browser, nothing shared); when that hour passes, the skin is removed. All storage is in try/catch.
+(function () {
+  var KEY = 'aos-lifeos-until', HOUR = 60 * 60 * 1000, root = document.documentElement;
+  var until = 0;
+  try { until = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+  if (!until) {
+    until = Date.now() + HOUR;
+    try { localStorage.setItem(KEY, String(until)); } catch (e) {}
+  }
+  if (Date.now() < until) {
+    root.classList.add('lifeos-on');
+    setTimeout(function () { root.classList.remove('lifeos-on'); }, until - Date.now());
+  }
+})();
+
+</script>
+
 </body></html>
