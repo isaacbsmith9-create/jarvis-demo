@@ -1,7 +1,7 @@
 // Deterministic layout for The Narrows district. Pure data: rendering,
 // collision, minimap and police navigation all read from this.
 
-import { BUSINESSES, BusinessDef, CITY, ECONOMY, HALF_X, HALF_Z, PITCH, Side } from './config';
+import { BUSINESSES, BusinessDef, CITY, ECONOMY, HALF_X, HALF_Z, PITCH, ROAD, Side } from './config';
 import type { AABB } from './world';
 
 export function mulberry32(seed: number) {
@@ -59,7 +59,8 @@ export interface BusinessSite {
 
 const SIDE_DIR: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
 
-const PALETTE = ['#6d6a75', '#7d7064', '#5c6672', '#8a7a68', '#4f5560', '#77716b', '#685a52', '#596470', '#857c72'];
+// sun-bleached Miami stucco: whites, creams and pastels, with the odd glass tower tone
+const PALETTE = ['#f2efe8', '#efe6d4', '#f4dcc8', '#d9ece4', '#dfe8f1', '#f3e7b9', '#f0d3cf', '#e8e8e8', '#cfdde6', '#f6f1e4'];
 
 function landmarkAt(bx: number, bz: number) {
   return LANDMARKS.find((l) => l.block[0] === bx && l.block[1] === bz);
@@ -117,6 +118,84 @@ function buildLayout() {
 
 export const LAYOUT = buildLayout();
 
+// ---------------- street furniture ----------------
+
+export interface Prop {
+  x: number;
+  z: number;
+  yaw: number;
+  /** 0..1 random per prop: picks colors / sizes */
+  v: number;
+}
+
+function nearZone(x: number, z: number, r: number) {
+  return LAYOUT.sites.some((s) => Math.hypot(s.zx - x, s.zz - z) < r);
+}
+
+function buildStreet() {
+  const rand = mulberry32(CITY.seed + 7);
+  const palms: Prop[] = [];
+  const hydrants: Prop[] = [];
+  const parked: Prop[] = [];
+  const signals: Prop[] = [];
+  const lamps: Prop[] = [];
+  const half = CITY.block / 2;
+  const curbIn = half - 1.1; // furniture line on the sidewalk, just inside the curb
+
+  for (let bz = 0; bz < CITY.blocksZ; bz++) {
+    for (let bx = 0; bx < CITY.blocksX; bx++) {
+      const cx = blockCenterX(bx);
+      const cz = blockCenterZ(bz);
+      const lm = landmarkAt(bx, bz);
+      // four sides: [outward normal x, z]
+      for (const [nx, nz] of [[0, -1], [0, 1], [1, 0], [-1, 0]] as const) {
+        const tx = -nz; // along the side
+        const tz = nx;
+        // palms every ~8 m, clear of corners and capture zones
+        if (lm?.kind !== 'docks') {
+          for (let s = -half + 4.5; s <= half - 4.5; s += 8.5) {
+            const x = cx + nx * curbIn + tx * s;
+            const z = cz + nz * curbIn + tz * s;
+            if (nearZone(x, z, 4.5)) continue;
+            palms.push({ x, z, yaw: rand() * Math.PI * 2, v: rand() });
+          }
+        }
+        // one hydrant per side
+        {
+          const s = (rand() - 0.5) * (half - 4);
+          const x = cx + nx * (curbIn + 0.4) + tx * (s + 3.7);
+          const z = cz + nz * (curbIn + 0.4) + tz * (s + 3.7);
+          if (!nearZone(x, z, 3.5)) hydrants.push({ x, z, yaw: 0, v: rand() });
+        }
+        // parked cars in the parking lane beside this side of the block
+        const lane = half + (CITY.road / 2 - ROAD.parked);
+        for (let s = -half + 3.4; s <= half - 3.4; s += 6.2) {
+          if (rand() < 0.38) continue;
+          const x = cx + nx * lane + tx * s;
+          const z = cz + nz * lane + tz * s;
+          if (nearZone(x, z, 5.5)) continue;
+          // face along traffic flow on this side (right-hand driving)
+          parked.push({ x, z, yaw: Math.atan2(tx, tz) + (rand() - 0.5) * 0.05, v: rand() });
+        }
+      }
+      if (lm?.kind === 'plaza') {
+        for (const [px, pz] of [[-7, -7], [7, -7], [-7, 7], [7, 7], [-3.5, -8], [3.5, 8], [-8, 3.5], [8, -3.5]]) {
+          palms.push({ x: cx + px, z: cz + pz, yaw: rand() * Math.PI * 2, v: rand() });
+        }
+      }
+      // streetlights on two corners, signals on the other two
+      for (const [sx, sz, kind] of [[-1, -1, 'lamp'], [1, 1, 'lamp'], [1, -1, 'sig'], [-1, 1, 'sig']] as const) {
+        const p = { x: cx + sx * curbIn, z: cz + sz * curbIn, yaw: Math.atan2(sx, sz), v: rand() };
+        (kind === 'lamp' ? lamps : signals).push(p);
+      }
+    }
+  }
+  return { palms, hydrants, parked, signals, lamps };
+}
+
+export const STREET = buildStreet();
+
+
 /** Collision boxes for landmarks (in addition to buildings). */
 function landmarkColliders(): AABB[] {
   const out: AABB[] = [];
@@ -167,6 +246,14 @@ export function buildColliders(): AABB[] {
   return [
     ...LAYOUT.buildings.map((b) => ({ minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2, h: b.h })),
     ...landmarkColliders(),
+    // parked cars (low: they never block the camera)
+    ...STREET.parked.map((c) => {
+      const along = Math.abs(Math.sin(c.yaw)) > 0.5; // car runs along x
+      const hw = along ? 2.2 : 0.95;
+      const hd = along ? 0.95 : 2.2;
+      return { minX: c.x - hw, maxX: c.x + hw, minZ: c.z - hd, maxZ: c.z + hd };
+    }),
+    ...STREET.palms.map((p) => ({ minX: p.x - 0.3, maxX: p.x + 0.3, minZ: p.z - 0.3, maxZ: p.z + 0.3 })),
     ...boundaryColliders(),
   ];
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BUSINESSES, ECONOMY, HEAT } from '../game/config';
 import { incomePerTick, territoryPct, useGame, wantedStars } from '../game/store';
+import { Speedo } from './Speedo';
 
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString();
 
@@ -172,6 +173,7 @@ export function HUD({ children }: { children?: React.ReactNode }) {
         <TerritoryPanel />
       </div>
       {children}
+      <Speedo />
       <ZonePrompt />
       <Toasts />
       <BustedOverlay />

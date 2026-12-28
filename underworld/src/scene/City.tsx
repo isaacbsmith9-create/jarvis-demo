@@ -1,18 +1,19 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { CITY, HALF_X, HALF_Z } from '../game/config';
+import { CITY, HALF_X, HALF_Z, ROAD } from '../game/config';
 import {
   blockCenterX, blockCenterZ, Building, dockContainers, LANDMARKS, LAYOUT, mulberry32, roadX, roadZ,
 } from '../game/city';
-import { asphaltTexture, labelTexture, windowTextures, WINDOW_TILE } from '../game/textures';
+import { dayAsphaltTexture, dayFacadeTextures, labelTexture, sidewalkTexture, WINDOW_TILE } from '../game/textures';
 import { useSwappableTexture } from '../game/assets';
 
 const TILE_U = WINDOW_TILE.cellW * WINDOW_TILE.cells;
 const TILE_V = WINDOW_TILE.cellH * WINDOW_TILE.cells;
 
-function buildingGeometry(list: Building[]) {
+/** Merge many boxes into one mesh with world-scaled facade UVs and per-building tint. */
+function buildingGeometry(list: Building[], roofShade = 0.78) {
   const rand = mulberry32(11);
   const col = new THREE.Color();
   const geos = list.map((b) => {
@@ -24,7 +25,7 @@ function buildingGeometry(list: Building[]) {
       for (let k = 0; k < 4; k++) {
         const i = f * 4 + k;
         if (f === 2 || f === 3) {
-          uv.setXY(i, 0.01, 0.01); // roof/bottom: plain wall color
+          uv.setXY(i, 0.01, 0.01); // roof/bottom: plain wall
         } else {
           const span = f < 2 ? b.d : b.w;
           uv.setXY(i, uv.getX(i) * (span / TILE_U) + uOff, uv.getY(i) * (b.h / TILE_V));
@@ -32,12 +33,11 @@ function buildingGeometry(list: Building[]) {
       }
     }
     g.translate(b.x, b.h / 2, b.z);
-    col.set(b.color).multiplyScalar(0.85 + rand() * 0.3);
+    col.set(b.color).multiplyScalar(0.94 + rand() * 0.08);
     const colors = new Float32Array(g.attributes.position.count * 3);
     for (let i = 0; i < colors.length; i += 3) {
-      // roofs a bit darker
       const v = Math.floor(i / 3);
-      const roof = v >= 8 && v < 12 ? 0.55 : 1;
+      const roof = v >= 8 && v < 12 ? roofShade : 1;
       colors[i] = col.r * roof;
       colors[i + 1] = col.g * roof;
       colors[i + 2] = col.b * roof;
@@ -48,45 +48,76 @@ function buildingGeometry(list: Building[]) {
   return mergeGeometries(geos)!;
 }
 
+function FacadeMaterial({ envMapIntensity = 1 }: { envMapIntensity?: number }) {
+  const day = dayFacadeTextures();
+  const map = useSwappableTexture('/assets/textures/facade.png', () => day.map);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  return (
+    <meshStandardMaterial
+      vertexColors
+      map={map}
+      roughnessMap={day.orm}
+      metalnessMap={day.orm}
+      roughness={1}
+      metalness={1}
+      envMapIntensity={envMapIntensity}
+    />
+  );
+}
+
+/** Parapets and rooftop AC units so roofs read as roofs from the street. */
+function roofDetailGeometry(list: Building[]) {
+  const rand = mulberry32(23);
+  const parts: THREE.BufferGeometry[] = [];
+  for (const b of list) {
+    const t = 0.25;
+    const ph = 0.7;
+    for (const [w, d, x, z] of [
+      [b.w, t, 0, b.d / 2 - t / 2], [b.w, t, 0, -b.d / 2 + t / 2],
+      [t, b.d, b.w / 2 - t / 2, 0], [t, b.d, -b.w / 2 + t / 2, 0],
+    ]) {
+      parts.push(new THREE.BoxGeometry(w, ph, d).translate(b.x + x, b.h + ph / 2, b.z + z));
+    }
+    const units = Math.floor(rand() * 3);
+    for (let k = 0; k < units; k++) {
+      parts.push(new THREE.BoxGeometry(1.4, 0.9, 1.1).translate(b.x + (rand() - 0.5) * (b.w - 2.5), b.h + 0.45, b.z + (rand() - 0.5) * (b.d - 2.5)));
+    }
+  }
+  return mergeGeometries(parts)!;
+}
+
 function Buildings({ list }: { list: Building[] }) {
   const geo = useMemo(() => buildingGeometry(list), [list]);
-  const win = windowTextures();
-  const map = useSwappableTexture('/assets/textures/facade.png', () => win.map);
-  const emissiveMap = useSwappableTexture('/assets/textures/facade_emissive.png', () => win.emissive);
-  for (const t of [map, emissiveMap]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const roofs = useMemo(() => roofDetailGeometry(list), [list]);
   return (
-    <mesh geometry={geo} castShadow receiveShadow>
-      <meshStandardMaterial
-        vertexColors
-        map={map}
-        emissiveMap={emissiveMap}
-        emissive="#ffffff"
-        emissiveIntensity={0.9}
-        roughness={0.85}
-      />
-    </mesh>
+    <>
+      <mesh geometry={geo} castShadow receiveShadow>
+        <FacadeMaterial />
+      </mesh>
+      <mesh geometry={roofs} castShadow receiveShadow>
+        <meshStandardMaterial color="#d9d4ca" roughness={0.9} />
+      </mesh>
+    </>
   );
 }
 
 function Ground() {
-  const tex = useSwappableTexture('/assets/textures/asphalt.png', asphaltTexture);
+  const tex = useSwappableTexture('/assets/textures/asphalt.png', dayAsphaltTexture);
   useMemo(() => {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set((HALF_X * 2) / 8, (HALF_Z * 2) / 8);
+    tex.repeat.set((HALF_X * 2) / 16, (HALF_Z * 2) / 16);
   }, [tex]);
   return (
     <>
-      {/* outskirts */}
+      {/* outskirts: sun-bleached concrete lots */}
       <mesh rotation-x={-Math.PI / 2} position-y={-0.05} receiveShadow>
-        <planeGeometry args={[1200, 1200]} />
-        <meshStandardMaterial color="#17181d" />
+        <planeGeometry args={[2400, 2400]} />
+        <meshStandardMaterial color="#a49f94" roughness={1} />
       </mesh>
-      {/* district asphalt */}
       <mesh rotation-x={-Math.PI / 2} position-y={0} receiveShadow>
         <planeGeometry args={[HALF_X * 2, HALF_Z * 2]} />
-        <meshStandardMaterial map={tex} color="#c4c4cc" roughness={0.95} />
+        <meshStandardMaterial map={tex} roughness={0.92} />
       </mesh>
-      {/* waterfront */}
       <Water />
     </>
   );
@@ -95,23 +126,21 @@ function Ground() {
 function Water() {
   const mat = useRef<THREE.MeshStandardMaterial>(null!);
   useFrame(({ clock }) => {
-    mat.current.emissiveIntensity = 0.12 + Math.sin(clock.elapsedTime * 0.8) * 0.03;
+    mat.current.roughness = 0.12 + Math.sin(clock.elapsedTime * 0.7) * 0.03;
   });
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.6, HALF_Z + 150]}>
-        <planeGeometry args={[1200, 300]} />
-        <meshStandardMaterial ref={mat} color="#0d2436" emissive="#1b4a6b" emissiveIntensity={0.12} metalness={0.6} roughness={0.25} />
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.6, HALF_Z + 250]}>
+        <planeGeometry args={[2400, 500]} />
+        <meshStandardMaterial ref={mat} color="#2b9bb0" metalness={0.35} roughness={0.12} envMapIntensity={1.3} />
       </mesh>
-      {/* sea wall */}
-      <mesh position={[0, -0.3, HALF_Z + 0.5]}>
+      <mesh position={[0, -0.25, HALF_Z + 0.5]} receiveShadow>
         <boxGeometry args={[HALF_X * 2 + 8, 0.9, 1]} />
-        <meshStandardMaterial color="#5d5a55" />
+        <meshStandardMaterial color="#d8d2c4" />
       </mesh>
-      {/* railing */}
-      <mesh position={[0, 0.55, HALF_Z + 0.3]}>
-        <boxGeometry args={[HALF_X * 2, 0.08, 0.08]} />
-        <meshStandardMaterial color="#888" metalness={0.6} />
+      <mesh position={[0, 0.65, HALF_Z + 0.3]}>
+        <boxGeometry args={[HALF_X * 2, 0.07, 0.07]} />
+        <meshStandardMaterial color="#e9eef2" metalness={0.8} roughness={0.25} />
       </mesh>
     </>
   );
@@ -129,124 +158,82 @@ function Sidewalks() {
     }
     return mergeGeometries(geos)!;
   }, []);
+  const tex = useMemo(() => {
+    const t = sidewalkTexture();
+    t.repeat.set(CITY.block / 3, CITY.block / 3);
+    return t;
+  }, []);
   return (
     <mesh geometry={geo} receiveShadow>
-      <meshStandardMaterial color="#7b7a78" roughness={0.9} />
+      <meshStandardMaterial map={tex} roughness={0.95} />
     </mesh>
   );
 }
 
 function RoadMarkings() {
-  const { dashes, crossings } = useMemo(() => {
-    const d: THREE.BufferGeometry[] = [];
-    const c: THREE.BufferGeometry[] = [];
-    const plane = (x: number, z: number, w: number, l: number, list: THREE.BufferGeometry[]) => {
-      const g = new THREE.PlaneGeometry(w, l);
-      g.rotateX(-Math.PI / 2);
-      g.translate(x, 0.02, z);
-      list.push(g);
+  const { yellow, white } = useMemo(() => {
+    const y: THREE.BufferGeometry[] = [];
+    const w: THREE.BufferGeometry[] = [];
+    // a flat strip: (x, z) center, size along x and z
+    const strip = (x: number, z: number, sx: number, sz: number, list: THREE.BufferGeometry[]) => {
+      list.push(new THREE.PlaneGeometry(sx, sz).rotateX(-Math.PI / 2).translate(x, 0.02, z));
     };
     const r = CITY.road / 2;
-    for (let i = 0; i <= CITY.blocksX; i++) {
-      for (let j = 0; j < CITY.blocksZ; j++) {
-        // vertical road i between intersections j and j+1
-        const z0 = roadZ(j) + r + 2;
-        const z1 = roadZ(j + 1) - r - 2;
-        for (let z = z0; z < z1; z += 4) plane(roadX(i), z + 1, 0.2, 2, d);
+    const gap = r + 3.2; // keep markings out of the intersection + crosswalk
+    // run(): markings along a road segment; `along` picks the axis
+    const run = (c: number, a0: number, a1: number, alongZ: boolean) => {
+      const put = (lat: number, at: number, len: number, wid: number, list: THREE.BufferGeometry[]) =>
+        alongZ ? strip(c + lat, at, wid, len, list) : strip(at, c + lat, len, wid, list);
+      const mid = (a0 + a1) / 2;
+      const len = a1 - a0;
+      // double yellow center line
+      put(-0.16, mid, len, 0.12, y);
+      put(0.16, mid, len, 0.12, y);
+      for (const side of [-1, 1]) {
+        // solid parking-lane edge
+        put(side * ROAD.parkingLine, mid, len, 0.12, w);
+        // dashed lane divider: 3 m dash, 6 m gap
+        for (let a = a0 + 1.5; a < a1 - 1.5; a += 9) put(side * ROAD.laneDivider, a + 1.5, 3, 0.12, w);
+        // parking stall ticks
+        for (let a = a0 + 3; a < a1; a += 6.2) put(side * (ROAD.parkingLine + 1.2), a, 0.1, 2.4, w);
       }
+    };
+    for (let i = 0; i <= CITY.blocksX; i++) {
+      for (let j = 0; j < CITY.blocksZ; j++) run(roadX(i), roadZ(j) + gap, roadZ(j + 1) - gap, true);
     }
     for (let j = 0; j <= CITY.blocksZ; j++) {
-      for (let i = 0; i < CITY.blocksX; i++) {
-        const x0 = roadX(i) + r + 2;
-        const x1 = roadX(i + 1) - r - 2;
-        for (let x = x0; x < x1; x += 4) {
-          const g = new THREE.PlaneGeometry(2, 0.2);
-          g.rotateX(-Math.PI / 2);
-          g.translate(x + 1, 0.02, roadZ(j));
-          d.push(g);
-        }
-      }
+      for (let i = 0; i < CITY.blocksX; i++) run(roadZ(j), roadX(i) + gap, roadX(i + 1) - gap, false);
     }
-    // zebra crossings on each intersection approach
+    // zebra crossings + stop lines on every approach
     for (let i = 0; i <= CITY.blocksX; i++) {
       for (let j = 0; j <= CITY.blocksZ; j++) {
         const x = roadX(i);
         const z = roadZ(j);
-        for (let s = -3; s <= 3; s++) {
-          if (j > 0) plane(x + s * 1.3, z - r - 1.1, 0.6, 1.8, c);
-          if (j < CITY.blocksZ) plane(x + s * 1.3, z + r + 1.1, 0.6, 1.8, c);
-          if (i > 0) plane(x - r - 1.1, z + s * 1.3, 1.8, 0.6, c);
-          if (i < CITY.blocksX) plane(x + r + 1.1, z + s * 1.3, 1.8, 0.6, c);
+        for (let k = -6; k <= 6; k++) {
+          const o = k * 1.15;
+          if (j > 0) strip(x + o, z - r - 1.4, 0.55, 2.4, w);
+          if (j < CITY.blocksZ) strip(x + o, z + r + 1.4, 0.55, 2.4, w);
+          if (i > 0) strip(x - r - 1.4, z + o, 2.4, 0.55, w);
+          if (i < CITY.blocksX) strip(x + r + 1.4, z + o, 2.4, 0.55, w);
         }
+        // stop bars across the incoming lanes (right-hand side of each approach)
+        if (j > 0) strip(x - ROAD.parkingLine / 2, z - r - 3, ROAD.parkingLine, 0.35, w);
+        if (j < CITY.blocksZ) strip(x + ROAD.parkingLine / 2, z + r + 3, ROAD.parkingLine, 0.35, w);
+        if (i > 0) strip(x - r - 3, z + ROAD.parkingLine / 2, 0.35, ROAD.parkingLine, w);
+        if (i < CITY.blocksX) strip(x + r + 3, z - ROAD.parkingLine / 2, 0.35, ROAD.parkingLine, w);
       }
     }
-    return { dashes: mergeGeometries(d)!, crossings: mergeGeometries(c)! };
+    return { yellow: mergeGeometries(y)!, white: mergeGeometries(w)! };
   }, []);
   return (
     <>
-      <mesh geometry={dashes}>
-        <meshBasicMaterial color="#d9b44a" />
+      <mesh geometry={yellow} receiveShadow>
+        <meshStandardMaterial color="#e8b72e" roughness={0.7} polygonOffset polygonOffsetFactor={-2} />
       </mesh>
-      <mesh geometry={crossings}>
-        <meshBasicMaterial color="#bdbcb8" transparent opacity={0.75} />
+      <mesh geometry={white} receiveShadow>
+        <meshStandardMaterial color="#f0efea" roughness={0.7} polygonOffset polygonOffsetFactor={-2} />
       </mesh>
     </>
-  );
-}
-
-function StreetLights() {
-  const positions = useMemo(() => {
-    const p: [number, number, number][] = [];
-    const o = CITY.block / 2 - 0.7;
-    for (let bz = 0; bz < CITY.blocksZ; bz++) {
-      for (let bx = 0; bx < CITY.blocksX; bx++) {
-        const cx = blockCenterX(bx);
-        const cz = blockCenterZ(bz);
-        // corners, arm pointing diagonally toward the intersection
-        for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-          p.push([cx + sx * o, cz + sz * o, Math.atan2(sx, sz)]);
-        }
-      }
-    }
-    return p;
-  }, []);
-  const poles = useRef<THREE.InstancedMesh>(null!);
-  const heads = useRef<THREE.InstancedMesh>(null!);
-  const pools = useRef<THREE.InstancedMesh>(null!);
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const up = new THREE.Vector3(0, 1, 0);
-    positions.forEach(([x, z, yaw], i) => {
-      m.makeTranslation(x, 2.7, z);
-      poles.current.setMatrixAt(i, m);
-      q.setFromAxisAngle(up, yaw);
-      const hx = x + Math.sin(yaw) * 0.9;
-      const hz = z + Math.cos(yaw) * 0.9;
-      m.compose(new THREE.Vector3(hx, 5.3, hz), q, new THREE.Vector3(1, 1, 1));
-      heads.current.setMatrixAt(i, m);
-      m.compose(new THREE.Vector3(hx + Math.sin(yaw) * 0.8, 0.21, hz + Math.cos(yaw) * 0.8), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), new THREE.Vector3(1, 1, 1));
-      pools.current.setMatrixAt(i, m);
-    });
-    poles.current.instanceMatrix.needsUpdate = true;
-    heads.current.instanceMatrix.needsUpdate = true;
-    pools.current.instanceMatrix.needsUpdate = true;
-  }, [positions]);
-  return (
-    <group>
-      <instancedMesh ref={poles} args={[undefined, undefined, positions.length]} castShadow>
-        <cylinderGeometry args={[0.08, 0.11, 5.4, 6]} />
-        <meshStandardMaterial color="#2e3036" metalness={0.5} />
-      </instancedMesh>
-      <instancedMesh ref={heads} args={[undefined, undefined, positions.length]}>
-        <boxGeometry args={[0.35, 0.18, 1.9]} />
-        <meshStandardMaterial color="#ffe2a8" emissive="#ffcc77" emissiveIntensity={2} />
-      </instancedMesh>
-      <instancedMesh ref={pools} args={[undefined, undefined, positions.length]}>
-        <circleGeometry args={[3.6, 24]} />
-        <meshBasicMaterial color="#ffb85c" transparent opacity={0.1} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </instancedMesh>
-    </group>
   );
 }
 
@@ -257,12 +244,12 @@ function Parking() {
         <group key={i} position={[p.x, 0.19, p.z]}>
           <mesh rotation-x={-Math.PI / 2} receiveShadow>
             <planeGeometry args={[p.w, p.d]} />
-            <meshStandardMaterial color="#2c2d31" />
+            <meshStandardMaterial color="#77797c" roughness={0.95} />
           </mesh>
           {[-2, -1, 0, 1, 2].map((s) => (
-            <mesh key={s} rotation-x={-Math.PI / 2} position={[s * 1.4, 0.01, -p.d / 2 + 1.6]}>
-              <planeGeometry args={[0.12, 2.6]} />
-              <meshBasicMaterial color="#cfcfcf" />
+            <mesh key={s} rotation-x={-Math.PI / 2} position={[s * 1.3, 0.01, -p.d / 2 + 1.5]}>
+              <planeGeometry args={[0.1, 2.4]} />
+              <meshStandardMaterial color="#f0efea" />
             </mesh>
           ))}
         </group>
@@ -271,7 +258,7 @@ function Parking() {
   );
 }
 
-// ---------------- Landmarks ----------------
+// ---------------- landmarks ----------------
 
 function Label3D({ text, position, scale = 6, color = '#fff' }: { text: string; position: [number, number, number]; scale?: number; color?: string }) {
   const tex = useMemo(() => labelTexture(text, color), [text, color]);
@@ -282,64 +269,43 @@ function Label3D({ text, position, scale = 6, color = '#fff' }: { text: string; 
   );
 }
 
-function Tree({ x, z, s = 1 }: { x: number; z: number; s?: number }) {
-  return (
-    <group position={[x, 0.18, z]} scale={s}>
-      <mesh position-y={1} castShadow>
-        <cylinderGeometry args={[0.15, 0.2, 2, 6]} />
-        <meshStandardMaterial color="#4a3526" />
-      </mesh>
-      <mesh position-y={2.8} castShadow>
-        <coneGeometry args={[1.3, 3, 7]} />
-        <meshStandardMaterial color="#284a2e" />
-      </mesh>
-    </group>
-  );
-}
-
 function Plaza({ cx, cz }: { cx: number; cz: number }) {
   const water = useRef<THREE.Mesh>(null!);
   useFrame(({ clock }) => {
-    water.current.position.y = 0.85 + Math.sin(clock.elapsedTime * 2) * 0.03;
+    water.current.position.y = 0.85 + Math.sin(clock.elapsedTime * 2) * 0.02;
   });
   const inner = CITY.block - CITY.sidewalk * 2;
   return (
     <group position={[cx, 0, cz]}>
       <mesh rotation-x={-Math.PI / 2} position-y={0.19} receiveShadow>
         <planeGeometry args={[inner, inner]} />
-        <meshStandardMaterial color="#2f4a2c" />
+        <meshStandardMaterial color="#6f9a4a" roughness={1} />
       </mesh>
-      {/* cross paths */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.2}>
+      <mesh rotation-x={-Math.PI / 2} position-y={0.2} receiveShadow>
         <planeGeometry args={[3, inner]} />
-        <meshStandardMaterial color="#8d8375" />
+        <meshStandardMaterial color="#e2d6c0" />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position-y={0.2}>
+      <mesh rotation-x={-Math.PI / 2} position-y={0.2} receiveShadow>
         <planeGeometry args={[inner, 3]} />
-        <meshStandardMaterial color="#8d8375" />
+        <meshStandardMaterial color="#e2d6c0" />
       </mesh>
-      {/* fountain */}
       <mesh position-y={0.5} castShadow receiveShadow>
-        <cylinderGeometry args={[2.4, 2.6, 0.7, 24]} />
-        <meshStandardMaterial color="#a39a8c" />
+        <cylinderGeometry args={[2.4, 2.6, 0.7, 28]} />
+        <meshStandardMaterial color="#efe8da" />
       </mesh>
       <mesh ref={water} position-y={0.85} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[2.1, 24]} />
-        <meshStandardMaterial color="#2a6f9c" emissive="#1d5b80" emissiveIntensity={0.6} />
+        <circleGeometry args={[2.1, 28]} />
+        <meshStandardMaterial color="#3fb3c9" metalness={0.3} roughness={0.08} />
       </mesh>
-      {/* statue of the city's founder */}
       <mesh position-y={1.6} castShadow>
         <boxGeometry args={[0.9, 1.6, 0.9]} />
-        <meshStandardMaterial color="#9d9384" />
+        <meshStandardMaterial color="#e8e1d2" />
       </mesh>
       <mesh position-y={3.1} castShadow>
-        <capsuleGeometry args={[0.35, 1, 4, 8]} />
-        <meshStandardMaterial color="#c9a14a" metalness={0.8} roughness={0.35} />
+        <capsuleGeometry args={[0.35, 1, 4, 10]} />
+        <meshStandardMaterial color="#c9a14a" metalness={0.9} roughness={0.3} />
       </mesh>
-      {[[-7, -7], [7, -7], [-7, 7], [7, 7], [-4, -8.5], [4, 8.5], [-8.5, 4], [8.5, -4]].map(([x, z], i) => (
-        <Tree key={i} x={x} z={z} s={0.9 + (i % 3) * 0.15} />
-      ))}
-      <Label3D text="Plaza de la Fortuna" position={[0, 6.5, 0]} scale={9} color="#ffe2a6" />
+      <Label3D text="Plaza de la Fortuna" position={[0, 6.5, 0]} scale={9} color="#fff4d6" />
     </group>
   );
 }
@@ -351,31 +317,29 @@ function Tower({ cx, cz }: { cx: number; cz: number }) {
   });
   const geo = useMemo(
     () => buildingGeometry([
-      { x: 0, z: 0, w: 16, d: 16, h: 60, color: '#3b4656' },
-      { x: 0, z: 0, w: 11, d: 11, h: 78, color: '#465366' },
+      { x: 0, z: 0, w: 16, d: 16, h: 60, color: '#b9cfe0' },
+      { x: 0, z: 0, w: 11, d: 11, h: 78, color: '#c9dcea' },
     ]),
     [],
   );
-  const win = windowTextures();
   return (
     <group position={[cx, 0, cz]}>
       <mesh geometry={geo} castShadow receiveShadow>
-        <meshStandardMaterial vertexColors map={win.map} emissiveMap={win.emissive} emissive="#fff" emissiveIntensity={1} metalness={0.3} roughness={0.5} />
+        <FacadeMaterial envMapIntensity={1.4} />
       </mesh>
       <mesh position-y={86}>
         <cylinderGeometry args={[0.15, 0.4, 16, 6]} />
-        <meshStandardMaterial color="#aaa" metalness={0.8} />
+        <meshStandardMaterial color="#cfd5da" metalness={0.8} roughness={0.3} />
       </mesh>
       <mesh position-y={94.5}>
         <sphereGeometry args={[0.6, 10, 10]} />
         <meshStandardMaterial ref={beacon} color="#ff2a2a" emissive="#ff0000" />
       </mesh>
-      {/* gold crown band */}
       <mesh position-y={78.3}>
         <boxGeometry args={[11.4, 0.6, 11.4]} />
-        <meshStandardMaterial color="#e8b84a" emissive="#e8b84a" emissiveIntensity={0.6} metalness={0.8} />
+        <meshStandardMaterial color="#e8b84a" metalness={0.9} roughness={0.25} />
       </mesh>
-      <Label3D text="Aurelio Tower" position={[0, 64, 9]} scale={14} color="#e8b84a" />
+      <Label3D text="Aurelio Tower" position={[0, 64, 9]} scale={14} color="#fff4d6" />
     </group>
   );
 }
@@ -392,15 +356,15 @@ function Precinct({ cx, cz }: { cx: number; cz: number }) {
     <group position={[cx, 0, cz]}>
       <mesh position={[0, 4.5, -3]} castShadow receiveShadow>
         <boxGeometry args={[18, 9, 10]} />
-        <meshStandardMaterial color="#c9c4b8" />
+        <meshStandardMaterial color="#ece6d8" />
       </mesh>
       <mesh position={[0, 6.2, 2.05]}>
         <boxGeometry args={[18, 0.8, 0.1]} />
-        <meshStandardMaterial color="#1f3f8c" emissive="#1f3f8c" emissiveIntensity={0.5} />
+        <meshStandardMaterial color="#1f4fa8" />
       </mesh>
       <mesh position={[0, 1.6, 2.06]}>
         <boxGeometry args={[3, 3.2, 0.1]} />
-        <meshStandardMaterial color="#1a1d24" />
+        <meshStandardMaterial color="#26303c" metalness={0.8} roughness={0.15} />
       </mesh>
       <mesh position={[-4, 9.3, -3]}>
         <boxGeometry args={[1.4, 0.4, 0.5]} />
@@ -410,11 +374,10 @@ function Precinct({ cx, cz }: { cx: number; cz: number }) {
         <boxGeometry args={[1.4, 0.4, 0.5]} />
         <meshStandardMaterial ref={blue} color="#3060ff" emissive="#0040ff" />
       </mesh>
-      <Label3D text="SAPD 9th Precinct" position={[0, 7.5, 2.3]} scale={10} color="#cfe0ff" />
-      {/* lot */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.19, 7]}>
-        <planeGeometry args={[22, 10]} />
-        <meshStandardMaterial color="#2c2d31" />
+      <Label3D text="SAPD 9th Precinct" position={[0, 7.6, 2.4]} scale={10} color="#ffffff" />
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.19, 6.5]} receiveShadow>
+        <planeGeometry args={[20, 7]} />
+        <meshStandardMaterial color="#77797c" />
       </mesh>
     </group>
   );
@@ -425,25 +388,25 @@ function Church({ cx, cz }: { cx: number; cz: number }) {
     <group position={[cx, 0, cz]}>
       <mesh position={[0, 5, 1]} castShadow receiveShadow>
         <boxGeometry args={[10, 10, 16]} />
-        <meshStandardMaterial color="#d6cbb4" />
+        <meshStandardMaterial color="#f3ecdc" />
       </mesh>
-      <mesh position={[0, 11.5, 1]} rotation-z={Math.PI / 4} scale={[1, 1, 1]} castShadow>
+      <mesh position={[0, 11.5, 1]} rotation-z={Math.PI / 4} castShadow>
         <boxGeometry args={[7.1, 7.1, 16]} />
-        <meshStandardMaterial color="#6e3a2e" />
+        <meshStandardMaterial color="#c8643c" roughness={0.8} />
       </mesh>
       <mesh position={[0, 9, -8]} castShadow>
         <boxGeometry args={[5, 18, 5]} />
-        <meshStandardMaterial color="#d6cbb4" />
+        <meshStandardMaterial color="#f3ecdc" />
       </mesh>
       <mesh position={[0, 21, -8]} castShadow>
         <coneGeometry args={[3.6, 6, 4]} />
-        <meshStandardMaterial color="#6e3a2e" />
+        <meshStandardMaterial color="#c8643c" roughness={0.8} />
       </mesh>
       <mesh position={[0, 14, -5.45]}>
-        <circleGeometry args={[1.2, 20]} />
-        <meshStandardMaterial color="#fff6d8" emissive="#ffe8a8" emissiveIntensity={1.2} />
+        <circleGeometry args={[1.2, 24]} />
+        <meshStandardMaterial color="#3a6fa0" metalness={0.6} roughness={0.2} />
       </mesh>
-      <Label3D text="Santa Lucia" position={[0, 26, -8]} scale={8} color="#fff6d8" />
+      <Label3D text="Santa Lucia" position={[0, 26, -8]} scale={8} color="#fff4d6" />
     </group>
   );
 }
@@ -454,14 +417,14 @@ function Docks({ bx, cx, cz, crane }: { bx: number; cx: number; cz: number; cran
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0.19, cz]} receiveShadow>
         <planeGeometry args={[CITY.block - 2, CITY.block - 2]} />
-        <meshStandardMaterial color="#4a4a4c" />
+        <meshStandardMaterial color="#9c988f" />
       </mesh>
       {containers.map((c, i) => (
         <group key={i}>
           {Array.from({ length: Math.round(c.h / 2.6) }).map((_, k) => (
             <mesh key={k} position={[c.x, 0.18 + 1.3 + k * 2.6, c.z]} castShadow receiveShadow>
               <boxGeometry args={[c.w, 2.5, c.d]} />
-              <meshStandardMaterial color={k % 2 ? new THREE.Color(c.color).offsetHSL(0.05, 0, -0.08) : c.color} roughness={0.7} metalness={0.3} />
+              <meshStandardMaterial color={k % 2 ? new THREE.Color(c.color).offsetHSL(0.05, 0, -0.08) : c.color} roughness={0.6} metalness={0.4} />
             </mesh>
           ))}
         </group>
@@ -471,16 +434,12 @@ function Docks({ bx, cx, cz, crane }: { bx: number; cx: number; cz: number; cran
           {[-5, 5].map((x) => (
             <mesh key={x} position={[x, 9, 0]} castShadow>
               <boxGeometry args={[0.8, 18, 0.8]} />
-              <meshStandardMaterial color="#d8a020" />
+              <meshStandardMaterial color="#e0a520" metalness={0.3} roughness={0.5} />
             </mesh>
           ))}
           <mesh position={[0, 18, 6]} castShadow>
             <boxGeometry args={[11, 1.2, 26]} />
-            <meshStandardMaterial color="#d8a020" />
-          </mesh>
-          <mesh position={[0, 18.9, -6]}>
-            <boxGeometry args={[0.3, 0.3, 0.3]} />
-            <meshStandardMaterial color="#f00" emissive="#f00" emissiveIntensity={3} />
+            <meshStandardMaterial color="#e0a520" metalness={0.3} roughness={0.5} />
           </mesh>
         </group>
       )}
@@ -508,7 +467,7 @@ function Landmarks() {
         }
         return null;
       })}
-      <Label3D text="PORT AURELIO" position={[blockCenterX(4), 24, HALF_Z - 4]} scale={12} color="#ffd36b" />
+      <Label3D text="PORT AURELIO" position={[blockCenterX(4), 24, HALF_Z - 4]} scale={12} color="#fff4d6" />
     </>
   );
 }
@@ -518,20 +477,19 @@ function Skyline() {
   const geo = useMemo(() => {
     const rand = mulberry32(404);
     const list: Building[] = [];
-    const ring = Math.max(HALF_X, HALF_Z) + 40;
-    for (let k = 0; k < 70; k++) {
-      const a = (k / 70) * Math.PI * 2;
-      // keep the sea side (south, +z) open
-      if (Math.sin(a) > 0.55) continue;
-      const r = ring + rand() * 60;
-      list.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, w: 14 + rand() * 18, d: 14 + rand() * 18, h: 20 + rand() * 70, color: '#3a3f4c' });
+    const ring = Math.max(HALF_X, HALF_Z) + 50;
+    const tones = ['#e9e4da', '#d7e3ec', '#efe0cf', '#cfdce6', '#f2eee6'];
+    for (let k = 0; k < 80; k++) {
+      const a = (k / 80) * Math.PI * 2;
+      if (Math.sin(a) > 0.5) continue; // keep the bay side open
+      const r = ring + rand() * 80;
+      list.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, w: 14 + rand() * 18, d: 14 + rand() * 18, h: 18 + rand() * 80, color: tones[Math.floor(rand() * tones.length)] });
     }
     return buildingGeometry(list);
   }, []);
-  const win = windowTextures();
   return (
     <mesh geometry={geo}>
-      <meshStandardMaterial vertexColors map={win.map} emissiveMap={win.emissive} emissive="#fff" emissiveIntensity={0.7} roughness={0.9} />
+      <FacadeMaterial />
     </mesh>
   );
 }
@@ -544,7 +502,6 @@ export function City() {
       <RoadMarkings />
       <Parking />
       <Buildings list={LAYOUT.buildings} />
-      <StreetLights />
       <Landmarks />
       <Skyline />
     </group>

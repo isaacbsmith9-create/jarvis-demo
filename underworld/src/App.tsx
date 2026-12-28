@@ -4,6 +4,9 @@ import { Player } from './scene/Player';
 import { City } from './scene/City';
 import { Businesses } from './scene/Businesses';
 import { Police } from './scene/Police';
+import { Atmosphere } from './scene/Atmosphere';
+import { Street } from './scene/Street';
+import { Peds } from './scene/Peds';
 import { GameLoop, loop } from './game/GameLoop';
 import { HUD } from './ui/HUD';
 import { Minimap } from './ui/Minimap';
@@ -19,32 +22,10 @@ import { initPolice } from './game/police';
 // ---- one-time world init: colliders, spawn, saved progress ----
 world.colliders = buildColliders();
 world.player.pos.set(SPAWN.x, 0, SPAWN.z);
+world.player.heading = Math.PI; // face up the street, away from the camera
 const existingSave = loadGame();
+const IS_TOUCH = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window);
 if (existingSave) applySave(existingSave);
-
-function Lighting() {
-  return (
-    <>
-      <color attach="background" args={['#1a1630']} />
-      <fog attach="fog" args={['#1a1630', 70, 260]} />
-      <hemisphereLight args={['#a9a2e0', '#4a3d48', 1.5]} />
-      <ambientLight intensity={0.35} color="#ffd9c0" />
-      <directionalLight
-        position={[-60, 90, 40]}
-        intensity={1.8}
-        color="#ffc7a0"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-140}
-        shadow-camera-right={140}
-        shadow-camera-top={140}
-        shadow-camera-bottom={-140}
-        shadow-camera-far={300}
-        shadow-bias={-0.0006}
-      />
-    </>
-  );
-}
 
 function ActionButton() {
   const owned = useGame((s) => (s.zoneId ? !!s.owned[s.zoneId] : false));
@@ -57,6 +38,7 @@ function newGame() {
   world.player.pos.set(SPAWN.x, 0, SPAWN.z);
   world.player.vel.set(0, 0, 0);
   world.camYaw = 0;
+  world.player.heading = Math.PI;
   world.bustedCooldown = 0;
   loop.captureId = null;
   loop.captureProgress = 0;
@@ -190,9 +172,16 @@ export function App() {
         drag.current = null;
       }}
     >
-      <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 55, near: 0.1, far: 700, position: [SPAWN.x, 8, SPAWN.z + 10] }}>
-        <Lighting />
+      <Canvas
+        shadows="soft"
+        dpr={[1, IS_TOUCH ? 1.5 : 2]}
+        gl={{ antialias: true, toneMappingExposure: 0.95 }}
+        camera={{ fov: 58, near: 0.1, far: 1400, position: [SPAWN.x, 3, SPAWN.z + 7] }}
+      >
+        <Atmosphere shadowSize={IS_TOUCH ? 1024 : 2048} />
         <City />
+        <Street />
+        <Peds />
         <Businesses />
         <Police />
         <Player />

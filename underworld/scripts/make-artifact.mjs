@@ -13,7 +13,10 @@ const code = readFileSync(join(dir, js[0]), 'utf8').replace(/<\/script/gi, '<\\/
 const style = css.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
 const out = process.argv[2] ?? 'dist-artifact/underworld.html';
 
-writeFileSync(out, `<title>UNDERWORLD</title>
+writeFileSync(out, `<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNDERWORLD</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0b0b12">
 <style>

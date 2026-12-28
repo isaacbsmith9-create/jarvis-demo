@@ -2,7 +2,7 @@
 // bust the player on contact. Pure logic; Police.tsx only draws.
 
 import * as THREE from 'three';
-import { HEAT } from './config';
+import { HEAT, ROAD } from './config';
 import {
   mulberry32, nearestNode, nodeNeighbors, nodePos, NODES_X, NODES_Z, PRECINCT_NODE,
 } from './city';
@@ -10,7 +10,7 @@ import { PoliceUnit, resolveCircleVsAABBs, segmentHit, world } from './world';
 
 export const CAR_RADIUS = 1.3;
 export const MAX_UNITS = HEAT.patrolUnits + HEAT.extraUnitsPerStar * HEAT.wanted.length;
-const LANE = 2.2;
+const LANE = ROAD.innerLane;
 const rand = mulberry32(2024);
 let nextId = 1;
 

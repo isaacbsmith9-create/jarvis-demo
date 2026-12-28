@@ -34,6 +34,9 @@ export const world = {
   camYaw: 0,
   colliders: [] as AABB[],
   police: [] as PoliceUnit[],
+  traffic: [] as import('./traffic').Car[],
+  /** in-game clock, minutes after midnight */
+  clockMin: 7 * 60 + 41,
   /** id of business whose zone the player is in, or null */
   inZone: null as string | null,
   bustedCooldown: 0,

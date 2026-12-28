@@ -93,6 +93,11 @@ export function labelTexture(text: string, fg = '#fff', bg = 'rgba(0,0,0,0)') {
   g.font = '800 64px system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
+  // dark outline keeps light text readable against a bright sky
+  g.lineJoin = 'round';
+  g.lineWidth = 10;
+  g.strokeStyle = 'rgba(20,24,30,0.75)';
+  g.strokeText(text, 256, 66);
   g.fillStyle = fg;
   g.fillText(text, 256, 66);
   const t = finish(c);
@@ -131,4 +136,143 @@ export function ringTexture() {
   ring = finish(c);
   ring.wrapS = ring.wrapT = THREE.ClampToEdgeWrapping;
   return ring;
+}
+
+// ---------------- daytime ("Miami morning") set ----------------
+
+let dayFacade: { map: THREE.Texture; orm: THREE.Texture } | null = null;
+/**
+ * Facade tile for daylight: near-white stucco (tinted by vertex color), blue glass
+ * with white frames. `orm` packs roughness (G) and metalness (B) so the glass
+ * reflects the sky environment while the walls stay matte.
+ */
+export function dayFacadeTextures() {
+  if (dayFacade) return dayFacade;
+  const S = 512;
+  const n = WINDOW_TILE.cells;
+  const cell = S / n;
+  const [c1, g1] = canvas(S, S);
+  const [c2, g2] = canvas(S, S);
+  g1.fillStyle = '#f4f2ee';
+  g1.fillRect(0, 0, S, S);
+  g2.fillStyle = 'rgb(0,215,0)'; // walls: rough, not metal
+  g2.fillRect(0, 0, S, S);
+  const rand = mulberry32(91);
+  for (let j = 0; j < n; j++) {
+    // floor slab / balcony band
+    g1.fillStyle = '#e2ded6';
+    g1.fillRect(0, j * cell + cell * 0.88, S, cell * 0.12);
+    g1.fillStyle = 'rgba(0,0,0,0.06)';
+    g1.fillRect(0, j * cell + cell * 0.88, S, 3);
+    for (let i = 0; i < n; i++) {
+      const x = i * cell + cell * 0.14;
+      const y = j * cell + cell * 0.16;
+      const w = cell * 0.72;
+      const h = cell * 0.62;
+      // white frame
+      g1.fillStyle = '#ffffff';
+      g1.fillRect(x - 4, y - 4, w + 8, h + 8);
+      // glass: sky-tinted gradient, a few with blinds drawn
+      const grd = g1.createLinearGradient(x, y, x + w * 0.4, y + h);
+      const blinds = rand() < 0.22;
+      grd.addColorStop(0, blinds ? '#d9d4c8' : '#9ec3dd');
+      grd.addColorStop(1, blinds ? '#b9b2a4' : '#3f6584');
+      g1.fillStyle = grd;
+      g1.fillRect(x, y, w, h);
+      // mullion
+      g1.fillStyle = '#ffffff';
+      g1.fillRect(x + w / 2 - 2, y, 4, h);
+      // glass is smooth and metallic so it mirrors the sky; blinds are matte
+      g2.fillStyle = blinds ? 'rgb(0,160,0)' : 'rgb(0,22,235)';
+      g2.fillRect(x, y, w, h);
+      g2.fillStyle = 'rgb(0,215,0)';
+      g2.fillRect(x + w / 2 - 2, y, 4, h);
+    }
+  }
+  const map = finish(c1);
+  const orm = finish(c2, false);
+  dayFacade = { map, orm };
+  return dayFacade;
+}
+
+let dayAsphalt: THREE.Texture | null = null;
+export function dayAsphaltTexture() {
+  if (dayAsphalt) return dayAsphalt;
+  const S = 512;
+  const [c, g] = canvas(S, S);
+  g.fillStyle = '#5c5c5c';
+  g.fillRect(0, 0, S, S);
+  const rand = mulberry32(17);
+  // broad, soft tonal variation so the repeat doesn't read as a grid
+  for (let i = 0; i < 14; i++) {
+    const x = rand() * S, y = rand() * S, r = 60 + rand() * 120;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    const v = rand() < 0.5 ? '255,255,255' : '0,0,0';
+    grd.addColorStop(0, `rgba(${v},0.05)`);
+    grd.addColorStop(1, `rgba(${v},0)`);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, S, S);
+  }
+  // aggregate speckle
+  for (let i = 0; i < 9000; i++) {
+    const v = 80 + Math.floor(rand() * 50);
+    g.fillStyle = `rgba(${v},${v},${v + 3},0.55)`;
+    g.fillRect(rand() * S, rand() * S, 1.5, 1.5);
+  }
+  // darker repair patches
+  for (let i = 0; i < 2; i++) {
+    g.fillStyle = 'rgba(40,42,46,0.08)';
+    g.fillRect(rand() * S, rand() * S, 40 + rand() * 60, 30 + rand() * 50);
+  }
+  // hairline cracks
+  g.strokeStyle = 'rgba(30,30,34,0.3)';
+  g.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    let x = rand() * S;
+    let y = rand() * S;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let k = 0; k < 8; k++) {
+      x += (rand() - 0.5) * 40;
+      y += (rand() - 0.3) * 30;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  dayAsphalt = finish(c);
+  return dayAsphalt;
+}
+
+let sidewalk: THREE.Texture | null = null;
+/** Concrete slabs with expansion joints; one tile = 3 m. */
+export function sidewalkTexture() {
+  if (sidewalk) return sidewalk;
+  const S = 256;
+  const [c, g] = canvas(S, S);
+  g.fillStyle = '#d6d1c6';
+  g.fillRect(0, 0, S, S);
+  const rand = mulberry32(5);
+  for (let i = 0; i < 2500; i++) {
+    const v = 190 + Math.floor(rand() * 40);
+    g.fillStyle = `rgba(${v},${v - 4},${v - 10},0.5)`;
+    g.fillRect(rand() * S, rand() * S, 2, 2);
+  }
+  g.fillStyle = 'rgba(90,85,78,0.45)';
+  for (let k = 0; k <= 2; k++) {
+    g.fillRect(0, (k * S) / 2 - 1, S, 2);
+    g.fillRect((k * S) / 2 - 1, 0, 2, S);
+  }
+  sidewalk = finish(c);
+  return sidewalk;
+}
+
+export function stripeTexture(color: string) {
+  const [c, g] = canvas(128, 16);
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? '#f7f5f0' : color;
+    g.fillRect(i * 16, 0, 16, 16);
+  }
+  const t = finish(c);
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
 }

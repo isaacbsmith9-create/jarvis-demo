@@ -5,8 +5,11 @@ export const PLAYER = {
   sprintSpeed: 10,
   accel: 12,
   decel: 10,
-  camDistance: 9,
-  camHeight: 6.5,
+  // low chase camera, looking down the street ahead of the player
+  camDistance: 6.2,
+  camHeight: 2.7,
+  lookAhead: 5,
+  camAutoFollow: 1.6, // rad/s the camera swings behind a moving player
 };
 
 export const CITY = {
@@ -15,8 +18,8 @@ export const CITY = {
   blocksX: 6,
   blocksZ: 6,
   block: 26, // block size (m), includes sidewalk ring
-  road: 10, // road width (m)
-  sidewalk: 2,
+  road: 16, // road width (m): parking lane + 2 travel lanes each way
+  sidewalk: 3,
   seed: 1931,
 };
 export const PITCH = CITY.block + CITY.road;
@@ -80,3 +83,14 @@ export const HEAT = {
 };
 
 export const SAVE_KEY = 'underworld.save.v1';
+
+/** Cross-section of a road, measured from its center line (m). */
+export const ROAD = {
+  laneDivider: 2.8, // dashed white between the two travel lanes
+  parkingLine: 5.6, // solid white edge of the parking lane
+  innerLane: 1.4, // center of the lane next to the double yellow
+  outerLane: 4.2,
+  parked: 6.8, // center of a parked car
+};
+
+export const TRAFFIC = { cars: 18, pedestrians: 44, minSpeed: 7, maxSpeed: 11 };

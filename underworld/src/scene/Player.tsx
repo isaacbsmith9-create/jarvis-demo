@@ -10,44 +10,73 @@ const camTarget = new THREE.Vector3();
 const camPos = new THREE.Vector3();
 const desiredVel = new THREE.Vector3();
 // [extra height, distance factor]: progressively steeper views to clear a wall behind the player
-const LIFTS: [number, number][] = [[0, 1], [5, 0.8], [10, 0.6], [16, 0.42], [24, 0.28], [32, 0.16]];
+const LIFTS: [number, number][] = [[0, 1], [3, 0.85], [7, 0.65], [12, 0.45], [20, 0.3], [30, 0.18]];
+const CAR_R = 1.0; // two circles per car, front and back
+
+/** Push the player out of moving cars (traffic and police). */
+function pushOutOfCars(pos: THREE.Vector3, r: number) {
+  const push = (cx: number, cz: number) => {
+    const dx = pos.x - cx;
+    const dz = pos.z - cz;
+    const d = Math.hypot(dx, dz);
+    const min = r + CAR_R;
+    if (d > 1e-4 && d < min) {
+      pos.x = cx + (dx / d) * min;
+      pos.z = cz + (dz / d) * min;
+    }
+  };
+  for (const list of [world.traffic, world.police]) {
+    for (const c of list) {
+      const fx = Math.sin(c.heading) * 1.3;
+      const fz = Math.cos(c.heading) * 1.3;
+      push(c.pos.x + fx, c.pos.z + fz);
+      push(c.pos.x - fx, c.pos.z - fz);
+    }
+  }
+}
 
 export function Player() {
   const root = useRef<THREE.Group>(null!);
   const body = useRef<THREE.Group>(null!);
-  const legL = useRef<THREE.Mesh>(null!);
-  const legR = useRef<THREE.Mesh>(null!);
-  const armL = useRef<THREE.Mesh>(null!);
-  const armR = useRef<THREE.Mesh>(null!);
+  const legL = useRef<THREE.Group>(null!);
+  const legR = useRef<THREE.Group>(null!);
+  const armL = useRef<THREE.Group>(null!);
+  const armR = useRef<THREE.Group>(null!);
   const walkPhase = useRef(0);
   const camLift = useRef(0);
   const camDist = useRef(1);
+  const sinceManual = useRef(10);
+  const fovKick = useRef(0);
   const { camera, size } = useThree();
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const p = world.player;
+    const paused = useGame.getState().paused;
 
-    // camera yaw (Q/E or drag)
-    world.camYaw += consumeCamYaw(dt);
+    // manual camera turn (Q/E or drag) — pauses the auto-follow for a moment
+    const manual = consumeCamYaw(dt);
+    if (manual !== 0) sinceManual.current = 0;
+    else sinceManual.current += dt;
+    world.camYaw += manual;
 
     // movement relative to camera yaw
-    const intent = useGame.getState().paused ? { x: 0, y: 0, sprint: false } : getMoveIntent();
+    const intent = paused ? { x: 0, y: 0, sprint: false } : getMoveIntent();
     const maxSpeed = intent.sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
-    const sin = Math.sin(world.camYaw);
-    const cos = Math.cos(world.camYaw);
-    // forward = -Z rotated by yaw; right = +X rotated by yaw
-    const fx = -sin, fz = -cos;
-    const rx = cos, rz = -sin;
+    let sin = Math.sin(world.camYaw);
+    let cos = Math.cos(world.camYaw);
+    const fx = -sin, fz = -cos; // forward
+    const rx = cos, rz = -sin; // right
     desiredVel.set(fx * intent.y + rx * intent.x, 0, fz * intent.y + rz * intent.x).multiplyScalar(maxSpeed);
 
     const accel = desiredVel.lengthSq() > 0 ? PLAYER.accel : PLAYER.decel;
     p.vel.lerp(desiredVel, 1 - Math.exp(-accel * dt));
     p.pos.addScaledVector(p.vel, dt);
     resolveCircleVsAABBs(p.pos, p.radius, world.colliders);
+    pushOutOfCars(p.pos, p.radius);
+    resolveCircleVsAABBs(p.pos, p.radius, world.colliders);
     p.speed = Math.hypot(p.vel.x, p.vel.z);
 
-    // face movement direction
     if (p.speed > 0.3) {
       const targetHeading = Math.atan2(p.vel.x, p.vel.z);
       let diff = targetHeading - p.heading;
@@ -55,37 +84,47 @@ export function Player() {
       p.heading += diff * (1 - Math.exp(-14 * dt));
     }
 
+    // camera swings in behind the player while they run forward (chase-cam feel)
+    if (!paused && sinceManual.current > 1.2 && p.speed > 2 && intent.y > 0.3) {
+      let d = p.heading + Math.PI - world.camYaw;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      world.camYaw += d * (1 - Math.exp(-PLAYER.camAutoFollow * dt)) * Math.min(1, p.speed / PLAYER.sprintSpeed + 0.3);
+      sin = Math.sin(world.camYaw);
+      cos = Math.cos(world.camYaw);
+    }
+
     root.current.position.copy(p.pos);
     root.current.rotation.y = p.heading;
 
-    // simple procedural walk cycle
-    walkPhase.current += dt * p.speed * 1.6;
-    const swing = Math.sin(walkPhase.current) * Math.min(1, p.speed / 4) * 0.8;
+    walkPhase.current += dt * p.speed * 1.7;
+    const amt = Math.min(1, p.speed / 4);
+    const swing = Math.sin(walkPhase.current) * amt * 0.75;
     legL.current.rotation.x = swing;
     legR.current.rotation.x = -swing;
-    armL.current.rotation.x = -swing * 0.8;
-    armR.current.rotation.x = swing * 0.8;
-    body.current.position.y = Math.abs(Math.sin(walkPhase.current)) * 0.06 * Math.min(1, p.speed / 4);
+    armL.current.rotation.x = -swing * 0.9;
+    armR.current.rotation.x = swing * 0.9;
+    body.current.position.y = Math.abs(Math.sin(walkPhase.current)) * 0.06 * amt;
+    body.current.rotation.x = Math.min(0.2, p.speed * 0.016); // lean into the run
 
-    // chase camera — pulled back with a wider FOV in portrait (phones)
+    // ---- chase camera: low, behind, looking down the street ----
     const portrait = size.width < size.height;
     const persp = camera as THREE.PerspectiveCamera;
-    const fov = portrait ? 68 : 55;
-    if (persp.fov !== fov) {
+    fovKick.current += ((intent.sprint && p.speed > 7 ? 7 : 0) - fovKick.current) * (1 - Math.exp(-3 * dt));
+    const fov = (portrait ? 70 : 58) + fovKick.current;
+    if (Math.abs(persp.fov - fov) > 0.01) {
       persp.fov = fov;
       persp.updateProjectionMatrix();
     }
-    const dist = PLAYER.camDistance * (portrait ? 1.3 : 1);
-    camTarget.set(p.pos.x, p.pos.y + 1.4, p.pos.z);
-    const baseH = PLAYER.camHeight * (portrait ? 1.35 : 1);
-    // If a building blocks the view, first try lifting the camera over it
-    // (tilting toward top-down); only pull in close as a last resort.
+    const dist = PLAYER.camDistance * (portrait ? 1.25 : 1);
+    const baseH = PLAYER.camHeight * (portrait ? 1.2 : 1);
+    camTarget.set(p.pos.x, 1.5, p.pos.z);
+    // keep the view clear: lift over a wall behind the player, then pull in as a last resort
     let wantLift = 0;
-    let hit = 1;
     let wantDist = 1;
+    let hit = 1;
     for (const [lift, f] of LIFTS) {
       const d = dist * f;
-      hit = segmentHit(camTarget.x, camTarget.y, camTarget.z, p.pos.x + sin * d, p.pos.y + baseH + lift, p.pos.z + cos * d, world.colliders);
+      hit = segmentHit(camTarget.x, camTarget.y, camTarget.z, p.pos.x + sin * d, baseH + lift, p.pos.z + cos * d, world.colliders);
       if (hit >= 1) {
         wantLift = lift;
         wantDist = f;
@@ -100,77 +139,85 @@ export function Player() {
     camLift.current += (wantLift - camLift.current) * k;
     camDist.current += (wantDist - camDist.current) * k;
     const d = dist * camDist.current;
-    camPos.set(p.pos.x + sin * d, p.pos.y + baseH + camLift.current, p.pos.z + cos * d);
-    // still blocked (tall downtown towers): pull the camera in front of the wall
+    camPos.set(p.pos.x + sin * d, baseH + camLift.current, p.pos.z + cos * d);
     hit = segmentHit(camTarget.x, camTarget.y, camTarget.z, camPos.x, camPos.y, camPos.z, world.colliders);
     if (hit < 1) {
-      const t = Math.max(0.15, hit - 0.06);
-      camPos.lerpVectors(camTarget, camPos, t);
-      camera.position.lerp(camPos, 1 - Math.exp(-25 * dt)); // snap faster when occluded
+      camPos.lerpVectors(camTarget, camPos, Math.max(0.15, hit - 0.06));
+      camera.position.lerp(camPos, 1 - Math.exp(-25 * dt));
     } else {
-      camera.position.lerp(camPos, 1 - Math.exp(-8 * dt));
+      camera.position.lerp(camPos, 1 - Math.exp(-9 * dt));
     }
+    // aim past the player down the street, so the road ahead fills the frame
+    const ahead = PLAYER.lookAhead * (1 - camLift.current / 40);
+    camTarget.set(p.pos.x - sin * ahead, 1.6, p.pos.z - cos * ahead);
     if (import.meta.env.DEV && (window as unknown as { __aerial?: boolean }).__aerial) {
-      camera.position.set(p.pos.x + 60, 170, p.pos.z + 120);
+      camera.position.set(p.pos.x + 70, 190, p.pos.z + 140);
+      camTarget.copy(p.pos);
     }
     camera.lookAt(camTarget);
   });
 
-  const jacket = '#3a3346';
+  const shirt = '#f3f1ec';
+  const jacket = '#2f5f8a';
+  const jeans = '#33435e';
   const skin = '#c99a74';
   return (
     <group ref={root}>
-      {/* shadow blob */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.02}>
-        <circleGeometry args={[0.55, 20]} />
-        <meshBasicMaterial color="#000" transparent opacity={0.35} depthWrite={false} />
-      </mesh>
       <group ref={body}>
-        {/* legs pivot at hips */}
-        <group position={[-0.16, 0.9, 0]}>
-          <mesh ref={legL} position={[0, 0, 0]} castShadow>
-            <boxGeometry args={[0.22, 0.9, 0.24]} />
-            <meshStandardMaterial color="#2a2f3a" />
-          </mesh>
-        </group>
-        <group position={[0.16, 0.9, 0]}>
-          <mesh ref={legR} castShadow>
-            <boxGeometry args={[0.22, 0.9, 0.24]} />
-            <meshStandardMaterial color="#2a2f3a" />
-          </mesh>
-        </group>
-        {/* torso */}
-        <mesh position={[0, 1.3, 0]} castShadow>
-          <boxGeometry args={[0.6, 0.75, 0.34]} />
-          <meshStandardMaterial color={jacket} />
+        {/* legs pivot at the hips */}
+        {[-1, 1].map((side) => (
+          <group key={side} ref={side < 0 ? legL : legR} position={[side * 0.13, 0.95, 0]}>
+            <mesh position-y={-0.45} castShadow>
+              <capsuleGeometry args={[0.1, 0.7, 3, 8]} />
+              <meshStandardMaterial color={jeans} roughness={0.9} />
+            </mesh>
+            <mesh position={[0, -0.9, 0.06]} castShadow>
+              <boxGeometry args={[0.18, 0.1, 0.3]} />
+              <meshStandardMaterial color="#f5f5f5" roughness={0.6} />
+            </mesh>
+          </group>
+        ))}
+        {/* torso: white tee under an open blue overshirt */}
+        <mesh position={[0, 1.32, 0]} castShadow>
+          <capsuleGeometry args={[0.23, 0.42, 4, 10]} />
+          <meshStandardMaterial color={shirt} roughness={0.85} />
         </mesh>
-        {/* gold chain accent */}
-        <mesh position={[0, 1.55, 0.175]}>
-          <boxGeometry args={[0.28, 0.05, 0.02]} />
-          <meshStandardMaterial color="#e8b84a" metalness={0.8} roughness={0.3} />
+        {[-1, 1].map((side) => (
+          <mesh key={side} position={[side * 0.17, 1.33, 0.02]} castShadow>
+            <boxGeometry args={[0.16, 0.66, 0.44]} />
+            <meshStandardMaterial color={jacket} roughness={0.85} />
+          </mesh>
+        ))}
+        <mesh position={[0, 1.5, 0.215]}>
+          <torusGeometry args={[0.1, 0.012, 6, 16, Math.PI]} />
+          <meshStandardMaterial color="#e8b84a" metalness={1} roughness={0.25} />
         </mesh>
-        {/* arms */}
-        <group position={[-0.4, 1.62, 0]}>
-          <mesh ref={armL} position={[0, -0.32, 0]} castShadow>
-            <boxGeometry args={[0.18, 0.7, 0.2]} />
-            <meshStandardMaterial color={jacket} />
-          </mesh>
-        </group>
-        <group position={[0.4, 1.62, 0]}>
-          <mesh ref={armR} position={[0, -0.32, 0]} castShadow>
-            <boxGeometry args={[0.18, 0.7, 0.2]} />
-            <meshStandardMaterial color={jacket} />
-          </mesh>
-        </group>
+        {/* arms pivot at the shoulders */}
+        {[-1, 1].map((side) => (
+          <group key={side} ref={side < 0 ? armL : armR} position={[side * 0.32, 1.6, 0]}>
+            <mesh position-y={-0.2} castShadow>
+              <capsuleGeometry args={[0.075, 0.26, 3, 8]} />
+              <meshStandardMaterial color={jacket} roughness={0.85} />
+            </mesh>
+            <mesh position-y={-0.5} castShadow>
+              <capsuleGeometry args={[0.06, 0.22, 3, 8]} />
+              <meshStandardMaterial color={skin} roughness={0.7} />
+            </mesh>
+          </group>
+        ))}
         {/* head */}
-        <mesh position={[0, 1.9, 0]} castShadow>
-          <boxGeometry args={[0.36, 0.38, 0.36]} />
-          <meshStandardMaterial color={skin} />
+        <mesh position={[0, 1.83, 0]} castShadow>
+          <sphereGeometry args={[0.15, 16, 12]} />
+          <meshStandardMaterial color={skin} roughness={0.65} />
         </mesh>
-        {/* cap */}
-        <mesh position={[0, 2.1, 0.04]}>
-          <boxGeometry args={[0.4, 0.1, 0.46]} />
-          <meshStandardMaterial color="#8a1c2b" />
+        {/* cap, worn forward */}
+        <mesh position={[0, 1.93, 0]} castShadow>
+          <sphereGeometry args={[0.158, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#8a1c2b" roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 1.93, 0.16]} rotation-x={0.15}>
+          <boxGeometry args={[0.24, 0.02, 0.16]} />
+          <meshStandardMaterial color="#8a1c2b" roughness={0.8} />
         </mesh>
       </group>
     </group>

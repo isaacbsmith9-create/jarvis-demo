@@ -4,6 +4,7 @@ import { BUSINESSES, ECONOMY, HEAT } from './config';
 import { LAYOUT, SPAWN, ZONE_RADIUS } from './city';
 import { incomePerTick, useGame, wantedStars } from './store';
 import { initPolice, standDown, updatePolice } from './police';
+import { initTraffic, updateTraffic } from './traffic';
 import { isActionHeld } from './input';
 import { world } from './world';
 
@@ -22,8 +23,13 @@ export function GameLoop() {
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
+    // city life keeps moving behind the title screen too
+    if (world.traffic.length === 0) initTraffic();
+    updateTraffic(dt);
     const g = useGame.getState();
     if (g.paused) return;
+    // 1 game minute every 2 real seconds: a long Miami morning
+    world.clockMin = (world.clockMin + dt / 2) % (24 * 60);
     const p = world.player.pos;
 
     // ---- which zone are we in? ----

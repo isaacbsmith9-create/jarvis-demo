@@ -194,3 +194,16 @@ canvas { display: block; touch-action: none; }
 }
 
 .btn.danger { border-color: var(--heat); color: var(--heat); }
+
+/* ---------- clock + speed (bottom-left, over the scene) ---------- */
+.speedo {
+  position: absolute; left: calc(20px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom));
+  color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.55), 0 0 2px rgba(0,0,0,0.6); line-height: 1;
+}
+.speedo-clock { font-size: 44px; font-weight: 900; letter-spacing: -0.01em; }
+.speedo-speed { font-size: 20px; font-weight: 800; margin-top: 6px; }
+@media (max-width: 700px), (pointer: coarse) {
+  .speedo { bottom: calc(178px + env(safe-area-inset-bottom)); left: calc(16px + env(safe-area-inset-left)); }
+  .speedo-clock { font-size: 34px; }
+  .speedo-speed { font-size: 17px; }
+}
