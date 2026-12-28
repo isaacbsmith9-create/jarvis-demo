@@ -17,6 +17,7 @@ writeFileSync(out, `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UNDERWORLD</title>
+<meta name="claude:search" content="UNDERWORLD is a playable 3D open-world crime and empire browser game set in a sunny, palm-lined fictional coastal city. You walk the streets in third person, take over eight businesses by holding their capture zones, collect income, upgrade them and dodge police chases as your heat rises. Pastel stucco buildings, traffic, pedestrians and a chase camera give it a classic open-world sandbox feel.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0b0b12">
 <style>
