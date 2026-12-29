@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { consumeCamYaw, getMoveIntent } from '../game/input';
+import { consumeCamYaw, getMoveIntent, isActionHeld } from '../game/input';
 import { resolveCircleVsAABBs, segmentHit, world } from '../game/world';
-import { PLAYER } from '../game/config';
+import { DRIVE, PLAYER } from '../game/config';
+import { resolveVsCars, updateVehicle } from '../game/vehicle';
 import { useGame } from '../game/store';
 
 const camTarget = new THREE.Vector3();
@@ -11,30 +12,6 @@ const camPos = new THREE.Vector3();
 const desiredVel = new THREE.Vector3();
 // [extra height, distance factor]: progressively steeper views to clear a wall behind the player
 const LIFTS: [number, number][] = [[0, 1], [3, 0.85], [7, 0.65], [12, 0.45], [20, 0.3], [30, 0.18]];
-const CAR_R = 1.0; // two circles per car, front and back
-
-/** Push the player out of moving cars (traffic and police). */
-function pushOutOfCars(pos: THREE.Vector3, r: number) {
-  const push = (cx: number, cz: number) => {
-    const dx = pos.x - cx;
-    const dz = pos.z - cz;
-    const d = Math.hypot(dx, dz);
-    const min = r + CAR_R;
-    if (d > 1e-4 && d < min) {
-      pos.x = cx + (dx / d) * min;
-      pos.z = cz + (dz / d) * min;
-    }
-  };
-  for (const list of [world.traffic, world.police]) {
-    for (const c of list) {
-      const fx = Math.sin(c.heading) * 1.3;
-      const fz = Math.cos(c.heading) * 1.3;
-      push(c.pos.x + fx, c.pos.z + fz);
-      push(c.pos.x - fx, c.pos.z - fz);
-    }
-  }
-}
-
 export function Player() {
   const root = useRef<THREE.Group>(null!);
   const body = useRef<THREE.Group>(null!);
@@ -47,6 +24,7 @@ export function Player() {
   const camDist = useRef(1);
   const sinceManual = useRef(10);
   const fovKick = useRef(0);
+  const gun = useRef<THREE.Mesh>(null!);
   const { camera, size } = useThree();
 
   useFrame((_, rawDt) => {
@@ -60,12 +38,31 @@ export function Player() {
     else sinceManual.current += dt;
     world.camYaw += manual;
 
-    // movement relative to camera yaw
     if (p.stun > 0) p.stun = Math.max(0, p.stun - dt);
     const intent = paused || p.stun > 0 ? { x: 0, y: 0, sprint: false } : getMoveIntent();
+    const v = world.vehicle;
+    const { armed } = useGame.getState();
+
+    if (v) {
+      // ---- driving: stick/WASD is throttle + steering, action is the handbrake ----
+      updateVehicle(dt, intent.y, intent.x, !paused && isActionHeld());
+      root.current.visible = false;
+      // camera hangs behind the car's nose
+      if (sinceManual.current > 0.8 && Math.abs(v.fwd) > 1) {
+        let d = v.heading + Math.PI - world.camYaw;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        world.camYaw += d * (1 - Math.exp(-3.2 * dt));
+      }
+    } else {
+      root.current.visible = true;
+    }
+    let sin = 0;
+    let cos = 1;
+    if (!v) {
+    // movement relative to camera yaw
     const maxSpeed = intent.sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
-    let sin = Math.sin(world.camYaw);
-    let cos = Math.cos(world.camYaw);
+    sin = Math.sin(world.camYaw);
+    cos = Math.cos(world.camYaw);
     const fx = -sin, fz = -cos; // forward
     const rx = cos, rz = -sin; // right
     desiredVel.set(fx * intent.y + rx * intent.x, 0, fz * intent.y + rz * intent.x).multiplyScalar(maxSpeed);
@@ -74,7 +71,7 @@ export function Player() {
     p.vel.lerp(desiredVel, 1 - Math.exp(-accel * dt));
     p.pos.addScaledVector(p.vel, dt);
     resolveCircleVsAABBs(p.pos, p.radius, world.colliders);
-    pushOutOfCars(p.pos, p.radius);
+    resolveVsCars(p.pos, p.radius);
     resolveCircleVsAABBs(p.pos, p.radius, world.colliders);
     p.speed = Math.hypot(p.vel.x, p.vel.z);
 
@@ -109,18 +106,30 @@ export function Player() {
     const down = p.stun > 0 ? Math.min(1, p.stun * 3) * Math.min(1, (1.1 - p.stun) * 6 + 0.2) : 0;
     body.current.rotation.x = down > 0 ? -1.35 * down : Math.min(0.2, p.speed * 0.016);
     body.current.position.y += down * 0.25;
+    // pistol held out, kicking up on each shot; a straight right when punching
+    gun.current.visible = armed;
+    if (p.punchT > 0) {
+      armR.current.rotation.x = -Math.PI / 2 * Math.sin((p.punchT / 0.3) * Math.PI);
+    } else if (armed) {
+      const recoil = p.shotT < 0.12 ? (0.12 - p.shotT) * 3 : 0;
+      armR.current.rotation.x = -Math.PI / 2 + 0.1 - recoil;
+    }
+    }
+    sin = Math.sin(world.camYaw);
+    cos = Math.cos(world.camYaw);
 
     // ---- chase camera: low, behind, looking down the street ----
     const portrait = size.width < size.height;
     const persp = camera as THREE.PerspectiveCamera;
-    fovKick.current += ((intent.sprint && p.speed > 7 ? 7 : 0) - fovKick.current) * (1 - Math.exp(-3 * dt));
+    const kick = v ? 14 * Math.min(1, Math.abs(v.fwd) / DRIVE.maxSpeed) : intent.sprint && p.speed > 7 ? 7 : 0;
+    fovKick.current += (kick - fovKick.current) * (1 - Math.exp(-3 * dt));
     const fov = (portrait ? 70 : 58) + fovKick.current;
     if (Math.abs(persp.fov - fov) > 0.01) {
       persp.fov = fov;
       persp.updateProjectionMatrix();
     }
-    const dist = PLAYER.camDistance * (portrait ? 1.25 : 1);
-    const baseH = PLAYER.camHeight * (portrait ? 1.2 : 1);
+    const dist = (v ? DRIVE.camDistance : PLAYER.camDistance) * (portrait ? 1.25 : 1);
+    const baseH = (v ? DRIVE.camHeight : PLAYER.camHeight) * (portrait ? 1.2 : 1);
     camTarget.set(p.pos.x, 1.5, p.pos.z);
     // keep the view clear: lift over a wall behind the player, then pull in as a last resort
     let wantLift = 0;
@@ -152,8 +161,13 @@ export function Player() {
       camera.position.lerp(camPos, 1 - Math.exp(-9 * dt));
     }
     // aim past the player down the street, so the road ahead fills the frame
-    const ahead = PLAYER.lookAhead * (1 - camLift.current / 40);
+    const ahead = (v ? 7 : PLAYER.lookAhead) * (1 - camLift.current / 40);
     camTarget.set(p.pos.x - sin * ahead, 1.6, p.pos.z - cos * ahead);
+    if (v && v.bump > 0.05) {
+      // crunch: a quick shake on impact
+      camera.position.x += (Math.random() - 0.5) * v.bump * 0.5;
+      camera.position.y += (Math.random() - 0.5) * v.bump * 0.4;
+    }
     if (import.meta.env.DEV && (window as unknown as { __aerial?: boolean }).__aerial) {
       camera.position.set(p.pos.x + 70, 190, p.pos.z + 140);
       camTarget.copy(p.pos);
@@ -199,6 +213,12 @@ export function Player() {
         {/* arms pivot at the shoulders */}
         {[-1, 1].map((side) => (
           <group key={side} ref={side < 0 ? armL : armR} position={[side * 0.32, 1.6, 0]}>
+            {side > 0 && (
+              <mesh ref={gun} position={[0, -0.66, 0.06]} visible={false} castShadow>
+                <boxGeometry args={[0.07, 0.24, 0.14]} />
+                <meshStandardMaterial color="#1b1d21" metalness={0.8} roughness={0.35} />
+              </mesh>
+            )}
             <mesh position-y={-0.2} castShadow>
               <capsuleGeometry args={[0.075, 0.26, 3, 8]} />
               <meshStandardMaterial color={jacket} roughness={0.85} />

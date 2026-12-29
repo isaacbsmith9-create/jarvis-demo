@@ -8,13 +8,31 @@ export const input = {
   stickActive: false,
   sprintTouch: false,
   actionTouch: false,
+  fireTouch: false,
   // camera yaw delta accumulated from drag / Q,E
   camYawDelta: 0,
 };
 
+// One-shot presses (key down edges, touch buttons, mouse clicks). Consumed by the game loop.
+export type Press = 'car' | 'fire' | 'gun';
+const presses = new Set<Press>();
+const PRESS_KEYS: Record<string, Press> = { KeyG: 'car', Enter: 'car', KeyC: 'fire', KeyX: 'gun', Digit1: 'gun' };
+export function press(p: Press) {
+  presses.add(p);
+}
+export function consumePress(p: Press) {
+  const had = presses.has(p);
+  presses.delete(p);
+  return had;
+}
+export function clearPresses() {
+  presses.clear();
+}
+
 const keys = new Set<string>();
 
 function onKeyDown(e: KeyboardEvent) {
+  if (!e.repeat && PRESS_KEYS[e.code]) presses.add(PRESS_KEYS[e.code]);
   keys.add(e.code);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 }
@@ -68,6 +86,10 @@ export function consumeCamYaw(dt: number): number {
   if (keys.has('KeyQ')) d += 2.2 * dt;
   if (keys.has('KeyE')) d -= 2.2 * dt;
   return d;
+}
+
+export function isFireHeld() {
+  return keys.has('KeyC') || input.fireTouch;
 }
 
 export function isActionHeld() {

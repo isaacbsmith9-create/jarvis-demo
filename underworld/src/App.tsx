@@ -8,17 +8,19 @@ import { Atmosphere } from './scene/Atmosphere';
 import { Street } from './scene/Street';
 import { Peds } from './scene/Peds';
 import { Heists } from './scene/Heists';
+import { Combat } from './scene/Combat';
 import { GameLoop, loop } from './game/GameLoop';
 import { HUD } from './ui/HUD';
 import { Minimap } from './ui/Minimap';
 import { TouchControls } from './ui/TouchControls';
-import { bindKeyboard, input } from './game/input';
+import { bindKeyboard, input, press } from './game/input';
 import { world } from './game/world';
 import { buildColliders, SPAWN } from './game/city';
 import { BUSINESSES, CITY, ECONOMY } from './game/config';
 import { territoryPct, useGame } from './game/store';
 import { applySave, clearSave, loadGame, saveGame, startAutosave } from './game/save';
 import { initPolice } from './game/police';
+import { exitCar } from './game/vehicle';
 
 // ---- one-time world init: colliders, spawn, saved progress ----
 world.colliders = buildColliders();
@@ -35,7 +37,11 @@ function ActionButton() {
 
 function newGame() {
   clearSave();
+  if (world.vehicle) exitCar(true);
   useGame.getState().reset();
+  world.peds = []; // crews back on every block; the loop respawns everyone
+  world.parked = [];
+  world.player.hp = 100;
   world.player.pos.set(SPAWN.x, 0, SPAWN.z);
   world.player.vel.set(0, 0, 0);
   world.camYaw = 0;
@@ -142,7 +148,7 @@ function Menu({ onPause }: { onPause: () => void }) {
 }
 
 export function App() {
-  const drag = useRef<{ id: number; x: number } | null>(null);
+  const drag = useRef<{ id: number; x: number; moved: number } | null>(null);
   const paused = useGame((s) => s.paused);
 
   useEffect(() => {
@@ -159,14 +165,17 @@ export function App() {
     <div
       className="game-root"
       onPointerDown={(e) => {
-        drag.current = { id: e.pointerId, x: e.clientX };
+        drag.current = { id: e.pointerId, x: e.clientX, moved: 0 };
       }}
       onPointerMove={(e) => {
         if (!drag.current || drag.current.id !== e.pointerId) return;
         input.camYawDelta -= (e.clientX - drag.current.x) * 0.006;
+        drag.current.moved += Math.abs(e.clientX - drag.current.x);
         drag.current.x = e.clientX;
       }}
-      onPointerUp={() => {
+      onPointerUp={(e) => {
+        // a mouse click that wasn't a camera drag fires the gun
+        if (e.pointerType === 'mouse' && drag.current && drag.current.moved < 6 && e.button === 0) press('fire');
         drag.current = null;
       }}
       onPointerCancel={() => {
@@ -185,6 +194,7 @@ export function App() {
         <Peds />
         <Businesses />
         <Heists />
+        <Combat />
         <Police />
         <Player />
         <GameLoop />

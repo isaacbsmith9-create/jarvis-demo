@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BUSINESSES, ECONOMY, HEAT } from '../game/config';
+import { BUSINESSES, ECONOMY, GANG, HEAT } from '../game/config';
 import { incomePerTick, territoryPct, useGame, wantedStars } from '../game/store';
 import { Speedo } from './Speedo';
 
@@ -18,9 +18,13 @@ function CashPanel() {
     return () => clearTimeout(t);
   }, [last]);
   const income = incomePerTick(owned);
+  const hp = useGame((s) => s.hp);
   return (
     <div className="panel cash-panel">
       <div className="cash">{fmt(cash)}</div>
+      <div className="hp-bar" title="Health">
+        <div className={`hp-fill ${hp < 35 ? 'low' : ''}`} style={{ width: `${hp}%` }} />
+      </div>
       {flash !== null && <div className="cash-flash">+{fmt(flash)}</div>}
       <div className="sub">
         {income > 0 ? (
@@ -88,8 +92,8 @@ function BustedOverlay() {
   if (!show || !busted) return null;
   return (
     <div className="busted">
-      <div className="busted-title">BUSTED</div>
-      <div className="busted-sub">Lawyer fees and bribes: −{fmt(busted.penalty)}</div>
+      <div className="busted-title">{busted.title ?? 'BUSTED'}</div>
+      <div className="busted-sub">{busted.sub ?? `Lawyer fees and bribes: −${fmt(busted.penalty)}`}</div>
     </div>
   );
 }
@@ -106,6 +110,17 @@ function ZonePrompt() {
   const cash = useGame((s) => s.cash);
   const upgrade = useGame((s) => s.upgrade);
 
+  const guarded = useGame((s) => s.guarded);
+  if (zoneId && guarded > 0 && !level) {
+    const def = BUSINESSES.find((b) => b.id === zoneId)!;
+    return (
+      <div className="panel prompt crime heist">
+        <div className="prompt-title hot">GUARDED · {GANG.name.toUpperCase()}</div>
+        <div className="prompt-name">{def.name}</div>
+        <div className="sub">Take out the crew first — {guarded} still standing</div>
+      </div>
+    );
+  }
   const capDef = capture ? BUSINESSES.find((b) => b.id === capture.id) : null;
   if (capDef && capture && !level) {
     return (
@@ -168,6 +183,34 @@ function CrimePrompt() {
   );
 }
 
+const TOUCH = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window);
+
+/** Small pills above the prompt: car hint and the gun. */
+function Hints() {
+  const carHint = useGame((s) => s.carHint);
+  const pistol = useGame((s) => s.pistol);
+  const armed = useGame((s) => s.armed);
+  const ammo = useGame((s) => s.ammo);
+  const driving = useGame((s) => s.driving);
+  const car = carHint === 'exit' ? 'Get out' : carHint === 'jack' ? 'Carjack' : carHint === 'steal' ? 'Steal car' : null;
+  return (
+    <div className="hints">
+      {car && (
+        <div className="hint">
+          {!TOUCH && <span className="key">G</span>} {car}
+          {driving && !TOUCH && <span className="hint-dim"> · Space handbrake</span>}
+        </div>
+      )}
+      {pistol && !driving && (
+        <div className={`hint ${armed ? 'armed' : ''}`}>
+          {!TOUCH && <span className="key">X</span>} Pistol · {ammo}
+          {armed && !TOUCH && <span className="hint-dim"> · C / click to fire</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Toasts() {
   const toasts = useGame((s) => s.toasts);
   return (
@@ -194,6 +237,7 @@ export function HUD({ children }: { children?: React.ReactNode }) {
       <Speedo />
       <ZonePrompt />
       <CrimePrompt />
+      <Hints />
       <Toasts />
       <BustedOverlay />
     </div>

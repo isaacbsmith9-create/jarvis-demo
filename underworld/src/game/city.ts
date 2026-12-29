@@ -1,7 +1,7 @@
 // Deterministic layout for The Narrows district. Pure data: rendering,
 // collision, minimap and police navigation all read from this.
 
-import { ATM, BUSINESSES, BusinessDef, CITY, ECONOMY, HALF_X, HALF_Z, HEISTS, HeistDef, PITCH, ROAD, Side } from './config';
+import { ATM, BUSINESSES, BusinessDef, CITY, DEALER, ECONOMY, HALF_X, HALF_Z, HEISTS, HeistDef, PITCH, ROAD, Side } from './config';
 import type { AABB } from './world';
 
 export function mulberry32(seed: number) {
@@ -182,6 +182,17 @@ function buildLayout() {
 
 export const LAYOUT = buildLayout();
 
+/** Where the back-alley dealer stands: on the sidewalk like a business zone. */
+export const DEALER_SITE = (() => {
+  const [nx, nz] = SIDE_DIR[DEALER.side];
+  const off = CITY.block / 2 - 0.9;
+  const x = blockCenterX(DEALER.block[0]) + nx * off;
+  const z = blockCenterZ(DEALER.block[1]) + nz * off;
+  // his van sits in the parking lane right beside him
+  const lane = CITY.block / 2 + (CITY.road / 2 - ROAD.parked) - off;
+  return { x, z, nx, nz, vanX: x + nx * lane, vanZ: z + nz * lane };
+})();
+
 // ---------------- street furniture ----------------
 
 export interface Prop {
@@ -193,7 +204,7 @@ export interface Prop {
 }
 
 function nearZone(x: number, z: number, r: number) {
-  return LAYOUT.sites.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || LAYOUT.heists.some((s) => Math.hypot(s.zx - x, s.zz - z) < r);
+  return LAYOUT.sites.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || LAYOUT.heists.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || Math.hypot(DEALER_SITE.x - x, DEALER_SITE.z - z) < r + 3;
 }
 
 function buildStreet() {
@@ -326,13 +337,14 @@ export function buildColliders(): AABB[] {
     ...STREET.atms.map((a) => ({ minX: a.x - 0.45, maxX: a.x + 0.45, minZ: a.z - 0.45, maxZ: a.z + 0.45 })),
     ...LAYOUT.buildings.map((b) => ({ minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2, h: b.h })),
     ...landmarkColliders(),
-    // parked cars (low: they never block the camera)
-    ...STREET.parked.map((c) => {
-      const along = Math.abs(Math.sin(c.yaw)) > 0.5; // car runs along x
-      const hw = along ? 2.2 : 0.95;
-      const hd = along ? 0.95 : 2.2;
-      return { minX: c.x - hw, maxX: c.x + hw, minZ: c.z - hd, maxZ: c.z + hd };
-    }),
+    // parked cars are not boxes: they can be stolen, so they collide as circles (vehicle.ts)
+    // the dealer's van: 2 x 5 m, long side along the curb
+    (() => {
+      const { vanX, vanZ, nx } = DEALER_SITE;
+      const hw = nx !== 0 ? 1.0 : 2.5;
+      const hd = nx !== 0 ? 2.5 : 1.0;
+      return { minX: vanX - hw, maxX: vanX + hw, minZ: vanZ - hd, maxZ: vanZ + hd, h: 2.2 };
+    })(),
     ...STREET.palms.map((p) => ({ minX: p.x - 0.3, maxX: p.x + 0.3, minZ: p.z - 0.3, maxZ: p.z + 0.3 })),
     ...boundaryColliders(),
   ];

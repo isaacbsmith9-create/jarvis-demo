@@ -18,34 +18,55 @@ export interface Car {
 const rand = mulberry32(808);
 export const CAR_HIT_RADIUS = 1.2;
 
+function spawnCar(used: Set<string>, awayFrom?: THREE.Vector3): Car | null {
+  const total = NODES_X * NODES_Z;
+  const from = Math.floor(rand() * total);
+  const nbrs = nodeNeighbors(from);
+  const to = nbrs[Math.floor(rand() * nbrs.length)];
+  const key = `${from}-${to}`;
+  if (used.has(key)) return null;
+  const a = nodePos(from);
+  const b = nodePos(to);
+  // start partway along the segment, in its outer right-hand lane
+  const t = 0.3 + rand() * 0.4;
+  const fx = Math.sign(b.x - a.x);
+  const fz = Math.sign(b.z - a.z);
+  const x = a.x + (b.x - a.x) * t - fz * ROAD.outerLane;
+  const z = a.z + (b.z - a.z) * t + fx * ROAD.outerLane;
+  if (awayFrom && Math.hypot(x - awayFrom.x, z - awayFrom.z) < 70) return null;
+  used.add(key);
+  return {
+    pos: new THREE.Vector3(x, 0, z),
+    heading: Math.atan2(fx, fz),
+    speed: 0,
+    cruise: TRAFFIC.minSpeed + rand() * (TRAFFIC.maxSpeed - TRAFFIC.minSpeed),
+    prevNode: from,
+    targetNode: to,
+    paint: Math.floor(rand() * 12),
+  };
+}
+
 export function initTraffic() {
   const cars: Car[] = [];
-  const total = NODES_X * NODES_Z;
   const used = new Set<string>();
   while (cars.length < TRAFFIC.cars) {
-    const from = Math.floor(rand() * total);
-    const nbrs = nodeNeighbors(from);
-    const to = nbrs[Math.floor(rand() * nbrs.length)];
-    const key = `${from}-${to}`;
-    if (used.has(key)) continue;
-    used.add(key);
-    const a = nodePos(from);
-    const b = nodePos(to);
-    // start partway along the segment, in its outer right-hand lane
-    const t = 0.3 + rand() * 0.4;
-    const fx = Math.sign(b.x - a.x);
-    const fz = Math.sign(b.z - a.z);
-    cars.push({
-      pos: new THREE.Vector3(a.x + (b.x - a.x) * t - fz * ROAD.outerLane, 0, a.z + (b.z - a.z) * t + fx * ROAD.outerLane),
-      heading: Math.atan2(fx, fz),
-      speed: 0,
-      cruise: TRAFFIC.minSpeed + rand() * (TRAFFIC.maxSpeed - TRAFFIC.minSpeed),
-      prevNode: from,
-      targetNode: to,
-      paint: Math.floor(rand() * 12),
-    });
+    const c = spawnCar(used);
+    if (c) cars.push(c);
   }
   world.traffic = cars;
+}
+
+/** Replace carjacked cars somewhere out of sight. */
+export function topUpTraffic() {
+  if (world.traffic.length >= TRAFFIC.cars) return;
+  const used = new Set(world.traffic.map((c) => `${c.prevNode}-${c.targetNode}`));
+  for (let tries = 0; tries < 10; tries++) {
+    const c = spawnCar(used, world.player.pos);
+    if (c) {
+      world.traffic.push(c);
+      return;
+    }
+  }
 }
 
 /** distance to the nearest obstacle in this car's path, or Infinity */

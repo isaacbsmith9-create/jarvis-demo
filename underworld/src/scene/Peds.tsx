@@ -1,8 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { TRAFFIC } from '../game/config';
-import { KIND_PANTS, KIND_SHIRTS, PED_PANTS, PED_SHIRTS, PED_SKIN, Ped } from '../game/peds';
+import { KIND_PANTS, KIND_SHIRTS, PED_MAX, PED_PANTS, PED_SHIRTS, PED_SKIN, Ped } from '../game/peds';
 import { useGame } from '../game/store';
 import { world } from '../game/world';
 import { crime } from '../game/crime';
@@ -40,7 +39,7 @@ function markerTexture() {
 }
 
 export function Peds() {
-  const n = TRAFFIC.pedestrians;
+  const n = PED_MAX;
   const geo = useMemo(() => ({
     torso: new THREE.CapsuleGeometry(0.21, 0.45, 3, 8).translate(0, 1.27, 0),
     head: new THREE.SphereGeometry(0.15, 10, 8).translate(0, 1.82, 0),
@@ -102,7 +101,7 @@ export function Peds() {
           legs.current.setColorAt(p.id * 2 + k, c.set(pants));
           arms.current.setColorAt(p.id * 2 + k, c.set(sleeve));
         }
-        hats.current.setColorAt(p.id, c.set(['#e9d7a8', '#f4f1ea', '#d1b37a'][p.pants % 3]));
+        hats.current.setColorAt(p.id, c.set(p.kind === 'gang' ? '#0b2e2d' : ['#e9d7a8', '#f4f1ea', '#d1b37a'][p.pants % 3]));
         cases.current.setColorAt(p.id, c.set('#3a2618'));
       }
       for (const m of [torso, head, legs, arms, hats, cases]) m.current.instanceColor!.needsUpdate = true;
@@ -111,6 +110,14 @@ export function Peds() {
     const time = state.clock.elapsedTime;
     for (const p of peds) {
       const i = p.id;
+      if (p.state === 'gone') {
+        for (const m of [torso, head, hats, cases]) m.current.setMatrixAt(i, HIDDEN);
+        for (let k = 0; k < 2; k++) {
+          legs.current.setMatrixAt(i * 2 + k, HIDDEN);
+          arms.current.setMatrixAt(i * 2 + k, HIDDEN);
+        }
+        continue;
+      }
       const swing = Math.sin(p.stride) * 0.6 * Math.min(1.4, p.gait);
       const bob = Math.abs(Math.sin(p.stride)) * 0.05 * Math.min(1.4, p.gait);
       let crouch = 0;
@@ -131,6 +138,29 @@ export function Peds() {
         armR = [-Math.PI * 0.8, 0.4];
         legL = legR = 0.5;
         lean = 0.35;
+      } else if (p.state === 'down') {
+        // flat on their back, arms out
+        lean = -Math.PI / 2 + 0.06;
+        armL = [-0.3, -1.2];
+        armR = [-0.3, 1.2];
+        legL = 0.15;
+        legR = -0.1;
+      } else if (p.state === 'guard') {
+        // arms folded, weight on one leg
+        armL = [-1.25, 0.9];
+        armR = [-1.15, -0.9];
+        legL = 0.08;
+        legR = -0.05;
+        lean = -0.04;
+      } else if (p.state === 'attack' && p.punchT > 0) {
+        const k = Math.sin((1 - p.punchT / 0.4) * Math.PI);
+        armL = [-1.2, 0.35];
+        armR = [-0.5 - k * 1.1, -0.2 * (1 - k)];
+        lean = 0.1 + k * 0.15;
+      } else if (p.state === 'attack') {
+        // fists up while closing in
+        armL = [-1.2 + swing * 0.2, 0.35];
+        armR = [-1.1 - swing * 0.2, -0.35];
       } else if (p.state === 'fight') {
         // wind-up, then a straight right
         const hit = p.t < 0.4;
@@ -142,10 +172,13 @@ export function Peds() {
       }
       scl.makeScale(p.scale, p.scale, p.scale);
       rot.makeRotationFromEuler(eul.set(lean, p.heading, 0, 'YXZ'));
-      base.makeTranslation(p.x, 0.18 + bob - crouch, p.z).multiply(rot).multiply(scl);
+      // lying down pivots around the hips so they end up on the pavement
+      const lyingY = p.state === 'down' ? 0.04 : 0; // torso radius rests on the pavement
+      base.makeTranslation(p.x, 0.18 + bob - crouch + lyingY, p.z).multiply(rot).multiply(scl);
+      if (p.state === 'down') base.multiply(local.makeTranslation(0, -0.9, 0));
       torso.current.setMatrixAt(i, base);
       head.current.setMatrixAt(i, base);
-      hats.current.setMatrixAt(i, p.kind === 'tourist' ? base : HIDDEN);
+      hats.current.setMatrixAt(i, p.kind === 'tourist' || p.kind === 'gang' ? base : HIDDEN);
       for (let k = 0; k < 2; k++) {
         const side = k === 0 ? -1 : 1;
         local.makeTranslation(side * 0.11, 0.9 + crouch * 0.5, 0);
@@ -164,12 +197,12 @@ export function Peds() {
 
     // "$" over whoever you can rob (or are robbing) right now
     const prompt = useGame.getState().prompt;
-    const id = crime.victim ? crime.victim.id : prompt?.kind === 'mug' ? prompt.target : undefined;
+    const id = crime.victim ? crime.victim.id : prompt?.kind === 'mug' || prompt?.kind === 'fight' ? prompt.target : undefined;
     const tp = id !== undefined ? peds[id] : null;
     marker.current.visible = !!tp;
     if (tp) {
       marker.current.position.set(tp.x, 2.55 * tp.scale + Math.sin(time * 4) * 0.08, tp.z);
-      markerMat.current.color.set(tp.cash > 0 ? '#5fd38a' : '#9aa3ad');
+      markerMat.current.color.set(tp.kind === 'gang' ? '#ff5a5a' : tp.cash > 0 ? '#5fd38a' : '#9aa3ad');
     }
   });
 

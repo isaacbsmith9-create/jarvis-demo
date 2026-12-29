@@ -2,10 +2,10 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Prop, STREET, mulberry32 } from '../game/city';
+import { Prop, STREET } from '../game/city';
 import { TRAFFIC } from '../game/config';
 import { world } from '../game/world';
-import { carGeometries, PAINT } from './carModel';
+import { CAR, carGeometries, PAINT } from './carModel';
 
 const m4 = new THREE.Matrix4();
 const q = new THREE.Quaternion();
@@ -13,6 +13,9 @@ const v = new THREE.Vector3();
 const s = new THREE.Vector3(1, 1, 1);
 const UP = new THREE.Vector3(0, 1, 0);
 const off = new THREE.Vector3();
+const wq = new THREE.Quaternion();
+const wq2 = new THREE.Quaternion();
+const XAXIS = new THREE.Vector3(1, 0, 0);
 
 function placeAll(mesh: THREE.InstancedMesh, props: Prop[], scale = (_p: Prop) => 1, tilt = 0) {
   const e = new THREE.Euler();
@@ -31,14 +34,15 @@ function placeAll(mesh: THREE.InstancedMesh, props: Prop[], scale = (_p: Prop) =
 
 function Cars() {
   const g = useMemo(() => carGeometries(), []);
-  const parked = STREET.parked;
-  const total = parked.length + TRAFFIC.cars;
+  // curb-parked + abandoned + traffic + the player's car, with headroom for cars you dump
+  const total = STREET.parked.length + TRAFFIC.cars + 12;
   const body = useRef<THREE.InstancedMesh>(null!);
   const cabin = useRef<THREE.InstancedMesh>(null!);
   const lights = useRef<THREE.InstancedMesh>(null!);
   const wheels = useRef<THREE.InstancedMesh>(null!);
+  const spin = useRef(0);
 
-  const setCar = (i: number, x: number, z: number, yaw: number, y = 0) => {
+  const setCar = (i: number, x: number, z: number, yaw: number, y = 0, roll = 0) => {
     q.setFromAxisAngle(UP, yaw);
     m4.compose(v.set(x, y, z), q, s.set(1, 1, 1));
     body.current.setMatrixAt(i, m4);
@@ -47,35 +51,35 @@ function Cars() {
     for (let w = 0; w < 4; w++) {
       const [ox, oy, oz] = g.wheelOffsets[w];
       off.set(ox, oy + y, oz).applyQuaternion(q);
-      m4.compose(v.set(x + off.x, off.y, z + off.z), q, s);
+      wq.setFromAxisAngle(XAXIS, roll);
+      m4.compose(v.set(x + off.x, off.y, z + off.z), wq2.copy(q).multiply(wq), s);
       wheels.current.setMatrixAt(i * 4 + w, m4);
     }
   };
 
   useLayoutEffect(() => {
-    const col = new THREE.Color();
-    const rand = mulberry32(55);
-    for (let i = 0; i < total; i++) {
-      const paint = i < parked.length ? Math.floor(parked[i].v * PAINT.length) : Math.floor(rand() * PAINT.length);
-      body.current.setColorAt(i, col.set(PAINT[paint]));
-    }
-    parked.forEach((p, i) => setCar(i, p.x, p.z, p.yaw, 0.18));
-    for (const m of [body, cabin, lights, wheels]) {
-      m.current.instanceMatrix.needsUpdate = true;
-      m.current.frustumCulled = false; // instances span the whole district
-    }
-    body.current.instanceColor!.needsUpdate = true;
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    for (const m of [body, cabin, lights, wheels]) m.current.frustumCulled = false; // instances span the district
+  }, []);
 
-  useFrame(() => {
-    const cars = world.traffic;
-    for (let k = 0; k < TRAFFIC.cars; k++) {
-      const c = cars[k];
-      const i = parked.length + k;
-      if (c) setCar(i, c.pos.x, c.pos.z, c.heading);
-      else setCar(i, 0, -999, 0);
+  useFrame((_, dt) => {
+    const col = new THREE.Color();
+    let i = 0;
+    const put = (x: number, z: number, yaw: number, paint: number, y = 0, roll = 0) => {
+      if (i >= total) return;
+      setCar(i, x, z, yaw, y, roll);
+      body.current.setColorAt(i, col.set(PAINT[paint % PAINT.length]));
+      i++;
+    };
+    for (const c of world.parked) put(c.pos.x, c.pos.z, c.heading, c.paint, c.y);
+    for (const c of world.traffic) put(c.pos.x, c.pos.z, c.heading, c.paint);
+    const pv = world.vehicle;
+    if (pv) {
+      spin.current += (pv.fwd / CAR.wheelR) * Math.min(dt, 0.05);
+      put(pv.pos.x, pv.pos.z, pv.heading, pv.paint, 0, spin.current);
     }
+    for (; i < total; i++) setCar(i, 0, -999, 0);
     for (const m of [body, cabin, lights, wheels]) m.current.instanceMatrix.needsUpdate = true;
+    if (body.current.instanceColor) body.current.instanceColor.needsUpdate = true;
   });
 
   return (

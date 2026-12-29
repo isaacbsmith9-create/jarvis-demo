@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { input } from '../game/input';
+import { input, press } from '../game/input';
+import { useGame } from '../game/store';
 
 const RADIUS = 56;
 
@@ -22,6 +23,10 @@ export function TouchControls({ actionLabel }: { actionLabel: string }) {
   const [knob, setKnob] = useState<{ x: number; y: number } | null>(null);
   const pointerId = useRef<number | null>(null);
   const origin = useRef({ x: 0, y: 0 });
+  const carHint = useGame((st) => st.carHint);
+  const pistol = useGame((st) => st.pistol);
+  const armed = useGame((st) => st.armed);
+  const driving = useGame((st) => st.driving);
 
   if (!isTouch) return null;
 
@@ -58,7 +63,14 @@ export function TouchControls({ actionLabel }: { actionLabel: string }) {
     setKnob(null);
   };
 
-  const hold = (key: 'sprintTouch' | 'actionTouch') => ({
+  const tap = (p: 'car' | 'gun') => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      e.stopPropagation();
+      press(p);
+    },
+  });
+
+  const hold = (key: 'sprintTouch' | 'actionTouch' | 'fireTouch') => ({
     onPointerDown: (e: React.PointerEvent) => {
       e.stopPropagation();
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -84,9 +96,14 @@ export function TouchControls({ actionLabel }: { actionLabel: string }) {
           />
         </div>
       </div>
+      <div className="touch-extra">
+        {carHint && <button className="tbtn tbtn-small tbtn-car" {...tap('car')}>{carHint === 'exit' ? 'EXIT' : 'CAR'}</button>}
+        {pistol && !driving && <button className={`tbtn tbtn-small tbtn-gun ${armed ? 'on' : ''}`} {...tap('gun')}>GUN</button>}
+        {pistol && armed && !driving && <button className="tbtn tbtn-small tbtn-fire" {...hold('fireTouch')}>FIRE</button>}
+      </div>
       <div className="touch-buttons">
-        <button className="tbtn tbtn-sprint" {...hold('sprintTouch')}>RUN</button>
-        <button className="tbtn tbtn-action" {...hold('actionTouch')}>{actionLabel}</button>
+        {!driving && <button className="tbtn tbtn-sprint" {...hold('sprintTouch')}>RUN</button>}
+        <button className="tbtn tbtn-action" {...hold('actionTouch')}>{driving ? 'BRAKE' : actionLabel}</button>
       </div>
     </>
   );

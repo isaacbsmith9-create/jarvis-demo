@@ -12,6 +12,9 @@ interface SaveData {
   owned: Record<string, number>;
   totalEarned: number;
   busts: number;
+  /** added later: missing in old saves */
+  pistol?: boolean;
+  ammo?: number;
   player: { x: number; z: number };
   savedAt: number;
 }
@@ -37,6 +40,8 @@ export function loadGame(): SaveData | null {
       owned,
       totalEarned: num(d.totalEarned, 0),
       busts: num(d.busts, 0),
+      pistol: d.pistol === true,
+      ammo: Math.max(0, Math.floor(num(d.ammo, 0))),
       player: { x: num(d.player?.x, NaN), z: num(d.player?.z, NaN) },
       savedAt: num(d.savedAt, 0),
     };
@@ -52,6 +57,9 @@ export function applySave(d: SaveData) {
     owned: d.owned,
     totalEarned: d.totalEarned,
     busts: d.busts,
+    pistol: !!d.pistol,
+    ammo: d.ammo ?? 0,
+    armed: false,
   });
   if (Number.isFinite(d.player.x) && Number.isFinite(d.player.z)) {
     world.player.pos.set(d.player.x, 0, d.player.z);
@@ -68,6 +76,8 @@ export function saveGame(): boolean {
       owned: s.owned,
       totalEarned: s.totalEarned,
       busts: s.busts,
+      pistol: s.pistol,
+      ammo: s.ammo,
       player: { x: +world.player.pos.x.toFixed(2), z: +world.player.pos.z.toFixed(2) },
       savedAt: Date.now(),
     };
@@ -93,7 +103,7 @@ export function startAutosave(intervalMs = 5000) {
   started = true;
   setInterval(saveGame, intervalMs);
   useGame.subscribe((s, prev) => {
-    if (s.owned !== prev.owned || s.busts !== prev.busts) saveGame();
+    if (s.owned !== prev.owned || s.busts !== prev.busts || s.pistol !== prev.pistol) saveGame();
   });
   const flush = () => saveGame();
   window.addEventListener('pagehide', flush);

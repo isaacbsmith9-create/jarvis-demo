@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CITY, HALF_X, HALF_Z } from '../game/config';
-import { blockCenterX, blockCenterZ, LANDMARKS, LAYOUT, STREET } from '../game/city';
+import { blockCenterX, blockCenterZ, DEALER_SITE, LANDMARKS, LAYOUT, STREET } from '../game/city';
 import { useGame } from '../game/store';
 import { world } from '../game/world';
 import { crime } from '../game/crime';
@@ -111,6 +111,18 @@ export function Minimap() {
         const ready = (crime.readyAt[a.id] ?? 0) <= pedClock.now;
         ctx.fillStyle = ready ? '#3fd0ff' : '#4a5560';
         ctx.fillRect(a.x - 1.5, a.z - 1.5, 3, 3);
+      }
+      // the dealer, and the crew still standing on their turf
+      ctx.fillStyle = '#b06cff';
+      ctx.beginPath();
+      ctx.arc(DEALER_SITE.x, DEALER_SITE.z, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2ee0d6';
+      for (const ped of world.peds) {
+        if (ped.kind !== 'gang' || ped.state === 'down' || ped.state === 'gone') continue;
+        ctx.beginPath();
+        ctx.arc(ped.x, ped.z, 1.3, 0, Math.PI * 2);
+        ctx.fill();
       }
       // police
       const flash = Math.sin(t * 12) > 0;

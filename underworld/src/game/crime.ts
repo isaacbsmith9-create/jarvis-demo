@@ -1,5 +1,6 @@
-import { ATM, CRIME, HEAT, HEISTS, PED_KINDS } from './config';
-import { LAYOUT, STREET, ZONE_RADIUS } from './city';
+import { ATM, CRIME, GANG, HEAT, HEISTS, PED_KINDS, WEAPON } from './config';
+import { DEALER_SITE, LAYOUT, STREET, ZONE_RADIUS } from './city';
+import { punch, punchTarget } from './combat';
 import { findMugTarget, Ped, pedClock, scare } from './peds';
 import { Prompt, useGame } from './store';
 import { world } from './world';
@@ -42,13 +43,18 @@ const HOLD = TOUCH ? 'Hold ACT' : 'Hold F / Space';
 const rand = (a: number, b: number) => Math.round(a + Math.random() * (b - a));
 const fmt = (n: number) => '$' + n.toLocaleString();
 
+/** Any crime in public: bystanders in range scatter and add heat. Used by cars and guns too. */
+export function reportCrime(x: number, z: number, baseHeat: number, range = CRIME.witnessRange) {
+  return witnesses(x, z, null, baseHeat, range);
+}
+
 /** Everyone nearby sees it: they scatter, and a few call it in. Returns extra heat. */
-function witnesses(x: number, z: number, except: Ped | null, baseHeat: number) {
+function witnesses(x: number, z: number, except: Ped | null, baseHeat: number, range = CRIME.witnessRange) {
   let n = 0;
   for (const p of world.peds) {
-    if (p === except || p.state === 'flee') continue;
+    if (p === except || p.state === 'flee' || p.state === 'down' || p.state === 'gone' || p.kind === 'gang') continue;
     const d = Math.hypot(p.x - x, p.z - z);
-    if (d < CRIME.witnessRange) {
+    if (d < range) {
       n++;
       scare(p, x, z, d < 8);
     }
@@ -75,7 +81,11 @@ function setPrompt(next: Prompt | null) {
   if (JSON.stringify(cur) !== JSON.stringify(next)) useGame.setState({ prompt: next });
 }
 
-export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled: boolean) {
+/**
+ * @param inZone standing in a business zone: only fighting works there
+ * @returns true if the action press was used (so it doesn't also upgrade)
+ */
+export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled: boolean, inZone: boolean): boolean {
   const g = useGame.getState();
   const pl = world.player.pos;
   const now = pedClock.now;
@@ -83,7 +93,43 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
   if (!enabled || world.player.stun > 0) {
     if (!enabled) resetCrime();
     setPrompt(null);
-    return;
+    return false;
+  }
+
+  // ---- the crew: fists (the pistol fires on its own button) ----
+  const foe = punchTarget();
+  if (foe && !crime.victim) {
+    if (pressed) punch();
+    setPrompt({ kind: 'fight', title: 'FIGHT', name: GANG.name.replace(/s$/, ''), sub: `${PRESS} to punch · ${Math.max(1, Math.ceil(foe.hp))} hit${Math.ceil(foe.hp) > 1 ? 's' : ''} to drop`, target: foe.id });
+    return pressed;
+  }
+  if (inZone) {
+    if (crime.victim) resetCrime();
+    setPrompt(null);
+    return false;
+  }
+
+  // ---- the back-alley dealer ----
+  if (Math.hypot(pl.x - DEALER_SITE.x, pl.z - DEALER_SITE.z) < 2.6) {
+    const price = g.pistol ? WEAPON.ammoPrice : WEAPON.pistolPrice;
+    if (pressed) {
+      if (g.cash < price) g.toast(`Need ${fmt(price)}`, 'bad');
+      else {
+        g.addCash(-price);
+        if (g.pistol) useGame.setState({ ammo: g.ammo + WEAPON.ammoPack });
+        else {
+          useGame.setState({ pistol: true, armed: true, ammo: WEAPON.startAmmo });
+          g.toast(TOUCH ? 'Pistol bought — GUN to draw, FIRE to shoot' : 'Pistol bought — X to draw/holster, C or click to shoot', 'good');
+        }
+      }
+    }
+    setPrompt({
+      kind: 'shop',
+      title: g.pistol ? 'AMMO' : 'BUY A PISTOL',
+      name: 'Back-alley dealer',
+      sub: g.pistol ? `${PRESS} · ${fmt(WEAPON.ammoPrice)} for ${WEAPON.ammoPack} rounds · you have ${g.ammo}` : `${PRESS} · ${fmt(WEAPON.pistolPrice)} · ${WEAPON.startAmmo} rounds included`,
+    });
+    return pressed;
   }
 
   // ---- fight: the tough guy swings on you ----
@@ -112,7 +158,8 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
       crime.mugProgress = 0;
       g.toast('They got away!', 'info');
     } else {
-      crime.mugProgress += dt / CRIME.mugTime;
+      const armed = g.armed;
+      crime.mugProgress += dt / (armed ? WEAPON.armedMugTime : CRIME.mugTime);
       if (crime.mugProgress >= 1) {
         const amount = v.cash;
         v.cash = 0;
@@ -121,15 +168,15 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
         crime.victim = null;
         crime.mugProgress = 0;
         payout(amount);
-        const w = witnesses(v.x, v.z, v, CRIME.mugHeat);
+        const w = witnesses(v.x, v.z, v, CRIME.mugHeat + (armed ? WEAPON.armedMugHeat : 0));
         g.toast(
           `Mugged a ${PED_KINDS[v.kind].label.toLowerCase()} for ${fmt(amount)}` +
             (w.copNear ? ' — a cop saw that!' : w.n > 0 ? ` · ${w.n} witness${w.n > 1 ? 'es' : ''}` : ''),
           'money',
         );
       } else {
-        setPrompt({ kind: 'mugging', title: 'HANDS UP', name: PED_KINDS[v.kind].label, sub: 'Stay close…', progress: crime.mugProgress });
-        return;
+        setPrompt({ kind: 'mugging', title: armed ? 'AT GUNPOINT' : 'HANDS UP', name: PED_KINDS[v.kind].label, sub: 'Stay close…', progress: crime.mugProgress });
+        return false;
       }
     }
   }
@@ -164,7 +211,7 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
     if (!ready) {
       const secs = Math.ceil(crime.readyAt[job.id] - now);
       setPrompt({ kind: 'cooldown', title: def ? 'ALREADY HIT' : 'EMPTY', name: jobName, sub: `Cash restocks in ${secs}s` });
-      return;
+      return false;
     }
     if (held) {
       crime.jobProgress += dt / holdTime;
@@ -185,7 +232,7 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
       witnesses(pl.x, pl.z, null, def ? def.heat : ATM.heat);
       g.toast(def ? `Robbed ${def.name} — ${fmt(amount)}!` : `Cracked the ATM — ${fmt(amount)}`, 'money');
       setPrompt(null);
-      return;
+      return false;
     }
     const [a, b] = def ? def.cash : ATM.cash;
     setPrompt({
@@ -195,7 +242,7 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
       sub: held ? 'Keep holding…' : `${HOLD} · ${fmt(a)}–${fmt(b)} · +${def ? def.heat : ATM.heat} heat`,
       progress: crime.jobProgress,
     });
-    return;
+    return false;
   }
   crime.job = null;
   crime.jobProgress = 0;
@@ -205,15 +252,16 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
   const target = findMugTarget(CRIME.mugRange);
   if (!target) {
     setPrompt(null);
-    return;
+    return false;
   }
   const info = PED_KINDS[target.kind];
   if (target.cash <= 0) {
     setPrompt({ kind: 'mug', title: 'BROKE', name: info.label, sub: 'Already robbed — nothing left on them', target: target.id });
-    return;
+    return false;
   }
   if (pressed) {
-    if (Math.random() < info.fightChance) {
+    // nobody swings at a gun
+    if (!g.armed && Math.random() < info.fightChance) {
       target.state = 'fight';
       target.t = 0.7;
       crime.puncher = target;
@@ -228,14 +276,15 @@ export function updateCrime(dt: number, pressed: boolean, held: boolean, enabled
       }
     }
     setPrompt(null);
-    return;
+    return true;
   }
   const [a, b] = info.cash;
   setPrompt({
     kind: 'mug',
     title: 'MUG',
     name: info.label,
-    sub: `${PRESS} · ${fmt(a)}–${fmt(b)}${info.fightChance > 0.2 ? ' · might fight back' : ''}`,
+    sub: `${PRESS} · ${fmt(a)}–${fmt(b)}${g.armed ? ' · at gunpoint' : info.fightChance > 0.2 ? ' · might fight back' : ''}`,
     target: target.id,
   });
+  return false;
 }

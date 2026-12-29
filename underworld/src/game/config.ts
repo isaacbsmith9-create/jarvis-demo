@@ -97,13 +97,14 @@ export const TRAFFIC = { cars: 18, pedestrians: 54, minSpeed: 7, maxSpeed: 11 };
 
 // ---------------- street crime ----------------
 
-export type PedKind = 'local' | 'tourist' | 'rich' | 'tough';
+export type PedKind = 'local' | 'tourist' | 'rich' | 'tough' | 'gang';
 
 export const PED_KINDS: Record<PedKind, { label: string; weight: number; cash: [number, number]; fightChance: number; speed: number }> = {
   local: { label: 'Local', weight: 0.5, cash: [15, 60], fightChance: 0.08, speed: 1.3 },
   tourist: { label: 'Tourist', weight: 0.24, cash: [40, 130], fightChance: 0.02, speed: 1.1 },
   rich: { label: 'Big spender', weight: 0.12, cash: [140, 380], fightChance: 0, speed: 1.0 },
   tough: { label: 'Tough guy', weight: 0.14, cash: [30, 90], fightChance: 0.45, speed: 1.35 },
+  gang: { label: 'Saltwater King', weight: 0, cash: [60, 140], fightChance: 1, speed: 1.2 },
 };
 
 export const CRIME = {
@@ -142,3 +143,66 @@ export const HEISTS: HeistDef[] = [
 ];
 
 export const ATM = { holdTime: 3.5, cash: [120, 300] as [number, number], heat: 14, cooldown: 120, count: 6 };
+
+// ---------------- driving ----------------
+
+export const DRIVE = {
+  enterRange: 3.2, // how close to a car door you must be
+  maxSpeed: 34, // m/s (~76 mph)
+  reverseMax: 9,
+  accel: 11,
+  brake: 24,
+  drag: 0.22, // per second, proportional
+  rolling: 1.6, // m/s² when coasting
+  steerRate: 2.1, // rad/s at full lock
+  grip: 9, // lateral slip decay per second
+  handbrakeGrip: 1.3,
+  exitMaxSpeed: 6,
+  jackHeat: 8, // pulling a driver out
+  breakInHeat: 3, // a parked car
+  hitPedHeat: 10,
+  policeChaseSpeed: 25, // patrol cars floor it once you're driving
+  pulloverSpeed: 3, // police can only drag you out below this
+  camDistance: 8.6,
+  camHeight: 3.3,
+};
+
+// ---------------- weapons + health ----------------
+
+export const WEAPON = {
+  pistolPrice: 450,
+  ammoPrice: 60,
+  ammoPack: 24,
+  startAmmo: 24,
+  fireInterval: 0.3,
+  range: 32,
+  aimCone: 0.32, // radians each side of the camera's forward
+  shotHeat: 2, // gunfire gets reported
+  hitPedHeat: 12,
+  shootCopHeat: 30,
+  armedMugTime: 0.5,
+  armedMugHeat: 4,
+};
+
+export const HEALTH = { max: 100, regenDelay: 4, regenPerSec: 6, knockoutPenaltyPct: 0.15, knockoutMinPenalty: 50 };
+
+// ---------------- rival crew ----------------
+
+export const GANG = {
+  name: 'Saltwater Kings',
+  turf: ['chopshop', 'club', 'hotel'], // businesses they guard
+  perTurf: 3,
+  hp: 3, // punches to drop one
+  pistolDamage: 1.5,
+  aggroRange: 12,
+  leashRange: 22, // give up and walk back to post beyond this
+  punchRange: 1.5,
+  punchDamage: 11,
+  punchInterval: 1.1,
+  speed: 4.4,
+  respawnAfter: 90, // seconds, once all are down and you've left
+  playerPunchRange: 1.9,
+  playerPunchInterval: 0.42,
+};
+
+export const DEALER = { block: [0, 4] as [number, number], side: 'e' as Side, name: 'Back-alley dealer' };

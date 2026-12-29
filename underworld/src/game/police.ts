@@ -2,7 +2,7 @@
 // bust the player on contact. Pure logic; Police.tsx only draws.
 
 import * as THREE from 'three';
-import { HEAT, ROAD } from './config';
+import { DRIVE, HEAT, ROAD } from './config';
 import {
   mulberry32, nearestNode, nodeNeighbors, nodePos, NODES_X, NODES_Z, PRECINCT_NODE,
 } from './city';
@@ -155,7 +155,9 @@ export function updatePolice(dt: number, heat: number, stars: number): PoliceEve
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     const turnRate = u.mode === 'chase' ? 4.5 : 3;
     u.heading += Math.max(-turnRate * dt, Math.min(turnRate * dt, diff));
-    const topSpeed = u.mode === 'chase' ? HEAT.chaseSpeed + 0.12 * stars : HEAT.patrolSpeed;
+    // on foot you can just outrun them; in a car they floor it
+    const chaseTop = world.vehicle ? DRIVE.policeChaseSpeed + stars : HEAT.chaseSpeed + 0.12 * stars;
+    const topSpeed = u.mode === 'chase' ? chaseTop : HEAT.patrolSpeed;
     // slow down for sharp turns
     const target = topSpeed * (1 - Math.min(0.65, Math.abs(diff) / Math.PI));
     u.speed += (target - u.speed) * (1 - Math.exp(-2.5 * dt));
@@ -165,7 +167,9 @@ export function updatePolice(dt: number, heat: number, stars: number): PoliceEve
 
     if (u.mode === 'chase') {
       ev.anyChasing = true;
-      if (d < HEAT.bustRange + CAR_RADIUS && world.bustedCooldown <= 0) ev.busted = true;
+      // in a car they can only drag you out once you've stopped
+      const canGrab = !world.vehicle || Math.abs(world.vehicle.fwd) < DRIVE.pulloverSpeed;
+      if (d < HEAT.bustRange + CAR_RADIUS + (world.vehicle ? 1.2 : 0) && canGrab && world.bustedCooldown <= 0) ev.busted = true;
     }
   }
 

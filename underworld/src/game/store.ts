@@ -9,7 +9,7 @@ export interface Toast {
 
 /** Street-crime prompt shown at the bottom of the screen (mirrors crime.ts). */
 export interface Prompt {
-  kind: 'mug' | 'mugging' | 'heist' | 'atm' | 'cooldown';
+  kind: 'mug' | 'mugging' | 'heist' | 'atm' | 'cooldown' | 'shop' | 'fight';
   title: string;
   name: string;
   sub: string;
@@ -33,10 +33,21 @@ export interface GameState {
   paused: boolean;
   payoutIn: number;
   lastPayout: { amount: number; at: number } | null;
-  busted: { penalty: number; at: number } | null;
+  busted: { penalty: number; at: number; title?: string; sub?: string } | null;
   toasts: Toast[];
   prompt: Prompt | null;
   robberies: number;
+  /** in a car */
+  driving: boolean;
+  /** car interaction available: steal a parked car, jack a stopped one, or get out */
+  carHint: 'steal' | 'jack' | 'exit' | null;
+  /** crew members still standing in the zone you're in */
+  guarded: number;
+  pistol: boolean;
+  ammo: number;
+  armed: boolean;
+  /** player health mirror for the HUD (whole numbers) */
+  hp: number;
 
   addCash: (n: number) => void;
   setHeat: (h: number) => void;
@@ -74,6 +85,13 @@ const initial = () => ({
   toasts: [] as Toast[],
   prompt: null as Prompt | null,
   robberies: 0,
+  driving: false,
+  carHint: null as 'steal' | 'jack' | 'exit' | null,
+  guarded: 0,
+  pistol: false,
+  ammo: 0,
+  armed: false,
+  hp: 100,
 });
 
 export const useGame = create<GameState>((set, get) => ({

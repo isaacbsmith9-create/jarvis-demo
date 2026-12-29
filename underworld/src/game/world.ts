@@ -23,6 +23,28 @@ export interface PoliceUnit {
   speed: number;
 }
 
+/** A car standing still (parked, or left where the player got out). */
+export interface StaticCar {
+  pos: THREE.Vector3;
+  heading: number;
+  paint: number;
+  /** y offset: curb-parked cars sit on the parking lane's camber */
+  y: number;
+}
+
+/** The player's car. Velocity is kept in world space so it can slide. */
+export interface Vehicle {
+  pos: THREE.Vector3;
+  heading: number;
+  vel: THREE.Vector3;
+  steer: number;
+  paint: number;
+  /** signed speed along the car's nose (m/s), for the HUD + camera */
+  fwd: number;
+  /** recent impact strength, for camera shake */
+  bump: number;
+}
+
 export const world = {
   player: {
     pos: new THREE.Vector3(0, 0, 0),
@@ -32,7 +54,18 @@ export const world = {
     radius: 0.55,
     /** seconds left knocked down (a mugging gone wrong) */
     stun: 0,
+    hp: 100,
+    /** seconds since last damage (regen waits a bit) */
+    hurtT: 99,
+    /** seconds left in the punch animation */
+    punchT: 0,
+    /** seconds since the last shot (drives the aim pose + recoil) */
+    shotT: 99,
   },
+  /** car the player is driving, or null on foot */
+  vehicle: null as Vehicle | null,
+  /** stationary cars: parked at the curb or abandoned by the player */
+  parked: [] as StaticCar[],
   camYaw: 0,
   colliders: [] as AABB[],
   police: [] as PoliceUnit[],

@@ -24,6 +24,11 @@ npm run preview    # serve the production build
 | Upgrade owned business | F / Space (or the HUD button) | ACT/UPGRD button |
 | Mug a pedestrian | F / Space when the `$` marker shows | Tap ACT |
 | Rob a store / crack an ATM | Hold F / Space in the red zone / at the ATM | Hold ACT |
+| Steal / carjack / get out of a car | G or Enter | CAR / EXIT button |
+| Drive | W/S gas and brake-reverse, A/D steer, Space handbrake | Stick, BRAKE button |
+| Punch a crew member | F / Space when the FIGHT prompt shows | Tap ACT |
+| Draw / holster the pistol | X or 1 | GUN button |
+| Fire | C, or click (hold C for repeat fire) | FIRE button (hold) |
 | Turn camera | Q / E, or drag | Drag anywhere off the controls |
 | Pause / title | Esc | Menu button |
 
@@ -52,6 +57,28 @@ npm run preview    # serve the production build
     (+10 heat right away). Stores restock after 2.5 / 5 minutes.
   - **ATMs**: six kiosks around the district (blue squares on the minimap),
     hold F for 3.5 s for $120–300 (+14 heat), refill after 2 minutes.
+- **Cars** — every parked car and any traffic car that's slowed below ~7 mph can be
+  taken. Hotwiring a parked car is +3 heat if someone sees it; dragging a driver
+  out is +8. Top speed ~76 mph with grip, a handbrake slide, and crunchy
+  collisions. Hitting a pedestrian knocks them flat (+10 heat).
+  - In a car the police floor it (25 m/s plus a little per star) but they
+    can only bust you once you've slowed to a crawl. Lose them, then get out.
+  - Dumped cars stay where you leave them.
+- **Pistol** — the back-alley dealer (purple dot on the minimap, by a black van) sells one for $450 with 24 rounds; ammo is $60 for 24.
+  - Auto-aim locks onto the best target in a cone in front of the camera, with
+    line of sight required. Pedestrians get knocked down (+12 heat), crew members
+    take 1.5 damage per hit, and hitting a cop car is +30 heat.
+  - Each shot is +2 heat and scatters everyone within 28 m.
+  - Mugging at gunpoint is quicker (0.5 s), nobody fights back, and it's +4 extra heat.
+- **Gang turf** — the Saltwater Kings (teal shirts, dark caps) hold the Chop
+  Shop, the Velvet club and the Hotel, three to a door.
+  - You can't capture those until all three are down.
+  - Get within 12 m and the whole crew rushes you, hitting for 11 every ~1.1 s.
+  - Three punches or two shots drop each one, and you pocket the $60–140 they carry.
+  - If you leave a cleared spot untaken for 90 s, the crew regroups.
+  - Take the business and they're gone for good.
+- **Health** — 100 HP that regenerates after 4 s without being hit. At 0 you're
+  knocked out: you lose 15% of your cash (min $50) and wake at the plaza.
 - **Save** — autosaves to `localStorage` every 5 s, on every takeover/upgrade/bust,
   and when the tab hides. Every storage call is in try/catch; the game runs normally
   with storage blocked. Loaded saves are validated field by field.
@@ -71,14 +98,17 @@ src/
     GameLoop.tsx       rules: zones, capture, income, upgrades, heat, busts
     police.ts          patrol / chase / bust AI on the intersection graph
     traffic.ts         ambient cars on the road graph
-    peds.ts            pedestrian AI: walk loops, hands-up, fight, cower, flee, return
-    crime.ts           muggings, store hold-ups, ATMs, witnesses
+    peds.ts            pedestrian + gang AI: walk, hands-up, fight, flee, down, guard, attack
+    crime.ts           muggings, store hold-ups, ATMs, witnesses, the dealer
+    combat.ts          punching, pistol hitscan + auto-aim, tracers
+    vehicle.ts         parked cars, enter/exit, arcade driving, car collisions
     save.ts            localStorage save/load/autosave
     input.ts           keyboard + touch input, merged into one move intent
     textures.ts        code-drawn placeholder art
     assets.ts          swaps in files from /public/assets when listed in manifest
   scene/               City (buildings, streets), Street (props, cars), Peds,
-                       Businesses, Heists (robbable stores + ATMs), Police, Player
+                       Businesses, Heists (robbable stores + ATMs), Combat (shots,
+                       dealer), Police, Player
   ui/                  HUD, Minimap, TouchControls
 public/assets/         drop-in art (see public/assets/README.md)
 ```
