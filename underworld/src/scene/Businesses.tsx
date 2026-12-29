@@ -10,7 +10,15 @@ import { loop } from '../game/GameLoop';
 const GOLD = new THREE.Color('#e8b84a');
 const GREEN = new THREE.Color('#5fd38a');
 
-function Storefront({ site }: { site: BusinessSite }) {
+export interface FrontSpec {
+  name: string;
+  color: string;
+  signBg: string;
+  signFg: string;
+  signImage?: string;
+}
+
+export function Storefront({ site }: { site: { def: FrontSpec; building: BusinessSite['building']; nx: number; nz: number } }) {
   const { def, building: b, nx, nz } = site;
   const fallback = useMemo(() => () => signTexture(def.name, def.signBg, def.signFg), [def]);
   const sign = useSwappableTexture(def.signImage, fallback);

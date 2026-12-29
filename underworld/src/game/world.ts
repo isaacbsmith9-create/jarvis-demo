@@ -30,11 +30,14 @@ export const world = {
     heading: 0,
     speed: 0,
     radius: 0.55,
+    /** seconds left knocked down (a mugging gone wrong) */
+    stun: 0,
   },
   camYaw: 0,
   colliders: [] as AABB[],
   police: [] as PoliceUnit[],
   traffic: [] as import('./traffic').Car[],
+  peds: [] as import('./peds').Ped[],
   /** in-game clock, minutes after midnight */
   clockMin: 7 * 60 + 41,
   /** id of business whose zone the player is in, or null */

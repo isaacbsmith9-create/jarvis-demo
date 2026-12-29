@@ -150,6 +150,24 @@ function ZonePrompt() {
   );
 }
 
+function CrimePrompt() {
+  const prompt = useGame((s) => s.prompt);
+  if (!prompt) return null;
+  const hot = prompt.kind === 'mugging' || prompt.kind === 'heist' || prompt.kind === 'atm';
+  return (
+    <div className={`panel prompt crime ${prompt.kind}`}>
+      <div className={`prompt-title ${hot ? 'hot' : prompt.kind === 'cooldown' ? '' : 'crime'}`}>{prompt.title}</div>
+      <div className="prompt-name">{prompt.name}</div>
+      {prompt.progress !== undefined && (prompt.progress > 0 || prompt.kind === 'mugging') && (
+        <div className="bar big">
+          <div className="bar-fill robbing" style={{ width: `${prompt.progress * 100}%` }} />
+        </div>
+      )}
+      <div className="sub">{prompt.sub}</div>
+    </div>
+  );
+}
+
 function Toasts() {
   const toasts = useGame((s) => s.toasts);
   return (
@@ -175,6 +193,7 @@ export function HUD({ children }: { children?: React.ReactNode }) {
       {children}
       <Speedo />
       <ZonePrompt />
+      <CrimePrompt />
       <Toasts />
       <BustedOverlay />
     </div>

@@ -101,7 +101,7 @@ function Cars() {
 function palmGeometries() {
   const H = 7.5;
   const lean = 0.035; // curve: x offset = lean * y^2
-  const trunk = new THREE.CylinderGeometry(0.15, 0.26, H, 8, 10);
+  const trunk = new THREE.CylinderGeometry(0.15, 0.26, H, 7, 6, true);
   trunk.translate(0, H / 2, 0);
   const pos = trunk.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
@@ -142,7 +142,7 @@ function palmGeometries() {
     geo.computeVertexNormals();
     fronds.push(geo);
   }
-  const nuts = new THREE.SphereGeometry(0.34, 8, 6);
+  const nuts = new THREE.SphereGeometry(0.34, 6, 4);
   nuts.translate(topX, H - 0.25, 0);
   return { trunk, fronds: mergeGeometries(fronds)!, nuts };
 }

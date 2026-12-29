@@ -46,7 +46,7 @@ function build() {
   const roof = new THREE.BoxGeometry(CAR.width - 0.42, 0.05, 1.05);
   roof.translate(0, 1.44, -0.25);
 
-  const wheel = new THREE.CylinderGeometry(CAR.wheelR, CAR.wheelR, 0.26, 14).rotateZ(Math.PI / 2);
+  const wheel = new THREE.CylinderGeometry(CAR.wheelR, CAR.wheelR, 0.26, 10).rotateZ(Math.PI / 2);
   const wheelOffsets: [number, number, number][] = [
     [-0.84, CAR.wheelR, 1.38], [0.84, CAR.wheelR, 1.38], [-0.84, CAR.wheelR, -1.36], [0.84, CAR.wheelR, -1.36],
   ];

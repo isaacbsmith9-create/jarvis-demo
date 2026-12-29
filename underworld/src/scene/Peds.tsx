@@ -1,116 +1,176 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { blockCenterX, blockCenterZ, LANDMARKS, mulberry32 } from '../game/city';
-import { CITY, TRAFFIC } from '../game/config';
+import { TRAFFIC } from '../game/config';
+import { KIND_PANTS, KIND_SHIRTS, PED_PANTS, PED_SHIRTS, PED_SKIN, Ped } from '../game/peds';
+import { useGame } from '../game/store';
+import { world } from '../game/world';
+import { crime } from '../game/crime';
 
-// Pedestrians walk loops around their block on the inner half of the
-// sidewalk (between the shopfronts and the palm line).
-interface Ped {
-  cx: number;
-  cz: number;
-  r: number; // half-size of their loop
-  s: number; // position along the loop perimeter, 0..8r
-  dir: 1 | -1;
-  speed: number;
-  phase: number;
+const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
+
+function shirtOf(p: Ped) {
+  const list = KIND_SHIRTS[p.kind] ?? PED_SHIRTS;
+  return list[p.shirt % list.length];
+}
+function pantsOf(p: Ped) {
+  const list = KIND_PANTS[p.kind] ?? PED_PANTS;
+  return list[p.pants % list.length];
 }
 
-const SHIRTS = ['#f4f1ea', '#2f78c4', '#e0525a', '#f2c230', '#5fb7b0', '#1d1f24', '#e985a6', '#86b35a', '#ffffff', '#8a5bd6'];
-const PANTS = ['#2b3a55', '#3a3a3e', '#c9b99a', '#1d1f24', '#5d6f86', '#e8e2d4'];
-const SKIN = ['#f1c9a5', '#d9a77f', '#b07b55', '#8a5a3c', '#5e3d29'];
-
-function loopPos(p: Ped) {
-  const r = p.r;
-  const L = 8 * r;
-  const t = ((p.s % L) + L) % L;
-  // perimeter walked clockwise from the NW corner
-  if (t < 2 * r) return { x: p.cx - r + t, z: p.cz - r, fx: 1, fz: 0 };
-  if (t < 4 * r) return { x: p.cx + r, z: p.cz - r + (t - 2 * r), fx: 0, fz: 1 };
-  if (t < 6 * r) return { x: p.cx + r - (t - 4 * r), z: p.cz + r, fx: -1, fz: 0 };
-  return { x: p.cx - r, z: p.cz + r - (t - 6 * r), fx: 0, fz: -1 };
+function markerTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  g.beginPath();
+  g.arc(64, 64, 54, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(20,24,30,0.78)';
+  g.fill();
+  g.lineWidth = 8;
+  g.strokeStyle = '#ffffff';
+  g.stroke();
+  g.font = '900 78px system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff';
+  g.fillText('$', 64, 68);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 export function Peds() {
   const n = TRAFFIC.pedestrians;
-  const peds = useMemo<Ped[]>(() => {
-    const rand = mulberry32(321);
-    const out: Ped[] = [];
-    while (out.length < n) {
-      const bx = Math.floor(rand() * CITY.blocksX);
-      const bz = Math.floor(rand() * CITY.blocksZ);
-      if (LANDMARKS.some((l) => l.kind === 'docks' && l.block[0] === bx && l.block[1] === bz)) continue;
-      const r = CITY.block / 2 - 2.1;
-      out.push({
-        cx: blockCenterX(bx), cz: blockCenterZ(bz), r,
-        s: rand() * 8 * r, dir: rand() < 0.5 ? 1 : -1, speed: 1.1 + rand() * 0.6, phase: rand() * 6,
-      });
-    }
-    return out;
-  }, [n]);
-
   const geo = useMemo(() => ({
     torso: new THREE.CapsuleGeometry(0.21, 0.45, 3, 8).translate(0, 1.27, 0),
     head: new THREE.SphereGeometry(0.15, 10, 8).translate(0, 1.82, 0),
     leg: new THREE.CapsuleGeometry(0.085, 0.62, 2, 6).translate(0, -0.4, 0), // pivots at the hip
     arm: new THREE.CapsuleGeometry(0.06, 0.5, 2, 6).translate(0, -0.3, 0), // pivots at the shoulder
+    // wide-brim sun hat
+    hat: (() => {
+      const brim = new THREE.CylinderGeometry(0.3, 0.3, 0.025, 16);
+      const crown = new THREE.CylinderGeometry(0.13, 0.15, 0.13, 12).translate(0, 0.07, 0);
+      const g = new THREE.BufferGeometry();
+      // simple manual merge (both non-indexed after conversion)
+      const a = brim.toNonIndexed(), b = crown.toNonIndexed();
+      const pos = new Float32Array([...a.attributes.position.array, ...b.attributes.position.array]);
+      const nor = new Float32Array([...a.attributes.normal.array, ...b.attributes.normal.array]);
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      return g.translate(0, 1.95, 0);
+    })(),
+    case: new THREE.BoxGeometry(0.1, 0.3, 0.42).translate(0, -0.72, 0), // hangs from the right hand
   }), []);
 
   const torso = useRef<THREE.InstancedMesh>(null!);
   const head = useRef<THREE.InstancedMesh>(null!);
   const legs = useRef<THREE.InstancedMesh>(null!);
   const arms = useRef<THREE.InstancedMesh>(null!);
+  const hats = useRef<THREE.InstancedMesh>(null!);
+  const cases = useRef<THREE.InstancedMesh>(null!);
+  const marker = useRef<THREE.Sprite>(null!);
+  const markerMat = useRef<THREE.SpriteMaterial>(null!);
+  const markerTex = useMemo(markerTexture, []);
+  const colored = useRef(false);
 
   useLayoutEffect(() => {
-    const rand = mulberry32(99);
-    const c = new THREE.Color();
-    for (let i = 0; i < n; i++) {
-      torso.current.setColorAt(i, c.set(SHIRTS[Math.floor(rand() * SHIRTS.length)]));
-      const skin = SKIN[Math.floor(rand() * SKIN.length)];
-      head.current.setColorAt(i, c.set(skin));
-      const pants = PANTS[Math.floor(rand() * PANTS.length)];
-      legs.current.setColorAt(i * 2, c.set(pants));
-      legs.current.setColorAt(i * 2 + 1, c.set(pants));
-      arms.current.setColorAt(i * 2, c.set(skin));
-      arms.current.setColorAt(i * 2 + 1, c.set(skin));
-    }
-    for (const m of [torso, head, legs, arms]) {
-      m.current.instanceColor!.needsUpdate = true;
-      m.current.frustumCulled = false;
-    }
-  }, [n]);
+    for (const m of [torso, head, legs, arms, hats, cases]) m.current.frustumCulled = false;
+  }, []);
 
   const m4 = useMemo(() => new THREE.Matrix4(), []);
   const base = useMemo(() => new THREE.Matrix4(), []);
   const local = useMemo(() => new THREE.Matrix4(), []);
-  const swing = useMemo(() => new THREE.Matrix4(), []);
+  const rot = useMemo(() => new THREE.Matrix4(), []);
+  const scl = useMemo(() => new THREE.Matrix4(), []);
+  const eul = useMemo(() => new THREE.Euler(), []);
 
-  useFrame((state, rawDt) => {
-    const dt = Math.min(rawDt, 0.1);
+  useFrame((state) => {
+    const peds = world.peds;
+    if (peds.length === 0) return;
+    if (!colored.current) {
+      // colors are fixed per ped: set once the sim has spawned them
+      colored.current = true;
+      const c = new THREE.Color();
+      for (const p of peds) {
+        torso.current.setColorAt(p.id, c.set(shirtOf(p)));
+        head.current.setColorAt(p.id, c.set(PED_SKIN[p.skin]));
+        const pants = pantsOf(p);
+        const skin = PED_SKIN[p.skin];
+        // suits have sleeves; everyone else is in short sleeves or a tank top
+        const sleeve = p.kind === 'rich' ? shirtOf(p) : skin;
+        for (let k = 0; k < 2; k++) {
+          legs.current.setColorAt(p.id * 2 + k, c.set(pants));
+          arms.current.setColorAt(p.id * 2 + k, c.set(sleeve));
+        }
+        hats.current.setColorAt(p.id, c.set(['#e9d7a8', '#f4f1ea', '#d1b37a'][p.pants % 3]));
+        cases.current.setColorAt(p.id, c.set('#3a2618'));
+      }
+      for (const m of [torso, head, legs, arms, hats, cases]) m.current.instanceColor!.needsUpdate = true;
+    }
+
     const time = state.clock.elapsedTime;
-    for (let i = 0; i < n; i++) {
-      const p = peds[i];
-      p.s += p.dir * p.speed * dt;
-      const { x, z, fx, fz } = loopPos(p);
-      const yaw = Math.atan2(fx * p.dir, fz * p.dir);
-      const bob = Math.abs(Math.sin(time * p.speed * 4 + p.phase)) * 0.04;
-      base.makeRotationY(yaw).setPosition(x, 0.18 + bob, z);
+    for (const p of peds) {
+      const i = p.id;
+      const swing = Math.sin(p.stride) * 0.6 * Math.min(1.4, p.gait);
+      const bob = Math.abs(Math.sin(p.stride)) * 0.05 * Math.min(1.4, p.gait);
+      let crouch = 0;
+      let lean = Math.min(0.35, p.gait * 0.12); // runners lean forward
+      // per-limb rotation [x, z] for left/right arm and legs
+      let armL = [-swing * 0.8, 0], armR = [swing * 0.8, 0];
+      let legL = swing, legR = -swing;
+      if (p.state === 'holdup') {
+        // hands up, shaking a little
+        const shake = Math.sin(time * 30 + i) * 0.04;
+        armL = [-Math.PI * 0.92 + shake, -0.25];
+        armR = [-Math.PI * 0.92 - shake, 0.25];
+        legL = legR = 0;
+        lean = -0.08;
+      } else if (p.state === 'cower') {
+        crouch = 0.28;
+        armL = [-Math.PI * 0.8, -0.4];
+        armR = [-Math.PI * 0.8, 0.4];
+        legL = legR = 0.5;
+        lean = 0.35;
+      } else if (p.state === 'fight') {
+        // wind-up, then a straight right
+        const hit = p.t < 0.4;
+        armL = [-1.3, 0.3];
+        armR = [hit ? -Math.PI / 2 : -0.6, hit ? 0 : -0.3];
+        legL = 0.3;
+        legR = -0.3;
+        lean = hit ? 0.25 : -0.1;
+      }
+      scl.makeScale(p.scale, p.scale, p.scale);
+      rot.makeRotationFromEuler(eul.set(lean, p.heading, 0, 'YXZ'));
+      base.makeTranslation(p.x, 0.18 + bob - crouch, p.z).multiply(rot).multiply(scl);
       torso.current.setMatrixAt(i, base);
       head.current.setMatrixAt(i, base);
-      const sw = Math.sin(time * p.speed * 4 + p.phase) * 0.55;
+      hats.current.setMatrixAt(i, p.kind === 'tourist' ? base : HIDDEN);
       for (let k = 0; k < 2; k++) {
         const side = k === 0 ? -1 : 1;
-        local.makeTranslation(side * 0.11, 0.9, 0);
-        swing.makeRotationX(sw * side);
-        m4.multiplyMatrices(base, local).multiply(swing);
+        local.makeTranslation(side * 0.11, 0.9 + crouch * 0.5, 0);
+        rot.makeRotationX(k === 0 ? legL : legR);
+        m4.multiplyMatrices(base, local).multiply(rot);
         legs.current.setMatrixAt(i * 2 + k, m4);
+        const a = k === 0 ? armL : armR;
         local.makeTranslation(side * 0.29, 1.55, 0);
-        swing.makeRotationX(-sw * side * 0.8);
-        m4.multiplyMatrices(base, local).multiply(swing);
+        rot.makeRotationFromEuler(eul.set(a[0], 0, a[1], 'XYZ'));
+        m4.multiplyMatrices(base, local).multiply(rot);
         arms.current.setMatrixAt(i * 2 + k, m4);
+        if (k === 1) cases.current.setMatrixAt(i, p.kind === 'rich' && p.state !== 'holdup' ? m4 : HIDDEN);
       }
     }
-    for (const m of [torso, head, legs, arms]) m.current.instanceMatrix.needsUpdate = true;
+    for (const m of [torso, head, legs, arms, hats, cases]) m.current.instanceMatrix.needsUpdate = true;
+
+    // "$" over whoever you can rob (or are robbing) right now
+    const prompt = useGame.getState().prompt;
+    const id = crime.victim ? crime.victim.id : prompt?.kind === 'mug' ? prompt.target : undefined;
+    const tp = id !== undefined ? peds[id] : null;
+    marker.current.visible = !!tp;
+    if (tp) {
+      marker.current.position.set(tp.x, 2.55 * tp.scale + Math.sin(time * 4) * 0.08, tp.z);
+      markerMat.current.color.set(tp.cash > 0 ? '#5fd38a' : '#9aa3ad');
+    }
   });
 
   return (
@@ -127,6 +187,15 @@ export function Peds() {
       <instancedMesh ref={arms} args={[geo.arm, undefined, n * 2]} castShadow>
         <meshStandardMaterial roughness={0.8} />
       </instancedMesh>
+      <instancedMesh ref={hats} args={[geo.hat, undefined, n]} castShadow>
+        <meshStandardMaterial roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={cases} args={[geo.case, undefined, n]} castShadow>
+        <meshStandardMaterial roughness={0.5} />
+      </instancedMesh>
+      <sprite ref={marker} scale={[0.55, 0.55, 1]} visible={false}>
+        <spriteMaterial ref={markerMat} map={markerTex} transparent depthTest={false} toneMapped={false} />
+      </sprite>
     </>
   );
 }

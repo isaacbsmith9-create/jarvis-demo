@@ -2,11 +2,11 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { CITY, HALF_X, HALF_Z, ROAD } from '../game/config';
+import { CITY, HALF_X, HALF_Z, ROAD, Side } from '../game/config';
 import {
   blockCenterX, blockCenterZ, Building, dockContainers, LANDMARKS, LAYOUT, mulberry32, roadX, roadZ,
 } from '../game/city';
-import { dayAsphaltTexture, dayFacadeTextures, labelTexture, sidewalkTexture, WINDOW_TILE } from '../game/textures';
+import { dayAsphaltTexture, dayFacadeTextures, labelTexture, sidewalkTexture, STOREFRONT_TILE, storefrontTextures, WINDOW_TILE } from '../game/textures';
 import { useSwappableTexture } from '../game/assets';
 
 const TILE_U = WINDOW_TILE.cellW * WINDOW_TILE.cells;
@@ -65,34 +65,204 @@ function FacadeMaterial({ envMapIntensity = 1 }: { envMapIntensity?: number }) {
   );
 }
 
-/** Parapets and rooftop AC units so roofs read as roofs from the street. */
+interface Mass { x: number; z: number; w: number; d: number; y0: number; h: number; color: string }
+interface Trim { x: number; y: number; z: number; w: number; h: number; d: number; color: string }
+
+const GROUND = 3.5; // ground-floor height = one window row, so floors line up
+const FLOOR = WINDOW_TILE.cellH;
+const SIDE_N: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
+
+/**
+ * Break each building into parts: a glass shopfront ground floor, the
+ * windowed body, optional set-back crown, and trim (cornices, Deco fins and
+ * eyebrow ledges, apartment balconies). Colliders still use the plain box.
+ */
+function buildingParts(list: Building[]) {
+  const rand = mulberry32(77);
+  const body: Mass[] = [];
+  const shop: Mass[] = [];
+  const trim: Trim[] = [];
+  const tops: Building[] = [];
+  const white = '#f7f5f0';
+  for (const b of list) {
+    const accent = b.accent ?? '#ffffff';
+    if (b.special || b.style === 'shop') {
+      body.push({ x: b.x, z: b.z, w: b.w, d: b.d, y0: 0, h: b.h, color: b.color });
+      trim.push({ x: b.x, y: b.h - 0.2, z: b.z, w: b.w + 0.3, h: 0.4, d: b.d + 0.3, color: accent });
+      tops.push(b);
+      continue;
+    }
+    // ground floor: recessed glass shopfronts under a canopy band
+    shop.push({ x: b.x, z: b.z, w: b.w - 0.5, d: b.d - 0.5, y0: 0, h: GROUND, color: accent });
+    trim.push({ x: b.x, y: GROUND + 0.1, z: b.z, w: b.w + 0.5, h: 0.32, d: b.d + 0.5, color: b.style === 'modern' ? '#3a4048' : accent });
+
+    // body, with a set-back crown on tall towers
+    const topY = b.h;
+    let tw = b.w, td = b.d;
+    let lowerTop = b.h; // top of the full-footprint part of the body
+    if (b.style === 'modern' && b.h > 34) {
+      const split = Math.round((b.h * 0.64) / FLOOR) * FLOOR;
+      lowerTop = split;
+      body.push({ x: b.x, z: b.z, w: b.w, d: b.d, y0: GROUND, h: split - GROUND, color: b.color });
+      tw = b.w * 0.72;
+      td = b.d * 0.72;
+      body.push({ x: b.x, z: b.z, w: tw, d: td, y0: split, h: b.h - split, color: new THREE.Color(b.color).offsetHSL(0, 0, 0.03).getStyle() });
+      trim.push({ x: b.x, y: split, z: b.z, w: b.w + 0.2, h: 0.5, d: b.d + 0.2, color: '#e6ebef' });
+    } else {
+      body.push({ x: b.x, z: b.z, w: b.w, d: b.d, y0: GROUND, h: b.h - GROUND, color: b.color });
+    }
+    // roof cornice
+    const cor = b.style === 'deco' ? accent : b.style === 'modern' ? '#dfe5ea' : white;
+    trim.push({ x: b.x, y: topY - 0.25, z: b.z, w: tw + 0.35, h: 0.5, d: td + 0.35, color: cor });
+    if (b.style === 'deco') trim.push({ x: b.x, y: topY - 0.85, z: b.z, w: tw + 0.15, h: 0.18, d: td + 0.15, color: white });
+    tops.push({ ...b, w: tw, d: td });
+
+    const fronts = b.fronts ?? [];
+    for (const side of fronts) {
+      const [nx, nz] = SIDE_N[side];
+      const faceW = nx !== 0 ? b.d : b.w; // width of this face
+      const half = (nx !== 0 ? b.w : b.d) / 2; // distance from center to face
+      const fx = b.x + nx * half;
+      const fz = b.z + nz * half;
+      // place a box sticking out of the face: along = position along face, out = depth
+      const out = (along: number, y: number, w: number, h: number, depth: number, color: string) => {
+        const cx = fx + nx * depth / 2 + (nz !== 0 ? along : 0);
+        const cz = fz + nz * depth / 2 + (nx !== 0 ? along : 0);
+        trim.push({ x: cx, y, z: cz, w: nx !== 0 ? depth : w, h, d: nx !== 0 ? w : depth, color });
+      };
+      if (b.style === 'deco') {
+        // eyebrow ledges over every window row
+        for (let y = GROUND + FLOOR; y < b.h - 1; y += FLOOR) out(0, y - 0.12, faceW - 0.4, 0.1, 0.55, white);
+        // the signature fin: a tall accent blade rising past the roof
+        if (faceW > 7 && rand() < 0.7) {
+          const along = (rand() - 0.5) * (faceW - 4);
+          out(along, (b.h + 3.5) / 2 + GROUND / 2, 0.45, b.h + 3.5 - GROUND, 1.1, accent);
+        }
+      } else if (b.style === 'resi') {
+        // balconies: slab + solid parapet, in bays across the face
+        const bays = Math.max(1, Math.floor(faceW / 4.6));
+        const pitch = faceW / bays;
+        for (let y = GROUND + FLOOR; y < b.h - 1.5; y += FLOOR) {
+          for (let k = 0; k < bays; k++) {
+            const along = -faceW / 2 + pitch * (k + 0.5);
+            out(along, y - 0.6, pitch * 0.62, 0.14, 1.05, white);
+            // solid parapet plate at the slab's outer edge
+            out(along, y - 0.15, pitch * 0.62, 0.8, 0.06, accent);
+            const plate = trim[trim.length - 1];
+            plate.x += nx * 1.0;
+            plate.z += nz * 1.0;
+          }
+        }
+      } else if (b.style === 'modern') {
+        // vertical aluminium mullions every 3 m up the glass
+        for (let a = -faceW / 2 + 1.5; a < faceW / 2 - 1; a += 3) out(a, (lowerTop + GROUND) / 2, 0.14, lowerTop - GROUND, 0.22, '#d6dde3');
+      }
+    }
+  }
+  return { body, shop, trim, tops };
+}
+
+/** Box with facade UVs in world meters, so window rows line up with floors. */
+function massGeometry(list: Mass[], tileU: number, tileV: number, worldV: boolean, seed: number) {
+  const rand = mulberry32(seed);
+  const col = new THREE.Color();
+  const geos = list.map((m) => {
+    const g = new THREE.BoxGeometry(m.w, m.h, m.d);
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    const uOff = Math.floor(rand() * 4) * 0.25;
+    for (let f = 0; f < 6; f++) {
+      for (let k = 0; k < 4; k++) {
+        const i = f * 4 + k;
+        if (f === 2 || f === 3) {
+          uv.setXY(i, 0.01, 0.01);
+        } else {
+          const span = f < 2 ? m.d : m.w;
+          const v = worldV ? (m.y0 + uv.getY(i) * m.h) / tileV : uv.getY(i);
+          uv.setXY(i, uv.getX(i) * (span / tileU) + uOff, v);
+        }
+      }
+    }
+    g.translate(m.x, m.y0 + m.h / 2, m.z);
+    col.set(m.color).multiplyScalar(0.95 + rand() * 0.07);
+    const colors = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < colors.length; i += 3) {
+      const v = Math.floor(i / 3);
+      const roof = v >= 8 && v < 12 ? 0.8 : 1;
+      colors[i] = col.r * roof;
+      colors[i + 1] = col.g * roof;
+      colors[i + 2] = col.b * roof;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return g;
+  });
+  return mergeGeometries(geos)!;
+}
+
+function trimGeometry(list: Trim[]) {
+  const col = new THREE.Color();
+  const geos = list.map((t) => {
+    const g = new THREE.BoxGeometry(t.w, t.h, t.d);
+    g.deleteAttribute('uv');
+    g.translate(t.x, t.y, t.z);
+    col.set(t.color);
+    const colors = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < colors.length; i += 3) {
+      colors[i] = col.r;
+      colors[i + 1] = col.g;
+      colors[i + 2] = col.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return g;
+  });
+  return mergeGeometries(geos)!;
+}
+
+/** Parapets and rooftop AC units / water tanks so roofs read as roofs from the street. */
 function roofDetailGeometry(list: Building[]) {
   const rand = mulberry32(23);
   const parts: THREE.BufferGeometry[] = [];
   for (const b of list) {
-    const t = 0.25;
-    const ph = 0.7;
-    for (const [w, d, x, z] of [
-      [b.w, t, 0, b.d / 2 - t / 2], [b.w, t, 0, -b.d / 2 + t / 2],
-      [t, b.d, b.w / 2 - t / 2, 0], [t, b.d, -b.w / 2 + t / 2, 0],
-    ]) {
-      parts.push(new THREE.BoxGeometry(w, ph, d).translate(b.x + x, b.h + ph / 2, b.z + z));
-    }
-    const units = Math.floor(rand() * 3);
+    const units = 1 + Math.floor(rand() * 3);
     for (let k = 0; k < units; k++) {
       parts.push(new THREE.BoxGeometry(1.4, 0.9, 1.1).translate(b.x + (rand() - 0.5) * (b.w - 2.5), b.h + 0.45, b.z + (rand() - 0.5) * (b.d - 2.5)));
     }
+    if (b.h > 14 && rand() < 0.4) {
+      // stair / elevator bulkhead
+      parts.push(new THREE.BoxGeometry(2.6, 2.4, 2.2).translate(b.x + (rand() - 0.5) * (b.w - 4), b.h + 1.2, b.z + (rand() - 0.5) * (b.d - 4)));
+    }
+    if (b.style === 'resi' && rand() < 0.5) {
+      const x = b.x + (rand() - 0.5) * (b.w - 3);
+      const z = b.z + (rand() - 0.5) * (b.d - 3);
+      parts.push(new THREE.CylinderGeometry(0.9, 0.9, 1.8, 10).toNonIndexed().translate(x, b.h + 2.1, z));
+      for (const [ox, oz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) {
+        parts.push(new THREE.BoxGeometry(0.12, 1.2, 0.12).toNonIndexed().translate(x + ox, b.h + 0.6, z + oz));
+      }
+    }
   }
-  return mergeGeometries(parts)!;
+  return mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
+}
+
+function ShopMaterial() {
+  const t = storefrontTextures();
+  return <meshStandardMaterial vertexColors map={t.map} roughnessMap={t.orm} metalnessMap={t.orm} roughness={1} metalness={1} envMapIntensity={1.2} />;
 }
 
 function Buildings({ list }: { list: Building[] }) {
-  const geo = useMemo(() => buildingGeometry(list), [list]);
-  const roofs = useMemo(() => roofDetailGeometry(list), [list]);
+  const parts = useMemo(() => buildingParts(list), [list]);
+  const body = useMemo(() => massGeometry(parts.body, TILE_U, TILE_V, true, 11), [parts]);
+  const shop = useMemo(() => massGeometry(parts.shop, STOREFRONT_TILE.w, STOREFRONT_TILE.h, false, 12), [parts]);
+  const trim = useMemo(() => trimGeometry(parts.trim), [parts]);
+  const roofs = useMemo(() => roofDetailGeometry(parts.tops), [parts]);
   return (
     <>
-      <mesh geometry={geo} castShadow receiveShadow>
+      <mesh geometry={body} castShadow receiveShadow>
         <FacadeMaterial />
+      </mesh>
+      <mesh geometry={shop} receiveShadow>
+        <ShopMaterial />
+      </mesh>
+      <mesh geometry={trim} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.75} />
       </mesh>
       <mesh geometry={roofs} castShadow receiveShadow>
         <meshStandardMaterial color="#d9d4ca" roughness={0.9} />

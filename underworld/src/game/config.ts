@@ -93,4 +93,52 @@ export const ROAD = {
   parked: 6.8, // center of a parked car
 };
 
-export const TRAFFIC = { cars: 18, pedestrians: 44, minSpeed: 7, maxSpeed: 11 };
+export const TRAFFIC = { cars: 18, pedestrians: 54, minSpeed: 7, maxSpeed: 11 };
+
+// ---------------- street crime ----------------
+
+export type PedKind = 'local' | 'tourist' | 'rich' | 'tough';
+
+export const PED_KINDS: Record<PedKind, { label: string; weight: number; cash: [number, number]; fightChance: number; speed: number }> = {
+  local: { label: 'Local', weight: 0.5, cash: [15, 60], fightChance: 0.08, speed: 1.3 },
+  tourist: { label: 'Tourist', weight: 0.24, cash: [40, 130], fightChance: 0.02, speed: 1.1 },
+  rich: { label: 'Big spender', weight: 0.12, cash: [140, 380], fightChance: 0, speed: 1.0 },
+  tough: { label: 'Tough guy', weight: 0.14, cash: [30, 90], fightChance: 0.45, speed: 1.35 },
+};
+
+export const CRIME = {
+  mugRange: 2.4, // how close you must be to start a mugging
+  holdRange: 4.2, // victim bolts if you back off further than this
+  mugTime: 1.3, // seconds of "hands up" before they hand it over
+  mugHeat: 6,
+  witnessRange: 16,
+  witnessHeat: 2, // per witness...
+  witnessHeatMax: 10, // ...capped
+  robbedCooldown: 120, // seconds before a victim has cash again
+  stunTime: 1.1, // knocked down by a tough guy
+  fleeSpeed: 6.2,
+  fleeTime: 7,
+};
+
+export interface HeistDef {
+  id: string;
+  name: string;
+  kind: 'store' | 'jewelry';
+  block: [number, number];
+  side: Side;
+  color: string;
+  signBg: string;
+  signFg: string;
+  holdTime: number; // seconds you must hold the register
+  cash: [number, number];
+  heat: number;
+  cooldown: number; // seconds until the till refills
+}
+
+/** Places to hold up. Unlike businesses you don't keep them — you hit them and run. */
+export const HEISTS: HeistDef[] = [
+  { id: 'minimart', name: 'Sunshine 24/7 Mini Mart', kind: 'store', block: [0, 2], side: 'e', color: '#e9e2cf', signBg: '#0f5c8c', signFg: '#ffffff', holdTime: 5, cash: [280, 520], heat: 24, cooldown: 150 },
+  { id: 'jewelry', name: 'Brillante Fine Jewelry', kind: 'jewelry', block: [3, 4], side: 'w', color: '#f2ece0', signBg: '#14161c', signFg: '#e8c46a', holdTime: 9, cash: [1400, 2400], heat: 48, cooldown: 300 },
+];
+
+export const ATM = { holdTime: 3.5, cash: [120, 300] as [number, number], heat: 14, cooldown: 120, count: 6 };

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { CITY, HALF_X, HALF_Z } from '../game/config';
-import { blockCenterX, blockCenterZ, LANDMARKS, LAYOUT } from '../game/city';
+import { blockCenterX, blockCenterZ, LANDMARKS, LAYOUT, STREET } from '../game/city';
 import { useGame } from '../game/store';
 import { world } from '../game/world';
+import { crime } from '../game/crime';
+import { pedClock } from '../game/peds';
 
 const PPM = 2; // pixels per meter on the base map
 const VIEW_RADIUS_M = 75; // meters shown from center to edge
@@ -96,6 +98,19 @@ export function Minimap() {
         ctx.beginPath();
         ctx.arc(s.zx, s.zz, own ? 2.6 : 2.6 + Math.sin(t * 4) * 0.6, 0, Math.PI * 2);
         ctx.fill();
+      }
+      // robbery targets: red = ready to hit, grey = recently hit; ATMs are small squares
+      for (const h of LAYOUT.heists) {
+        const ready = (crime.readyAt[h.def.id] ?? 0) <= pedClock.now;
+        ctx.fillStyle = ready ? '#ff4a4a' : '#6b7079';
+        ctx.beginPath();
+        ctx.arc(h.zx, h.zz, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const a of STREET.atms) {
+        const ready = (crime.readyAt[a.id] ?? 0) <= pedClock.now;
+        ctx.fillStyle = ready ? '#3fd0ff' : '#4a5560';
+        ctx.fillRect(a.x - 1.5, a.z - 1.5, 3, 3);
       }
       // police
       const flash = Math.sin(t * 12) > 0;

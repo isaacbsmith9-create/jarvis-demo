@@ -276,3 +276,56 @@ export function stripeTexture(color: string) {
   t.wrapT = THREE.ClampToEdgeWrapping;
   return t;
 }
+
+/**
+ * Ground-floor shopfront strip, one tile = 6 m wide x 3.5 m tall.
+ * White parts take the building's accent color via vertex colors:
+ * sign band, frames and kick plate.
+ */
+let storefront: { map: THREE.Texture; orm: THREE.Texture } | null = null;
+export const STOREFRONT_TILE = { w: 6, h: 3.5 };
+export function storefrontTextures() {
+  if (storefront) return storefront;
+  const W = 512, H = 300;
+  const [c1, g1] = canvas(W, H);
+  const [c2, g2] = canvas(W, H);
+  g1.fillStyle = '#ffffff';
+  g1.fillRect(0, 0, W, H);
+  g2.fillStyle = 'rgb(0,200,0)';
+  g2.fillRect(0, 0, W, H);
+  const band = H * 0.2; // sign band across the top
+  const kick = H * 0.1; // kick plate at the bottom
+  // darker strip under the sign band reads as the shop's own sign
+  g1.fillStyle = '#e9e9e9';
+  g1.fillRect(0, band * 0.2, W, band * 0.6);
+  const panes = 3;
+  const pw = W / panes;
+  for (let i = 0; i < panes; i++) {
+    const x = i * pw + 10;
+    const y = band + 8;
+    const w = pw - 20;
+    const h = H - band - kick - 16;
+    const door = i === 1;
+    const grd = g1.createLinearGradient(x, y, x + w * 0.5, y + h);
+    grd.addColorStop(0, '#a9c6da');
+    grd.addColorStop(0.55, '#5f7f96');
+    grd.addColorStop(1, '#3e5566');
+    g1.fillStyle = grd;
+    g1.fillRect(x, y, w, door ? H - band - 18 : h);
+    // displays / shelves glimpsed through the glass
+    if (!door) {
+      g1.fillStyle = 'rgba(255,230,170,0.18)';
+      g1.fillRect(x + 6, y + h * 0.55, w - 12, h * 0.08);
+      g1.fillRect(x + 6, y + h * 0.8, w - 12, h * 0.08);
+    } else {
+      g1.fillStyle = '#d8d8d8';
+      g1.fillRect(x + w / 2 - 3, y, 6, H - band - 18); // door split
+      g1.fillRect(x + w / 2 - 22, y + h * 0.5, 14, 4); // handles
+      g1.fillRect(x + w / 2 + 8, y + h * 0.5, 14, 4);
+    }
+    g2.fillStyle = 'rgb(0,30,200)';
+    g2.fillRect(x, y, w, door ? H - band - 18 : h);
+  }
+  storefront = { map: finish(c1), orm: finish(c2, false) };
+  return storefront;
+}

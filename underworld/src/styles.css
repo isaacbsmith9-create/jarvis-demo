@@ -207,3 +207,9 @@ canvas { display: block; touch-action: none; }
   .speedo-clock { font-size: 34px; }
   .speedo-speed { font-size: 17px; }
 }
+
+/* ---------- street crime ---------- */
+.prompt-title.crime { color: #5fd38a; }
+.prompt-title.hot { color: #ff5a5a; }
+.bar-fill.robbing { background: linear-gradient(90deg, #ff5a5a, #ffb04a); }
+.panel.prompt.crime.mugging, .panel.prompt.crime.heist, .panel.prompt.crime.atm { border-color: rgba(255, 90, 90, 0.55); }

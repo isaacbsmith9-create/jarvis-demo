@@ -1,7 +1,7 @@
 // Deterministic layout for The Narrows district. Pure data: rendering,
 // collision, minimap and police navigation all read from this.
 
-import { BUSINESSES, BusinessDef, CITY, ECONOMY, HALF_X, HALF_Z, PITCH, ROAD, Side } from './config';
+import { ATM, BUSINESSES, BusinessDef, CITY, ECONOMY, HALF_X, HALF_Z, HEISTS, HeistDef, PITCH, ROAD, Side } from './config';
 import type { AABB } from './world';
 
 export function mulberry32(seed: number) {
@@ -37,6 +37,8 @@ export const LANDMARKS: Landmark[] = [
   { kind: 'docks', name: 'Port Aurelio', block: [5, 5] },
 ];
 
+export type BuildingStyle = 'deco' | 'resi' | 'modern' | 'shop';
+
 export interface Building {
   x: number;
   z: number;
@@ -44,6 +46,22 @@ export interface Building {
   d: number;
   h: number;
   color: string;
+  /** trim / cornice color */
+  accent?: string;
+  style?: BuildingStyle;
+  /** sides that face a street (get shopfronts, balconies, fins) */
+  fronts?: Side[];
+  /** business and heist buildings draw their own storefront */
+  special?: boolean;
+}
+
+export interface HeistSite {
+  def: HeistDef;
+  building: Building;
+  zx: number;
+  zz: number;
+  nx: number;
+  nz: number;
 }
 
 export interface BusinessSite {
@@ -61,6 +79,9 @@ const SIDE_DIR: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], e: [1,
 
 // sun-bleached Miami stucco: whites, creams and pastels, with the odd glass tower tone
 const PALETTE = ['#f2efe8', '#efe6d4', '#f4dcc8', '#d9ece4', '#dfe8f1', '#f3e7b9', '#f0d3cf', '#e8e8e8', '#cfdde6', '#f6f1e4'];
+// Art Deco trim: the teal / flamingo / sun-yellow bands of Ocean Drive
+const ACCENTS = ['#3fa7a3', '#e5809a', '#f0c24b', '#6aa6d8', '#ffffff', '#b98fd6', '#f39a6b'];
+const TOWER_TONES = ['#bcd3e3', '#d4e2ec', '#c7d7e0', '#e1e7ec'];
 
 function landmarkAt(bx: number, bz: number) {
   return LANDMARKS.find((l) => l.block[0] === bx && l.block[1] === bz);
@@ -70,50 +91,93 @@ function buildLayout() {
   const rand = mulberry32(CITY.seed);
   const buildings: Building[] = [];
   const sites: BusinessSite[] = [];
+  const heists: HeistSite[] = [];
   const parking: { x: number; z: number; w: number; d: number }[] = [];
   const inner = CITY.block - CITY.sidewalk * 2; // buildable area
   const lot = inner / 3;
+  const LOT_OF: Record<Side, [number, number]> = { n: [1, 0], s: [1, 2], e: [2, 1], w: [0, 1] };
 
   for (let bz = 0; bz < CITY.blocksZ; bz++) {
     for (let bx = 0; bx < CITY.blocksX; bx++) {
       if (landmarkAt(bx, bz)) continue;
       const cx = blockCenterX(bx);
       const cz = blockCenterZ(bz);
+      const x0 = cx - inner / 2;
+      const z0 = cz - inner / 2;
+      // which of the 3x3 lots are taken
+      const used = [[false, false, false], [false, false, false], [false, false, false]]; // [j][i]
+      const lotCenter = (i: number, j: number) => ({ x: x0 + lot * (i + 0.5), z: z0 + lot * (j + 0.5) });
+
+      // fixed storefront lots first: a business or a heist target
       const biz = BUSINESSES.find((b) => b.block[0] === bx && b.block[1] === bz);
-      // lot coords: i (x) and j (z) in 0..2
-      let bizLot: [number, number] | null = null;
-      if (biz) {
-        bizLot = { n: [1, 0], s: [1, 2], e: [2, 1], w: [0, 1] }[biz.side] as [number, number];
+      const heist = HEISTS.find((h) => h.block[0] === bx && h.block[1] === bz);
+      for (const spec of [biz, heist]) {
+        if (!spec) continue;
+        const [i, j] = LOT_OF[spec.side];
+        used[j][i] = true;
+        const { x, z } = lotCenter(i, j);
+        const [nx, nz] = SIDE_DIR[spec.side];
+        const isBiz = spec === biz;
+        const h = isBiz ? 7 + ((spec as BusinessDef).baseIncome / 220) * 6 : 7.5;
+        const b: Building = { x, z, w: lot - 0.2, d: lot - 0.2, h, color: spec.color, accent: spec.signBg, style: 'shop', fronts: [spec.side], special: true };
+        buildings.push(b);
+        const off = CITY.block / 2 - 0.6; // zone sits on the sidewalk edge
+        const site = { building: b, zx: cx + nx * off, zz: cz + nz * off, nx, nz };
+        if (isBiz) sites.push({ def: spec as BusinessDef, ...site });
+        else heists.push({ def: spec as HeistDef, ...site });
       }
+
       // downtown (near tower/plaza) is taller
       const distC = Math.hypot(bx - 3, bz - 1.5);
       const tall = Math.max(0.4, 1.4 - distC * 0.22);
       for (let j = 0; j < 3; j++) {
         for (let i = 0; i < 3; i++) {
-          const x = cx - inner / 2 + lot * (i + 0.5);
-          const z = cz - inner / 2 + lot * (j + 0.5);
-          if (bizLot && bizLot[0] === i && bizLot[1] === j && biz) {
-            const [nx, nz] = SIDE_DIR[biz.side];
-            const b: Building = { x, z, w: lot - 0.4, d: lot - 0.4, h: 7 + (biz.baseIncome / 220) * 6, color: biz.color };
-            buildings.push(b);
-            const off = CITY.block / 2 - 0.6; // zone sits on the sidewalk edge
-            sites.push({ def: biz, building: b, zx: cx + nx * off, zz: cz + nz * off, nx, nz });
-            continue;
-          }
+          if (used[j][i]) continue;
+          // interior lot, nobody sees it: sometimes a parking court
           if (i === 1 && j === 1 && rand() < 0.35) {
+            used[j][i] = true;
+            const { x, z } = lotCenter(i, j);
             parking.push({ x, z, w: lot, d: lot });
             continue;
           }
-          const h = (6 + rand() * 26) * tall + 4;
-          const shrink = 0.2 + rand() * 0.5;
-          buildings.push({ x, z, w: lot - shrink, d: lot - shrink, h, color: PALETTE[Math.floor(rand() * PALETTE.length)] });
+          // grow into a bigger footprint where neighbours are free
+          let w = 1;
+          let d = 1;
+          if (i < 2 && !used[j][i + 1] && rand() < 0.45) w = 2;
+          if (j < 2 && rand() < 0.32 && [...Array(w)].every((_, k) => !used[j + 1][i + k])) d = 2;
+          for (let jj = j; jj < j + d; jj++) for (let ii = i; ii < i + w; ii++) used[jj][ii] = true;
+
+          const fronts: Side[] = [];
+          if (i === 0) fronts.push('w');
+          if (i + w === 3) fronts.push('e');
+          if (j === 0) fronts.push('n');
+          if (j + d === 3) fronts.push('s');
+          const area = w * d;
+          let h = ((6 + rand() * 26) * tall + 4) * (1 + 0.18 * (area - 1));
+          let style: BuildingStyle;
+          if (h > 30) style = 'modern';
+          else style = rand() < 0.55 ? 'deco' : 'resi';
+          if (style !== 'modern') h = Math.min(h, 24); // deco / apartments stay mid-rise
+          const gap = 0.15 + rand() * 0.25;
+          buildings.push({
+            x: x0 + lot * (i + w / 2),
+            z: z0 + lot * (j + d / 2),
+            w: lot * w - gap,
+            d: lot * d - gap,
+            h: Math.round(h * 10) / 10,
+            color: style === 'modern' ? TOWER_TONES[Math.floor(rand() * TOWER_TONES.length)] : PALETTE[Math.floor(rand() * PALETTE.length)],
+            accent: ACCENTS[Math.floor(rand() * ACCENTS.length)],
+            style,
+            fronts,
+          });
         }
       }
     }
   }
   // keep business order identical to config
   sites.sort((a, b) => BUSINESSES.indexOf(a.def) - BUSINESSES.indexOf(b.def));
-  return { buildings, sites, parking };
+  heists.sort((a, b) => HEISTS.indexOf(a.def) - HEISTS.indexOf(b.def));
+  return { buildings, sites, heists, parking };
 }
 
 export const LAYOUT = buildLayout();
@@ -129,7 +193,7 @@ export interface Prop {
 }
 
 function nearZone(x: number, z: number, r: number) {
-  return LAYOUT.sites.some((s) => Math.hypot(s.zx - x, s.zz - z) < r);
+  return LAYOUT.sites.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || LAYOUT.heists.some((s) => Math.hypot(s.zx - x, s.zz - z) < r);
 }
 
 function buildStreet() {
@@ -190,7 +254,22 @@ function buildStreet() {
       }
     }
   }
-  return { palms, hydrants, parked, signals, lamps };
+  // ATMs: kiosks backed against a shop wall, on blocks with foot traffic
+  const atms: (Prop & { id: string; nx: number; nz: number })[] = [];
+  const wall = CITY.block / 2 - CITY.sidewalk + 0.45;
+  const blocks: [number, number][] = [];
+  for (let bz = 0; bz < CITY.blocksZ; bz++) for (let bx = 0; bx < CITY.blocksX; bx++) if (!landmarkAt(bx, bz)) blocks.push([bx, bz]);
+  let tries = 0;
+  while (atms.length < ATM.count && tries++ < 200) {
+    const [bx, bz] = blocks[Math.floor(rand() * blocks.length)];
+    const [nx, nz] = ([[0, -1], [0, 1], [1, 0], [-1, 0]] as const)[Math.floor(rand() * 4)];
+    const along = (rand() - 0.5) * 12;
+    const x = blockCenterX(bx) + nx * wall - nz * along;
+    const z = blockCenterZ(bz) + nz * wall + nx * along;
+    if (nearZone(x, z, 7) || atms.some((a) => Math.hypot(a.x - x, a.z - z) < 40)) continue;
+    atms.push({ id: `atm${atms.length}`, x, z, nx, nz, yaw: Math.atan2(nx, nz), v: rand() });
+  }
+  return { palms, hydrants, parked, signals, lamps, atms };
 }
 
 export const STREET = buildStreet();
@@ -244,6 +323,7 @@ function boundaryColliders(): AABB[] {
 
 export function buildColliders(): AABB[] {
   return [
+    ...STREET.atms.map((a) => ({ minX: a.x - 0.45, maxX: a.x + 0.45, minZ: a.z - 0.45, maxZ: a.z + 0.45 })),
     ...LAYOUT.buildings.map((b) => ({ minX: b.x - b.w / 2, maxX: b.x + b.w / 2, minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2, h: b.h })),
     ...landmarkColliders(),
     // parked cars (low: they never block the camera)

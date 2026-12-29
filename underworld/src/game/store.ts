@@ -7,6 +7,17 @@ export interface Toast {
   tone: 'good' | 'bad' | 'info' | 'money';
 }
 
+/** Street-crime prompt shown at the bottom of the screen (mirrors crime.ts). */
+export interface Prompt {
+  kind: 'mug' | 'mugging' | 'heist' | 'atm' | 'cooldown';
+  title: string;
+  name: string;
+  sub: string;
+  progress?: number;
+  /** ped id the prompt is about (for the 3D marker) */
+  target?: number;
+}
+
 export interface GameState {
   cash: number;
   heat: number;
@@ -24,6 +35,8 @@ export interface GameState {
   lastPayout: { amount: number; at: number } | null;
   busted: { penalty: number; at: number } | null;
   toasts: Toast[];
+  prompt: Prompt | null;
+  robberies: number;
 
   addCash: (n: number) => void;
   setHeat: (h: number) => void;
@@ -59,6 +72,8 @@ const initial = () => ({
   lastPayout: null,
   busted: null,
   toasts: [] as Toast[],
+  prompt: null as Prompt | null,
+  robberies: 0,
 });
 
 export const useGame = create<GameState>((set, get) => ({

@@ -5,6 +5,8 @@ import { LAYOUT, SPAWN, ZONE_RADIUS } from './city';
 import { incomePerTick, useGame, wantedStars } from './store';
 import { initPolice, standDown, updatePolice } from './police';
 import { initTraffic, updateTraffic } from './traffic';
+import { initPeds, updatePeds } from './peds';
+import { resetCrime, updateCrime } from './crime';
 import { isActionHeld } from './input';
 import { world } from './world';
 
@@ -26,6 +28,8 @@ export function GameLoop() {
     // city life keeps moving behind the title screen too
     if (world.traffic.length === 0) initTraffic();
     updateTraffic(dt);
+    if (world.peds.length === 0) initPeds();
+    updatePeds(dt);
     const g = useGame.getState();
     if (g.paused) return;
     // 1 game minute every 2 real seconds: a long Miami morning
@@ -75,8 +79,12 @@ export function GameLoop() {
 
     // ---- upgrade on action press while in an owned zone ----
     const held = isActionHeld();
-    if (held && !actionWasHeld.current && zone && g.owned[zone]) g.upgrade(zone);
+    const pressed = held && !actionWasHeld.current;
+    if (pressed && zone && g.owned[zone]) g.upgrade(zone);
     actionWasHeld.current = held;
+
+    // ---- street crime (only outside business zones) ----
+    updateCrime(dt, pressed && !zone, held && !zone, !zone);
 
     // ---- income tick ----
     loop.payoutTimer -= dt;
@@ -109,6 +117,8 @@ export function GameLoop() {
       world.bustedCooldown = 5;
       world.player.pos.set(SPAWN.x, 0, SPAWN.z);
       world.player.vel.set(0, 0, 0);
+      world.player.stun = 0;
+      resetCrime();
       loop.captureId = null;
       loop.captureProgress = 0;
       loop.heatAcc = 0;

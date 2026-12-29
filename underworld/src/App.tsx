@@ -7,6 +7,7 @@ import { Police } from './scene/Police';
 import { Atmosphere } from './scene/Atmosphere';
 import { Street } from './scene/Street';
 import { Peds } from './scene/Peds';
+import { Heists } from './scene/Heists';
 import { GameLoop, loop } from './game/GameLoop';
 import { HUD } from './ui/HUD';
 import { Minimap } from './ui/Minimap';
@@ -183,6 +184,7 @@ export function App() {
         <Street />
         <Peds />
         <Businesses />
+        <Heists />
         <Police />
         <Player />
         <GameLoop />

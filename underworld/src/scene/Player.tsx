@@ -61,7 +61,8 @@ export function Player() {
     world.camYaw += manual;
 
     // movement relative to camera yaw
-    const intent = paused ? { x: 0, y: 0, sprint: false } : getMoveIntent();
+    if (p.stun > 0) p.stun = Math.max(0, p.stun - dt);
+    const intent = paused || p.stun > 0 ? { x: 0, y: 0, sprint: false } : getMoveIntent();
     const maxSpeed = intent.sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
     let sin = Math.sin(world.camYaw);
     let cos = Math.cos(world.camYaw);
@@ -104,7 +105,10 @@ export function Player() {
     armL.current.rotation.x = -swing * 0.9;
     armR.current.rotation.x = swing * 0.9;
     body.current.position.y = Math.abs(Math.sin(walkPhase.current)) * 0.06 * amt;
-    body.current.rotation.x = Math.min(0.2, p.speed * 0.016); // lean into the run
+    // lean into the run; knocked flat on your back after a punch
+    const down = p.stun > 0 ? Math.min(1, p.stun * 3) * Math.min(1, (1.1 - p.stun) * 6 + 0.2) : 0;
+    body.current.rotation.x = down > 0 ? -1.35 * down : Math.min(0.2, p.speed * 0.016);
+    body.current.position.y += down * 0.25;
 
     // ---- chase camera: low, behind, looking down the street ----
     const portrait = size.width < size.height;
