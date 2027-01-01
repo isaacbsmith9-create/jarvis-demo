@@ -6,6 +6,9 @@ import { Prop, STREET } from '../game/city';
 import { TRAFFIC } from '../game/config';
 import { world } from '../game/world';
 import { CAR, carGeometries, PAINT } from './carModel';
+import { useLoaded } from '../kit/kit';
+import { loadCarKit } from '../kit/cars';
+import { KitCars } from './KitCars';
 
 const m4 = new THREE.Matrix4();
 const q = new THREE.Quaternion();
@@ -258,9 +261,11 @@ function Signals() {
 }
 
 export function Street() {
+  // kitbashed cars once their parts are in; the code-built cars until then
+  const kit = useLoaded(loadCarKit);
   return (
     <>
-      <Cars />
+      {kit ? <KitCars kit={kit} /> : <Cars />}
       <Palms />
       <Hydrants />
       <Lamps />

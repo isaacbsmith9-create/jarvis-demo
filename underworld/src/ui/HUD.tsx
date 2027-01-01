@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BUSINESSES, ECONOMY, GANG, GARAGE, HEAT } from '../game/config';
 import { repaint, sellCar, storeCar, takeOut } from '../game/garage';
-import { PAINT } from '../scene/carModel';
+import { paintHex } from '../scene/carModel';
 import { incomePerTick, territoryPct, useGame, wantedStars } from '../game/store';
 import { Speedo } from './Speedo';
 
@@ -280,7 +280,7 @@ function GaragePanel() {
           {garage.map((paint, i) => (
             <button key={i} className="btn" onClick={() => takeOut(i)}>
               <span>
-                {i === 0 && key('Y')} <span className="swatch" style={{ background: PAINT[paint % PAINT.length] }} /> Take it out
+                {i === 0 && key('Y')} <span className="swatch" style={{ background: paintHex(paint) }} /> Take it out
               </span>
             </button>
           ))}

@@ -11,13 +11,29 @@ import { useGame } from './store';
 import { resolveCircleVsAABBs, StaticCar, Vehicle, world } from './world';
 
 export const PAINT_COUNT = 12;
+/**
+ * A car's `paint` value also carries its body model: paint = colour + PAINT_COUNT * model.
+ * Colour lookups use paint % PAINT_COUNT everywhere, so old saves (model 0) still work.
+ */
+export const CAR_MODELS = 7;
+export const TAXI_MODEL = 5;
+// how common each model is on the street: sedan, racer, hatch, 4x4, luxury, taxi, van
+const MODEL_WEIGHTS = [3, 1, 2.2, 1.4, 1, 1.3, 1.1];
+const WEIGHT_SUM = MODEL_WEIGHTS.reduce((a, b) => a + b, 0);
+export function pickModel(r: number) {
+  let x = r * WEIGHT_SUM;
+  for (let i = 0; i < MODEL_WEIGHTS.length; i++) if ((x -= MODEL_WEIGHTS[i]) < 0) return i;
+  return 0;
+}
+export const carModel = (paint: number) => Math.floor(paint / PAINT_COUNT) % CAR_MODELS;
+export const withModel = (colour: number, model: number) => (colour % PAINT_COUNT) + PAINT_COUNT * model;
 export const CAR_CIRCLE = { offset: 1.3, r: 1.0 };
 
 export function initParked() {
   world.parked = STREET.parked.map((p) => ({
     pos: new THREE.Vector3(p.x, 0, p.z),
     heading: p.yaw,
-    paint: Math.floor(p.v * PAINT_COUNT),
+    paint: withModel(Math.floor(p.v * PAINT_COUNT), pickModel((p.v * 7919.37) % 1)),
     y: 0.18,
   }));
 }

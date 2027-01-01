@@ -6,7 +6,7 @@ import { GARAGE_SITE } from './city';
 import { consumePress } from './input';
 import { standDown } from './police';
 import { useGame } from './store';
-import { exitCar, PAINT_COUNT, spawnVehicle } from './vehicle';
+import { carModel, exitCar, PAINT_COUNT, spawnVehicle, withModel } from './vehicle';
 import { world } from './world';
 
 let sellCd = 0;
@@ -31,7 +31,8 @@ export function repaint() {
   if (!v || where() !== 'car') return;
   if (g.cash < GARAGE.repaintCost) return g.toast(`Need $${GARAGE.repaintCost} for a respray`, 'bad');
   g.addCash(-GARAGE.repaintCost);
-  v.paint = (v.paint + 1 + Math.floor(Math.random() * (PAINT_COUNT - 1))) % PAINT_COUNT;
+  // new colour, same body
+  v.paint = withModel(v.paint + 1 + Math.floor(Math.random() * (PAINT_COUNT - 1)), carModel(v.paint));
   g.setHeat(Math.max(0, g.heat - GARAGE.repaintHeat));
   standDown();
   g.toast('Fresh paint — the cops lost your description', 'good');

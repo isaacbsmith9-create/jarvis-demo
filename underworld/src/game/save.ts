@@ -2,7 +2,7 @@
 // disabled, full, or throw in private mode — the game must run regardless.
 
 import { BUSINESSES, ECONOMY, GARAGE, HEAT, SAVE_KEY } from './config';
-import { PAINT_COUNT } from './vehicle';
+import { CAR_MODELS, PAINT_COUNT } from './vehicle';
 import { useGame } from './store';
 import { world } from './world';
 
@@ -45,7 +45,7 @@ export function loadGame(): SaveData | null {
       pistol: d.pistol === true,
       ammo: Math.max(0, Math.floor(num(d.ammo, 0))),
       garage: Array.isArray(d.garage)
-        ? d.garage.filter((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0).slice(0, GARAGE.slots).map((n: number) => Math.floor(n) % PAINT_COUNT)
+        ? d.garage.filter((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0).slice(0, GARAGE.slots).map((n: number) => Math.floor(n) % (PAINT_COUNT * CAR_MODELS))
         : [],
       player: { x: num(d.player?.x, NaN), z: num(d.player?.z, NaN) },
       savedAt: num(d.savedAt, 0),

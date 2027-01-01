@@ -2,6 +2,7 @@
 // lane and brake for anything in front of them (player, police, other cars).
 import * as THREE from 'three';
 import { ROAD, TRAFFIC } from './config';
+import { PAINT_COUNT, pickModel, withModel } from './vehicle';
 import { mulberry32, nodeNeighbors, nodePos, NODES_X, NODES_Z } from './city';
 import { resolveCircleVsAABBs, world } from './world';
 
@@ -42,7 +43,7 @@ function spawnCar(used: Set<string>, awayFrom?: THREE.Vector3): Car | null {
     cruise: TRAFFIC.minSpeed + rand() * (TRAFFIC.maxSpeed - TRAFFIC.minSpeed),
     prevNode: from,
     targetNode: to,
-    paint: Math.floor(rand() * 12),
+    paint: withModel(Math.floor(rand() * PAINT_COUNT), pickModel(rand())),
   };
 }
 

@@ -2,6 +2,7 @@
 // edges so the paint catches environment reflections. Forward = local +Z.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { carModel, TAXI_MODEL } from '../game/vehicle';
 
 export const CAR = { length: 4.5, width: 1.84, wheelR: 0.34 };
 
@@ -71,3 +72,8 @@ function build() {
 
 /** Civilian paint colors, weighted toward Miami: whites, reds, taxis, pastels. */
 export const PAINT = ['#f4f4f2', '#c8202a', '#f2c230', '#1f2a44', '#9aa3ad', '#e985a6', '#2f78c4', '#f4f4f2', '#111214', '#5fb7b0', '#f2c230', '#d4d7db'];
+
+/** The colour a car's paint value shows (taxis are always yellow). */
+export function paintHex(paint: number) {
+  return carModel(paint) === TAXI_MODEL ? '#f2c230' : PAINT[paint % PAINT.length];
+}

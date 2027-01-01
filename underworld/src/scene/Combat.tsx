@@ -5,6 +5,28 @@ import { combat } from '../game/combat';
 import { DEALER_SITE } from '../game/city';
 import { ringTexture } from '../game/textures';
 import { world } from '../game/world';
+import { useLoaded } from '../kit/kit';
+import { CarKit, loadCarKit } from '../kit/cars';
+
+/** The dealer's kitbashed work van, painted black (one instance so the paint mask applies). */
+function KitVan({ kit }: { kit: CarKit }) {
+  const v = kit.variants[6];
+  const im = useMemo(() => {
+    const m = new THREE.InstancedMesh(v.geo, kit.bodyMat, 1);
+    m.setMatrixAt(0, new THREE.Matrix4());
+    m.setColorAt(0, new THREE.Color('#121317'));
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  }, [kit, v]);
+  return (
+    <>
+      <primitive object={im} />
+      {v.wheels.map((w, i) => (
+        <mesh key={i} geometry={v.wheelGeo} material={kit.wheelMat} position={w.pos} rotation-y={w.right ? Math.PI : 0} castShadow />
+      ))}
+    </>
+  );
+}
 
 const MAX_TRACERS = 6;
 
@@ -64,6 +86,7 @@ function Shots() {
 
 /** The back-alley dealer: a guy leaning on a black van, purple marker on the pavement. */
 function Dealer() {
+  const kit = useLoaded(loadCarKit);
   const ring = ringTexture();
   const ringMat = useRef<THREE.MeshBasicMaterial>(null!);
   const { x, z, nx, nz } = DEALER_SITE;
@@ -98,6 +121,10 @@ function Dealer() {
         ))}
       </group>
       <group position={[vx, 0, vz]} rotation-y={yaw + Math.PI / 2}>
+        {kit ? (
+          <KitVan kit={kit} />
+        ) : (
+          <>
         <mesh position-y={1.25} castShadow receiveShadow>
           <boxGeometry args={[2.0, 1.9, 5.0]} />
           <meshStandardMaterial color="#15161a" metalness={0.5} roughness={0.35} />
@@ -112,6 +139,8 @@ function Dealer() {
             <meshStandardMaterial color="#17181b" roughness={0.8} />
           </mesh>
         ))}
+          </>
+        )}
       </group>
     </group>
   );
