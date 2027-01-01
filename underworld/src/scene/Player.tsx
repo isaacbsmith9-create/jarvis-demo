@@ -6,12 +6,38 @@ import { resolveCircleVsAABBs, segmentHit, world } from '../game/world';
 import { DRIVE, PLAYER } from '../game/config';
 import { resolveVsCars, updateVehicle } from '../game/vehicle';
 import { useGame } from '../game/store';
+import { useKit } from '../kit/kit';
+import { buildCharacter, CHARACTER_PARTS, PLAYER_LOOK, Rig } from '../kit/characters';
 
 const camTarget = new THREE.Vector3();
 const camPos = new THREE.Vector3();
 const desiredVel = new THREE.Vector3();
 // [extra height, distance factor]: progressively steeper views to clear a wall behind the player
 const LIFTS: [number, number][] = [[0, 1], [3, 0.85], [7, 0.65], [12, 0.45], [20, 0.3], [30, 0.18]];
+/** Drive the kit character from the same state the old figure used. */
+function animateRig(rig: Rig, p: typeof world.player, armed: boolean, dt: number, punchWas: { current: number }) {
+  const punching = p.punchT > 0;
+  const punchStart = punching && punchWas.current <= 0;
+  punchWas.current = p.punchT;
+  if (p.stun > 0) rig.play('die', 0.1, 1.6);
+  else if (punchStart) {
+    rig.current = '';
+    rig.play('attack-melee-right', 0.05, 2.2);
+  } else if (punching && rig.current === 'attack-melee-right') {
+    // let the swing finish
+  } else if (p.speed > 5.6) rig.play('sprint', 0.2, p.speed / 7.5);
+  else if (p.speed > 0.35) rig.play('walk', 0.2, Math.max(0.6, p.speed / 2.4));
+  else rig.play(armed ? 'holding-right' : 'idle', 0.25);
+  rig.mixer.update(dt);
+  // pistol out and pointed: the arm is posed by hand over whatever clip runs
+  const gun = rig.extras.gun;
+  if (gun) gun.visible = armed;
+  if (armed && p.stun <= 0 && !punching) {
+    const recoil = p.shotT < 0.12 ? (0.12 - p.shotT) * 3 : 0;
+    rig.bones['arm-right'].rotation.set(-Math.PI / 2 + 0.08 - recoil, 0, 0);
+  }
+}
+
 export function Player() {
   const root = useRef<THREE.Group>(null!);
   const body = useRef<THREE.Group>(null!);
@@ -26,6 +52,9 @@ export function Player() {
   const fovKick = useRef(0);
   const gun = useRef<THREE.Mesh>(null!);
   const { camera, size } = useThree();
+  // the kitbashed player; the code-built figure below stands in until it loads
+  const rig = useKit(CHARACTER_PARTS, (parts) => buildCharacter(parts, PLAYER_LOOK));
+  const punchWas = useRef(0);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
@@ -114,6 +143,8 @@ export function Player() {
       const recoil = p.shotT < 0.12 ? (0.12 - p.shotT) * 3 : 0;
       armR.current.rotation.x = -Math.PI / 2 + 0.1 - recoil;
     }
+    body.current.visible = !rig;
+    if (rig) animateRig(rig, p, armed, dt, punchWas);
     }
     sin = Math.sin(world.camYaw);
     cos = Math.cos(world.camYaw);
@@ -181,6 +212,7 @@ export function Player() {
   const skin = '#c99a74';
   return (
     <group ref={root}>
+      {rig && <primitive object={rig.root} />}
       <group ref={body}>
         {/* legs pivot at the hips */}
         {[-1, 1].map((side) => (

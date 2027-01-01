@@ -3,11 +3,19 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const lab = import.meta.env.DEV ? new URLSearchParams(location.search).get('lab') : null;
+if (lab) {
+  // dev-only model lab (src/dev): one kitbashed model at a time
+  Promise.all([import('./dev/Lab'), import('./dev/labs')]).then(([m]) =>
+    ReactDOM.createRoot(document.getElementById('root')!).render(<m.Lab name={lab} />),
+  );
+} else {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+}
 
 // Dev-only handle for automated smoke tests.
 if (import.meta.env.DEV) {
