@@ -222,6 +222,34 @@ export function buildCharacter(parts: Parts, look: Look): Rig {
   return rig;
 }
 
+// ---------------- hand posing ----------------
+
+const qa = new THREE.Quaternion();
+const qb = new THREE.Quaternion();
+const ZA = new THREE.Vector3(0, 0, 1);
+const XA = new THREE.Vector3(1, 0, 0);
+/**
+ * Point an arm (the pack's arms rest straight out sideways).
+ * pitch: 0 = hanging down, PI/2 = straight ahead, PI = straight up.
+ * spread: + swings it out to the side, - across the chest.
+ */
+export function aimArm(rig: Rig, side: 'left' | 'right', pitch: number, spread = 0) {
+  const s = side === 'left' ? 1 : -1; // the arm's outward axis is +x (left) / -x (right)
+  const b = rig.bones[side === 'left' ? 'arm-left' : 'arm-right'];
+  // hang it down, swing it forward/up, then out/in
+  b.quaternion
+    .setFromAxisAngle(ZA, s * spread)
+    .multiply(qa.setFromAxisAngle(XA, -pitch))
+    .multiply(qb.setFromAxisAngle(ZA, -s * Math.PI / 2));
+}
+
+/** Pistol in the right hand: barrel along the arm, grip down when the arm points ahead. */
+const GUN_ROT = (() => {
+  const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0));
+  const e = new THREE.Euler().setFromRotationMatrix(m);
+  return [e.x, e.y, e.z] as [number, number, number];
+})();
+
 // ---------------- looks ----------------
 
 const gold = () => new THREE.MeshStandardMaterial({ color: '#e7b74a', metalness: 0.9, roughness: 0.28 });
@@ -242,7 +270,7 @@ function watch() {
   return g;
 }
 
-const GLASSES: Extra = { part: 'aid-sunglasses', bone: 'head', pos: [0, 0.12, 0.2] };
+export const GLASSES: Extra = { part: 'aid-sunglasses', bone: 'head', pos: [0, 0.12, 0.2] };
 
 /** The player: a dark suit under a casual head, shades, a chain and (when armed) a pistol. */
 export const PLAYER_LOOK: Look = {
@@ -255,7 +283,7 @@ export const PLAYER_LOOK: Look = {
   extras: [
     GLASSES,
     { make: chain, bone: 'torso', pos: [0, 0.115, 0.1] },
-    { make: watch, bone: 'arm-left', pos: [0, -0.075, 0] },
-    { part: 'weapon-shooter', bone: 'arm-right', pos: [0, -0.1, 0.02], rot: [Math.PI / 2, 0, 0], scale: 0.6, id: 'gun', tint: '#3a3d44' },
+    { make: watch, bone: 'arm-left', pos: [0.2, 0, 0], rot: [0, 0, Math.PI / 2] },
+    { part: 'weapon-shooter', bone: 'arm-right', pos: [-0.27, 0, 0], rot: GUN_ROT, scale: 0.6, id: 'gun', tint: '#3a3d44' },
   ],
 };

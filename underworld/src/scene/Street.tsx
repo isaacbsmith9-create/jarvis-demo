@@ -9,6 +9,7 @@ import { CAR, carGeometries, PAINT } from './carModel';
 import { useLoaded } from '../kit/kit';
 import { loadCarKit } from '../kit/cars';
 import { KitCars } from './KitCars';
+import { loadPropKit, PropKit } from '../kit/props';
 
 const m4 = new THREE.Matrix4();
 const q = new THREE.Quaternion();
@@ -154,6 +155,27 @@ function palmGeometries() {
   return { trunk, fronds: mergeGeometries(fronds)!, nuts };
 }
 
+/** Kitbashed palms: each palm gets one of the three variants, placed like the old ones. */
+function KitPalms({ kit }: { kit: PropKit }) {
+  const refs = useRef<THREE.InstancedMesh[]>([]);
+  const groups = useMemo(() => kit.palms.map((_, k) => STREET.palms.filter((p) => Math.floor(p.v * 997) % kit.palms.length === k)), [kit]);
+  useLayoutEffect(() => {
+    groups.forEach((list, k) => {
+      const m = refs.current[k];
+      // kit palms are ~7.2 m: keep the old 0.85-1.25 spread, a touch smaller
+      placeAll(m, list, (p) => 0.82 + p.v * 0.34, 0.1);
+      m.count = list.length;
+    });
+  }, [groups]);
+  return (
+    <>
+      {groups.map((list, k) => (
+        <instancedMesh key={k} ref={(m) => m && (refs.current[k] = m)} args={[kit.palms[k], kit.palmMat, Math.max(1, list.length)]} castShadow receiveShadow />
+      ))}
+    </>
+  );
+}
+
 function Palms() {
   const g = useMemo(palmGeometries, []);
   const trunk = useRef<THREE.InstancedMesh>(null!);
@@ -202,28 +224,33 @@ function Hydrants() {
   );
 }
 
-function Lamps() {
-  const geo = useMemo(() => {
+function Lamps({ kit }: { kit: PropKit | null }) {
+  const code = useMemo(() => {
     const pole = new THREE.CylinderGeometry(0.08, 0.12, 7.6, 8).translate(0, 3.8, 0);
     const arm = new THREE.BoxGeometry(0.08, 0.08, 2.6).translate(0, 7.5, 1.25);
     const head = new THREE.BoxGeometry(0.34, 0.14, 0.8).translate(0, 7.45, 2.5);
     return mergeGeometries([pole, arm, head])!;
   }, []);
   const ref = useRef<THREE.InstancedMesh>(null!);
-  useLayoutEffect(() => placeAll(ref.current, STREET.lamps), []);
+  useLayoutEffect(() => placeAll(ref.current, STREET.lamps), [kit]);
+  if (kit) return <instancedMesh key="kit" ref={ref} args={[kit.lamp, kit.roadsMat, STREET.lamps.length]} castShadow />;
   return (
-    <instancedMesh ref={ref} args={[geo, undefined, STREET.lamps.length]} castShadow>
+    <instancedMesh ref={ref} args={[code, undefined, STREET.lamps.length]} castShadow>
       <meshStandardMaterial color="#8d939a" metalness={0.6} roughness={0.4} />
     </instancedMesh>
   );
 }
 
-function Signals() {
-  const { frame, lens } = useMemo(() => {
+function Signals({ kit }: { kit: PropKit | null }) {
+  const { frame, lens, kitHeads } = useMemo(() => {
     const pole = new THREE.CylinderGeometry(0.11, 0.14, 6.2, 8).translate(0, 3.1, 0);
     const arm = new THREE.CylinderGeometry(0.07, 0.09, 6.5, 6).rotateX(Math.PI / 2).translate(0, 6, 3.25);
     const heads = [2.6, 5.4].map((z) => new THREE.BoxGeometry(0.42, 1.15, 0.36).translate(0, 5.35, z));
-    const frame = mergeGeometries([pole, arm, ...heads])!;
+    // kit traffic-light heads hung from the mast in place of the code boxes (lenses facing +x)
+    const kitHeads = kit
+      ? mergeGeometries([2.6, 5.4].map((z) => kit.signalHead.clone().rotateY(Math.PI).translate(0, 5.95, z)))!
+      : null;
+    const frame = mergeGeometries(kit ? [pole, arm] : [pole, arm, ...heads])!;
     const lensParts: THREE.BufferGeometry[] = [];
     const colors = ['#ff3b30', '#ffb020', '#34e07a'];
     for (const z of [2.6, 5.4]) {
@@ -238,22 +265,25 @@ function Signals() {
         lensParts.push(lg);
       });
     }
-    return { frame, lens: mergeGeometries(lensParts)! };
-  }, []);
+    return { frame, lens: mergeGeometries(lensParts)!, kitHeads };
+  }, [kit]);
   const a = useRef<THREE.InstancedMesh>(null!);
   const b = useRef<THREE.InstancedMesh>(null!);
+  const c = useRef<THREE.InstancedMesh>(null!);
   useLayoutEffect(() => {
     // arm reaches out over the road; yaw from the corner direction
     const props = STREET.signals.map((p) => ({ ...p, yaw: p.yaw + Math.PI / 4 }));
     placeAll(a.current, props);
     placeAll(b.current, props);
-  }, []);
+    if (c.current) placeAll(c.current, props);
+  }, [frame]);
   return (
     <>
-      <instancedMesh ref={a} args={[frame, undefined, STREET.signals.length]} castShadow>
+      {kitHeads && kit && <instancedMesh ref={c} args={[kitHeads, kit.roadsMat, STREET.signals.length]} castShadow />}
+      <instancedMesh key={kit ? 'kit' : 'code'} ref={a} args={[frame, undefined, STREET.signals.length]} castShadow>
         <meshStandardMaterial color="#3b3f44" metalness={0.5} roughness={0.5} />
       </instancedMesh>
-      <instancedMesh ref={b} args={[lens, undefined, STREET.signals.length]}>
+      <instancedMesh key={kit ? 'kit-l' : 'code-l'} ref={b} args={[lens, undefined, STREET.signals.length]}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </instancedMesh>
     </>
@@ -263,13 +293,14 @@ function Signals() {
 export function Street() {
   // kitbashed cars once their parts are in; the code-built cars until then
   const kit = useLoaded(loadCarKit);
+  const props = useLoaded(loadPropKit);
   return (
     <>
       {kit ? <KitCars kit={kit} /> : <Cars />}
-      <Palms />
+      {props ? <KitPalms kit={props} /> : <Palms />}
       <Hydrants />
-      <Lamps />
-      <Signals />
+      <Lamps kit={props} />
+      <Signals kit={props} />
     </>
   );
 }

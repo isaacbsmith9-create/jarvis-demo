@@ -8,6 +8,8 @@ import {
 } from '../game/city';
 import { dayAsphaltTexture, dayFacadeTextures, labelTexture, sidewalkTexture, STOREFRONT_TILE, storefrontTextures, WINDOW_TILE } from '../game/textures';
 import { useSwappableTexture } from '../game/assets';
+import { useLoaded } from '../kit/kit';
+import { FacadeKit, loadFacadeKit } from '../kit/facades';
 
 const TILE_U = WINDOW_TILE.cellW * WINDOW_TILE.cells;
 const TILE_V = WINDOW_TILE.cellH * WINDOW_TILE.cells;
@@ -242,6 +244,78 @@ function roofDetailGeometry(list: Building[]) {
   return mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
 }
 
+/** Kit awnings, wall AC units and rooftop kit (kit/facades.ts), placed from the same building list. */
+function KitDetails({ list, tops, kit }: { list: Building[]; tops: Building[]; kit: FacadeKit }) {
+  const sets = useMemo(() => {
+    const rand = mulberry32(91);
+    const awn: THREE.Matrix4[] = [];
+    const awnCol: THREE.Color[] = [];
+    const ac: THREE.Matrix4[] = [];
+    const roofAc: THREE.Matrix4[] = [];
+    const vent: THREE.Matrix4[] = [];
+    const q = new THREE.Quaternion();
+    const UP = new THREE.Vector3(0, 1, 0);
+    const one = new THREE.Vector3(1, 1, 1);
+    const tints = ['#ffffff', '#ffd9e4', '#d9f3ff', '#fff1c9', '#e3ffe6'];
+    for (const b of list) {
+      if (b.special || b.style === 'shop') continue;
+      for (const side of b.fronts ?? []) {
+        const [nx, nz] = SIDE_N[side];
+        const faceW = nx !== 0 ? b.d : b.w;
+        const half = (nx !== 0 ? b.w : b.d) / 2;
+        q.setFromAxisAngle(UP, Math.atan2(nx, nz));
+        const at = (along: number, y: number, out = 0) =>
+          new THREE.Vector3(b.x + nx * (half + out) + (nz !== 0 ? along : 0), y, b.z + nz * (half + out) + (nx !== 0 ? along : 0));
+        // awnings over some shopfront bays, one tint per front
+        const tint = new THREE.Color(tints[Math.floor(rand() * tints.length)]);
+        const bays = Math.floor((faceW - 1) / 4.6);
+        for (let k = 0; k < bays; k++) {
+          if (rand() < 0.45) continue;
+          const along = (k - (bays - 1) / 2) * 4.6;
+          awn.push(new THREE.Matrix4().compose(at(along, GROUND - 1.45, 0.25), q, one));
+          awnCol.push(tint);
+        }
+        // window AC units on resi/deco/mixed blocks, under a window (3 m cells)
+        if (b.style !== 'modern') {
+          for (let y = GROUND + 0.35; y < b.h - FLOOR; y += FLOOR) {
+            for (let c = -faceW / 2 + 1.5; c < faceW / 2 - 1; c += WINDOW_TILE.cellW) {
+              if (rand() > 0.09) continue;
+              ac.push(new THREE.Matrix4().compose(at(c, y, 0), q, one));
+            }
+          }
+        }
+      }
+    }
+    for (const b of tops) {
+      const n = Math.floor(rand() * 3);
+      for (let k = 0; k < n; k++) {
+        q.setFromAxisAngle(UP, Math.floor(rand() * 4) * (Math.PI / 2));
+        roofAc.push(new THREE.Matrix4().compose(new THREE.Vector3(b.x + (rand() - 0.5) * (b.w - 3), b.h, b.z + (rand() - 0.5) * (b.d - 3)), q, one));
+      }
+      if (rand() < 0.5) vent.push(new THREE.Matrix4().compose(new THREE.Vector3(b.x + (rand() - 0.5) * (b.w - 4), b.h, b.z + (rand() - 0.5) * (b.d - 4)), q.identity(), one));
+    }
+    return { awn, awnCol, ac, roofAc, vent };
+  }, [list, tops]);
+  const place = (ms: THREE.Matrix4[], cols?: THREE.Color[]) => (m: THREE.InstancedMesh | null) => {
+    if (!m) return;
+    ms.forEach((x, i) => {
+      m.setMatrixAt(i, x);
+      if (cols) m.setColorAt(i, cols[i]);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.computeBoundingSphere();
+  };
+  return (
+    <>
+      <instancedMesh ref={place(sets.awn, sets.awnCol)} args={[kit.awning, kit.commercialMat, Math.max(1, sets.awn.length)]} castShadow receiveShadow />
+      <instancedMesh ref={place(sets.ac)} args={[kit.wallAc, kit.modularMat, Math.max(1, sets.ac.length)]} castShadow />
+      <instancedMesh ref={place(sets.roofAc)} args={[kit.roofAc, kit.modularMat, Math.max(1, sets.roofAc.length)]} castShadow />
+      <instancedMesh ref={place(sets.vent)} args={[kit.vent, kit.modularMat, Math.max(1, sets.vent.length)]} receiveShadow />
+    </>
+  );
+}
+
 function ShopMaterial() {
   const t = storefrontTextures();
   return <meshStandardMaterial vertexColors map={t.map} roughnessMap={t.orm} metalnessMap={t.orm} roughness={1} metalness={1} envMapIntensity={1.2} />;
@@ -253,8 +327,10 @@ function Buildings({ list }: { list: Building[] }) {
   const shop = useMemo(() => massGeometry(parts.shop, STOREFRONT_TILE.w, STOREFRONT_TILE.h, false, 12), [parts]);
   const trim = useMemo(() => trimGeometry(parts.trim), [parts]);
   const roofs = useMemo(() => roofDetailGeometry(parts.tops), [parts]);
+  const kit = useLoaded(loadFacadeKit);
   return (
     <>
+      {kit && <KitDetails list={list} tops={parts.tops} kit={kit} />}
       <mesh geometry={body} castShadow receiveShadow>
         <FacadeMaterial />
       </mesh>

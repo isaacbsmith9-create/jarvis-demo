@@ -5,6 +5,9 @@ import { KIND_PANTS, KIND_SHIRTS, PED_MAX, PED_PANTS, PED_SHIRTS, PED_SKIN, Ped 
 import { useGame } from '../game/store';
 import { world } from '../game/world';
 import { crime } from '../game/crime';
+import { loadParts, useLoaded } from '../kit/kit';
+import { CHARACTER_PARTS } from '../kit/characters';
+import { PedPool } from './pedPool';
 
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -71,6 +74,9 @@ export function Peds() {
   const markerMat = useRef<THREE.SpriteMaterial>(null!);
   const markerTex = useMemo(markerTexture, []);
   const colored = useRef(false);
+  // full kitbashed characters for the nearest peds, once the parts are in
+  const parts = useLoaded(() => loadParts(CHARACTER_PARTS));
+  const pool = useMemo(() => (parts ? new PedPool(parts) : null), [parts]);
 
   useLayoutEffect(() => {
     for (const m of [torso, head, legs, arms, hats, cases]) m.current.frustumCulled = false;
@@ -83,9 +89,10 @@ export function Peds() {
   const scl = useMemo(() => new THREE.Matrix4(), []);
   const eul = useMemo(() => new THREE.Euler(), []);
 
-  useFrame((state) => {
+  useFrame((state, rawDt) => {
     const peds = world.peds;
     if (peds.length === 0) return;
+    pool?.update(peds, state.camera.position, Math.min(rawDt, 0.1), state.clock.elapsedTime);
     if (!colored.current) {
       // colors are fixed per ped: set once the sim has spawned them
       colored.current = true;
@@ -110,7 +117,7 @@ export function Peds() {
     const time = state.clock.elapsedTime;
     for (const p of peds) {
       const i = p.id;
-      if (p.state === 'gone') {
+      if (p.state === 'gone' || pool?.shown.has(i)) {
         for (const m of [torso, head, hats, cases]) m.current.setMatrixAt(i, HIDDEN);
         for (let k = 0; k < 2; k++) {
           legs.current.setMatrixAt(i * 2 + k, HIDDEN);
@@ -226,6 +233,7 @@ export function Peds() {
       <instancedMesh ref={cases} args={[geo.case, undefined, n]} castShadow>
         <meshStandardMaterial roughness={0.5} />
       </instancedMesh>
+      {pool && <primitive object={pool.group} />}
       <sprite ref={marker} scale={[0.55, 0.55, 1]} visible={false}>
         <spriteMaterial ref={markerMat} map={markerTex} transparent depthTest={false} toneMapped={false} />
       </sprite>

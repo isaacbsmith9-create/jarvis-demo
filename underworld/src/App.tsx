@@ -192,6 +192,9 @@ export function App() {
         dpr={[1, IS_TOUCH ? 1.5 : 2]}
         gl={{ antialias: true, toneMappingExposure: 0.95 }}
         camera={{ fov: 58, near: 0.1, far: 1400, position: [SPAWN.x, 3, SPAWN.z + 7] }}
+        onCreated={({ gl }) => {
+          if (import.meta.env.DEV) (window as unknown as { __gl: unknown }).__gl = gl; // perf checks
+        }}
       >
         <Atmosphere shadowSize={IS_TOUCH ? 1024 : 2048} />
         <City />

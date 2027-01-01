@@ -194,6 +194,8 @@ export const POLICE_RECIPE: Recipe = {
 
 export interface CarVariant {
   geo: THREE.BufferGeometry;
+  /** far version: a few painted boxes with the same footprint (~70 triangles) */
+  lod: THREE.BufferGeometry;
   wheelGeo: THREE.BufferGeometry;
   /** wheel centres, and whether that wheel is on the right (mirrored) */
   wheels: { pos: V3; right: boolean }[];
@@ -279,8 +281,14 @@ function buildVariant(parts: Parts, r: Recipe, tex: THREE.Texture | null): CarVa
   const wheelGeo = merge(bake(wp.scene, xf([0, 0, 0], [0, 0, 0], [wheelW / (wbox.max.x - wbox.min.x), wheelR / 0.3, wheelR / 0.3])));
   wheelGeo.computeVertexNormals();
 
+  // lighter version for far cars: body block on the paint swatch, glass cabin, dark wheel blocks
+  const bodyBox = withAttrs(box(r.width, r.height * 0.45, r.length, [0, r.height * 0.375, 0], r.paint), Math.max(0.02, ref));
+  const cabin = withAttrs(box(r.width * 0.8, r.height * 0.36, r.length * 0.46, [0, r.height * 0.78, -r.length * 0.04], SW.trim));
+  const wheelBlocks = wheels.map((w) => withAttrs(box(wheelW, wheelR * 1.8, wheelR * 1.8, [w.pos[0] * 1.02, wheelR, w.pos[2]], SW.dark)));
+  const lod = merge([bodyBox, cabin, ...wheelBlocks]);
+
   return {
-    geo, wheelGeo, wheels, wheelR, wheelW, dims: d, fixedPaint: r.fixedPaint,
+    geo, lod, wheelGeo, wheels, wheelR, wheelW, dims: d, fixedPaint: r.fixedPaint,
     tris: geo.attributes.position.count / 3 + (wheelGeo.attributes.position.count / 3) * wheels.length,
   };
 }

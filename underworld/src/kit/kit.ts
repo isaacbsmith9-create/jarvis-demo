@@ -65,7 +65,11 @@ export type Part = GLTF & { pack: Pack; name: string };
 const parts = new Map<string, Promise<Part | null>>();
 
 /** Load one part, e.g. part('cars', 'sedan'). Resolves null on failure. */
+// dev: ?nokit acts as if every part failed to load (tests the code-built fallback)
+const NOKIT = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('nokit');
+
 export function part(pack: Pack, name: string): Promise<Part | null> {
+  if (NOKIT) return Promise.resolve(null);
   const key = `${pack}/${name}`;
   let p = parts.get(key);
   if (!p) {

@@ -7,6 +7,12 @@ import { ringTexture } from '../game/textures';
 import { world } from '../game/world';
 import { useLoaded } from '../kit/kit';
 import { CarKit, loadCarKit } from '../kit/cars';
+import { loadParts } from '../kit/kit';
+import { buildCharacter, CHARACTER_PARTS } from '../kit/characters';
+import { DEALER_LOOK } from '../kit/people';
+
+let dealerP: Promise<ReturnType<typeof buildCharacter> | null> | null = null;
+const loadDealer = () => (dealerP ??= loadParts(CHARACTER_PARTS).then((p) => (p ? buildCharacter(p, DEALER_LOOK) : null)));
 
 /** The dealer's kitbashed work van, painted black (one instance so the paint mask applies). */
 function KitVan({ kit }: { kit: CarKit }) {
@@ -87,6 +93,7 @@ function Shots() {
 /** The back-alley dealer: a guy leaning on a black van, purple marker on the pavement. */
 function Dealer() {
   const kit = useLoaded(loadCarKit);
+  const dealer = useLoaded(loadDealer);
   const ring = ringTexture();
   const ringMat = useRef<THREE.MeshBasicMaterial>(null!);
   const { x, z, nx, nz } = DEALER_SITE;
@@ -94,6 +101,7 @@ function Dealer() {
   useFrame(({ clock }) => {
     ringMat.current.opacity = 0.65 + Math.sin(clock.elapsedTime * 3) * 0.25;
   });
+  useFrame((_, dt) => dealer?.mixer.update(Math.min(dt, 0.1)));
   // van in the parking lane beside him, parallel to the curb
   const vx = DEALER_SITE.vanX;
   const vz = DEALER_SITE.vanZ;
@@ -104,7 +112,9 @@ function Dealer() {
         <meshBasicMaterial ref={ringMat} map={ring} color="#b06cff" transparent depthWrite={false} toneMapped={false} />
       </mesh>
       <group position={[x + nx * 0.4, 0.18, z + nz * 0.4]} rotation-y={yaw + Math.PI}>
-        {/* figure: dark hoodie, hood up */}
+        {dealer && <primitive object={dealer.root} />}
+        {/* figure: dark hoodie, hood up (until the kit dealer loads) */}
+        <group visible={!dealer}>
         <mesh position-y={1.27} castShadow>
           <capsuleGeometry args={[0.23, 0.46, 3, 8]} />
           <meshStandardMaterial color="#26222e" roughness={0.9} />
@@ -119,6 +129,7 @@ function Dealer() {
             <meshStandardMaterial color="#3a3f4a" roughness={0.9} />
           </mesh>
         ))}
+        </group>
       </group>
       <group position={[vx, 0, vz]} rotation-y={yaw + Math.PI / 2}>
         {kit ? (

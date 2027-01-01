@@ -7,7 +7,7 @@ import { DRIVE, PLAYER } from '../game/config';
 import { resolveVsCars, updateVehicle } from '../game/vehicle';
 import { useGame } from '../game/store';
 import { useKit } from '../kit/kit';
-import { buildCharacter, CHARACTER_PARTS, PLAYER_LOOK, Rig } from '../kit/characters';
+import { aimArm, buildCharacter, CHARACTER_PARTS, PLAYER_LOOK, Rig } from '../kit/characters';
 
 const camTarget = new THREE.Vector3();
 const camPos = new THREE.Vector3();
@@ -34,7 +34,7 @@ function animateRig(rig: Rig, p: typeof world.player, armed: boolean, dt: number
   if (gun) gun.visible = armed;
   if (armed && p.stun <= 0 && !punching) {
     const recoil = p.shotT < 0.12 ? (0.12 - p.shotT) * 3 : 0;
-    rig.bones['arm-right'].rotation.set(-Math.PI / 2 + 0.08 - recoil, 0, 0);
+    aimArm(rig, 'right', Math.PI / 2 - 0.05 + recoil, -0.08);
   }
 }
 
