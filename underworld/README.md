@@ -126,16 +126,59 @@ src/
     input.ts           keyboard + touch input, merged into one move intent
     textures.ts        code-drawn placeholder art
     assets.ts          swaps in files from /public/assets when listed in manifest
+  kit/                 kitbashed models built at load time from CC0 parts:
+    kit.ts             part loader + shared look, bake/merge/swatch helpers
+    characters.ts      body + head swaps, bone re-proportioning, extras, aimArm
+    people.ts          ped / crew / dealer looks
+    cars.ts            7 street models + cruiser, paint mask, far stand-ins
+    props.ts           palms, warped streetlight, signal heads
+    facades.ts         awnings, wall AC units, rooftop units
   scene/               City (buildings, streets), Street (props, cars), Peds,
                        Businesses, Heists (robbable stores + ATMs), Combat (shots,
                        dealer), Garage, Police, Player
   ui/                  HUD, Minimap, TouchControls
 public/assets/         drop-in art (see public/assets/README.md)
+public/assets/kits/    the kit parts, one folder per pack (see Models below)
+scripts/slim-kits.mjs  strips the parts for the web (shared animations, no textures)
 ```
 
 Per-frame state (positions, capture progress) stays in plain mutable objects
 read inside `useFrame`; the zustand store only changes when something the HUD
 shows changes, so React never re-renders at 60 fps.
+
+## Models (kitbashing)
+
+Every model the player sees up close is kitbashed from free CC0 parts by
+[Kenney](https://kenney.nl): Car Kit, City Kit (Commercial), City Kit
+(Roads), Modular Buildings, Nature Kit and Mini Characters. The parts are
+recombined in code (`src/kit/`), not used as-is:
+
+- **Player**: a suit body with another figure's head, re-proportioned bone
+  by bone to adult height (1.86 m), with shades, a gold chain, a watch and a
+  gunmetal pistol in the hand.
+- **People**: mixed bodies and heads per kind; tourists carry shades and
+  roller bags, big spenders a briefcase, the Saltwater Kings a beanie head and
+  a teal armband.
+- **Cars**: kit bodies stretched to street size (4.2-4.9 m long) on wheels
+  swapped between models, with a bigger wing, a push bar, racks, a ladder,
+  mirrors, plates and exhausts. The body colour only touches each body's
+  paint swatch. A car's model rides in its `paint` value (colour + 12 x model).
+- **Street**: palms mixed from three kit palms, the kit streetlight warped to
+  7.6 m, kit signal heads on the mast arm, kit awnings and AC units.
+
+Moving parts stay separate: wheels are their own spinning instances, and limbs
+are bones driven by the pack's animation clips plus hand-posed arms.
+
+Sizes, facing (+Z forward), collisions and movement are unchanged. Until
+the parts load, or if they fail, the old code-built models render
+(`?nokit` in dev forces this). There are lighter versions for distance:
+past 60 m a car is a 70-triangle painted stand-in, far cars get plain drum
+wheels, and only the nearest 30 people (14 on touch) get full characters.
+With these, the frame has the same triangle count as the old box models.
+
+In dev, `/?lab=player`, `cars`, `peds` (`&pose=holdup|cower|guard|fists`)
+and `props` show a model on a 1 m grid with a +Z arrow for checking size and
+direction.
 
 ## Swapping in generated art
 
