@@ -2,7 +2,8 @@
 // bust the player on contact. Pure logic; Police.tsx only draws.
 
 import * as THREE from 'three';
-import { DRIVE, HEAT, ROAD } from './config';
+import { COP_FIRE, DRIVE, HEAT, ROAD } from './config';
+import { combat } from './combat';
 import {
   mulberry32, nearestNode, nodeNeighbors, nodePos, NODES_X, NODES_Z, PRECINCT_NODE,
 } from './city';
@@ -25,6 +26,7 @@ function spawn(node: number): PoliceUnit {
     prevNode: node,
     targetNode: nbrs[Math.floor(rand() * nbrs.length)],
     speed: 0,
+    shootT: 1.5,
   };
 }
 
@@ -79,11 +81,38 @@ export interface PoliceEvents {
   busted: boolean;
   anyChasing: boolean;
   spotted: boolean;
+  /** a cop opened fire this frame */
+  fired: boolean;
+}
+
+/** An officer leans out the window and fires at the player. */
+function copShot(u: PoliceUnit, d: number) {
+  const pl = world.player;
+  const v = world.vehicle;
+  u.shootT = COP_FIRE.interval[0] + Math.random() * (COP_FIRE.interval[1] - COP_FIRE.interval[0]);
+  // moving targets are harder to hit; close ones easier
+  const speed = v ? Math.abs(v.fwd) : pl.speed;
+  const chance = COP_FIRE.hitChance * (1 - Math.min(0.6, speed * 0.035)) * (1.2 - (0.5 * d) / COP_FIRE.range);
+  const hit = Math.random() < chance;
+  const fx = u.pos.x + Math.cos(u.heading) * 0.9;
+  const fz = u.pos.z - Math.sin(u.heading) * 0.9;
+  let tx = pl.pos.x;
+  let tz = pl.pos.z;
+  if (hit) {
+    pl.hp = Math.max(0, pl.hp - (v ? COP_FIRE.carDamage : COP_FIRE.damage));
+    pl.hurtT = 0;
+  } else {
+    // a near miss past you
+    const a = Math.random() * Math.PI * 2;
+    tx += Math.cos(a) * 1.6;
+    tz += Math.sin(a) * 1.6;
+  }
+  combat.tracers.push({ from: new THREE.Vector3(fx, 1.4, fz), to: new THREE.Vector3(tx, hit ? 1.2 : 1.0, tz), age: 0 });
 }
 
 /** Advance all police. `stars` scales unit count and pursuit speed. */
 export function updatePolice(dt: number, heat: number, stars: number): PoliceEvents {
-  const ev: PoliceEvents = { busted: false, anyChasing: false, spotted: false };
+  const ev: PoliceEvents = { busted: false, anyChasing: false, spotted: false, fired: false };
   const player = world.player.pos;
 
   // reinforcements roll out of the precinct as wanted level rises
@@ -167,6 +196,12 @@ export function updatePolice(dt: number, heat: number, stars: number): PoliceEve
 
     if (u.mode === 'chase') {
       ev.anyChasing = true;
+      // at 4+ stars they stop asking nicely
+      u.shootT -= dt;
+      if (stars >= COP_FIRE.minStars && los && d < COP_FIRE.range && d > 3 && u.shootT <= 0 && world.player.hp > 0) {
+        copShot(u, d);
+        ev.fired = true;
+      }
       // in a car they can only drag you out once you've stopped
       const canGrab = !world.vehicle || Math.abs(world.vehicle.fwd) < DRIVE.pulloverSpeed;
       if (d < HEAT.bustRange + CAR_RADIUS + (world.vehicle ? 1.2 : 0) && canGrab && world.bustedCooldown <= 0) ev.busted = true;

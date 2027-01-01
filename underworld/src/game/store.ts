@@ -48,12 +48,21 @@ export interface GameState {
   armed: boolean;
   /** player health mirror for the HUD (whole numbers) */
   hp: number;
+  /** a rival raid on one of your businesses (seconds left, raiders standing) */
+  raid: { id: string; secs: number; left: number } | null;
+  /** paint indices of cars kept at the garage */
+  garage: number[];
+  /** standing at the garage door / pulled up in front of it */
+  atGarage: 'car' | 'foot' | null;
+  /** seconds until the garage buys another car */
+  sellIn: number;
 
   addCash: (n: number) => void;
   setHeat: (h: number) => void;
   takeOver: (id: string) => void;
   upgrade: (id: string) => boolean;
   bust: () => number;
+  loseBusiness: (id: string) => void;
   toast: (text: string, tone?: Toast['tone']) => void;
   dismissToast: (id: number) => void;
   reset: () => void;
@@ -92,6 +101,10 @@ const initial = () => ({
   ammo: 0,
   armed: false,
   hp: 100,
+  raid: null as { id: string; secs: number; left: number } | null,
+  garage: [] as number[],
+  atGarage: null as 'car' | 'foot' | null,
+  sellIn: 0,
 });
 
 export const useGame = create<GameState>((set, get) => ({
@@ -135,6 +148,13 @@ export const useGame = create<GameState>((set, get) => ({
     }));
     return penalty;
   },
+
+  loseBusiness: (id) =>
+    set((s) => {
+      const owned = { ...s.owned };
+      delete owned[id];
+      return { owned };
+    }),
 
   toast: (text, tone = 'info') => {
     const id = toastId++;

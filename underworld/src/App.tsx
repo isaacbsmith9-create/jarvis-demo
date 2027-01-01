@@ -9,6 +9,7 @@ import { Street } from './scene/Street';
 import { Peds } from './scene/Peds';
 import { Heists } from './scene/Heists';
 import { Combat } from './scene/Combat';
+import { Garage } from './scene/Garage';
 import { GameLoop, loop } from './game/GameLoop';
 import { HUD } from './ui/HUD';
 import { Minimap } from './ui/Minimap';
@@ -21,6 +22,8 @@ import { territoryPct, useGame } from './game/store';
 import { applySave, clearSave, loadGame, saveGame, startAutosave } from './game/save';
 import { initPolice } from './game/police';
 import { exitCar } from './game/vehicle';
+import { resetRaids } from './game/raids';
+import { resetGarage } from './game/garage';
 
 // ---- one-time world init: colliders, spawn, saved progress ----
 world.colliders = buildColliders();
@@ -42,6 +45,8 @@ function newGame() {
   world.peds = []; // crews back on every block; the loop respawns everyone
   world.parked = [];
   world.player.hp = 100;
+  resetRaids();
+  resetGarage();
   world.player.pos.set(SPAWN.x, 0, SPAWN.z);
   world.player.vel.set(0, 0, 0);
   world.camYaw = 0;
@@ -195,6 +200,7 @@ export function App() {
         <Businesses />
         <Heists />
         <Combat />
+        <Garage />
         <Police />
         <Player />
         <GameLoop />

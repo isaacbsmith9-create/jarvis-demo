@@ -14,9 +14,12 @@ export const input = {
 };
 
 // One-shot presses (key down edges, touch buttons, mouse clicks). Consumed by the game loop.
-export type Press = 'car' | 'fire' | 'gun';
+export type Press = 'car' | 'fire' | 'gun' | 'repaint' | 'store' | 'sell' | 'takeout';
 const presses = new Set<Press>();
-const PRESS_KEYS: Record<string, Press> = { KeyG: 'car', Enter: 'car', KeyC: 'fire', KeyX: 'gun', Digit1: 'gun' };
+const PRESS_KEYS: Record<string, Press> = {
+  KeyG: 'car', Enter: 'car', KeyC: 'fire', KeyX: 'gun', Digit1: 'gun',
+  KeyR: 'repaint', KeyT: 'store', KeyV: 'sell', KeyY: 'takeout',
+};
 export function press(p: Press) {
   presses.add(p);
 }

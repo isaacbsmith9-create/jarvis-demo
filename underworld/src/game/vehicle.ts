@@ -102,6 +102,22 @@ export function enterCar(t: EnterTarget) {
   useGame.setState({ driving: true });
 }
 
+/** Put the player behind the wheel of a fresh car (e.g. out of the garage). */
+export function spawnVehicle(x: number, z: number, heading: number, paint: number) {
+  world.vehicle = {
+    pos: new THREE.Vector3(x, 0, z),
+    heading,
+    vel: new THREE.Vector3(),
+    steer: 0,
+    paint,
+    fwd: 0,
+    bump: 0,
+  };
+  world.player.vel.set(0, 0, 0);
+  world.player.pos.set(x, 0, z);
+  useGame.setState({ driving: true });
+}
+
 export function exitCar(force = false): boolean {
   const v = world.vehicle;
   if (!v) return false;

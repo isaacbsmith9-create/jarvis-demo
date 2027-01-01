@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { BUSINESSES, ECONOMY, GANG, HEAT } from '../game/config';
+import { useEffect, useRef, useState } from 'react';
+import { BUSINESSES, ECONOMY, GANG, GARAGE, HEAT } from '../game/config';
+import { repaint, sellCar, storeCar, takeOut } from '../game/garage';
+import { PAINT } from '../scene/carModel';
 import { incomePerTick, territoryPct, useGame, wantedStars } from '../game/store';
 import { Speedo } from './Speedo';
 
@@ -17,7 +19,10 @@ function CashPanel() {
     const t = setTimeout(() => setFlash(null), 1400);
     return () => clearTimeout(t);
   }, [last]);
-  const income = incomePerTick(owned);
+  const raidId = useGame((s) => s.raid?.id);
+  const paying = { ...owned };
+  if (raidId) delete paying[raidId];
+  const income = incomePerTick(paying);
   const hp = useGame((s) => s.hp);
   return (
     <div className="panel cash-panel">
@@ -192,9 +197,10 @@ function Hints() {
   const armed = useGame((s) => s.armed);
   const ammo = useGame((s) => s.ammo);
   const driving = useGame((s) => s.driving);
+  const atGarage = useGame((s) => s.atGarage);
   const car = carHint === 'exit' ? 'Get out' : carHint === 'jack' ? 'Carjack' : carHint === 'steal' ? 'Steal car' : null;
   return (
-    <div className="hints">
+    <div className={`hints ${atGarage ? 'raised' : ''}`}>
       {car && (
         <div className="hint">
           {!TOUCH && <span className="key">G</span>} {car}
@@ -211,10 +217,84 @@ function Hints() {
   );
 }
 
+function RaidBanner() {
+  const raid = useGame((s) => s.raid);
+  if (!raid) return null;
+  const def = BUSINESSES.find((b) => b.id === raid.id)!;
+  const m = Math.floor(raid.secs / 60);
+  const sec = String(raid.secs % 60).padStart(2, '0');
+  return (
+    <div className={`raid-banner ${raid.secs <= 15 ? 'urgent' : ''}`}>
+      <div className="raid-title">RAID · {def.name}</div>
+      <div className="raid-sub">
+        {m}:{sec} to drop them · {raid.left} {GANG.name.replace(/s$/, '')}
+        {raid.left === 1 ? '' : 's'} left · no income till it's over
+      </div>
+    </div>
+  );
+}
+
+/** Red edge flash whenever you take a hit. */
+function HurtFlash() {
+  const hp = useGame((s) => s.hp);
+  const prev = useRef(hp);
+  const [flash, setFlash] = useState(0);
+  useEffect(() => {
+    if (hp < prev.current - 0.5) setFlash((f) => f + 1);
+    prev.current = hp;
+  }, [hp]);
+  return flash > 0 ? <div key={flash} className="hurt-flash" /> : null;
+}
+
+function GaragePanel() {
+  const at = useGame((s) => s.atGarage);
+  const garage = useGame((s) => s.garage);
+  const sellIn = useGame((s) => s.sellIn);
+  const cash = useGame((s) => s.cash);
+  const heat = useGame((s) => s.heat);
+  if (!at) return null;
+  const key = (k: string) => (TOUCH ? null : <span className="key">{k}</span>);
+  return (
+    <div className="panel prompt garage" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+      <div className="prompt-title">GARAGE</div>
+      <div className="prompt-name">{GARAGE.name}</div>
+      {at === 'car' ? (
+        <div className="garage-actions">
+          <button className="btn" disabled={cash < GARAGE.repaintCost} onClick={repaint}>
+            <span>{key('R')} Respray {fmt(GARAGE.repaintCost)}</span>
+            <small>{heat > 0 ? `−${GARAGE.repaintHeat} heat, cops lose you` : 'new colour'}</small>
+          </button>
+          <button className="btn" disabled={garage.length >= GARAGE.slots} onClick={storeCar}>
+            <span>{key('T')} Keep it</span>
+            <small>{garage.length}/{GARAGE.slots} spaces</small>
+          </button>
+          <button className="btn" disabled={sellIn > 0} onClick={sellCar}>
+            <span>{key('V')} Sell for parts</span>
+            <small>{sellIn > 0 ? `buyer back in ${sellIn}s` : `${fmt(GARAGE.sellPrice[0])}–${fmt(GARAGE.sellPrice[1])}`}</small>
+          </button>
+        </div>
+      ) : garage.length === 0 ? (
+        <div className="sub">Drive a car into the bay to respray, keep or sell it</div>
+      ) : (
+        <div className="garage-actions">
+          {garage.map((paint, i) => (
+            <button key={i} className="btn" onClick={() => takeOut(i)}>
+              <span>
+                {i === 0 && key('Y')} <span className="swatch" style={{ background: PAINT[paint % PAINT.length] }} /> Take it out
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Toasts() {
   const toasts = useGame((s) => s.toasts);
   return (
     <div className="toasts">
+      <RaidBanner />
       {toasts.map((t) => (
         <div key={t.id} className={`toast ${t.tone}`}>
           {t.text}
@@ -237,7 +317,9 @@ export function HUD({ children }: { children?: React.ReactNode }) {
       <Speedo />
       <ZonePrompt />
       <CrimePrompt />
+      <GaragePanel />
       <Hints />
+      <HurtFlash />
       <Toasts />
       <BustedOverlay />
     </div>

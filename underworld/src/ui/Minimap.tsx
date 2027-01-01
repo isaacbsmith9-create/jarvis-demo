@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CITY, HALF_X, HALF_Z } from '../game/config';
-import { blockCenterX, blockCenterZ, DEALER_SITE, LANDMARKS, LAYOUT, STREET } from '../game/city';
+import { blockCenterX, blockCenterZ, DEALER_SITE, GARAGE_SITE, LANDMARKS, LAYOUT, STREET } from '../game/city';
 import { useGame } from '../game/store';
 import { world } from '../game/world';
 import { crime } from '../game/crime';
@@ -73,7 +73,7 @@ export function Minimap() {
       const scale = S / 2 / VIEW_RADIUS_M; // canvas px per meter
       const p = world.player.pos;
       const yaw = world.camYaw;
-      const { owned } = useGame.getState();
+      const { owned, raid } = useGame.getState();
 
       ctx.save();
       ctx.clearRect(0, 0, S, S);
@@ -94,11 +94,15 @@ export function Minimap() {
       const t = now / 1000;
       for (const s of LAYOUT.sites) {
         const own = !!owned[s.def.id];
-        ctx.fillStyle = own ? '#5fd38a' : '#e8b84a';
+        const hit = raid?.id === s.def.id;
+        ctx.fillStyle = hit ? (Math.sin(t * 10) > 0 ? '#ff3b3b' : '#5fd38a') : own ? '#5fd38a' : '#e8b84a';
         ctx.beginPath();
-        ctx.arc(s.zx, s.zz, own ? 2.6 : 2.6 + Math.sin(t * 4) * 0.6, 0, Math.PI * 2);
+        ctx.arc(s.zx, s.zz, hit ? 4 : own ? 2.6 : 2.6 + Math.sin(t * 4) * 0.6, 0, Math.PI * 2);
         ctx.fill();
       }
+      // the garage: a blue square
+      ctx.fillStyle = '#4aa8ff';
+      ctx.fillRect(GARAGE_SITE.x - 2.6, GARAGE_SITE.z - 2.6, 5.2, 5.2);
       // robbery targets: red = ready to hit, grey = recently hit; ATMs are small squares
       for (const h of LAYOUT.heists) {
         const ready = (crime.readyAt[h.def.id] ?? 0) <= pedClock.now;
@@ -136,7 +140,8 @@ export function Minimap() {
 
       // edge pips for off-map businesses that aren't owned yet
       for (const s of LAYOUT.sites) {
-        if (owned[s.def.id]) continue;
+        const hit = raid?.id === s.def.id;
+        if (owned[s.def.id] && !hit) continue;
         const dx = s.zx - p.x;
         const dz = s.zz - p.z;
         const dist = Math.hypot(dx, dz);
@@ -148,9 +153,9 @@ export function Minimap() {
         const mz = dx * sn + dz * c;
         const l = Math.hypot(mx, mz);
         const r = S / 2 - 6 * (S / 180);
-        ctx.fillStyle = '#e8b84a';
+        ctx.fillStyle = hit ? '#ff3b3b' : '#e8b84a';
         ctx.beginPath();
-        ctx.arc(S / 2 + (mx / l) * r, S / 2 + (mz / l) * r, 3 * (S / 180), 0, Math.PI * 2);
+        ctx.arc(S / 2 + (mx / l) * r, S / 2 + (mz / l) * r, (hit ? 4.5 : 3) * (S / 180), 0, Math.PI * 2);
         ctx.fill();
       }
 

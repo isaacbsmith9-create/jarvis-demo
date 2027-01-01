@@ -29,6 +29,8 @@ npm run preview    # serve the production build
 | Punch a crew member | F / Space when the FIGHT prompt shows | Tap ACT |
 | Draw / holster the pistol | X or 1 | GUN button |
 | Fire | C, or click (hold C for repeat fire) | FIRE button (hold) |
+| Garage (in the bay): respray / keep / sell | R / T / V, or the panel buttons | Panel buttons |
+| Garage (on foot): take a kept car out | Y, or the panel buttons | Panel buttons |
 | Turn camera | Q / E, or drag | Drag anywhere off the controls |
 | Pause / title | Esc | Menu button |
 
@@ -77,6 +79,22 @@ npm run preview    # serve the production build
   - Three punches or two shots drop each one, and you pocket the $60–140 they carry.
   - If you leave a cleared spot untaken for 90 s, the crew regroups.
   - Take the business and they're gone for good.
+- **Raids** — once you hold 2+ businesses, the Saltwater Kings hit one every
+  2.5–4 minutes, usually one at least 45 m from you.
+  - A red banner counts down 60 s, and that business pays nothing until it's over.
+  - Drop all three raiders in time for +$300 plus the cash they carry.
+  - Miss the clock and the business is theirs. The raiders stay posted outside
+    it like any crew, and you have to clear them to take it back.
+- **Police fire** — at 4+ stars, chasing units shoot at you from up to 26 m with
+  line of sight. Each hit does 7 damage on foot or 4 through the bodywork in a car.
+  They hit less often when you're moving fast and more often up close. Getting
+  knocked out by them clears your heat.
+- **Garage** — Aurelio Auto (blue square on the minimap, beside the plaza).
+  Stop a car in the blue bay to:
+  - respray it for $250: −35 heat, and every chasing unit loses you;
+  - keep it (3 spaces, saved);
+  - sell it for parts for $160–320 (the buyer takes one car every 45 s).
+  Walk up to the door to take a kept car out.
 - **Health** — 100 HP that regenerates after 4 s without being hit. At 0 you're
   knocked out: you lose 15% of your cash (min $50) and wake at the plaza.
 - **Save** — autosaves to `localStorage` every 5 s, on every takeover/upgrade/bust,
@@ -102,13 +120,15 @@ src/
     crime.ts           muggings, store hold-ups, ATMs, witnesses, the dealer
     combat.ts          punching, pistol hitscan + auto-aim, tracers
     vehicle.ts         parked cars, enter/exit, arcade driving, car collisions
+    raids.ts           rival raids on your businesses
+    garage.ts          respray, keep, sell, take out
     save.ts            localStorage save/load/autosave
     input.ts           keyboard + touch input, merged into one move intent
     textures.ts        code-drawn placeholder art
     assets.ts          swaps in files from /public/assets when listed in manifest
   scene/               City (buildings, streets), Street (props, cars), Peds,
                        Businesses, Heists (robbable stores + ATMs), Combat (shots,
-                       dealer), Police, Player
+                       dealer), Garage, Police, Player
   ui/                  HUD, Minimap, TouchControls
 public/assets/         drop-in art (see public/assets/README.md)
 ```

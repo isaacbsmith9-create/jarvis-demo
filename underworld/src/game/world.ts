@@ -21,6 +21,8 @@ export interface PoliceUnit {
   targetNode: number;
   prevNode: number;
   speed: number;
+  /** seconds until this unit's officer can fire again (4+ stars) */
+  shootT: number;
 }
 
 /** A car standing still (parked, or left where the player got out). */

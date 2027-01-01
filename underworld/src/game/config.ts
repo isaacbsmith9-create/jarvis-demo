@@ -206,3 +206,38 @@ export const GANG = {
 };
 
 export const DEALER = { block: [0, 4] as [number, number], side: 'e' as Side, name: 'Back-alley dealer' };
+
+// ---------------- raids on your businesses ----------------
+
+export const RAID = {
+  minOwned: 2, // raids start once you hold this many businesses
+  firstAfter: 120, // seconds after that
+  interval: [150, 240] as [number, number], // between raids
+  duration: 60, // seconds to get there and clear them, or the business is theirs
+  reward: 300, // cash for beating one off
+  preferAway: 45, // they'd rather hit a spot at least this far from you
+};
+
+// ---------------- police fire at high wanted levels ----------------
+
+export const COP_FIRE = {
+  minStars: 4,
+  range: 26,
+  interval: [1.0, 1.7] as [number, number],
+  hitChance: 0.5, // standing still; less the faster you move
+  damage: 7,
+  carDamage: 4, // through the bodywork
+};
+
+// ---------------- the garage ----------------
+
+export const GARAGE = {
+  block: [1, 2] as [number, number],
+  side: 'e' as Side,
+  name: 'Aurelio Auto',
+  slots: 3,
+  repaintCost: 250,
+  repaintHeat: 35, // fresh paint: the cops lose your description
+  sellPrice: [160, 320] as [number, number],
+  sellCooldown: 45, // seconds before the buyer takes another car
+};

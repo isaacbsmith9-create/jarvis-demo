@@ -1,7 +1,8 @@
 // localStorage persistence. Every access is wrapped: storage can be
 // disabled, full, or throw in private mode — the game must run regardless.
 
-import { BUSINESSES, ECONOMY, HEAT, SAVE_KEY } from './config';
+import { BUSINESSES, ECONOMY, GARAGE, HEAT, SAVE_KEY } from './config';
+import { PAINT_COUNT } from './vehicle';
 import { useGame } from './store';
 import { world } from './world';
 
@@ -15,6 +16,7 @@ interface SaveData {
   /** added later: missing in old saves */
   pistol?: boolean;
   ammo?: number;
+  garage?: number[];
   player: { x: number; z: number };
   savedAt: number;
 }
@@ -42,6 +44,9 @@ export function loadGame(): SaveData | null {
       busts: num(d.busts, 0),
       pistol: d.pistol === true,
       ammo: Math.max(0, Math.floor(num(d.ammo, 0))),
+      garage: Array.isArray(d.garage)
+        ? d.garage.filter((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0).slice(0, GARAGE.slots).map((n: number) => Math.floor(n) % PAINT_COUNT)
+        : [],
       player: { x: num(d.player?.x, NaN), z: num(d.player?.z, NaN) },
       savedAt: num(d.savedAt, 0),
     };
@@ -60,6 +65,7 @@ export function applySave(d: SaveData) {
     pistol: !!d.pistol,
     ammo: d.ammo ?? 0,
     armed: false,
+    garage: d.garage ?? [],
   });
   if (Number.isFinite(d.player.x) && Number.isFinite(d.player.z)) {
     world.player.pos.set(d.player.x, 0, d.player.z);
@@ -78,6 +84,7 @@ export function saveGame(): boolean {
       busts: s.busts,
       pistol: s.pistol,
       ammo: s.ammo,
+      garage: s.garage,
       player: { x: +world.player.pos.x.toFixed(2), z: +world.player.pos.z.toFixed(2) },
       savedAt: Date.now(),
     };
@@ -103,7 +110,7 @@ export function startAutosave(intervalMs = 5000) {
   started = true;
   setInterval(saveGame, intervalMs);
   useGame.subscribe((s, prev) => {
-    if (s.owned !== prev.owned || s.busts !== prev.busts || s.pistol !== prev.pistol) saveGame();
+    if (s.owned !== prev.owned || s.busts !== prev.busts || s.pistol !== prev.pistol || s.garage !== prev.garage) saveGame();
   });
   const flush = () => saveGame();
   window.addEventListener('pagehide', flush);

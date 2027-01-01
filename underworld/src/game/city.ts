@@ -1,7 +1,7 @@
 // Deterministic layout for The Narrows district. Pure data: rendering,
 // collision, minimap and police navigation all read from this.
 
-import { ATM, BUSINESSES, BusinessDef, CITY, DEALER, ECONOMY, HALF_X, HALF_Z, HEISTS, HeistDef, PITCH, ROAD, Side } from './config';
+import { ATM, BUSINESSES, BusinessDef, CITY, DEALER, ECONOMY, GARAGE, HALF_X, HALF_Z, HEISTS, HeistDef, PITCH, ROAD, Side } from './config';
 import type { AABB } from './world';
 
 export function mulberry32(seed: number) {
@@ -193,6 +193,24 @@ export const DEALER_SITE = (() => {
   return { x, z, nx, nz, vanX: x + nx * lane, vanZ: z + nz * lane };
 })();
 
+/** The garage: a roll-up door on the building face, a bay in the parking lane. */
+export const GARAGE_SITE = (() => {
+  const [nx, nz] = SIDE_DIR[GARAGE.side];
+  const cx = blockCenterX(GARAGE.block[0]);
+  const cz = blockCenterZ(GARAGE.block[1]);
+  const walk = CITY.block / 2 - 0.9; // on the sidewalk, by the door
+  const door = CITY.block / 2 - CITY.sidewalk; // the building face
+  const bay = CITY.block / 2 + (CITY.road / 2 - ROAD.parked); // parking lane
+  return {
+    nx, nz,
+    x: cx + nx * walk, z: cz + nz * walk,
+    doorX: cx + nx * door, doorZ: cz + nz * door,
+    bayX: cx + nx * bay, bayZ: cz + nz * bay,
+    // cars in the bay point along the curb
+    bayHeading: Math.atan2(-nz, nx),
+  };
+})();
+
 // ---------------- street furniture ----------------
 
 export interface Prop {
@@ -204,7 +222,9 @@ export interface Prop {
 }
 
 function nearZone(x: number, z: number, r: number) {
-  return LAYOUT.sites.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || LAYOUT.heists.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || Math.hypot(DEALER_SITE.x - x, DEALER_SITE.z - z) < r + 3;
+  return LAYOUT.sites.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || LAYOUT.heists.some((s) => Math.hypot(s.zx - x, s.zz - z) < r) || Math.hypot(DEALER_SITE.x - x, DEALER_SITE.z - z) < r + 3
+    || Math.hypot(GARAGE_SITE.x - x, GARAGE_SITE.z - z) < r + 4
+    || Math.hypot(GARAGE_SITE.bayX - x, GARAGE_SITE.bayZ - z) < r + 3;
 }
 
 function buildStreet() {

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BUSINESSES, ECONOMY, GANG, HEALTH, HEAT } from './config';
+import { BUSINESSES, ECONOMY, HEALTH, HEAT } from './config';
 import { LAYOUT, SPAWN, ZONE_RADIUS } from './city';
 import { incomePerTick, useGame, wantedStars } from './store';
 import { initPolice, standDown, updatePolice } from './police';
@@ -8,6 +8,8 @@ import { initTraffic, topUpTraffic, updateTraffic } from './traffic';
 import { guardsStanding, initPeds, syncTurf, updatePeds } from './peds';
 import { resetCrime, updateCrime } from './crime';
 import { fire, updateCombat } from './combat';
+import { raid, updateRaids } from './raids';
+import { updateGarage } from './garage';
 import { enterCar, exitCar, findEnterable, initParked } from './vehicle';
 import { clearPresses, consumePress, isActionHeld, isFireHeld } from './input';
 import { world } from './world';
@@ -40,6 +42,7 @@ export function GameLoop() {
   const actionWasHeld = useRef(false);
   const policeReady = useRef(false);
   const ownedCount = useRef(-1);
+  const warnedShots = useRef(false);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
@@ -95,7 +98,7 @@ export function GameLoop() {
     if (g.zoneId !== zone) useGame.setState({ zoneId: zone });
 
     // ---- takeover: stand in an unowned zone (once its crew is cleared) ----
-    const guarded = zone && !g.owned[zone] && GANG.turf.includes(zone) ? guardsStanding(zone) : 0;
+    const guarded = zone && !g.owned[zone] ? guardsStanding(zone) : 0;
     if (g.guarded !== guarded) useGame.setState({ guarded });
     if (zone && !g.owned[zone] && guarded === 0) {
       const def = BUSINESSES.find((b) => b.id === zone)!;
@@ -137,11 +140,18 @@ export function GameLoop() {
     }
     if (consumePress('fire') || (isFireHeld() && g.armed)) fire();
 
+    // ---- rivals and the garage ----
+    updateRaids(dt);
+    updateGarage(dt);
+
     // ---- income tick ----
     loop.payoutTimer -= dt;
     if (loop.payoutTimer <= 0) {
       loop.payoutTimer += ECONOMY.payoutInterval;
-      const income = incomePerTick(useGame.getState().owned);
+      // a business under attack doesn't pay
+      const owned = { ...useGame.getState().owned };
+      if (raid.active) delete owned[raid.active.id];
+      const income = incomePerTick(owned);
       if (income > 0) {
         g.addCash(income);
         useGame.setState({ lastPayout: { amount: income, at: Date.now() } });
@@ -159,6 +169,8 @@ export function GameLoop() {
       g.addCash(-penalty);
       useGame.setState({ busted: { penalty, at: Date.now(), title: 'KNOCKED OUT', sub: `Hospital bill: −$${penalty.toLocaleString()}` } });
       g.toast(`Knocked out — lost $${penalty.toLocaleString()}`, 'bad');
+      // you wake up in a hospital bed: nobody is looking for you there
+      g.setHeat(Math.min(useGame.getState().heat, HEAT.bustHeatAfter));
       respawn();
       return;
     }
@@ -172,6 +184,11 @@ export function GameLoop() {
     const stars = wantedStars(heat);
     const ev = updatePolice(dt, heat, stars);
     if (ev.spotted && !g.chased) g.toast('Cops spotted you — run!', 'bad');
+    if (ev.fired && !warnedShots.current) {
+      warnedShots.current = true;
+      g.toast('Shots fired — the cops are shooting!', 'bad');
+    }
+    if (stars < 4) warnedShots.current = false;
     if (ev.anyChasing !== g.chased) useGame.setState({ chased: ev.anyChasing });
 
     if (ev.busted) {

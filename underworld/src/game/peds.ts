@@ -54,10 +54,18 @@ export interface Ped {
   /** slide velocity after being knocked down */
   vx: number;
   vz: number;
+  /** a raid-crew slot (vs a crew member posted on turf from the start) */
+  raider: boolean;
+  /** raider currently hitting one of your businesses: hostile even though you own it */
+  raiding: boolean;
 }
 
+/** Is this crew member still fighting for their spot? */
+const hostile = (p: Ped, owned: Record<string, number>) => p.raiding || !owned[p.turf!];
+
 export const GUARD_COUNT = GANG.turf.length * GANG.perTurf;
-export const PED_MAX = TRAFFIC.pedestrians + GUARD_COUNT;
+export const RAID_SIZE = 3;
+export const PED_MAX = TRAFFIC.pedestrians + GUARD_COUNT + RAID_SIZE;
 
 export const PED_SHIRTS = ['#f4f1ea', '#2f78c4', '#e0525a', '#f2c230', '#5fb7b0', '#1d1f24', '#e985a6', '#86b35a', '#ffffff', '#8a5bd6'];
 export const PED_PANTS = ['#2b3a55', '#3a3a3e', '#c9b99a', '#1d1f24', '#5d6f86', '#e8e2d4'];
@@ -135,7 +143,7 @@ export function initPeds() {
       cash: rollCash(kind, rand), robbedUntil: 0, fromX: 0, fromZ: 0,
       shirt: Math.floor(rand() * 10), pants: Math.floor(rand() * 10), skin: Math.floor(rand() * PED_SKIN.length),
       scale: kind === 'tough' ? 1.09 : 0.94 + rand() * 0.1,
-      hp: 1, postX: 0, postZ: 0, postYaw: 0, turf: null, punchCd: 0, punchT: 0, vx: 0, vz: 0,
+      hp: 1, postX: 0, postZ: 0, postYaw: 0, turf: null, punchCd: 0, punchT: 0, vx: 0, vz: 0, raider: false, raiding: false,
     };
     const start = loopPos(p, p.s);
     p.x = start.x;
@@ -156,9 +164,21 @@ export function initPeds() {
         cash: rollCash('gang', rand), robbedUntil: 0, fromX: 0, fromZ: 0,
         shirt: k, pants: 0, skin: Math.floor(rand() * PED_SKIN.length), scale: 1.06,
         hp: GANG.hp, postX: x, postZ: z, postYaw: Math.atan2(site.nx, site.nz), turf: id, punchCd: 0, punchT: 0, vx: 0, vz: 0,
+        raider: false, raiding: false,
       };
       out.push(g);
     }
+  }
+  // the raid crew waits off the map until raids.ts sends them somewhere
+  for (let k = 0; k < RAID_SIZE; k++) {
+    out.push({
+      id: out.length, kind: 'gang', x: 0, z: -999, heading: 0, state: 'gone', t: 0, stride: 0, gait: 0,
+      cx: 0, cz: 0, r: 1, s: 0, dir: 1, speed: GANG.speed,
+      cash: rollCash('gang', rand), robbedUntil: 0, fromX: 0, fromZ: 0,
+      shirt: 3 + k, pants: 0, skin: Math.floor(rand() * PED_SKIN.length), scale: 1.08,
+      hp: GANG.hp, postX: 0, postZ: 0, postYaw: 0, turf: null, punchCd: 0, punchT: 0, vx: 0, vz: 0,
+      raider: true, raiding: false,
+    });
   }
   world.peds = out;
   syncTurf();
@@ -169,6 +189,14 @@ export function syncTurf() {
   const owned = useGame.getState().owned;
   for (const p of world.peds) {
     if (p.kind !== 'gang') continue;
+    if (p.raider) {
+      // a raid crew that took a spot holds it until you take it back
+      if (!p.raiding && p.turf && owned[p.turf]) {
+        p.state = 'gone';
+        p.turf = null;
+      }
+      continue;
+    }
     if (owned[p.turf!]) p.state = 'gone';
     else if (p.state === 'gone') reviveGuard(p);
   }
@@ -290,7 +318,7 @@ export function updatePeds(dt: number) {
       turfDownFor[id] = (turfDownFor[id] ?? 0) + dt;
       const site = LAYOUT.sites.find((s) => s.def.id === id)!;
       if (turfDownFor[id] > GANG.respawnAfter && Math.hypot(site.zx - pl.x, site.zz - pl.z) > 45) {
-        for (const p of world.peds) if (p.turf === id) reviveGuard(p);
+        for (const p of world.peds) if (p.turf === id && !p.raider) reviveGuard(p);
         turfDownFor[id] = 0;
       }
     } else turfDownFor[id] = 0;
@@ -361,14 +389,17 @@ export function updatePeds(dt: number) {
           if (p.kind === 'gang') p.state = 'attack';
           else scare(p, pl.x, pl.z);
         }
-        if (p.kind === 'gang' && owned[p.turf!] && p.t > 1e6) p.t = 6; // business is yours: they limp off
-        if (p.kind === 'gang' && owned[p.turf!] && p.t <= 0) p.state = 'gone';
+        if (p.kind === 'gang' && !hostile(p, owned) && p.t > 1e6) p.t = 6; // business is yours: they limp off
+        if (p.kind === 'gang' && !hostile(p, owned) && p.t <= 0) {
+          p.state = 'gone';
+          if (p.raider) p.turf = null;
+        }
         break;
       }
       case 'guard': {
         turnTo(p, p.postYaw + Math.sin(pedClock.now * 0.4 + p.id) * 0.5, dt, 2);
         const d = Math.hypot(pl.x - p.x, pl.z - p.z);
-        if (onFoot && d < GANG.aggroRange && !owned[p.turf!]) {
+        if (onFoot && d < GANG.aggroRange && hostile(p, owned)) {
           // the whole crew jumps in together
           for (const o of world.peds) if (o.turf === p.turf && (o.state === 'guard' || o.state === 'return')) o.state = 'attack';
           if (pedClock.now - lastTaunt > 8) {
@@ -381,7 +412,7 @@ export function updatePeds(dt: number) {
       case 'attack': {
         const d = Math.hypot(pl.x - p.x, pl.z - p.z);
         const fromPost = Math.hypot(p.postX - p.x, p.postZ - p.z);
-        if (!onFoot || fromPost > GANG.leashRange || player.hp <= 0 || owned[p.turf!]) {
+        if (!onFoot || fromPost > GANG.leashRange || player.hp <= 0 || !hostile(p, owned)) {
           p.state = 'return';
           break;
         }
@@ -411,7 +442,7 @@ export function updatePeds(dt: number) {
           collide(p);
           if (Math.hypot(p.postX - p.x, p.postZ - p.z) < 0.4) p.state = 'guard';
           const d = Math.hypot(pl.x - p.x, pl.z - p.z);
-          if (onFoot && d < GANG.aggroRange * 0.7 && !owned[p.turf!]) p.state = 'attack';
+          if (onFoot && d < GANG.aggroRange * 0.7 && hostile(p, owned)) p.state = 'attack';
           break;
         }
         const s = nearestS(p);
